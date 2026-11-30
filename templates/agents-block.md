@@ -1,6 +1,6 @@
 ## uxagent
 
-This repo uses [uxagent](https://github.com/morgankeys/ux-agent): design-system guardrails
+This repo uses [uxagent](https://github.com/morgankeys/uxagent): design-system guardrails
 and skills for building UI with AI agents. This section is written by `npx uxagent sync`;
 don't edit it by hand. Settings are in `ux/config.json`.
 
