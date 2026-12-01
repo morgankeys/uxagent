@@ -100,6 +100,7 @@ working them down is gradual, not a setup blocker.
 | --- | --- | --- | --- | --- | --- | --- |
 | `figma-mcp` | Connect the [Figma MCP server](../../reference/tooling.md#figma-mcp-server) to the agent tool in use, so agents can read the files and push captures back. Signing in is the user's step. | user | default | figma | `project-figma` | A Figma MCP tool answers in this session (for example, reading the library file). If none is available here, *ask*. |
 | `figma-registry` | List the library's components in the [component registry](../../context/design-catalog.md#the-registry) (`design-system/guidelines/components.md`), with node links and variant properties. | agent | default | figma | `figma-mcp` | The registry has real rows for the library's components and the placeholder row is gone. |
+| `figma-styles` | Record the library's saved type styles as compound styles in `design-system/tokens/styles.json` ([`/figma-styles`](../figma-styles/SKILL.md)), so the token build writes a utility class per style. | agent | default | figma | `figma-mcp`, `tokens-pipeline` | The file lists each text style of the library with its tokens, `npx uxagent design-tokens` writes its classes, or the user says the library has no saved styles. |
 | `figma-capture` | Add [figma-capture-button](../../reference/tooling.md#figma-capture-button), loaded only in development. | agent | default | figma | `stack-choice` | It is a dev dependency, loaded behind the stack's dev-mode flag, and a search of the `build` output for `figma-capture` finds nothing. |
 
 ## 6. Component catalog

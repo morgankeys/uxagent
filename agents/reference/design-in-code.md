@@ -245,7 +245,7 @@ A Figma variable is one value. A saved style in Figma, such as a type style, fix
 settings together (size, weight, line height), and nothing in the variables says which of
 them belong together. `design-system/tokens/styles.json` records that: each style by name,
 with the CSS properties it sets and the token each one takes, written after the prefix.
-The `figma-styles` skill writes it from the Figma file,
+The [`figma-styles`](../skills/figma-styles/SKILL.md) skill writes it from the Figma file,
 and people correct it by hand. It is the one home for compound styles; values that are not
 variables at all go in `design-system/supplemental/`.
 

@@ -94,7 +94,8 @@ Get it: npm [`figma-capture-button`](https://www.npmjs.com/package/figma-capture
 Lets an agent session read designs, variables, styles, and screenshots straight from a
 Figma file, and push captures back. Useful for implementing a page from the site file
 without copy-pasting specs. The Figma skills
-([`figma-connect`](../skills/figma-connect/SKILL.md)) need it.
+([`figma-connect`](../skills/figma-connect/SKILL.md) and
+[`figma-styles`](../skills/figma-styles/SKILL.md)) need it.
 
 - It is connected to the agent tool, not installed in the project. The remote server is
   `https://mcp.figma.com/mcp`, and Figma recommends it for most users; the user signs in
