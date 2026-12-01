@@ -31,8 +31,9 @@ export function tableRows(markdown, heading) {
 }
 
 // A Markdown file as passages: each paragraph, list item, and table row on its own, with
-// the line it starts on. A rule about what a passage may say then holds for the sentence
-// around a word, not for a whole section.
+// the line it starts on and its text on one line (so a phrase that wraps still matches). A
+// rule about what a passage may say then holds for the sentences around a word, not for a
+// whole section.
 export function passages(markdown) {
   const out = [];
   let open = false;
@@ -40,10 +41,10 @@ export function passages(markdown) {
     if (!line.trim()) {
       open = false;
     } else if (!open || /^\s*([-*]|\d+\.) |^\|/.test(line)) {
-      out.push({ text: line, line: index + 1 });
+      out.push({ text: line.trim(), line: index + 1 });
       open = true;
     } else {
-      out.at(-1).text += `\n${line}`;
+      out.at(-1).text += ` ${line.trim()}`;
     }
   });
   return out;
