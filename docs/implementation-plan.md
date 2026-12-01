@@ -1,0 +1,783 @@
+# uxagent rebuild: implementation plan
+
+This plan turns the decisions in the README review into work packages that agents can
+pick up one at a time. It is the single source of truth for the rebuild. If something
+here disagrees with `docs/architecture.md`, `AGENTS.md`, or a skill file, this plan wins
+until the package that rewrites that file has landed.
+
+**If you are an agent assigned a work package:** read sections 1 to 4 in full, then your
+package in section 5. Do not start from the code and work backwards; the code describes
+the old model.
+
+Contents:
+
+1. Ground rules
+2. What we are building
+3. Target design
+4. Conventions for the build
+5. Work packages
+6. Status
+7. Decisions made during the build
+8. Deferred work
+
+---
+
+## 1. Ground rules
+
+1. **Do not edit `README.md`.** The owner maintains it by hand and will revise it after
+   the build. Do not "fix" it to match the code, and do not add checks that depend on
+   its content. If your change makes the README wrong, list that in your hand-back.
+2. **Stay inside your package's scope.** Each package lists what it owns. If you find a
+   problem outside it, write it in your hand-back instead of fixing it. Other agents are
+   editing the rest of the repo at the same time.
+3. **Work in the worktree you were started in, commit there, and do not push.** The
+   coordinator merges your branch. Make small commits with imperative subjects under 72
+   characters. End every commit message with these two lines, exactly:
+
+   ```
+   Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+   Claude-Session: https://claude.ai/code/session_01DyhNfUdPYFHhov7cbcQbMF
+   ```
+
+4. **Both checks pass before you hand back.** Run `npm ci` first (a fresh worktree has no
+   `node_modules`), then:
+
+   ```bash
+   npm test
+   ```
+
+   ```bash
+   npm run test:docs
+   ```
+
+   Never skip, delete, or weaken a test to get green. A test for behaviour your package
+   removes is deleted in the same commit as the behaviour, and you say so in the
+   hand-back. Behaviour you add gets tests.
+5. **No new runtime dependencies** without saying why in the hand-back. Node 22.22 or
+   later, ES modules, no build step.
+6. **Never write outside a project's root, and never overwrite a file the tool did not
+   write.** This rule survives the rebuild unchanged. Projects trust the tool with their
+   repo.
+7. **Write plainly.** Skills and docs are read by designers and agents. Short sentences,
+   no history ("this used to be"), no restating a rule another file owns.
+8. **When the plan is silent, decide, and record it.** Add a line to section 7 with what
+   you chose and why. Do not stop to ask unless the choice would change another
+   package's interface.
+9. **When the plan is wrong, say so.** If you find the plan can't work as written, stop
+   that part, finish what is unaffected, and explain in the hand-back.
+
+### Hand-back format
+
+End your work with a report in this shape:
+
+- **Done:** what now works, in a few lines.
+- **Commits:** branch name and the list of commit subjects.
+- **Checks:** the last lines of `npm test` and `npm run test:docs`.
+- **Decisions:** anything you settled that the plan left open (also added to section 7).
+- **Not done or changed from the plan:** with the reason.
+- **For other packages:** interfaces you created that others must use, and problems you
+  saw outside your scope.
+- **README impact:** statements in `README.md` your change made true or false.
+
+---
+
+## 2. What we are building
+
+uxagent is an npm package that installs design-system guardrails and agent skills into a
+repo. Today it keeps its skills and code inside `node_modules/uxagent/` and writes stubs
+that point there. The rebuild changes the model:
+
+- **Everything a project uses is copied into the project**, under `.uxagent/`. The copies
+  are the ones that run. The package keeps a reference copy of every file, used to
+  install, reset, and upgrade.
+- **One command and one skill do all installing, upgrading, checking, and resetting:**
+  `npx uxagent setup` and `/uxagent-setup`.
+- **Two modes:** Prototype and Production.
+- **Every script has a skill, and skills use scripts wherever a script can do the job.**
+  The package must be useful to someone running commands by hand, and scripts are what
+  keep agents predictable.
+- **Skills are named by area:** `uxagent-`, `design-`, `figma-`, `ux-`.
+
+Background, if you want the reasoning: the review doc records every decision, but you do
+not need it to do the work. Everything decided is restated below.
+
+---
+
+## 3. Target design
+
+### 3.1 Folders in an installed project
+
+```
+.uxagent/                   everything uxagent runs and everything that changes as it runs
+  config.json               the one config file
+  lock.json                 what setup wrote here, with a state per file
+  setup-status.md           setup progress
+  skills/<name>/            every skill (copied from the package)
+  context/                  agent context (copied from the package)
+  context/learned/          conventions agents learn in this project (project-owned)
+  reference/  prompts/      supporting docs (copied from the package)
+  scripts/<name>/           every feature script (copied from the package)
+design-system/              tokens, styling, brand, components, how the UI is built
+  README.md                 what the system is, and how this codebase implements it
+  tokens/                   token exports from Figma, unpacked sources, compound styles
+  guidelines/               one file per topic; components.md is the component registry
+  assets/  supplemental/
+  token-usage.json          the token usage map
+  deviations-backlog.md     written by the validator (tokens and components)
+  platform-components/      component ports for the platform export
+  export/                   DESIGN.md and platforms/
+ux/                         users, flows, patterns, content
+  users/                    example users and organizations
+  flows/  patterns/         placeholders until those formats exist
+  content/                  content guidelines
+  assets/
+AGENTS.md                   gets a marked uxagent block; the rest is the project's
+.claude/skills/ .cursor/skills/ .cursor/rules/   stubs that point into .uxagent/
+node_modules/uxagent/       the setup command, the launcher, and reference copies
+```
+
+`paths.designSystem` and `paths.ux` in the config can move the two content folders.
+`.uxagent/` does not move.
+
+In Prototype mode the project also has `Code/`, which holds one folder per prototype and
+is empty until a stack is set up, and a root `ARCHITECTURE.md` that setup writes.
+
+### 3.2 The package
+
+```
+bin/uxagent.mjs             entry
+src/cli/                    the launcher: finds the command, runs the right copy
+src/config/                 defaults and the loader; the only reader of .uxagent/config.json
+src/setup/                  the setup command: detect, install, upgrade, check, reset, status
+agents/                     copied to .uxagent/ (skills/, context/, reference/, prompts/)
+  manifest.json             every skill, route, and rule, with its module and command
+scripts/<name>/             feature scripts, copied to .uxagent/scripts/<name>/
+templates/                  starter files seeded into a project once
+schema/config.schema.json
+test/                       node --test; one folder per area
+docs/                       for people working on the package
+```
+
+The directory structure under `agents/` and `scripts/` is mirrored exactly in
+`.uxagent/`, so a relative link between two packaged files resolves in both places.
+
+### 3.3 Skills and commands
+
+A script takes its skill's name. The command is `npx uxagent <skill name>`, without the
+prefix when the prefix is `uxagent-`.
+
+| Group | Skill | Command | Comes from |
+| --- | --- | --- | --- |
+| Setup | `uxagent-setup` | `uxagent setup` | `ux-setup` skill; `init`, `sync`, `doctor`, `setup`, `eject`, `restore` commands |
+| Setup | `uxagent-create-prototype` | `uxagent create-prototype` | new |
+| Setup | `uxagent-stack-setup` | `uxagent stack-setup` | new |
+| Setup | `uxagent-editor-setup` | `uxagent editor-setup` | `editor-setup` skill; script is new |
+| Workflow | `uxagent-pr` | none (plain `git` and `gh`) | `pr` skill |
+| Design system | `design-tokens` | `uxagent design-tokens` | `design-tokens` and `token-usage-review` skills; script is new |
+| Design system | `design-validator` | `uxagent design-validator` | `design-validator` skill; `validate` command; gains component checks |
+| Design system | `design-add-components` | `uxagent design-add-components` | new |
+| Design system | `design-catalog` | `uxagent design-catalog` | `component-catalog` skill, Storybook only |
+| Design system | `design-export` | `uxagent design-export [targets]` | `design-system-export` and `export-design-md` skills; `export` command |
+| Figma | `figma-connect` | `uxagent figma-connect [component]` | a step inside `component-catalog` |
+| Figma | `figma-import` | none yet (needs the Figma MCP) | new |
+| Figma | `figma-styles` | none yet (needs the Figma MCP) | new |
+
+Thirteen skills. There is no example skill, no import-from-another-project skill, and no
+separate install, upgrade, or doctor skill. `ux-review` and `uxagent-review-branch` are
+deferred (section 8).
+
+### 3.4 Config: `.uxagent/config.json`, version 2
+
+```json
+{
+  "$schema": "../node_modules/uxagent/schema/config.schema.json",
+  "version": 2,
+  "mode": "production",
+  "agents": ["claude", "cursor", "copilot", "gemini"],
+  "paths": { "designSystem": "design-system", "ux": "ux" },
+  "apps": [
+    {
+      "name": "app",
+      "path": "src",
+      "stack": { "framework": null, "language": null, "styling": null },
+      "commands": { "dev": null, "build": null, "lint": null, "check": null,
+                    "stories": null, "stories-build": null, "connect": null }
+    }
+  ],
+  "figma": { "site": null, "library": null },
+  "modules": {},
+  "skills": {},
+  "tokens": {},
+  "validate": {
+    "include": null, "tokenFiles": [], "globalStylesheets": [], "manifest": null,
+    "allowedGlobalClasses": [], "allowedVariables": [], "exemptions": [],
+    "components": { "allow": [] }
+  }
+}
+```
+
+- `mode` is `"prototype"` or `"production"`. It replaces `preset`.
+- `apps` replaces `paths.source` and the top-level `commands`. Production mode has one
+  app. Prototype mode has one per folder under `Code/`, and none until a stack is set up.
+  `loadConfig()` always returns `config.apps` as a normalized array; nothing else reads
+  the raw key. A script that works on one app takes `--app <name>` and needs it only
+  when there is more than one.
+- `stack` is where the project's framework, language, and styling approach are recorded.
+  Skills that need "the stack recorded at setup" read it here.
+- The `tokens` and `validate` command roles are gone. They are uxagent commands now:
+  `npx uxagent design-tokens` and `npx uxagent design-validator`. The remaining roles
+  are per app.
+- `commands` values keep their meaning: `null` is not wired yet, `"n/a"` is never.
+- `figma: false` still means the project does not use Figma.
+
+Modules, each on or off:
+
+| Module | Carries | Prototype default | Production default |
+| --- | --- | --- | --- |
+| `core` | setup, conventions, guiding users, troubleshooting, editor setup | always on | always on |
+| `tokens` | the token pipeline | on | on |
+| `validator` | the validator, the backlog, component checks | on | on |
+| `figma` | Figma MCP, capture button, the three `figma-` skills | on | on |
+| `catalog` | Storybook | on | on |
+| `export` | DESIGN.md and platform packages | on | on |
+| `workflow` | git workflow, `uxagent-pr`, GitHub settings | on | off |
+| `lint` | lint setup items | on | off |
+| `ci` | the CI skeleton | on | off |
+
+The `repo` module is split into `workflow`, `lint`, and `ci`. The `dev-pages` module is
+removed. In Production mode the setup skill offers the three that are off; nothing
+changes without a yes.
+
+### 3.5 The lock file: `.uxagent/lock.json`
+
+Records the uxagent version that last ran setup and, for every file setup copied, the
+hash of the reference copy it was written from and a state:
+
+| State | Means | On upgrade | Recognized by |
+| --- | --- | --- | --- |
+| `stock` | untouched | replaced | its hash matches the recorded reference hash |
+| `edited` | small changes | three-way merged; ordinary conflict markers where both sides changed | hash differs and most of the reference is still present |
+| `adapted` | rewritten for another stack | never merged; setup shows what changed upstream and the skill brings it across | declared by the skill or `--adapted <file>`, or under about half of the reference remains, or the merge conflicts in many places |
+
+It also lists seeded files (written once, then the project's) and the marked blocks
+setup maintains inside files the project owns.
+
+There is no eject and no restore. Editing a copied file is how a project takes it over.
+
+### 3.6 The setup command
+
+`npx uxagent setup` is the only installer. It always runs from the package, never from a
+project copy.
+
+| Invocation | Does |
+| --- | --- |
+| `setup` | Detects the situation, then installs or updates |
+| `setup --check` | Reports what would change. Changes nothing. Exits non-zero if anything would |
+| `setup --reset <file>` | Restores one copied file from its reference copy |
+| `setup --reset` | Restores every skill, script, and stub. Leaves the config, setup status, learned context, `ux/`, and `design-system/` alone. Lists what it will overwrite and asks first |
+| `setup --status` | Shows setup progress against the checklist |
+| `setup --adapted <file>` | Marks a script as adapted |
+| `setup --mode <prototype\|production>` | Answers the mode question without a prompt |
+
+What it detects on a first run:
+
+| It finds | It does |
+| --- | --- |
+| A bare directory | Asks: Prototype or Production. Prototype runs `create-prototype` |
+| An existing codebase | Installs in Production mode around the code that is there |
+| An old prototyping-kit (`Agents/skills` and `Docs/Design system`) | Asks whether to migrate. If not, treats it as an existing codebase and leaves the kit's files alone |
+| `.uxagent/config.json` | Updates |
+
+**Asking.** A script never blocks an agent on a prompt. When a decision is needed and
+stdin is a terminal, the script asks. When it is not a terminal, the script prints the
+question and the flag that answers it, and exits with code 3. The skill reads that, asks
+the user, and reruns with the flag. Use this one pattern everywhere a script needs a
+decision.
+
+**Linting packages.** The project owns Stylelint and its parsers; uxagent does not
+depend on them at runtime. Each script declares what it needs in the manifest. Setup
+checks whether those packages are installed and, if not, asks before adding them as dev
+dependencies (same asking pattern). A script whose packages are missing says which and
+how to add them, and exits non-zero.
+
+**Upgrade.** Runs through git: it needs a clean working tree, and the user reviews the
+result as a normal diff. See the states in 3.5.
+
+**Update notice.** Every `npx uxagent` command compares the lock file with the reference
+copies and prints one line to stderr when they differ.
+
+### 3.7 The script contract
+
+A feature script lives in `scripts/<skill name>/` with an `index.mjs` that exports
+`async function cli(argv)` and returns an exit code. It may import:
+
+- `node:` built-ins;
+- files inside its own folder;
+- `uxagent/config` (the loader) and nothing else from the package;
+- packages it declares under `requires` in the manifest, which the project owns.
+
+A script must run unchanged from `scripts/<name>/` in the package and from
+`.uxagent/scripts/<name>/` in a project. The package refers to itself by name
+(`uxagent/config`), which Node resolves in both places.
+
+The launcher runs the project's copy when `.uxagent/scripts/<name>/index.mjs` exists, and
+the package's copy otherwise, with a note that the project copy is missing.
+
+Reference scripts are written for one stack: a Node project styled with CSS, CSS
+modules, or Svelte, Vue, or Astro style blocks. They can be adapted; a skill says when
+one needs adapting and does it.
+
+Every command prints what it did and what to do next, in words a person can follow
+without the skill.
+
+### 3.8 Things that moved
+
+| Old | New |
+| --- | --- |
+| `ux/config.json` | `.uxagent/config.json` |
+| `ux/uxagent.lock.json` | `.uxagent/lock.json` |
+| `ux/setup-status.md` | `.uxagent/setup-status.md` |
+| `ux/context/` | `.uxagent/context/learned/`, with a folder per subject |
+| `ux/overrides/`, `eject`, `restore` | gone |
+| `ux/architecture.md` | its UI content goes to "In this codebase" in `design-system/README.md`; stack facts go to `apps[].stack` in the config; in Prototype mode setup also writes a root `ARCHITECTURE.md` that points to both |
+| `ux/personas/` | `ux/users/` |
+| `design-system/guidelines/content.md` | `ux/content/` |
+| `design-system/figma/tokens/` | `design-system/tokens/` |
+| `design-system/figma/assets/` | `design-system/assets/` |
+| `design-system/exports/` | `design-system/export/` |
+| `paths.source`, top-level `commands` | `apps[]` |
+| `preset: existing` / `greenfield` | `mode: production` / `prototype` |
+| the `repo` module | `workflow`, `lint`, `ci` |
+| the `dev-pages` module and everything about dev-only pages | gone |
+| `node_modules/uxagent/agents/...` in stubs and `AGENTS.md` | `.uxagent/...` |
+| `src/validate/` | `scripts/design-validator/` |
+| `src/export/` | `scripts/design-export/` |
+| `src/install/`, `src/setup/scan.mjs` | `src/setup/` |
+| the `validate` and `tokens` command roles | `npx uxagent design-validator`, `npx uxagent design-tokens` |
+
+Other facts settled in the review:
+
+- Token exports are found in Figma's Dev Mode, not the variables panel. Fix the note in
+  `agents/reference/tooling.md`.
+- The deviations backlog records both token and component findings and stays in
+  `design-system/`.
+- `"Do not store real user data"` stays a note. No check.
+- The package will be published to npm as `uxagent`.
+
+---
+
+## 4. Conventions for the build
+
+- **Rule ids are stable.** Validator rule ids (`ds/<id>`) and setup checklist item ids
+  are matched against files in projects. Never rename one. New ones get new ids.
+- **No project paths in code.** Ask `loadConfig()`. If a path is missing from the
+  resolved paths, add it there.
+- **Adding, renaming, or removing a file under `agents/`** means updating
+  `agents/manifest.json` and the checks in `test/docs/` in the same commit.
+- **A new placeholder in a seeded file** gets a stub row in the setup checklist in the
+  same commit.
+- **The validator and its contract change together** (`agents/reference/design-in-code.md`).
+- **Tests build their projects in temp folders** and live in `test/<area>/*.test.mjs`.
+- **Docs that ship name default paths literally** (`design-system/tokens/`), link to
+  other packaged files with relative links, and name project files as inline code.
+- **Nothing is published yet and there are no installed projects to migrate.** Do not
+  write migration code from the old layout, apart from the old-kit question in WP9.
+
+---
+
+## 5. Work packages
+
+The spine is serial: each package starts from the merged result of the one before.
+Side packages run beside the spine and own files the spine does not touch.
+
+| ID | Package | Depends on | Track | Suggested model |
+| --- | --- | --- | --- | --- |
+| WP1 | Rename and restructure | none | spine | Opus |
+| WP2 | Folders and templates | WP1 | spine | Opus |
+| WP3 | Config v2 and `.uxagent/` state | WP2 | spine | Fable |
+| WP4 | Copy model and the setup command | WP3 | spine | Fable |
+| WP5 | Upgrade through git | WP4 | spine | Fable |
+| WP6 | Token pipeline script | none (integrates after WP4) | side | Opus |
+| WP7 | Export consolidation | WP1 | side | Sonnet |
+| WP8 | Component checks | WP1 | side | Opus |
+| WP9 | Prototype mode | WP4 | after spine | Fable |
+| WP10 | Figma skills | WP4 | after spine | Opus |
+| WP11 | Small scripts and new skills | WP4 | after spine | Sonnet |
+| WP12 | Contributor docs and final checks | all | last | Opus |
+
+### WP1. Rename and restructure
+
+**Goal:** put every file under its final name and in its final place in the package,
+with no change in behaviour. After this package, nothing later has to rename a skill, a
+command, or a source folder.
+
+**Owns:** `agents/**`, `src/cli/`, moving `src/validate/` and `src/export/`, the tests
+that follow those moves, `templates/cursor/`, `agents/manifest.json`, `test/docs/`.
+
+**Do:**
+
+1. Rename skills and their folders, frontmatter names, manifest entries, routes, stubs,
+   and every reference:
+   - `ux-setup` → `uxagent-setup`
+   - `editor-setup` → `uxagent-editor-setup`
+   - `pr` → `uxagent-pr`
+   - `component-catalog` → `design-catalog`
+   - `design-system-export` and `export-design-md` → one skill, `design-export`. Merge
+     the two skill files into one: it asks which targets, then runs the command.
+     DESIGN.md is one target among six. Keep the DESIGN.md writing steps as they are for
+     now; WP7 replaces them.
+   - `token-usage-review` → folded into `design-tokens` as a "Review token use" part of
+     that skill. Keep its content; `design-tokens` becomes the one skill for the
+     pipeline and the review.
+   - `design-tokens` and `design-validator` keep their names.
+2. Move code into script folders that meet the contract in 3.7:
+   - `src/validate/` → `scripts/design-validator/`, with `index.mjs` exporting `cli`.
+   - `src/export/` → `scripts/design-export/`, with `index.mjs` exporting `cli`.
+   Until WP3, they may still import the config loader by relative path. Leave a
+   `TODO(WP3)` at each such import.
+3. Rename the commands: `validate` → `design-validator`; `export <sub>` →
+   `design-export <sub>` (subcommands unchanged for now). `init`, `sync`, `doctor`,
+   `eject`, `restore`, and `setup` stay as they are until WP4.
+4. Remove the dev-only pages feature completely: the `dev-pages` module, its context
+   doc, its Cursor rule, its checklist item (`stack-dev-guard`) and stub rows, its
+   route, and every mention.
+5. Give each skill in the manifest a `command` field: the command name, or `null` for a
+   skill with no script. Add a docs check that every non-null `command` is one the
+   launcher knows, and that every command the launcher knows belongs to a skill.
+   `init`, `sync`, `doctor`, `eject`, and `restore` are exempt until WP4; mark the
+   exemption with `TODO(WP4)`.
+6. Add `scripts` to `files` in `package.json`.
+7. Update `agents/README.md`, the routing table, the Cursor rules, and
+   `test/docs/` for the new names.
+
+**Do not:** change what any command does, move project paths (WP2), touch the installer's
+logic (WP3, WP4), or create the new skills that do not exist yet.
+
+**Done when:** both checks pass; `grep` finds no old skill or command name outside
+`README.md` and this plan; `node bin/uxagent.mjs design-validator --help` and
+`design-export --list` behave as `validate` and `export platforms --list` did.
+
+### WP2. Folders and templates
+
+**Goal:** the content folders a project gets match 3.1, and every packaged doc names the
+new paths.
+
+**Owns:** `templates/ux/`, `templates/design-system/`, path resolution in
+`src/config/load.mjs`, the setup checklist's stub table, path mentions across `agents/`.
+
+**Do:**
+
+1. `design-system/figma/tokens/` → `design-system/tokens/`;
+   `design-system/figma/assets/` → `design-system/assets/`;
+   `design-system/exports/` → `design-system/export/`. Remove the now-empty `figma/`
+   template folder, folding anything useful from its README into
+   `design-system/README.md`.
+2. `ux/personas/` → `ux/users/`. Add `ux/flows/README.md` and `ux/patterns/README.md`
+   as short placeholders that say the format is not defined yet. Move the content
+   guideline to `ux/content/`, and update the guideline index and the export code that
+   reads guidelines so content is still found.
+3. Split `templates/ux/architecture.md`. Its sections on styling rules, validation, the
+   component catalog, and token maintenance become an "In this codebase" part of
+   `templates/design-system/README.md`. Its stack, quick-start, structure, and workflow
+   sections become `templates/prototype/ARCHITECTURE.md`, which WP9 will seed in
+   Prototype mode; for now nothing seeds it. Move every stub marker with its text, and
+   update the checklist stub table and the scan so each marker is found in its new file.
+   Item ids do not change.
+4. Add `paths.ux`, defaulting to `ux`.
+5. Correct the Figma export note: the export is found in Dev Mode. Add layout and
+   accessibility to wherever the recommended guideline set is listed.
+6. Update every path in `agents/`, `templates/`, the schema descriptions, and the tests.
+
+**Do not:** move `ux/config.json`, the lock file, the status file, or `ux/context/`
+(WP3). Do not change `paths.source` or `commands` (WP3).
+
+**Done when:** both checks pass; a project set up from a temp folder has the 3.1 layout
+for `design-system/` and `ux/`; no packaged doc names an old path.
+
+### WP3. Config v2 and `.uxagent/` state
+
+**Goal:** the config, lock file, and status file live in `.uxagent/`, and the config has
+the version 2 shape in 3.4.
+
+**Owns:** `src/config/`, `schema/config.schema.json`, every reader of the config, the
+lock and status paths, config mentions across `agents/` and `templates/`.
+
+**Do:**
+
+1. Move the three files (3.8). The loader finds a project by walking up to
+   `.uxagent/config.json`.
+2. Implement version 2: `mode`, `apps`, `stack`, the module split with per-mode
+   defaults, `paths.ux`, `tokens`, `validate.components.allow`. Remove `preset`,
+   `paths.source`, top-level `commands`, the `tokens` and `validate` roles, and
+   `agentFiles`.
+3. `loadConfig()` returns `config.apps` normalized, plus helpers the scripts need (for
+   example the list of source folders). Update the validator and export scripts to use
+   them, and add `--app <name>` where a script works on one app.
+4. Export the loader as `uxagent/config` from `package.json` and switch the scripts to
+   import it by that name (clearing the `TODO(WP3)` marks).
+5. Seed `.uxagent/context/learned/` with a README that explains the folder and its
+   per-subject layout (`design-system/`, `ux/`, `codebase/`). Point the "a convention
+   this project has learned" route at it.
+6. Rewrite the docs that explain commands by role: `tokens` and `validate` are now
+   literal uxagent commands; the other roles are per app.
+7. Update the schema, the setup checklist (config stubs now point into
+   `apps[0].commands` and so on), the scan, and the tests.
+
+**Do not:** change how files get into the project (WP4). `init` and `sync` keep working,
+now writing to the new locations.
+
+**Done when:** both checks pass; a temp project has `.uxagent/config.json` at version 2
+and nothing uxagent-owned left in `ux/`; a config with two apps validates both, or one
+with `--app`.
+
+### WP4. Copy model and the setup command
+
+**Goal:** the model in section 2. Skills, docs, and scripts are copied into `.uxagent/`,
+the launcher runs the project's copies, and `npx uxagent setup` is the only installer.
+
+**Owns:** `src/setup/` (new; absorbs `src/install/` and `src/setup/scan.mjs`),
+`src/cli/`, `templates/agents-block.md`, the stub and Cursor-rule templates,
+`.github/workflows/ci.yml`, the `uxagent-setup` skill and checklist, `test/setup/`.
+
+**Do:**
+
+1. Copy `agents/{skills,context,reference,prompts}` and `scripts/` into `.uxagent/`,
+   mirroring the structure, recording each file in the lock with its reference hash.
+   Honour modules and per-skill opt-out: a skill that is off is not copied.
+2. Point the stubs, the `AGENTS.md` routing table, and the Cursor rules at `.uxagent/`.
+   Write stubs for each agent in `agents`. Check what each of the four supported agents
+   reads for skills today; if any reads a generic folder, write stubs there too, and
+   record what you found in section 7.
+3. The launcher (3.7): run the project copy when present, the package copy otherwise.
+4. Build `setup` (3.6): detection, the mode question, install, `--check`, `--reset`,
+   `--status`, `--adapted`, `--mode`, and the asking pattern with exit code 3. Remove
+   `init`, `sync`, `doctor`, `eject`, `restore`, the overrides folder, and the ejected
+   file kind. The checklist scan becomes `setup --status`.
+5. On an update, for now: replace files whose state is `stock`, leave any other file
+   alone, and report it. WP5 adds merging.
+6. Linting packages (3.6): move Stylelint and the PostCSS packages from `dependencies`
+   to `devDependencies`, declare them as `requires` of `design-validator` in the
+   manifest, check and offer to install them in setup, and make the validator fail
+   clearly when they are missing.
+7. In a bare directory in Production mode, and in any Production project, the setup
+   skill offers the `workflow`, `lint`, and `ci` modules.
+8. Update the CI workflow's "installs and sets up a bare repo" job to the new command.
+9. Rewrite the `uxagent-setup` skill around the new command: it runs the script first,
+   then walks the user through whatever the script reported.
+
+**Do not:** implement three-way merge (WP5), the Prototype skeleton or
+`create-prototype` (WP9). For now the Prototype answer to the mode question may print
+that Prototype mode arrives with WP9 and exit.
+
+**Done when:** both checks pass; in a temp folder, `npm pack`, install the tarball, and
+`npx uxagent setup --mode production` produces the 3.1 layout; `npx uxagent
+design-validator` runs the copy in `.uxagent/scripts/`; editing a copied skill and
+rerunning setup leaves it alone and reports it; `--reset` restores it; `--check` exits
+non-zero when anything would change.
+
+### WP5. Upgrade through git
+
+**Goal:** upgrading is safe for files people changed.
+
+**Owns:** the update path in `src/setup/`, the update notice in `src/cli/`,
+`test/setup/upgrade.test.mjs`.
+
+**Do:**
+
+1. Require a clean working tree for an update (not for a first install). Say why when
+   it is not clean.
+2. Classify each copied file as `stock`, `edited`, or `adapted` (3.5). Record a declared
+   `adapted` in the lock; compute the rest each run.
+3. `edited` files get a three-way merge with `git merge-file`. The merge base is the
+   reference copy the file was written from. Find it by its recorded hash: first as a
+   git blob in the project's repo, then by any other means you can make reliable. If no
+   base can be found, treat the file as `adapted` for that run. Try the merge in memory
+   first: when it conflicts in many places, write nothing and take the adapted path.
+4. `adapted` files are never written. Setup prints what changed upstream between the
+   recorded reference and the new one, so the skill can bring the change across.
+5. The update notice (3.6): one line on stderr from any command when the lock and the
+   reference copies differ. It must be cheap; hash only when the version changed.
+6. `--reset` with no file lists what it will overwrite and asks first.
+7. Update the `uxagent-setup` skill: how it walks a user through conflicts and adapted
+   scripts.
+
+**Done when:** both checks pass; tests cover each state, a conflicting merge, a missing
+base, a dirty tree, and the notice.
+
+### WP6. Token pipeline script
+
+**Goal:** `npx uxagent design-tokens` turns Figma token exports into CSS variables and a
+token manifest, with no agent involved.
+
+**Owns:** `scripts/design-tokens/**` and `test/design-tokens/**` only. Do not edit the
+skill, the manifest, the launcher, or the config code; list what they need in your
+hand-back and the coordinator wires them.
+
+**Read first:** `agents/skills/design-tokens/SKILL.md` (the whole file; it specifies the
+pipeline and the alpha rule), and "Figma variables export" and "Style Dictionary" in
+`agents/reference/tooling.md`, and "Token usage" in `agents/reference/design-in-code.md`
+(what the validator reads from the manifest).
+
+**Do:**
+
+1. `index.mjs` exporting `cli(argv)`, per 3.7. No dependencies: read zip files with
+   `node:zlib` and a small central-directory reader of your own.
+2. Unpack each export zip in the tokens folder into `unpacked/<collection>/`, one folder
+   per collection (several collections share a filename).
+3. Convert the DTCG JSON to CSS custom properties under a namespace
+   (`--<namespace>-...`), kebab-casing Figma names. Resolve aliases to `var()`
+   references. Decide units by rule: numbers that are sizes become `px`, weights and
+   ratios stay unitless; make the rule a table in one place.
+4. **Alpha is the rule that must not break.** A colour with `alpha < 1` is written as
+   `rgb(r g b / a)` from its components, never from the six-digit hex. The script
+   asserts after writing that every source token with `alpha < 1` carries alpha in the
+   output, and exits non-zero listing any that do not.
+5. Write the token manifest: for each variable its type, collection, Figma scopes,
+   description, and alias target.
+6. Write a generated-file header in the CSS. Never hand-edit; rerun.
+7. A `review` subcommand that lists the token references changed since a git ref (the
+   scripted half of the token usage review; the judging stays in the skill).
+8. Take its inputs as options with defaults, so it runs before the config work lands:
+   `--tokens <dir>`, `--out <css file>`, `--manifest <file>`, `--namespace <name>`.
+   The coordinator connects them to the config later.
+9. Tests with fixture exports built in the test (including translucent colours, shared
+   filenames across collections, aliases, and modes if the export has them).
+
+**Done when:** both checks pass; the script runs end to end on a fixture; the alpha
+assertion is tested in both directions.
+
+### WP7. Export consolidation
+
+**Goal:** one export script with six targets, DESIGN.md among them, writing to
+`design-system/export/`.
+
+**Owns:** `scripts/design-export/**`, `test/design-export/**`, the `design-export`
+skill.
+
+**Do:**
+
+1. `design-export [targets...]`: no targets means all six; `--list` lists them.
+   `design-md` is a target like the others. Fold `collect`, `lint`, `port-report`, and
+   `inventory` into flags or subcommands that still make sense; keep what the skill
+   uses.
+2. The script writes DESIGN.md itself: the filled-in guideline sections plus token
+   tables, in a fixed order, in Google's DESIGN.md format. The skill may offer to polish
+   the prose afterwards.
+3. Rewrite the `design-export` skill: ask which targets, run the script, handle
+   component ports as today.
+
+**Done when:** both checks pass; DESIGN.md is produced with no agent, and the existing
+DESIGN.md lint passes on a fixture.
+
+### WP8. Component checks
+
+**Goal:** the validator also checks components.
+
+**Owns:** `scripts/design-validator/**`, `test/design-validator/**`,
+`agents/reference/design-in-code.md` (the contract), the `design-validator` skill.
+
+**Do:**
+
+1. A scan that reads imports in JS, TS, Svelte, Vue, and Astro files and reports any
+   component that is not from this codebase and not on `validate.components.allow`. New
+   rule id; findings go in the deviations backlog like any other.
+2. Report components in the source folder that are not in the registry
+   (`design-system/guidelines/components.md`), as input for the skill.
+3. The style rules stay CSS-only.
+4. The skill gains the judgment step: for custom UI the scan surfaces, decide whether an
+   existing component could be used, and write that as the rationale.
+5. Contract and tests in the same commits.
+
+**Done when:** both checks pass; fixtures cover an allow-listed package, a package that
+is not, and a local component.
+
+### WP9. Prototype mode
+
+**Goal:** `npx uxagent setup` in a bare folder can produce a working prototype
+workspace.
+
+**Do:**
+
+1. `templates/prototype/`: the skeleton. `design-system/` and `ux/` come from the same
+   templates Production uses; add an empty `Code/`, the `ARCHITECTURE.md` from WP2, and
+   a README for a prototype's owner. Nothing is cloned from another repo.
+2. `uxagent-create-prototype` (skill and script): creates a new folder and stops if it
+   exists; run in an existing folder, it lists every path that would collide and writes
+   nothing. Then it installs in Prototype mode.
+3. `uxagent-stack-setup` (skill and script): offers two or three stacks from the React,
+   Vue, and plain Node families, with pros and cons and a default suited to general
+   prototyping. The default must be one the reference scripts work with unchanged.
+   Scaffolds into `Code/<name>/` and records the app in the config. The skill asks about
+   goals and recommends.
+4. Several prototypes: each is an app under `Code/`.
+5. Old kits: the migrate question from 3.6. Keep it small.
+
+### WP10. Figma skills
+
+1. `figma-connect`: the one owner of Code Connect setup and troubleshooting, with a
+   script that scaffolds and checks mappings for one component or all. Remove Code
+   Connect from `design-catalog`, which may suggest it as a next step.
+2. `figma-import`: builds the components asked for, in the app's recorded stack and
+   source folder, and calls `figma-connect` for those only. With no stack recorded, it
+   asks.
+3. `figma-styles`: reads Figma's saved styles for compound settings that variables
+   miss, and records them in `design-system/tokens/styles.json`. The token script writes
+   a utility class per style; a validator rule flags a style's settings used apart.
+
+### WP11. Small scripts and new skills
+
+`design-add-components` (skill and script: scan the source folder, propose registry rows
+and allowlist entries), `uxagent-editor-setup` script (write the editor
+recommendations), `design-catalog` script (the inventory).
+
+### WP12. Contributor docs and final checks
+
+Rewrite `docs/architecture.md` and `AGENTS.md` for the new model, including the two
+rules (every script has a skill; skills use scripts). Sweep for leftovers of the old
+model. Draft the "Configuration options" text from the schema for the owner to place in
+the README; do not edit the README.
+
+---
+
+## 6. Status
+
+| ID | State | Branch or commit | Notes |
+| --- | --- | --- | --- |
+| WP1 | not started | | |
+| WP2 | not started | | |
+| WP3 | not started | | |
+| WP4 | not started | | |
+| WP5 | not started | | |
+| WP6 | not started | | |
+| WP7 | not started | | |
+| WP8 | not started | | |
+| WP9 | not started | | |
+| WP10 | not started | | |
+| WP11 | not started | | |
+| WP12 | not started | | |
+
+---
+
+## 7. Decisions made during the build
+
+Add a line when you settle something the plan left open: date, package, decision, reason.
+
+- 2026-12-01, plan: stack facts are recorded in the config (`apps[].stack`), not only in
+  prose, so skills and scripts can read them.
+- 2026-12-01, plan: packaged context and learned context share `.uxagent/context/`;
+  learned notes sit in `learned/` so a reset never touches them.
+- 2026-12-01, plan: the `repo` module is split into `workflow`, `lint`, and `ci` so the
+  CI skeleton can default differently per mode.
+
+---
+
+## 8. Deferred work
+
+Not part of this build. Do not start these.
+
+- UX patterns and flows: the formats, and anything that enforces them.
+- `ux-review` skill, and a UX issues backlog in `ux/`.
+- `uxagent-review-branch`: a branch that hides work-in-progress features from reviewers.
+- Design-analysis skills that extract implicit choices from designs.
+- Non-Node codebases.
+- What happens to the separate `prototyping-kit` repo.
