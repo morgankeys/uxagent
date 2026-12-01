@@ -7,7 +7,8 @@ file. The list of everything shipped, with the module each item belongs to, is
 [`manifest.json`](manifest.json).
 
 The files here are the reference copies. A project changes its own copy by editing it;
-setup never replaces a file the project changed, and an update merges into it. See
+setup never replaces a file the project changed without asking: an update offers to merge
+into it, keep it, or overwrite it. See
 [`context/repo-structure.md`](context/repo-structure.md). What a project learns for
 itself goes in its own `.uxagent/context/learned/`.
 
