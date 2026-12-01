@@ -5,7 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { cli } from '../../scripts/design-validator/index.mjs';
 import { designSystemConfig } from '../../scripts/design-validator/stylelint-config.mjs';
-import { USAGE_MAP, details, makeProject, summary } from './helpers.mjs';
+import { MANIFEST, USAGE_MAP, details, makeProject, summary } from './helpers.mjs';
 
 const svelte = (css, markup = '<div class="card"></div>') => `${markup}\n<style>\n${css}\n</style>\n`;
 
@@ -161,7 +161,7 @@ test('usage-map warning for a group that matches no token; no manifest turns sco
   const r = await makeProject().run();
   assert.match(r.output, /usage-map group `unused` matches no token/);
   const r2 = await makeProject({}, { manifest: null }).run();
-  assert.match(r2.output, /No token manifest found/);
+  assert.match(r2.output, /No token manifest at src\/styles\/tokens\/manifest\.json, so Figma scope checks are off/);
 });
 
 // ---- Scoping ------------------------------------------------------------------------------
@@ -314,10 +314,12 @@ test('exemptions: a deviation rule can be exempted per file; a scoping rule cann
   assert.match(r.output, /Scoping errors can't be exempted/);
 });
 
-test('a placeholder namespace stops validate with a clear message', async () => {
-  const r = await makeProject({}, { usageMap: { namespace: '<prefix>', groups: [] } }).run();
-  assert.equal(r.code, 2);
-  assert.match(r.output, /namespace is still a placeholder/);
+test('a namespace that is not a prefix stops validate and says what to write', async () => {
+  for (const namespace of ['--ds-', '<prefix>', '']) {
+    const r = await makeProject({}, { root: { tokens: { namespace } } }).run();
+    assert.equal(r.code, 2, namespace);
+    assert.match(r.output, /`tokens\.namespace` in \.uxagent\/config\.json .* without its dashes/);
+  }
 });
 
 test('unparseable CSS stops validate and points to lint', async () => {
@@ -344,13 +346,24 @@ test('a missing token usage map stops validate', async () => {
   assert.match(r.output, /No token usage map at/);
 });
 
-test('validate.namespace overrides the namespace in the usage map', async () => {
-  const proj = makeProject(
-    { 'src/lib/A.svelte': svelte('.a { color: var(--zz-color-on-primary); }') },
-    { config: { namespace: 'zz' }, usageMap: { ...USAGE_MAP, namespace: 'ds' }, manifest: null },
-  );
-  const r = await proj.run();
-  assert.deepEqual(r.deviations, []);
+test('the token prefix is tokens.namespace in the config, and nothing else', async () => {
+  const files = { 'src/lib/A.svelte': svelte('.a { color: var(--zz-color-on-primary); }') };
+  // A `namespace` left in the usage map is not read.
+  const usageMap = { ...USAGE_MAP, namespace: 'other' };
+  const set = await makeProject(files, { root: { tokens: { namespace: 'zz' } }, usageMap, manifest: null }).run();
+  assert.deepEqual(set.deviations, []);
+  // Not set, or null: the default, `ds`.
+  for (const tokens of [undefined, {}, { namespace: null }]) {
+    const r = await makeProject(files, { root: tokens ? { tokens } : {}, usageMap, manifest: null }).run();
+    assert.equal(r.code, 0);
+    assert.deepEqual(details(r.deviations, 'non-token-variable'), ['`--zz-color-on-primary` is a CSS variable outside the token namespace (`--ds-*`).']);
+  }
+});
+
+test('validate.namespace is not a setting any more', async () => {
+  const r = await makeProject({}, { config: { namespace: 'zz' } }).run();
+  assert.equal(r.code, 2);
+  assert.match(r.output, /`validate` in \.uxagent\/config\.json has an unknown key `namespace`/);
 });
 
 test('the root is found from cwd, and a subfolder works', async () => {
@@ -362,7 +375,7 @@ test('the root is found from cwd, and a subfolder works', async () => {
   assert.deepEqual(summary(r.deviations), ['raw-spacing@3']);
 });
 
-test('cli: exit codes 0, 1 (--strict and scoping), 2 (no project, bad option, placeholder namespace)', async () => {
+test('cli: exit codes 0, 1 (--strict and scoping), 2 (no project, bad option, bad config)', async () => {
   const quiet = (cwd) => cli([], { cwd, log: () => {} });
   const proj = makeProject({ 'src/lib/A.svelte': svelte('.a { padding: 20px; }') });
   const opts = { cwd: proj.root, log: () => {} };
@@ -372,7 +385,7 @@ test('cli: exit codes 0, 1 (--strict and scoping), 2 (no project, bad option, pl
   proj.write('src/lib/B.vue', '<template><i/></template>\n<style>\ni { margin: 0; }\n</style>\n');
   assert.equal(await cli([], opts), 1);
   assert.equal(await quiet(fs.mkdtempSync(path.join(os.tmpdir(), 'ds-validate-none-'))), 2);
-  const bad = makeProject({}, { usageMap: { namespace: '<prefix>', groups: [] } });
+  const bad = makeProject({}, { root: { tokens: { namespace: '<prefix>' } } });
   assert.equal(await cli([], { cwd: bad.root, log: () => {} }), 2);
 });
 
@@ -382,6 +395,25 @@ test('the manifest path comes from validate.manifest; a manifest that is not val
   const r = await proj.run();
   assert.equal(r.code, 2);
   assert.match(r.output, /Could not read the token manifest/);
+});
+
+test('with no validate.manifest, the manifest is manifest.json in the tokens folder', async () => {
+  const options = { config: { manifest: null }, manifest: null };
+  const before = await makeProject({}, options).run();
+  assert.match(before.output, /No token manifest at design-system\/tokens\/manifest\.json, so Figma scope checks are off/);
+  const after = await makeProject({ 'design-system/tokens/manifest.json': JSON.stringify(MANIFEST) }, options).run();
+  assert.equal(after.code, 0);
+  assert.doesNotMatch(after.output, /No token manifest/);
+});
+
+test('the generated stylesheet, tokens.css, is never checked', async () => {
+  // The helper project has generated token CSS at src/styles/tokens/tokens.css.
+  const config = { tokenFiles: [] };
+  const named = await makeProject({}, { config, root: { tokens: { css: 'src/styles/tokens/tokens.css' } } }).run();
+  assert.deepEqual(named.deviations, []);
+  assert.deepEqual(named.scopingErrors, []);
+  const notNamed = await makeProject({}, { config }).run();
+  assert.deepEqual([...new Set(notNamed.deviations.map((d) => d.file))], ['src/styles/tokens/tokens.css']);
 });
 
 test('the backlog is written where paths.designSystem says', async () => {

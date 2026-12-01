@@ -66,8 +66,8 @@ test('uxagent/config resolves from a script copied into a project', (t) => {
   fs.cpSync(path.join(PKG, 'scripts/design-validator/lib'), path.join(root, copy, 'lib'), { recursive: true });
 
   write('package.json', JSON.stringify({ name: 'a-project', private: true, type: 'module' }));
-  write('.uxagent/config.json', JSON.stringify({ version: 1 }));
-  write('design-system/token-usage.json', JSON.stringify({ namespace: 'ds', groups: [] }));
+  write('.uxagent/config.json', JSON.stringify({ version: 2, tokens: { namespace: 'acme' } }));
+  write('design-system/token-usage.json', JSON.stringify({ groups: [] }));
   write('probe.mjs', [
     `import { loadSettings } from './${copy}/settings.mjs';`,
     "import { findRoot } from 'uxagent/config';",
@@ -79,6 +79,6 @@ test('uxagent/config resolves from a script copied into a project', (t) => {
   assert.equal(run.status, 0, run.stderr);
   const out = JSON.parse(run.stdout);
   assert.equal(fs.realpathSync(out.root), fs.realpathSync(root));
-  assert.equal(out.prefix, '--ds-');
+  assert.equal(out.prefix, '--acme-');
   assert.equal(fs.realpathSync(fileURLToPath(out.loader)), fs.realpathSync(path.join(installed, 'src/config/load.mjs')));
 });

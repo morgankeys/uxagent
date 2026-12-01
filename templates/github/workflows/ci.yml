@@ -1,8 +1,9 @@
 name: CI
 
-# Skeleton. Each step below is a placeholder named by role; replace its `run:` with the
-# real command for that role from `commands` in .uxagent/config.json. Until then the
-# placeholders only echo. `validate` already runs the uxagent validator.
+# Skeleton. Each placeholder step below is named by role; replace its `run:` with the
+# app's real command for that role, from `commands` under `apps` in .uxagent/config.json.
+# With more than one app, repeat the step for each. Until then the placeholders only echo.
+# `design-validator` already runs the uxagent validator, which covers every app.
 
 on:
   pull_request:
@@ -33,7 +34,7 @@ jobs:
         run: echo "TODO - install toolchain and dependencies"
 
       # Formatting, code lint, and CSS validity: technical findings only. Design-system
-      # findings are not lint's; `validate` below owns them.
+      # findings are not lint's; `design-validator` below owns them.
       - name: lint
         run: echo "TODO - <lint>"
 
@@ -48,7 +49,7 @@ jobs:
       # The only step that reports design-system deviations. They are warnings: it prints
       # a summary and exits 0 when any exist. A scoping error (a style outside its global
       # or component home) fails it. `--strict` is a local-only flag and is not used here.
-      - name: validate
+      - name: design-validator
         run: npx uxagent design-validator
 
       # Component catalog (uxagent's component catalog rules). Placeholders until

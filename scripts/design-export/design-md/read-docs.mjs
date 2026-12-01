@@ -30,10 +30,10 @@ const tokenDirs = (config) => [
   config.abs(config.paths.supplemental),
 ];
 
-// Matches a line that names a project folder (the design-system folder, the source folder,
+// Matches a line that names a project folder (the design-system folder, an app's folder,
 // ux/). The portable exports drop such lines so they stand alone.
 export const repoDirs = (config) =>
-  [config.paths.designSystem, config.paths.source, config.paths.ux]
+  [config.paths.designSystem, ...config.sourceFolders().filter((folder) => folder !== "."), config.paths.ux]
     .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
 
 export function repoPathPattern(config) {

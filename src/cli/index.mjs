@@ -4,13 +4,13 @@ import fs from 'node:fs';
 import { ConfigError } from '../config/load.mjs';
 
 export const COMMANDS = {
-  init: { load: () => import('../install/init.mjs'), help: 'Set uxagent up in this repo (creates .uxagent/, ux/, and design-system/, wires agent files).' },
-  sync: { load: () => import('../install/sync.mjs'), help: 'Re-apply uxagent\'s managed files after an update or a config change. --check only reports.' },
+  init: { load: () => import('../install/init.mjs'), help: 'Set uxagent up in this repo (creates .uxagent/, ux/, and design-system/, wires agent files). --mode <prototype|production> chooses the mode.' },
+  sync: { load: () => import('../install/sync.mjs'), help: 'Re-apply uxagent\'s managed files after an update or a change to .uxagent/config.json. --check only reports.' },
   doctor: { load: () => import('../install/doctor.mjs'), help: 'Check the install: missing or edited managed files, overrides with upstream changes.' },
   eject: { load: () => import('../install/eject.mjs'), help: 'Copy a skill or context file into .uxagent/overrides/ so the project can change it.' },
   restore: { load: () => import('../install/eject.mjs'), help: 'Drop an override and go back to the packaged file.', entry: 'restoreCli' },
   'design-tokens': { load: () => import('../../scripts/design-tokens/index.mjs'), help: 'Turn Figma token exports into CSS variables and the token manifest. `design-tokens review` lists changed token uses.' },
-  'design-validator': { load: () => import('../../scripts/design-validator/index.mjs'), help: 'Design-system validation. Writes the deviations backlog; fails on scoping errors. --strict fails on any deviation.' },
+  'design-validator': { load: () => import('../../scripts/design-validator/index.mjs'), help: 'Design-system validation of every app. Writes the deviations backlog; fails on scoping errors. --strict fails on any deviation; --app <name> checks one app.' },
   setup: { load: () => import('../setup/scan.mjs'), help: 'Report setup progress against the checklist. --sync creates or updates .uxagent/setup-status.md.' },
   'design-export': { load: () => import('../../scripts/design-export/index.mjs'), help: 'Export the design system: `design-export design-md collect|lint`, `design-export platforms [targets]`, `design-export port-report <file>`.' },
 };

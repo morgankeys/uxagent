@@ -1,8 +1,9 @@
 // `npx uxagent setup`: what can be told about setup progress without judgment.
 //
-//   npx uxagent setup          Read-only. Prints the project's modules and Figma decision, how
-//                              .uxagent/setup-status.md compares with the checklist (new items, leftover
-//                              rows, rows that should be n/a), and every stub that is still open.
+//   npx uxagent setup          Read-only. Prints the project's mode, modules, Figma decision, token
+//                              prefix, and each app's stack and commands; how .uxagent/setup-status.md
+//                              compares with the checklist (new items, leftover rows, rows that
+//                              should be n/a); and every stub that is still open.
 //   npx uxagent setup --sync   Creates .uxagent/setup-status.md with one row per checklist item, or adds
 //                              rows for items the file doesn't have yet. Items of a module that is
 //                              off (or Figma items when Figma is not used) start as `n/a`. Never
@@ -78,8 +79,29 @@ export function notApplicable(config, item) {
 // Checklist stubs name files by the default layout; map them to this project's folders.
 export const projectPath = (config, rel) => mapPath(config.paths, rel);
 
-const configValue = (config, keyPath) =>
-  keyPath.split('.').reduce((value, key) => (value && typeof value === 'object' ? value[key] : undefined), config);
+// The value at a key path as the config file has it: `null` when the key is not there,
+// `false` when a parent is `false` (`figma: false`).
+const written = (object, keyPath) => {
+  let value = object;
+  for (const key of keyPath.split('.')) {
+    if (value === false) return false;
+    if (value === null || typeof value !== 'object') return null;
+    value = value[key];
+  }
+  return value ?? null;
+};
+
+// A config stub is open while its value is `null`. A path that starts with `apps[]` is
+// read in every app: the stub is open while any app's value is `null`, and the display
+// names those apps. With no app in the config, there is nothing filled in, so it is open.
+const APPS = 'apps[].';
+function configStub(config, keyPath) {
+  if (!keyPath.startsWith(APPS)) return { open: written(config.raw, keyPath) === null, display: `config ${keyPath}` };
+  const rest = keyPath.slice(APPS.length);
+  if (!config.apps.length) return { open: true, display: `config ${keyPath} (no app in the config yet)` };
+  const unset = config.apps.filter((app) => written(app, rest) === null).map((app) => app.name);
+  return { open: unset.length > 0, display: unset.length ? `config apps[${unset.join(', ')}].${rest}` : `config ${keyPath}` };
+}
 
 function parseStatus(config) {
   const file = config.abs(config.paths.setupStatus);
@@ -124,7 +146,8 @@ function evaluateStubs(config, items, stubs) {
     if (why) {
       result.off.push({ ...stub, why });
     } else if (stub.kind === 'config') {
-      (configValue(config, stub.where) === null ? result.open : result.filled).push({ ...stub, display: `config ${stub.where}` });
+      const { open, display } = configStub(config, stub.where);
+      (open ? result.open : result.filled).push({ ...stub, display });
     } else {
       const rel = projectPath(config, stub.where);
       const file = config.abs(rel);
@@ -147,11 +170,19 @@ function scan(config) {
   const off = Object.entries(config.modules).filter(([, on]) => !on).map(([name]) => name);
 
   console.log('# Setup scan\n');
-  console.log(`Project: ${config.root} (preset: ${config.preset})`);
+  console.log(`Project: ${config.root} (mode: ${config.mode})`);
   console.log(`Modules off: ${off.join(', ') || 'none'}`);
   console.log(`Figma: ${figmaSummary(config.figma)}`);
-  const roles = (test) => Object.entries(config.commands).filter(([, c]) => test(c)).map(([role]) => role).join(', ') || 'none';
-  console.log(`Commands wired: ${roles((c) => typeof c === 'string' && c !== 'n/a')}; not wired: ${roles((c) => c === null)}; n/a: ${roles((c) => c === 'n/a')}`);
+  const chosen = typeof config.raw.tokens?.namespace === 'string';
+  console.log(`Token prefix: --${config.tokens.namespace}-${chosen ? '' : ' (the default; `tokens.namespace` is not set in `.uxagent/config.json`)'}`);
+  if (!config.apps.length) console.log('Apps: none in `.uxagent/config.json` yet');
+  for (const app of config.apps) {
+    const stack = Object.entries(app.stack).map(([fact, value]) => `${fact} ${value ?? 'not recorded'}`).join(', ');
+    const roles = (test) => Object.entries(app.commands).filter(([, c]) => test(c)).map(([role]) => role).join(', ') || 'none';
+    console.log(`App \`${app.name}\` (${app.path === '.' ? './' : `${app.path}/`})`);
+    console.log(`  Stack: ${stack}`);
+    console.log(`  Commands wired: ${roles((c) => typeof c === 'string' && c !== 'n/a')}; not wired: ${roles((c) => c === null)}; n/a: ${roles((c) => c === 'n/a')}`);
+  }
 
   const notApplicableItems = items.map((item) => ({ item, why: notApplicable(config, item) })).filter((x) => x.why);
 

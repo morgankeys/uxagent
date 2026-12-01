@@ -1,10 +1,11 @@
-// `uxagent init`: set uxagent up in a repo. Writes .uxagent/config.json, then hands over to
-// `sync`, which seeds the starter files and writes the managed ones. Safe to rerun.
+// `uxagent init`: set uxagent up in a repo. Writes .uxagent/config.json (version 2: the
+// mode, and one app for the code it finds), then hands over to `sync`, which seeds the
+// starter files and writes the managed ones. Safe to rerun.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { AGENT_TOOLS, CONFIG_REL, PRESETS, initialConfig } from '../config/defaults.mjs';
-import { ConfigError } from '../config/load.mjs';
+import { AGENT_TOOLS, CONFIG_REL, MODES, initialApp, initialConfig } from '../config/defaults.mjs';
+import { ConfigError, resolveConfig } from '../config/load.mjs';
 import { PKG_NAME, VERSION, packageLocation } from './core.mjs';
 import { sync } from './sync.mjs';
 
@@ -32,7 +33,8 @@ export function detect(root) {
   };
   const found = AGENT_TOOLS.filter((tool) => signs[tool].some((s) => exists(root, s)));
   const source = ['src', 'app', 'lib'].find((d) => exists(root, d)) ?? 'src';
-  return { preset: existing ? 'existing' : 'greenfield', agents: found, source };
+  // An existing codebase is installed around; a bare folder starts as a prototype.
+  return { mode: existing ? 'production' : 'prototype', agents: found, source };
 }
 
 function packageManager(root) {
@@ -50,13 +52,13 @@ function parse(argv) {
       if (argv[i + 1] === undefined) throw new ConfigError(`${arg} needs a value.`);
       return argv[++i];
     };
-    if (arg === '--preset') opts.preset = value();
+    if (arg === '--mode') opts.mode = value();
     else if (arg === '--agents') opts.agents = value().split(',').map((a) => a.trim()).filter(Boolean);
     else if (arg === '--design-system') opts.designSystem = value();
     else if (arg === '--source') opts.source = value();
     else if (arg === '--no-install') opts.install = false;
     else if (arg === '--force') opts.force = true;
-    else throw new ConfigError(`Unknown option ${arg}. Options: --preset <${Object.keys(PRESETS).join('|')}>, --agents <${AGENT_TOOLS.join(',')}>, --design-system <folder>, --source <folder>, --no-install, --force.`);
+    else throw new ConfigError(`Unknown option ${arg}. Options: --mode <${Object.keys(MODES).join('|')}>, --agents <${AGENT_TOOLS.join(',')}>, --design-system <folder>, --source <folder>, --no-install, --force.`);
   }
   return opts;
 }
@@ -76,10 +78,10 @@ export function init(opts = {}) {
   }
 
   const found = detect(root);
-  const preset = opts.preset ?? found.preset;
-  if (!PRESETS[preset]) throw new ConfigError(`Unknown preset \`${preset}\`. Use one of: ${Object.keys(PRESETS).join(', ')}.`);
+  const mode = opts.mode ?? found.mode;
+  if (!Object.hasOwn(MODES, mode)) throw new ConfigError(`Unknown mode \`${mode}\`. Use one of: ${Object.keys(MODES).join(', ')}.`);
   // In a new repo, wire every tool. In an existing one, only the tools it already uses.
-  const agents = opts.agents ?? (preset === 'existing' && found.agents.length ? found.agents : AGENT_TOOLS);
+  const agents = opts.agents ?? (found.mode === 'production' && found.agents.length ? found.agents : AGENT_TOOLS);
   for (const a of agents) if (!AGENT_TOOLS.includes(a)) throw new ConfigError(`Unknown agent tool \`${a}\`. Use any of: ${AGENT_TOOLS.join(', ')}.`);
   const designSystem = (opts.designSystem ?? 'design-system').replace(/\/+$/, '');
   const dsDir = path.join(root, designSystem);
@@ -88,13 +90,15 @@ export function init(opts = {}) {
   }
 
   // The config.
-  const config = initialConfig({ preset, agents, paths: { designSystem, source: opts.source ?? found.source } });
+  const source = (opts.source ?? found.source).replace(/\/+$/, '');
+  const config = initialConfig({ mode, agents, paths: { designSystem }, apps: [initialApp({ path: source })] });
   config.$schema = `../${packageLocation(root).path}/schema/config.schema.json`;
+  resolveConfig(config, root); // Stops here, before anything is written, if an option made a bad config.
   fs.mkdirSync(path.dirname(path.join(root, CONFIG_REL)), { recursive: true });
   fs.writeFileSync(path.join(root, CONFIG_REL), `${JSON.stringify(config, null, 2)}\n`);
 
-  log(`uxagent init: setting up as ${preset === 'existing' ? 'an existing codebase' : 'a new repo'} (preset \`${preset}\`), for ${agents.join(', ')}.`);
-  if (preset === 'existing') log('  The repo\'s own git, CI, lint, and pull request conventions stay in charge. Rerun with --preset greenfield to have uxagent set those up too.');
+  log(`uxagent init: setting up in ${mode === 'production' ? 'Production' : 'Prototype'} mode, for ${agents.join(', ')}. The app's code is under ${source}/.`);
+  if (mode === 'production') log('  The repo\'s own git, lint, and CI conventions stay in charge. To use uxagent\'s, turn on `workflow`, `lint`, or `ci` under `modules` in .uxagent/config.json and run `npx uxagent sync`.');
   if (!exists(root, '.git')) log('  Note: this folder is not a git repository yet.');
 
   // The dependency, so agents can read the skills from node_modules.

@@ -6,7 +6,6 @@ import path from 'node:path';
 import { validate } from '../../scripts/design-validator/validate.mjs';
 
 export const USAGE_MAP = {
-  namespace: 'ds',
   propertySets: {
     fill: ['background', 'background-color'],
     'text-color': ['color'],
@@ -51,8 +50,9 @@ export const CONFIG = {
 };
 
 // files: { 'src/x.svelte': '...' } relative to the project root. Options override the
-// `validate` config, usage map, or manifest.
-export function makeProject(files = {}, { config = {}, usageMap = USAGE_MAP, manifest = MANIFEST } = {}) {
+// `validate` config, usage map, or manifest; `root` sets other top-level config keys
+// (`apps`, `tokens`).
+export function makeProject(files = {}, { config = {}, usageMap = USAGE_MAP, manifest = MANIFEST, root: top = {} } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-validate-'));
   const write = (rel, text) => {
     const p = path.join(root, rel);
@@ -60,7 +60,7 @@ export function makeProject(files = {}, { config = {}, usageMap = USAGE_MAP, man
     fs.writeFileSync(p, text);
   };
   write('design-system/token-usage.json', JSON.stringify(usageMap, null, 2));
-  write('.uxagent/config.json', JSON.stringify({ version: 1, validate: { ...CONFIG, ...config } }, null, 2));
+  write('.uxagent/config.json', JSON.stringify({ version: 2, ...top, validate: { ...CONFIG, ...config } }, null, 2));
   if (manifest) write('src/styles/tokens/manifest.json', JSON.stringify(manifest, null, 2));
   write('src/styles/tokens/tokens.css', ':root { --ds-color-primary: #6750a4; padding: 3px; }\n');
   for (const [rel, text] of Object.entries(files)) write(rel, text);

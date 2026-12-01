@@ -4,7 +4,6 @@
     "Contract: 'Token usage' in uxagent's design-in-code reference, listed in the uxagent section of AGENTS.md. Keys starting with '$' are notes; validators ignore them.",
     "The groups below are a starting example for a Material-style system. Replace them with this project's groups once the first export is in."
   ],
-  "namespace": "<prefix>",
 
   "propertySets": {
     "$comment": "Named CSS property lists. Reference one as '@name' anywhere a property list is expected. A trailing '*' matches any longhand.",

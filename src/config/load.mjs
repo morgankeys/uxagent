@@ -1,14 +1,34 @@
-// Reads `.uxagent/config.json` and resolves every path uxagent uses in a project. All code that
-// needs a project path asks here; nothing else hardcodes `design-system/` or `ux/`.
+// Reads `.uxagent/config.json` and resolves every path uxagent uses in a project. All code
+// that needs a project path, an app, or a setting asks here; nothing else hardcodes
+// `design-system/` or `ux/`, and nothing else reads the raw file. Scripts import this
+// module as `uxagent/config`.
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  AGENT_TOOLS, CONFIG_REL, CONFIG_VERSION, DEFAULT_PATHS, DEFAULT_VALIDATE, LOCK_REL, MODULES, PRESETS, ROLES, STATE_DIR,
+  AGENT_TOOLS, CONFIG_REL, CONFIG_VERSION, DEFAULT_APP, DEFAULT_MODE, DEFAULT_NAMESPACE, DEFAULT_PATHS,
+  DEFAULT_VALIDATE, LOCK_REL, MODES, MODULES, ROLES, STACK_FACTS, STATE_DIR,
 } from './defaults.mjs';
 
 export class ConfigError extends Error {}
 
-const posix = (p) => p.split(path.sep).join('/').replace(/\/+$/, '');
+const KEYS = ['version', 'mode', 'agents', 'paths', 'apps', 'figma', 'modules', 'skills', 'tokens', 'validate'];
+const APP_KEYS = ['name', 'path', 'stack', 'commands'];
+const VALIDATE_KEYS = [...Object.keys(DEFAULT_VALIDATE), 'componentExtensions'];
+
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const list = (names) => names.join(', ');
+
+// A folder or file path as the config writes it: forward slashes, no `./`, no trailing slash.
+const posix = (p) => path.posix.normalize(String(p).split(path.sep).join('/')).replace(/(.)\/+$/, '$1');
+const inProject = (p) => !path.isAbsolute(p) && !p.startsWith('/') && !p.split('/').includes('..');
+
+// Keys starting with `$` (`$schema`, `$comment`) are always allowed.
+function checkKeys(object, known, where) {
+  const unknown = Object.keys(object).filter((key) => !known.includes(key) && !key.startsWith('$'));
+  if (unknown.length) {
+    throw new ConfigError(`${where} in ${CONFIG_REL} has an unknown key \`${unknown[0]}\`. The keys are: ${list(known)}.`);
+  }
+}
 
 // The nearest folder at or above `start` that holds .uxagent/config.json, or null.
 export function findRoot(start = process.cwd()) {
@@ -21,13 +41,13 @@ export function findRoot(start = process.cwd()) {
   }
 }
 
-// Every project path, relative to the project root, with forward slashes. The config can
-// move the two content folders; `.uxagent/` stays where it is.
+// Every project path that does not belong to one app, relative to the project root, with
+// forward slashes. The config can move the two content folders; `.uxagent/` stays where it
+// is. An app's folder is `app.path` (see `sourceFolders()` on the loaded config).
 export function resolvePaths(rawPaths = {}) {
   const designSystem = posix(rawPaths.designSystem ?? DEFAULT_PATHS.designSystem);
   const ux = posix(rawPaths.ux ?? DEFAULT_PATHS.ux);
-  const source = posix(rawPaths.source ?? DEFAULT_PATHS.source);
-  const exportDir = posix(rawPaths.exports ?? `${designSystem}/export`);
+  const exportDir = `${designSystem}/export`;
   return {
     state: STATE_DIR,
     config: CONFIG_REL,
@@ -42,7 +62,6 @@ export function resolvePaths(rawPaths = {}) {
     patterns: `${ux}/patterns`,
     content: `${ux}/content`,
     contentGuideline: `${ux}/content/guidelines.md`,
-    source,
     designSystem,
     designSystemReadme: `${designSystem}/README.md`,
     guidelines: `${designSystem}/guidelines`,
@@ -70,57 +89,184 @@ export function projectPath(paths, rel) {
   return rel;
 }
 
-export function resolveModules(preset, rawModules = {}) {
-  const base = PRESETS[preset]?.modules ?? {};
+// Every module, on or off: the mode's defaults, then what `modules` in the config says.
+export function resolveModules(mode, rawModules = {}) {
+  const base = MODES[mode] ?? {};
   const out = { core: true };
   for (const name of MODULES) out[name] = rawModules[name] ?? base[name] ?? true;
   return out;
 }
 
+function resolveApp(raw, index) {
+  const where = `\`apps[${index}]\``;
+  if (!isObject(raw)) {
+    throw new ConfigError(`${where} in ${CONFIG_REL} must be an object like { "name": "app", "path": "src" }.`);
+  }
+  checkKeys(raw, APP_KEYS, where);
+  if (typeof raw.name !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(raw.name)) {
+    throw new ConfigError(`${where} in ${CONFIG_REL} needs a \`name\`: letters, digits, dots, dashes, or underscores, with no spaces. It is what \`--app <name>\` takes.`);
+  }
+  if (typeof raw.path !== 'string' || !raw.path.trim() || !inProject(posix(raw.path))) {
+    throw new ConfigError(`\`path\` of the app \`${raw.name}\` in ${CONFIG_REL} must be the app's folder inside the project, relative to its root, for example "src".`);
+  }
+  for (const key of ['stack', 'commands']) {
+    if (raw[key] !== undefined && !isObject(raw[key])) {
+      throw new ConfigError(`\`${key}\` of the app \`${raw.name}\` in ${CONFIG_REL} must be an object.`);
+    }
+  }
+  const values = (key, names, what) => {
+    const given = raw[key] ?? {};
+    const unknown = Object.keys(given).find((name) => !names.includes(name));
+    if (unknown !== undefined) {
+      const moved = key === 'commands' && ['tokens', 'validate'].includes(unknown)
+        ? ' Generating tokens and validating are uxagent commands, not roles: `npx uxagent design-tokens` and `npx uxagent design-validator`.'
+        : '';
+      throw new ConfigError(`\`${key}\` of the app \`${raw.name}\` in ${CONFIG_REL} has an unknown ${what} \`${unknown}\`. Use: ${list(names)}.${moved}`);
+    }
+    return Object.fromEntries(names.map((name) => {
+      const value = given[name] ?? null;
+      if (value !== null && typeof value !== 'string') {
+        throw new ConfigError(`\`${key}.${name}\` of the app \`${raw.name}\` in ${CONFIG_REL} must be text or null.`);
+      }
+      return [name, value];
+    }));
+  };
+  return {
+    name: raw.name,
+    path: posix(raw.path),
+    stack: values('stack', STACK_FACTS, 'key'),
+    commands: values('commands', ROLES, 'role'),
+  };
+}
+
+// `apps`, always as a list with every stack fact and command role present. A config that
+// leaves `apps` out has one app, `app`, in `src/`. An empty list means no app yet.
+function resolveApps(rawApps) {
+  if (rawApps === undefined) return [resolveApp(DEFAULT_APP, 0)];
+  if (!Array.isArray(rawApps)) {
+    throw new ConfigError(`\`apps\` in ${CONFIG_REL} must be a list with one entry per app, for example [{ "name": "app", "path": "src" }].`);
+  }
+  const apps = rawApps.map(resolveApp);
+  const repeated = apps.find((app, index) => apps.findIndex((other) => other.name === app.name) !== index);
+  if (repeated) throw new ConfigError(`Two apps in ${CONFIG_REL} are named \`${repeated.name}\`. Give each app its own name.`);
+  return apps;
+}
+
+// `tokens`: the namespace, the generated stylesheet, and the token script's own settings.
+// The script checks its settings itself; the loader only takes out what is the config's.
+function resolveTokens(rawTokens, paths) {
+  if (rawTokens !== undefined && !isObject(rawTokens)) {
+    throw new ConfigError(`\`tokens\` in ${CONFIG_REL} must be an object, for example { "namespace": "ds" }.`);
+  }
+  const { css, ...settings } = rawTokens ?? {};
+  const namespace = settings.namespace ?? DEFAULT_NAMESPACE;
+  if (typeof namespace !== 'string' || !/^[A-Za-z][A-Za-z0-9-]*[A-Za-z0-9]$|^[A-Za-z]$/.test(namespace)) {
+    throw new ConfigError(
+      `\`tokens.namespace\` in ${CONFIG_REL} is \`${namespace}\`. Write the token prefix without its dashes: letters, digits, and dashes, starting with a letter, for example "ds" for \`--ds-color-primary\`.`,
+    );
+  }
+  if (css !== undefined && css !== null && (typeof css !== 'string' || !css.trim() || !inProject(posix(css)))) {
+    throw new ConfigError(`\`tokens.css\` in ${CONFIG_REL} must be a file inside the project, relative to its root, for example "src/styles/tokens.css".`);
+  }
+  return {
+    namespace,
+    css: css ? posix(css) : `${paths.tokens}/tokens.css`,
+    settings: { ...settings, namespace },
+  };
+}
+
+function findApp(apps, name) {
+  if (name !== undefined && name !== null) {
+    const app = apps.find((a) => a.name === name);
+    if (app) return app;
+    throw new ConfigError(
+      apps.length
+        ? `No app is named \`${name}\` in ${CONFIG_REL}. The apps are: ${list(apps.map((a) => a.name))}.`
+        : `No app is named \`${name}\`: \`apps\` in ${CONFIG_REL} is empty.`,
+    );
+  }
+  if (apps.length === 1) return apps[0];
+  throw new ConfigError(
+    apps.length
+      ? `This project has more than one app. Say which one with \`--app <name>\`: ${list(apps.map((a) => a.name))}.`
+      : `No app is recorded yet: \`apps\` in ${CONFIG_REL} is empty. Add one, for example { "name": "app", "path": "src" }.`,
+  );
+}
+
 // Normalizes a parsed config object. Split from loadConfig so `init` can resolve a config
 // it has not written yet.
 export function resolveConfig(raw, root) {
-  if (raw.version !== undefined && raw.version > CONFIG_VERSION) {
+  if (!isObject(raw)) throw new ConfigError(`${CONFIG_REL} must hold a JSON object.`);
+  if (raw.version !== CONFIG_VERSION) {
+    if (typeof raw.version === 'number' && raw.version > CONFIG_VERSION) {
+      throw new ConfigError(`${CONFIG_REL} is version ${raw.version}; this uxagent reads version ${CONFIG_VERSION}. Update uxagent.`);
+    }
+    if (raw.version === undefined) {
+      throw new ConfigError(`${CONFIG_REL} has no \`version\`. Add "version": ${CONFIG_VERSION}.`);
+    }
     throw new ConfigError(
-      `${CONFIG_REL} is version ${raw.version}; this uxagent reads up to version ${CONFIG_VERSION}. Update uxagent.`,
+      `${CONFIG_REL} is version ${JSON.stringify(raw.version)}. This uxagent reads version ${CONFIG_VERSION} and does not convert older configs. Set uxagent up again in a clean checkout.`,
     );
   }
-  const preset = raw.preset ?? 'greenfield';
-  if (!PRESETS[preset]) throw new ConfigError(`Unknown preset \`${preset}\` in ${CONFIG_REL}. Use one of: ${Object.keys(PRESETS).join(', ')}.`);
+  checkKeys(raw, KEYS, 'The config');
+
+  const mode = raw.mode ?? DEFAULT_MODE;
+  if (!Object.hasOwn(MODES, mode)) {
+    throw new ConfigError(`Unknown mode \`${mode}\` in ${CONFIG_REL}. Use one of: ${list(Object.keys(MODES))}.`);
+  }
   const agents = raw.agents ?? AGENT_TOOLS;
+  if (!Array.isArray(agents)) throw new ConfigError(`\`agents\` in ${CONFIG_REL} must be a list. Use any of: ${list(AGENT_TOOLS)}.`);
   for (const a of agents) {
-    if (!AGENT_TOOLS.includes(a)) throw new ConfigError(`Unknown agent tool \`${a}\` in ${CONFIG_REL}. Use any of: ${AGENT_TOOLS.join(', ')}.`);
+    if (!AGENT_TOOLS.includes(a)) throw new ConfigError(`Unknown agent tool \`${a}\` in ${CONFIG_REL}. Use any of: ${list(AGENT_TOOLS)}.`);
   }
+  if (raw.modules !== undefined && !isObject(raw.modules)) throw new ConfigError(`\`modules\` in ${CONFIG_REL} must be an object, for example { "ci": true }.`);
   for (const name of Object.keys(raw.modules ?? {})) {
-    if (!MODULES.includes(name)) throw new ConfigError(`Unknown module \`${name}\` in ${CONFIG_REL}. Modules: ${MODULES.join(', ')}.`);
+    if (!MODULES.includes(name)) throw new ConfigError(`Unknown module \`${name}\` in ${CONFIG_REL}. Modules: ${list(MODULES)}.`);
   }
+  if (raw.paths !== undefined && !isObject(raw.paths)) throw new ConfigError(`\`paths\` in ${CONFIG_REL} must be an object, for example { "designSystem": "design-system" }.`);
+  checkKeys(raw.paths ?? {}, Object.keys(DEFAULT_PATHS), '`paths`');
   const paths = resolvePaths(raw.paths);
-  for (const [key, resolved] of [['designSystem'], ['ux'], ['source'], ['exports', 'export']]) {
-    const value = paths[resolved ?? key];
-    if (path.isAbsolute(value) || value.split('/').includes('..')) {
-      throw new ConfigError(`paths.${key} in ${CONFIG_REL} must be a folder inside the project, relative to its root.`);
+  for (const key of Object.keys(DEFAULT_PATHS)) {
+    if (!inProject(paths[key]) || paths[key] === '.') {
+      throw new ConfigError(`\`paths.${key}\` in ${CONFIG_REL} must be a folder inside the project, relative to its root.`);
     }
   }
+  const apps = resolveApps(raw.apps);
   const figma = raw.figma === false ? false : { site: raw.figma?.site ?? null, library: raw.figma?.library ?? null };
-  const commands = Object.fromEntries(ROLES.map((role) => [role, raw.commands?.[role] ?? null]));
+  const tokens = resolveTokens(raw.tokens, paths);
+  if (raw.validate !== undefined && !isObject(raw.validate)) throw new ConfigError(`\`validate\` in ${CONFIG_REL} must be an object.`);
+  checkKeys(raw.validate ?? {}, VALIDATE_KEYS, '`validate`');
   const validate = { ...DEFAULT_VALIDATE, ...(raw.validate ?? {}) };
-  if (!validate.include) validate.include = [`${paths.source}/**/*.{css,svelte,vue,astro}`];
+  validate.manifest = validate.manifest ? posix(validate.manifest) : `${paths.tokens}/manifest.json`;
+  validate.tokenFiles = [...new Set([tokens.css, ...(validate.tokenFiles ?? [])])];
+
+  // The apps a script covers: the one named, or every app when no name is given.
+  const selectApps = (name) => (name === undefined || name === null ? apps : [findApp(apps, name)]);
+  const sourceFolders = (name) => [...new Set(selectApps(name).map((app) => app.path))];
 
   return {
     root,
     configPath: path.join(root, CONFIG_REL),
     raw,
-    preset,
+    mode,
     agents,
-    agentFiles: raw.agentFiles ?? 'package',
-    modules: resolveModules(preset, raw.modules),
+    modules: resolveModules(mode, raw.modules),
     skills: raw.skills ?? {},
     figma,
-    commands,
     paths,
+    apps,
+    tokens,
     validate,
     // Absolute path of a root-relative path.
     abs: (rel) => path.resolve(root, rel),
+    // Exactly one app: the one named, or the only one. Throws a ConfigError that lists the
+    // names when there is no such app, or when no name is given and there is not just one.
+    app: (name) => findApp(apps, name),
+    selectApps,
+    // The folders of those apps, root-relative, each once.
+    sourceFolders,
+    // `pattern` under each of those folders, as root-relative globs.
+    sourceGlobs: (pattern, name) => sourceFolders(name).map((folder) => (folder === '.' ? pattern : `${folder}/${pattern}`)),
   };
 }
 
@@ -139,7 +285,8 @@ export function loadConfig({ root, cwd = process.cwd() } = {}) {
   return resolveConfig(raw, projectRoot);
 }
 
-// Rewrites one top-level key of the config file, keeping the rest of the file as written.
+// Rewrites the config file: `mutate` changes the parsed object, and the rest of the file
+// stays as written.
 export function updateConfig(root, mutate) {
   const file = path.join(root, CONFIG_REL);
   const raw = JSON.parse(fs.readFileSync(file, 'utf8'));

@@ -1,4 +1,4 @@
-// Builds the design-system Stylelint config. `validate` uses it, and so can an editor
+// Builds the design-system Stylelint config. The validator uses it, and so can an editor
 // (see editor-config.mjs, exported as `uxagent/stylelint`). `lint`'s own config never
 // loads it.
 import path from 'node:path';

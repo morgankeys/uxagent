@@ -11,7 +11,9 @@ don't edit it by hand. Settings are in `.uxagent/config.json`.
 - `{{designSystem}}/` holds the design system: token sources, guidelines, the component
   registry, the token usage map, and the deviations backlog. "In this codebase" in its
   `README.md` says how this codebase implements it.
-- The code that uses the design system is under `{{source}}/`.
+<!-- if:hasApps -->
+- The code that uses the design system is under {{sourceFolders}}.
+<!-- endif -->
 - uxagent's own skills and reference docs are in `{{pkg}}/agents/`. If that folder is
   missing, install the project's dependencies first.
 <!-- if:customDesignSystem -->
@@ -56,7 +58,7 @@ These apply to every task.
   component's (in its scoped block), never in the other's place; `validate` fails when
   one is. Never weaken that check or add to the allowed global classes list to clear it.
 <!-- endif -->
-<!-- if:repo -->
+<!-- if:workflow -->
 - **Keep tracks of work organized.** A new thread starts a new branch from an up-to-date
   `main`. Use another base only when the user specifies one, and stay on the current
   branch only when the user says to keep working on it. If the repo is already dirty with

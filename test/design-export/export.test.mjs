@@ -121,7 +121,7 @@ test('the content guideline is read from the UX folder', (t) => {
   assert.match(text, /Plain words, short sentences\./);
 
   // With paths.ux moved, it is read from there.
-  write(root, '.uxagent/config.json', JSON.stringify({ version: 1, paths: { ux: 'docs/ux' } }));
+  write(root, '.uxagent/config.json', JSON.stringify({ version: 2, paths: { ux: 'docs/ux' } }));
   fs.mkdirSync(path.join(root, 'docs/ux'), { recursive: true });
   fs.renameSync(path.join(root, 'ux/content'), path.join(root, 'docs/ux/content'));
   assert.match(run(root, ['design-md', 'collect']).out, /Guideline: docs\/ux\/content\/guidelines\.md/);

@@ -75,7 +75,7 @@ const DS = "design-system";
 
 // A minimal uxagent project: .uxagent/config.json and nothing else yet.
 function project(dir, paths = {}) {
-  const raw = { version: 1, preset: "greenfield", paths: { designSystem: DS, source: "src", ...paths } };
+  const raw = { version: 2, paths: { designSystem: DS, ...paths } };
   write(join(dir, ".uxagent/config.json"), `${JSON.stringify(raw, null, 2)}\n`);
   return resolveConfig(raw, dir);
 }

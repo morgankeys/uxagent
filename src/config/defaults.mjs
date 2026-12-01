@@ -1,42 +1,56 @@
-// Defaults, presets, and the fixed vocabulary of the config file. Everything else that
-// reads `.uxagent/config.json` goes through load.mjs, so a default lives in exactly one place.
+// Defaults and the fixed vocabulary of the config file. Everything else that reads
+// `.uxagent/config.json` goes through load.mjs, so a default lives in exactly one place.
 
 // Everything uxagent runs, and everything that changes as it runs, is in this folder. It
 // does not move.
 export const STATE_DIR = '.uxagent';
 export const CONFIG_REL = `${STATE_DIR}/config.json`;
 export const LOCK_REL = `${STATE_DIR}/lock.json`;
-export const CONFIG_VERSION = 1;
+export const CONFIG_VERSION = 2;
 
 // Agent tools uxagent can write entry files and skill stubs for.
 export const AGENT_TOOLS = ['claude', 'cursor', 'copilot', 'gemini'];
 
 // `core` is always on and is not listed in the config.
-export const MODULES = ['tokens', 'validator', 'figma', 'catalog', 'export', 'repo'];
+export const MODULES = ['tokens', 'validator', 'figma', 'catalog', 'export', 'workflow', 'lint', 'ci'];
 
-// Command roles. Docs and skills name commands by role; `commands` in the config maps
-// each role to the project's real command. `null` means not wired yet.
-export const ROLES = ['dev', 'build', 'lint', 'check', 'tokens', 'validate', 'stories', 'stories-build', 'connect'];
-
-export const PRESETS = {
-  // A new repo: uxagent sets up everything, including git, CI, and lint conventions.
-  greenfield: { modules: { repo: true } },
-  // An existing codebase: its own git, CI, lint, and PR conventions stay in charge.
-  existing: { modules: { repo: false } },
+// What a mode turns off unless `modules` in the config says otherwise. Everything else is on.
+export const MODES = {
+  // A prototype workspace: uxagent sets up everything, including git, lint, and CI.
+  prototype: {},
+  // Installed around a codebase: its own git, lint, and CI conventions stay in charge
+  // until the project asks for uxagent's.
+  production: { workflow: false, lint: false, ci: false },
 };
+export const DEFAULT_MODE = 'production';
+
+// Command roles. Docs and skills name an app's commands by role; `commands` in each app
+// maps a role to the real command. `null` means not wired yet, `"n/a"` means never.
+// Generating tokens and validating are not roles: they are `npx uxagent design-tokens`
+// and `npx uxagent design-validator` in every project.
+export const ROLES = ['dev', 'build', 'lint', 'check', 'stories', 'stories-build', 'connect'];
+
+// What is recorded about an app's stack.
+export const STACK_FACTS = ['framework', 'language', 'styling'];
 
 export const DEFAULT_PATHS = {
   designSystem: 'design-system',
   ux: 'ux',
-  source: 'src',
 };
 
+// The app a config has when it lists none.
+export const DEFAULT_APP = { name: 'app', path: 'src' };
+
+// The prefix of every design token variable (`--ds-color-primary`) when `tokens.namespace`
+// is not set.
+export const DEFAULT_NAMESPACE = 'ds';
+
 export const DEFAULT_VALIDATE = {
-  include: null, // derived from paths.source when null
+  include: null, // the style files under every app's folder when null
   ignore: ['**/node_modules/**'],
-  tokenFiles: [],
+  tokenFiles: [], // besides `tokens.css`, which is always one
   globalStylesheets: [],
-  manifest: null,
+  manifest: null, // manifest.json in the tokens folder when null
   allowedGlobalClasses: [],
   allowedValues: [],
   allowedVariables: [],
@@ -44,28 +58,39 @@ export const DEFAULT_VALIDATE = {
   components: { allow: [] },
 };
 
-// What `uxagent init` writes for a preset. Kept minimal: anything equal to a default is
-// left out, so a later change to a default reaches existing projects.
-export function initialConfig({ preset = 'greenfield', agents = AGENT_TOOLS, paths = {} } = {}) {
-  const config = {
+// One entry of `apps`, as written into a config: every stack fact and command role
+// present and `null`, so a reader sees what there is to fill in.
+export function initialApp({ name = DEFAULT_APP.name, path = DEFAULT_APP.path } = {}) {
+  return {
+    name,
+    path,
+    stack: Object.fromEntries(STACK_FACTS.map((fact) => [fact, null])),
+    commands: Object.fromEntries(ROLES.map((role) => [role, null])),
+  };
+}
+
+// What `uxagent init` writes. Kept minimal: a `null` is a question setup still has to
+// answer, and anything equal to a default is left out, so a later change to a default
+// reaches existing projects.
+export function initialConfig({ mode = DEFAULT_MODE, agents = AGENT_TOOLS, paths = {}, apps = [initialApp()] } = {}) {
+  return {
     $schema: '../node_modules/uxagent/schema/config.schema.json',
     version: CONFIG_VERSION,
-    preset,
+    mode,
     agents,
     paths: { ...DEFAULT_PATHS, ...paths },
+    apps,
     figma: { site: null, library: null },
-    commands: Object.fromEntries(ROLES.map((role) => [role, null])),
     modules: {},
     skills: {},
+    tokens: { namespace: null },
     validate: {
       include: null,
-      tokenFiles: [],
       globalStylesheets: [],
-      manifest: null,
       allowedGlobalClasses: [],
       allowedVariables: [],
       exemptions: [],
+      components: { allow: [] },
     },
   };
-  return config;
 }
