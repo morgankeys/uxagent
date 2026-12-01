@@ -28,6 +28,14 @@ test('rejects other compression methods, non-zips, and corrupt entries with a cl
   assert.throws(() => readZip(zip), /corrupt/);
 });
 
+test('a damaged export zip fails the run with exit 1 and names the zip', async () => {
+  const p = makeProject({});
+  p.write('design-system/tokens/Color.zip', makeZip({ 'Light.tokens.json': '{}' }, { method: 14 }));
+  const r = await p.run();
+  assert.equal(r.code, 1);
+  assert.match(r.err, /Color\.zip: entry Light\.tokens\.json uses compression method 14/);
+});
+
 test('a zip entry that points outside its folder is not unpacked', async () => {
   const p = makeProject({ 'Evil.zip': { '../../escape.tokens.json': '{}', 'Mode 1.tokens.json': '{}' } });
   const r = await p.run();

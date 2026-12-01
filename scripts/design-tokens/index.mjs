@@ -146,7 +146,8 @@ export async function cli(argv = [], io = {}) {
       warn(`design-tokens: ${err.message}`);
       for (const p of err.problems ?? []) warn(`  - ${p}`);
       if (err.problems) warn('\nFix these in the Figma library, export again, and rerun.');
-      return err.code ?? 2;
+      // A damaged zip is a problem with the export, like any other: exit 1.
+      return err instanceof ZipError ? 1 : err.code;
     }
     throw err;
   }
