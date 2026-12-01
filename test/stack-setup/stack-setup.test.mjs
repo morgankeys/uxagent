@@ -294,7 +294,7 @@ test('zero, one, and two prototypes: the validator, the token script, the export
   // None.
   const none = run('design-validator');
   assert.equal(none.code, 0, none.all);
-  assert.match(none.all, /No app is recorded in `apps`/);
+  assert.match(none.all, /This workspace has no prototype yet, so there was no code to check\. Create one with `npx uxagent stack-setup`\./);
   const noneNamed = run('design-validator', '--app', 'shop');
   assert.equal(noneNamed.code, 2);
   assert.match(noneNamed.all, /No app is named `shop`\. This workspace has no prototype yet\. Create one with `npx uxagent stack-setup`\./);

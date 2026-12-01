@@ -124,6 +124,7 @@ export function loadSettings(root) {
   const settings = {
     root: config.root,
     configPath: config.configPath,
+    mode: config.mode,
     namespace,
     prefix: `--${namespace}-`,
     include: raw.include ? asList(raw.include) : config.sourceGlobs(STYLE_FILES),

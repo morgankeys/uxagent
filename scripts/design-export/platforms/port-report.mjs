@@ -1,5 +1,5 @@
 // Prints the class names and data attributes on a source file, so a port can match them.
-// Usage: uxagent design-export port-report <component file>
+// Usage: npx uxagent design-export port-report <component file>
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { extractContract } from "./components.mjs";

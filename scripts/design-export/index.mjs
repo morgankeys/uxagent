@@ -30,8 +30,8 @@ const OPTIONS = `Options:
 function usage() {
   const width = Math.max(...Object.keys(TARGETS).map((id) => id.length));
   const targets = Object.entries(TARGETS).map(([id, t]) => `  ${id.padEnd(width)}  ${t.what}`).join("\n");
-  return `Usage: uxagent design-export [targets...] [options]
-       uxagent design-export port-report <component file>
+  return `Usage: npx uxagent design-export [targets...] [options]
+           npx uxagent design-export port-report <component file>
 
 Exports the design system to the project's export folder, with no agent involved. Name the
 targets to write, or none to write all six. Unfilled guideline stubs are left out.
@@ -87,7 +87,7 @@ function destinations(config, out) {
 export async function cli(argv) {
   if (argv[0] === "port-report") {
     if (!argv[1]) {
-      console.error("Usage: uxagent design-export port-report <component file>");
+      console.error("Usage: npx uxagent design-export port-report <component file>");
       return 2;
     }
     return (await import("./platforms/port-report.mjs")).portReport(argv[1]);
@@ -194,7 +194,7 @@ export async function cli(argv) {
         next.push(`To add the ${ready.length} component(s) above, a React port of each has to be written and checked against its source. That needs an agent: ask it to run /design-export. Then run this command again.`);
       }
     } catch (err) {
-      if (err.code === 3) return nothingToExport(config);
+      if (err.code === "NOTHING_TO_EXPORT") return nothingToExport(config);
       console.error(`  ${err.message}`);
       code = Math.max(code, 1);
     }

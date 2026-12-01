@@ -22,7 +22,7 @@ import { addRows, readRegistryText, registered, writeRegistry } from './registry
 
 const COMMAND = 'npx uxagent design-add-components';
 
-const HELP = `Usage: uxagent design-add-components [options]
+const HELP = `Usage: npx uxagent design-add-components [options]
 
 Brings the project's existing components into the design-system workflow. It finds
   - the project's own components that have no row in the component registry, and

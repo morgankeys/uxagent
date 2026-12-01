@@ -1,6 +1,6 @@
-// The package as setup sees it: where it is, what it ships, and which file in the package
-// each copied file in a project comes from. The package's copy of a file is its
-// "reference copy"; a project's copy under `.uxagent/` is the one that runs and is read.
+// The package as setup sees it: where it is, what it ships, and how a file's content is
+// identified. The package's copy of a file is its "reference copy"; a project's copy under
+// `.uxagent/` is the one that runs and is read.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,29 +37,15 @@ export function listFiles(dir, base = dir) {
     });
 }
 
-// Package folder -> project folder. The structure under each is mirrored exactly, so a
-// relative link between two packaged files resolves in both places.
+// The packaged doc folders under agents/, copied whole into `.uxagent/`. The structure
+// under each is mirrored exactly, so a relative link between two packaged files resolves
+// in both places.
 export const DOC_FOLDERS = ['context', 'reference', 'prompts'];
-export const MIRROR = [
-  ['agents/skills', `${STATE_DIR}/skills`],
-  ...DOC_FOLDERS.map((dir) => [`agents/${dir}`, `${STATE_DIR}/${dir}`]),
-  ['scripts', `${STATE_DIR}/scripts`],
-];
 
 // Learned context shares `.uxagent/context/` with the packaged context. It is the
 // project's: nothing is ever copied there, reset, or removed.
 export const LEARNED = `${STATE_DIR}/context/learned`;
 export const isLearned = (rel) => rel === LEARNED || rel.startsWith(`${LEARNED}/`);
-
-// The package-relative path of the reference copy of a project file, or null when the
-// file is not a copy of anything (a stub, a rule, a project file).
-export function referenceFor(rel) {
-  if (isLearned(rel)) return null;
-  for (const [from, to] of MIRROR) {
-    if (rel.startsWith(`${to}/`)) return `${from}${rel.slice(to.length)}`;
-  }
-  return null;
-}
 
 // A skill has a script when `scripts/<skill name>/index.mjs` exists. The script is copied
 // with its skill and runs as `npx uxagent <the skill's command>`.

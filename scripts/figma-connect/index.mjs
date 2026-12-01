@@ -18,7 +18,7 @@ import { ConfigError, findRoot, loadConfig } from 'uxagent/config';
 import { isFigmaNodeLink, readRegistry } from 'uxagent/registry';
 import { MAPPING_EXTENSIONS, mappingPath, scaffold } from './scaffold.mjs';
 
-const HELP = `Usage: uxagent figma-connect [component] [--app <name>] [--connect]
+const HELP = `Usage: npx uxagent figma-connect [component] [--app <name>] [--connect]
 
 Figma Code Connect, for one component or all of them. Reads the component registry
 (design-system/guidelines/components.md) and the project's Code Connect setup.

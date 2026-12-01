@@ -22,7 +22,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { AnswerError, EXIT_NEEDS_ANSWER, createAsker } from 'uxagent/ask';
-import { findRoot } from 'uxagent/config';
+import { findRoot, loadConfig } from 'uxagent/config';
 
 const HELP = `Usage: npx uxagent create-prototype [name] [--packages <add|skip>]
 
@@ -84,9 +84,19 @@ export async function cli(argv = [], io = {}) {
   // by looking upward, and the two would share one git history.
   const project = findRoot(cwd);
   if (project === cwd && name === undefined) {
+    // Only a prototype workspace takes prototypes; a Production project is a codebase.
+    const prototype = (() => {
+      try {
+        return loadConfig({ root: project }).mode === 'prototype';
+      } catch {
+        return false;
+      }
+    })();
     return stop(
       'uxagent is already set up in this folder, so there is nothing to create.',
-      'To add a prototype to it: `npx uxagent stack-setup`. To bring it up to date: `npx uxagent setup`.',
+      prototype
+        ? 'To add a prototype to it: `npx uxagent stack-setup`. To bring it up to date: `npx uxagent setup`.'
+        : 'It is set up in Production mode, around the codebase here. To bring it up to date: `npx uxagent setup`.',
       'For a separate workspace, run this from another folder, with a name: `npx uxagent create-prototype <name>`.',
     );
   }

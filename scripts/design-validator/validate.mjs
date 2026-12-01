@@ -87,7 +87,11 @@ export async function validate({ root, cwd = process.cwd(), strict = false, app,
   for (const [rule, n] of Object.entries(counts).sort()) log(`  ${rule}: ${n}`);
   log(`  Backlog ${changed ? 'updated' : 'unchanged'}: ${rel(settings.backlogPath)}`);
   if (settings.scope) log('  Entries for files outside that app were kept as they were.');
-  if (!settings.sourceFolders.length) log(`  No app is recorded in \`apps\` in ${CONFIG} yet, so there was no code to check.`);
+  if (!settings.sourceFolders.length) {
+    log(settings.mode === 'prototype'
+      ? '  This workspace has no prototype yet, so there was no code to check. Create one with `npx uxagent stack-setup`.'
+      : `  No app is recorded in \`apps\` in ${CONFIG} yet, so there was no code to check.`);
+  }
   if (components.deviations.length) {
     log(`  For each third-party-component, check whether a component in this codebase does the job; see "Working a deviation" in ${CONTRACT}.`);
   }
@@ -134,6 +138,22 @@ export function usageMapWarnings(settings) {
 
 const USAGE = 'Usage: npx uxagent design-validator [--strict] [--app <name>] [--components-json]';
 
+const HELP = `${USAGE}
+
+Checks every app's styles and components against the design system: the style rules
+run on Stylelint, and the component checks read imports. Writes the deviations backlog
+(design-system/deviations-backlog.md) and prints a summary. Settings are under
+\`validate\` in ${CONFIG}; the token prefix is \`tokens.namespace\`.
+
+  --strict            Exit 1 on any deviation, not only on scoping errors.
+  --app <name>        Check one app. The other apps' backlog entries are kept as they are.
+  --components-json   Run only the component checks and print them as JSON. Writes nothing.
+  -h, --help          Show this help.
+
+Exit codes: 0 no scoping errors (deviations are in the backlog). 1 a scoping error, or
+any deviation with --strict. 2 it could not run: a bad option, no config, a style file
+that does not parse.`;
+
 // `--components-json`: the component checks alone, as JSON on stdout (see componentReport).
 // Reads the source and writes nothing, not even the backlog.
 export function componentsJson({ root, cwd = process.cwd(), app, log = console.log } = {}) {
@@ -158,6 +178,10 @@ export async function cli(argv = [], { cwd = process.cwd(), log = console.log } 
   let app;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
+    if (arg === '--help' || arg === '-h') {
+      log(HELP);
+      return 0;
+    }
     if (arg === '--strict') strict = true;
     else if (arg === '--components-json') json = true;
     else if (arg === '--app' || arg.startsWith('--app=')) {

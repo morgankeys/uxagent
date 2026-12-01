@@ -90,10 +90,7 @@
   ],
   "cursorRules": [
     { "name": "design-system", "module": "core" },
-    {
-      "name": "design-catalog", "module": "catalog", "command": "design-catalog",
-      "summary": "The component inventory: which components are registered, which have a story, and which are not registered. `--check` fails while a registered component has no story."
-    },
+    { "name": "design-catalog", "module": "catalog" },
     { "name": "git-workflow", "module": "workflow" }
   ]
 }

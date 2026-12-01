@@ -15,7 +15,7 @@ import { parseArgs } from 'node:util';
 import { ConfigError, findRoot, loadConfig } from 'uxagent/config';
 import { readRegistry } from 'uxagent/registry';
 
-const HELP = `Usage: uxagent design-catalog [--app <name>] [--check]
+const HELP = `Usage: npx uxagent design-catalog [--app <name>] [--check]
 
 The component inventory: reads the component registry
 (design-system/guidelines/components.md) and each app's folder, and lists

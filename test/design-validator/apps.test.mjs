@@ -98,3 +98,11 @@ test('a config with no app yet has nothing to check and says so', async () => {
   assert.deepEqual(r.deviations, []);
   assert.match(r.output, /No app is recorded in `apps`/);
 });
+
+test('a prototype workspace with no prototype yet is told to create one', async () => {
+  const proj = makeProject({}, { config: { include: null }, root: { mode: 'prototype', apps: [] } });
+  const r = await proj.run();
+  assert.equal(r.code, 0);
+  assert.match(r.output, /This workspace has no prototype yet, so there was no code to check\. Create one with `npx uxagent stack-setup`\./);
+  assert.doesNotMatch(r.output, /No app is recorded/);
+});

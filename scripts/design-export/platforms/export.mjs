@@ -12,10 +12,8 @@ import { buildModel } from "./model.mjs";
 import { TARGETS, renderArchives } from "./targets.mjs";
 import { readGuidelines, tokenGroups } from "../design-md/read-docs.mjs";
 
-export const PLATFORM_TARGETS = Object.fromEntries(Object.entries(TARGETS).map(([id, target]) => [id, target.title]));
-
-// `targets` are platform ids (all five when empty). Throws an error with `code` 3 when there is
-// nothing to export.
+// `targets` are platform ids (all five when empty). Throws an error with `code`
+// "NOTHING_TO_EXPORT" when there is nothing to export (the command then exits 2).
 export function exportDesignSystem({ config, out, componentsDir, targets }) {
   const chosen = targets.length ? targets : Object.keys(TARGETS);
   for (const id of chosen) {
@@ -26,7 +24,7 @@ export function exportDesignSystem({ config, out, componentsDir, targets }) {
   const tokenCount = groups.reduce((n, group) => n + group.tokens.length, 0);
   if (!guidelines.length && !tokenCount) {
     const error = new Error("Nothing to export yet: every guideline is a stub and there are no tokens.");
-    error.code = 3;
+    error.code = "NOTHING_TO_EXPORT";
     throw error;
   }
   const loaded = loadComponents(config, componentsDir);
