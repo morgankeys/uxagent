@@ -12,6 +12,7 @@ import { STATE_DIR } from '../config/defaults.mjs';
 import { ConfigError, findRoot } from '../config/load.mjs';
 import { missingMessage, missingPackages } from '../setup/packages.mjs';
 import { VERSION, hasScript, readManifest, scriptEntry } from '../setup/reference.mjs';
+import { updateNotice } from './notice.mjs';
 
 const SETUP = {
   name: 'setup',
@@ -60,6 +61,14 @@ async function runScript(command, argv, { cwd, error }) {
   try {
     mod = await import(pathToFileURL(file).href);
   } catch (err) {
+    if (own && err instanceof SyntaxError) {
+      // A file of the project's copy does not parse. After an update, the usual cause is a
+      // conflict that is still marked in it.
+      error(`uxagent ${command.name}: the script in ${STATE_DIR}/scripts/${skill.name}/ could not load.`);
+      error(String(err.stack ?? err).split('\n    at ')[0]);
+      error('  If a file there has conflict markers from an update (`<<<<<<<`, `=======`, `>>>>>>>`), settle them: `npx uxagent setup --check` lists the files.');
+      return 2;
+    }
     if (err?.code !== 'ERR_MODULE_NOT_FOUND') throw err;
     error(`uxagent ${command.name}: the script could not load. ${err.message}`);
     error(`  If a package is missing, add it to the project as a dev dependency. If a file of the script is missing, \`npx uxagent setup --reset ${STATE_DIR}/scripts/${skill.name}\` puts the script back.`);
@@ -84,10 +93,11 @@ export async function main(argv, { cwd = process.cwd(), log = console.log, error
     error(`uxagent: unknown command \`${name}\`.\n\n${usage(list)}`);
     return 1;
   }
-  // TODO(WP5): the update notice goes here: when the lock's `uxagent` version is not
-  // VERSION, compare the lock with the reference copies and print one line to stderr.
   try {
     if (command === SETUP) return await (await import('../setup/index.mjs')).cli(rest, { cwd });
+    // Before the command runs, and on stderr, so it never mixes with what the command prints.
+    const notice = await updateNotice(cwd);
+    if (notice) error(notice);
     return await runScript(command, rest, { cwd, error });
   } catch (err) {
     // A project's script throws the ConfigError of the uxagent it imports, which is another

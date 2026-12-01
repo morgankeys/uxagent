@@ -27,6 +27,7 @@ and copies everything the project uses into one of them, `.uxagent/`.
 .uxagent/                   everything uxagent runs and reads here; does not move
   config.json               the one config file (mode, paths, apps, Figma links, modules, token and validate settings)
   lock.json                 what setup wrote here, at which version, and from which reference copy
+  base/<id>                 the reference copy each changed file started from; updates merge against it
   setup-status.md           setup progress: rows added by setup, filled in by /uxagent-setup
   skills/<name>/            every skill that is on (copied from agents/skills/)
   scripts/<name>/           the script of every skill that has one (copied from scripts/)
@@ -60,15 +61,16 @@ Every file uxagent writes in a project is one of these, recorded in the lock fil
 
 | Kind | Owner | What `npx uxagent setup` does on a later run | Examples |
 | --- | --- | --- | --- |
-| **Copied** | uxagent, until the project changes it | Replaces it while it is untouched. Once changed in the project, leaves it and reports. | `.uxagent/skills/design-tokens/SKILL.md`, `.uxagent/scripts/design-validator/plugin.mjs` |
+| **Copied** | uxagent, until the project changes it | Replaces it while it is untouched. Edited in the project: merges the package's changes into it. Rewritten in the project: never writes it, and shows what changed upstream. | `.uxagent/skills/design-tokens/SKILL.md`, `.uxagent/scripts/design-validator/plugin.mjs` |
 | **Generated** | uxagent | Rewrites it from the config while it is untouched. If a person edited it, leaves it and reports. | Skill stubs, Cursor rules, the block in `AGENTS.md` |
 | **Seeded** | The project | Nothing, ever. Written once if absent. | `design-system/guidelines/*`, `design-system/README.md`, `.uxagent/config.json` |
 
 A file that already exists where a copied or generated file would go, and that uxagent
 did not write, is left alone. That is how a project's own skill of the same name wins
 over ours. There is no eject and no override folder: editing a copy is how a project
-takes it over, `setup --reset <file>` gives it back, and `setup --adapted <file>` records
-that a file was rewritten for the project's stack.
+takes it over, `setup --reset <file>` gives it back, `setup --adapted <file>` records
+that a file was rewritten for the project's stack, and `setup --merged <file>` records
+that the package's latest changes were brought into a file by hand.
 
 **Package files never hold project facts.** A fact about one project (its Figma links, its
 token namespace, its stack, a convention it learned) goes in the project:
@@ -87,14 +89,17 @@ token namespace, its stack, a convention it learned) goes in the project:
 ```
 bin/uxagent.mjs             entry
 src/cli/index.mjs           the launcher: runs a project's copy of a script, or the package's when there is none
+src/cli/notice.mjs          the one line any command prints when the installed package is newer than the project's copies
 src/cli/ask.mjs             how a command asks for a decision (exported as uxagent/ask)
 src/config/                 defaults.mjs (modes, roles, modules), load.mjs (the only reader of .uxagent/config.json; exported as uxagent/config)
 src/setup/                  the setup command; it always runs from the package
   index.mjs                 the options, the questions, and what a run prints
   detect.mjs                what a first run finds: a bare folder, a codebase, an old kit
   desired.mjs               what setup wants in a project: copies, stubs, rules, blocks, seeds
-  plan.mjs                  plan() works out every change, apply() writes it; --reset and --adapted
-  lock.mjs                  the lock file, and the state of a recorded file
+  plan.mjs                  plan() works out every change, apply() writes it; --reset, --adapted, --merged; the report
+  lock.mjs                  the lock file, and the state of a recorded file (stock, edited, adapted) with its two thresholds
+  merge.mjs                 an update of a changed file: finding its base, the three-way merge, what changed upstream, .uxagent/base/
+  git.mjs                   the few things setup asks git; every one answers "no" when there is no git
   packages.mjs              the packages scripts need, and adding them
   status.mjs                reads the setup checklist and the project; the status file's rows
   reference.mjs             where the package is, and which reference copy a project file comes from
@@ -202,7 +207,7 @@ test/                       node --test; fixtures are built in temp folders
 
 | Command | Does |
 | --- | --- |
-| `npx uxagent setup` | Installs here, or updates. Safe to rerun. `--check` reports only; `--status` shows setup progress; `--reset [<file>]` puts files back as shipped; `--adapted <file>` records a rewritten file. `setup --help` lists the rest. |
+| `npx uxagent setup` | Installs here, or updates. Safe to rerun. `--check` reports only; `--status` shows setup progress; `--reset [<file>]` puts files back as shipped; `--adapted <file>` records a rewritten file; `--merged <file>` records a change brought across by hand. `setup --help` lists the rest. |
 | `npx uxagent design-validator [--strict] [--app <name>]` | The validator. Checks every app, or the one named. |
 | `npx uxagent design-export [targets…] [--list] [--lint] [--out <dir>]` | DESIGN.md and the platform packages. No targets means all six. |
 | `npx uxagent design-export port-report <component file>` | The port report for one component. |

@@ -5,6 +5,8 @@
 //                 ref    the git blob id of the reference copy it was written from
 //                 state  "adapted" when the project declared it (`setup --adapted <file>`);
 //                        left out otherwise, and worked out on each run (see classify)
+//               A file the project changed keeps the `ref` it started from until uxagent's
+//               changes are merged into it, by setup or by hand (`setup --merged <file>`).
 //   generated   every file setup rendered (skill stubs, Cursor rules, agent entry files):
 //                 ref    the git blob id of the text setup wrote
 //   blocks      files the project owns that hold a marked uxagent section
@@ -52,14 +54,47 @@ export function serializeLock(lock) {
   ].join('\n');
 }
 
-// The state of a file the lock records, given the blob id of what is on disk now.
+// When a changed file counts as rewritten rather than edited. These two numbers are the
+// whole policy; nothing else in setup draws the line.
+//
+// - Under half of the reference copy's lines are left in the file. Below that the file is
+//   more the project's than uxagent's, and a merge would mostly be conflicts.
+// - The merge would conflict in more than three places. Up to three, a person can resolve
+//   the markers in one sitting. Beyond that, markers through the file leave a script that
+//   cannot run and a skill that cannot be read, and bringing the changes across on purpose
+//   is less work than untangling them.
+export const MIN_REMAINING = 0.5;
+export const MAX_CONFLICTS = 3;
+
+// The state of a file the lock records. This is the one place it is decided.
 //   stock    untouched since setup wrote it: an update replaces it
-//   edited   changed in the project: an update leaves it alone
-//   adapted  declared by the project: never replaced
-// TODO(WP5): tell `edited` from `adapted` by how much of the reference copy is left, and
-// treat a file whose merge base cannot be found as adapted for that run. This is the one
-// place a file's state is decided.
-export function classify(entry, currentHash) {
-  if (entry.state === 'adapted') return 'adapted';
-  return currentHash === entry.ref ? 'stock' : 'edited';
+//   edited   changed in the project, and still mostly the reference copy: an update
+//            merges uxagent's changes into it
+//   adapted  the project's own version: an update never writes it, and shows what changed
+//            in uxagent's version instead. `why` says how setup knows:
+//              declared     the lock says so (`setup --adapted <file>`)
+//              no-base      the reference copy it started from cannot be found, so there
+//                           is nothing to merge against (for this run)
+//              not-text     it is not a text file, so it cannot be merged
+//              rewritten    under MIN_REMAINING of the reference copy is left in it
+//              conflicts    the merge would conflict in more than MAX_CONFLICTS places
+//              unmergeable  git could not merge it
+//
+// `hash` is the blob id of what is on disk, or `entry.ref` when it differs from the
+// reference copy in line endings only. `facts` is what the caller has found out about a
+// changed file; each is left out until it is known:
+//   base       whether the reference copy it started from was found
+//   text       whether every version of it is text
+//   remaining  the share of that reference copy still in the file (0 to 1)
+//   conflicts  how many places a merge would conflict in, or null when git could not merge
+export function classify(entry, hash, facts = {}) {
+  if (entry.state === 'adapted') return { state: 'adapted', why: 'declared' };
+  if (hash === entry.ref) return { state: 'stock' };
+  const adapted = (why) => ({ state: 'adapted', why });
+  if (facts.base === false) return adapted('no-base');
+  if (facts.text === false) return adapted('not-text');
+  if (facts.remaining !== undefined && facts.remaining < MIN_REMAINING) return adapted('rewritten');
+  if (facts.conflicts === null) return adapted('unmergeable');
+  if (facts.conflicts > MAX_CONFLICTS) return adapted('conflicts');
+  return { state: 'edited' };
 }
