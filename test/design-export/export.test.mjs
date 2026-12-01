@@ -32,7 +32,7 @@ test('--list names the six targets, in a project or not', (t) => {
 
 test('no targets writes all six', (t) => {
   const root = tempProject(t);
-  const r = run(root, ['--no-lint']);
+  const r = run(root, []);
   assert.equal(r.code, 0, r.err);
   assert.ok(exists(root, 'design-system/export/DESIGN.md'));
   for (const f of ['lovable/instructions.md', 'lovable/guidelines/setup.md', 'bolt/project-prompt.md', 'v0/import-notes.md', 'figma-make/tokens.css', 'replit/replit.md']) {
@@ -51,7 +51,7 @@ test('no targets writes all six', (t) => {
 
 test('named targets are the only ones written, in any order', (t) => {
   const root = tempProject(t);
-  const r = run(root, ['v0', 'design-md', '--no-lint']);
+  const r = run(root, ['v0', 'design-md']);
   assert.equal(r.code, 0, r.err);
   assert.ok(exists(root, 'design-system/export/DESIGN.md'));
   assert.ok(exists(root, 'design-system/export/platforms/v0/import-notes.md'));
@@ -73,7 +73,7 @@ test('a platform run keeps the other packages that are already there', (t) => {
 
 test('--out holds DESIGN.md and a platforms folder, and nothing else is written', (t) => {
   const root = tempProject(t);
-  const r = run(root, ['design-md', 'v0', '--out', 'elsewhere', '--no-lint']);
+  const r = run(root, ['design-md', 'v0', '--out', 'elsewhere']);
   assert.equal(r.code, 0, r.err);
   assert.ok(exists(root, 'elsewhere/DESIGN.md'));
   assert.ok(exists(root, 'elsewhere/platforms/v0/import-notes.md'));
@@ -83,7 +83,7 @@ test('--out holds DESIGN.md and a platforms folder, and nothing else is written'
 
 test('unknown targets and options exit 2 and point at --help', (t) => {
   const root = tempProject(t);
-  for (const args of [['nope'], ['--nope'], ['--out'], ['--lint', '--no-lint'], ['platforms'], ['collect']]) {
+  for (const args of [['nope'], ['--nope'], ['--out'], ['--no-lint'], ['--force'], ['platforms'], ['collect']]) {
     const r = run(root, args);
     assert.equal(r.code, 2, args.join(' '));
     assert.match(r.err, /design-export --help/);
@@ -95,7 +95,7 @@ test('--help describes the targets and options and exits 0', (t) => {
   const r = run(outsideProject(t), ['--help']);
   assert.equal(r.code, 0);
   for (const id of TARGETS) assert.match(r.out, new RegExp(`^  ${id} `, 'm'));
-  for (const flag of ['--list', '--out', '--lint', '--no-lint', '--components', '--repo']) assert.match(r.out, new RegExp(flag));
+  for (const flag of ['--list', '--out', '--lint', '--components', '--repo']) assert.match(r.out, new RegExp(flag));
   assert.match(r.out, /Exit codes/);
   assert.equal(run(outsideProject(t), ['-h']).out, r.out);
 });
@@ -143,7 +143,7 @@ test('exits 2, and writes nothing, when there is nothing to export', (t) => {
 test('the content guideline is read from the UX folder', (t) => {
   const root = tempProject(t);
   write(root, 'ux/content/guidelines.md', '# Content\n\n## Voice and tone\n\nPlain words, short sentences.\n');
-  const r = run(root, ['--no-lint']);
+  const r = run(root, []);
   assert.equal(r.code, 0, r.err);
   assert.match(read(root, 'design-system/export/DESIGN.md'), /## Voice & Content Strategy\n\n### Voice and tone\n\nPlain words, short sentences\./);
   const files = fs.readdirSync(path.join(root, 'design-system/export/platforms/replit'), { recursive: true });
@@ -154,14 +154,14 @@ test('the content guideline is read from the UX folder', (t) => {
   write(root, '.uxagent/config.json', JSON.stringify({ version: 2, paths: { ux: 'docs/ux' } }));
   fs.mkdirSync(path.join(root, 'docs/ux'), { recursive: true });
   fs.renameSync(path.join(root, 'ux/content'), path.join(root, 'docs/ux/content'));
-  assert.equal(run(root, ['design-md', '--no-lint']).code, 0);
+  assert.equal(run(root, ['design-md']).code, 0);
   assert.match(read(root, 'design-system/export/DESIGN.md'), /Plain words, short sentences\./);
 });
 
 test('a non-default paths.designSystem is honoured', (t) => {
   const root = tempProject(t, { designSystem: 'docs/ds' });
   assert.ok(!exists(root, 'design-system'));
-  const r = run(root, ['--no-lint']);
+  const r = run(root, []);
   assert.equal(r.code, 0, r.err);
   assert.match(r.out, /Wrote docs\/ds\/export\/DESIGN\.md/);
   assert.match(read(root, 'docs/ds/export/DESIGN.md'), /chrome recedes/);
@@ -173,7 +173,7 @@ test('a non-default paths.designSystem is honoured', (t) => {
 test('works from a subfolder of the project', (t) => {
   const root = tempProject(t);
   fs.mkdirSync(path.join(root, 'src/deep'), { recursive: true });
-  assert.equal(run(path.join(root, 'src/deep'), ['design-md', '--no-lint']).code, 0);
+  assert.equal(run(path.join(root, 'src/deep'), ['design-md']).code, 0);
   assert.ok(exists(root, 'design-system/export/DESIGN.md'));
 });
 

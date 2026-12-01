@@ -35,8 +35,8 @@ target is a README that points at that file. It does not write another one.
   instructions, and ask it to follow the file.
 - Stitch: import `DESIGN.md` as the project's design system.
 - Any repo-reading agent: commit `DESIGN.md` at the repository root.
-- Validate with the version `/design-export` pins:
-  `npx @google/design.md@0.4.0 lint DESIGN.md`.
+- To check it with Google's linter, at the version `/design-export` pins:
+  `npx uxagent design-export --lint`.
 
 ## Lovable
 

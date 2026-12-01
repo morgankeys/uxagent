@@ -57,17 +57,8 @@ npx uxagent design-export design-md lovable
 
 Read what it prints, and act on it:
 
-- **Exit 3, nothing to export.** Every guideline is a stub and there are no tokens. Stop and
+- **Exit 2, nothing to export.** Every guideline is a stub and there are no tokens. Stop and
   name the files to fill in. Do not invent a sample system.
-- **Lint errors (exit 1).** The cause is in the sources or in the script's mapping, not in the
-  file. Fix the guideline or token it points at and run again. Do not hand-edit the output to
-  make the linter pass.
-- **Lint warnings.** Fix those that come from the sources. A warning that reflects a gap, like
-  a missing `primary` color or no typography tokens, stays: report it instead of inventing
-  tokens.
-- **"Lint did not run".** The file is written and valid by construction, but unchecked. Say so
-  to the user and offer `npx uxagent design-export --lint` for later. Do not call the export
-  linted.
 - **Platform warnings.** A port that failed its checks is named; step 3 covers fixing it. A
   prompt over its length limit fails the run: shorten the guideline it names, then run again.
 
@@ -128,12 +119,27 @@ A package gains component source only when a port validates. Lovable then gets a
 Replit gets source under the skill's `assets/`, and Bolt, v0, and Figma Make get a source
 package. v0's registry lists those components and does not invent a shadcn theme.
 
+### Checking DESIGN.md with Google's linter (optional)
+
+The script builds DESIGN.md in the format's own structure, so an export needs no linter.
+When the user wants a second opinion on what the file contains, run:
+
+```bash
+npx uxagent design-export --lint
+```
+
+It fetches Google's linter with `npx`, so it needs a network connection, and it writes
+nothing. A finding points at the sources, not at the file: a missing `primary` color or no
+typography tokens is a gap in the design system. Report it; never invent tokens or edit the
+export to quiet it. An error (exit 1) means a guideline or token needs fixing, or the
+script's mapping does: say which.
+
 ### 4. Report
 
 Tell the user, for each target, where its output is and how to use it in that tool (the
 platform docs above have the import steps). For DESIGN.md, also say which sections were
-included and which guidelines were left out as stubs, and the lint result, or that it did not
-run. Name any component port that was skipped, and why.
+included and which guidelines were left out as stubs. Name any component port that was
+skipped, and why.
 
 Commit DESIGN.md, and any ports and manifest change, with the change that prompted the
 export, on a feature branch per [`git-workflow.md`](../../context/git-workflow.md) if the

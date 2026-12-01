@@ -20,8 +20,8 @@ const OPTIONS = `Options:
                          DESIGN.md goes in <dir>, packages in <dir>/platforms/.
   --repo <dir>           Use the project at <dir> instead of the current one.
   --components <dir>     Read the component manifest from <dir>.
-  --lint                 Lint the existing DESIGN.md and write nothing.
-  --no-lint              Write DESIGN.md without linting it.
+  --lint                 Check the DESIGN.md that is there with Google's linter, and write
+                         nothing. An export does not need it; see below.
   --self-test            Run the exporter against a throwaway project.
   -h, --help             Show this help.`;
 
@@ -37,9 +37,10 @@ targets to write, or none to write all six. Unfilled guideline stubs are left ou
 Targets:
 ${targets}
 
-DESIGN.md is written by this command and then linted with Google's linter, fetched with npx.
-If the linter cannot be fetched (no network), the file is still written, the run says the lint
-did not run, and exits 0; \`--lint\` runs it later.
+DESIGN.md is built by this command from the guidelines and tokens, in Google's DESIGN.md
+format, so an export needs no linter and no network. \`--lint\` is a separate check, for when
+you want a second opinion on what the file contains: it runs Google's linter (fetched with
+npx) on the file and reports what it finds, such as a color role the design system lacks.
 
 Packages hold a component library only when ports of the registry's components exist in the
 project's platform-components folder. Writing those ports needs an agent: the design-export
@@ -50,18 +51,17 @@ ${OPTIONS}
 Every export replaces what is in the export folder. To change what an export says, change
 the design system and export again.
 
-Exit codes: 0 done. 1 a package failed, or the lint found errors. 2 the command could not do
-what was asked: bad options, no project, or nothing to export yet.`;
+Exit codes: 0 done. 1 a package failed, or \`--lint\` found errors. 2 the command could not do
+what was asked: bad options, no project, nothing to export yet, or \`--lint\` could not run.`;
 }
 
 function parseArgs(argv) {
-  const opts = { targets: [], out: null, repo: null, components: null, selfTest: false, list: false, lint: false, noLint: false, help: false };
+  const opts = { targets: [], out: null, repo: null, components: null, selfTest: false, list: false, lint: false, help: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--list") opts.list = true;
     else if (arg === "--self-test") opts.selfTest = true;
     else if (arg === "--lint") opts.lint = true;
-    else if (arg === "--no-lint") opts.noLint = true;
     else if (arg === "--help" || arg === "-h") opts.help = true;
     else if (arg === "--out" || arg === "--repo" || arg === "--components") {
       if (argv[i + 1] === undefined || argv[i + 1].startsWith("--")) throw new Error(`${arg} needs a value`);
@@ -70,7 +70,6 @@ function parseArgs(argv) {
     else if (!(arg in TARGETS)) throw new Error(`unknown target ${arg}. Targets: ${Object.keys(TARGETS).join(", ")}`);
     else if (!opts.targets.includes(arg)) opts.targets.push(arg);
   }
-  if (opts.lint && opts.noLint) throw new Error("--lint and --no-lint cancel each other out");
   return opts;
 }
 
@@ -147,12 +146,6 @@ export async function cli(argv) {
     if (built.unfilled.length) console.log(`  Left out, still stubs: ${built.unfilled.join(", ")}. Components are always left out.`);
     else console.log("  Components are always left out.");
     for (const warning of built.warnings) console.error(`  warning: ${warning}`);
-    if (opts.noLint) console.log("  Lint skipped (--no-lint). Run it with: npx uxagent design-export --lint");
-    else {
-      const lint = design.lintDesignMd(config, dest.designMd);
-      design.printLint(config, dest.designMd, lint);
-      if (lint.problems.length || (lint.ran && lint.summary.errors > 0)) code = Math.max(code, 1);
-    }
     next.push(`Use ${name}: attach it in Google AI Studio or Stitch, or commit it where a repo-reading agent will find it.`);
     next.push(`Every export replaces ${name}. To change what it says, change the guidelines or tokens and export again; an edit to the file itself is not kept.`);
   }

@@ -525,8 +525,8 @@ rows, and edits the file line by line.
 ### The export
 
 `scripts/design-export/`, contract in `agents/skills/design-export/SKILL.md`. One command,
-six targets: `design-md` (a portable `design-system/export/DESIGN.md`, linted with Google's
-linter, `@google/design.md` pinned in `design-md/design-md.mjs`) and five platform packages
+six targets: `design-md` (a portable `design-system/export/DESIGN.md`; `--lint` checks it on
+request with Google's linter, `@google/design.md` pinned in `design-md/design-md.mjs`) and five platform packages
 in `design-system/export/platforms/` (`lovable`, `replit`, `bolt`, `v0`, `figma-make`). No
 target means all six. An export is the end of the pipeline: every run replaces what is in
 the export folder, and an edit to an exported file is not kept. Packages hold a component

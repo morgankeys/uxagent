@@ -307,7 +307,7 @@ test('zero, one, and two prototypes: the validator, the token script, the export
   const renamed = run('design-tokens', 'rename-namespace', '--from', 'ds', '--to', 'acme', '--dry-run');
   assert.equal(renamed.code, 0, renamed.all);
   assert.match(renamed.all, /Would change \d+ names? from --ds- to --acme-/);
-  assert.equal(run('design-export', 'design-md', '--no-lint').code, 0);
+  assert.equal(run('design-export', 'design-md').code, 0);
   assert.match(run('setup', '--status').out, /^Apps: no prototype yet\./m);
 
   // One: commands that work on one app need no name.
@@ -320,7 +320,7 @@ test('zero, one, and two prototypes: the validator, the token script, the export
   assert.equal(run('design-validator', '--app', 'shop').code, 0);
   assert.equal(run('design-tokens').code, 0);
   assert.match(run('design-tokens', 'rename-namespace', '--from', 'ds', '--to', 'acme', '--dry-run').all, /Code\/shop\/src\/theme\.ts/);
-  assert.equal(run('design-export', 'design-md', '--no-lint').code, 0);
+  assert.equal(run('design-export', 'design-md').code, 0);
   assert.match(run('setup', '--status').out, /App `shop` \(Code\/shop\/\)/);
 
   // Two: the validator checks both, or the one named, and keeps the other's backlog entries.
@@ -340,7 +340,7 @@ test('zero, one, and two prototypes: the validator, the token script, the export
   assert.equal(run('design-tokens').code, 0);
   const both = run('design-tokens', 'rename-namespace', '--from', 'ds', '--to', 'acme', '--dry-run');
   assert.equal(both.code, 0, both.all);
-  assert.equal(run('design-export', 'design-md', '--no-lint').code, 0);
+  assert.equal(run('design-export', 'design-md').code, 0);
   const status = run('setup', '--status').out;
   assert.match(status, /App `shop` \(Code\/shop\/\)[\s\S]*App `admin` \(Code\/admin\/\)\n {2}Stack: framework vue, language typescript, styling vue style blocks/);
   assert.equal(run('setup', '--check').code, 0);

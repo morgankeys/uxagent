@@ -61,7 +61,7 @@ Run \`npx uxagent design-validator\` after changing a color.
 
 test('DESIGN.md has front matter, then the marker, then the sections in the format\'s order', (t) => {
   const root = richProject(t);
-  const r = run(root, ['design-md', '--no-lint']);
+  const r = run(root, ['design-md']);
   assert.equal(r.code, 0, r.err);
   const text = read(root);
   assert.match(text, /^---\nversion: alpha\nname: "Design system"\ndescription: "A calm product UI for reading long articles\."\ncolors:\n/);
@@ -85,21 +85,21 @@ test('DESIGN.md has front matter, then the marker, then the sections in the form
 
 test('DESIGN.md is byte-identical across runs and has no date or commit in it', (t) => {
   const root = richProject(t);
-  assert.equal(run(root, ['design-md', '--no-lint']).code, 0);
+  assert.equal(run(root, ['design-md']).code, 0);
   const first = read(root);
-  assert.equal(run(root, ['design-md', '--no-lint']).code, 0);
+  assert.equal(run(root, ['design-md']).code, 0);
   assert.equal(read(root), first);
   assert.doesNotMatch(first, /\d{4}-\d\d-\d\d/);
 
   // A second project built the same way, in another folder, gives the same bytes.
   const other = richProject(t);
-  assert.equal(run(other, ['design-md', '--no-lint']).code, 0);
+  assert.equal(run(other, ['design-md']).code, 0);
   assert.equal(read(other), first);
 });
 
 test('unfilled stubs are left out, and so is everything that is about the project', (t) => {
   const root = richProject(t);
-  const r = run(root, ['design-md', '--no-lint']);
+  const r = run(root, ['design-md']);
   assert.match(r.out, /Left out, still stubs: typography\.md/);
   const text = read(root);
   assert.doesNotMatch(text, /typescale-display|…|<prefix>/, 'the typography stub rows are not in it');
@@ -114,7 +114,7 @@ test('unfilled stubs are left out, and so is everything that is about the projec
 
 test('Do and Don\'t bullets from every guideline are merged, once each', (t) => {
   const root = richProject(t);
-  run(root, ['design-md', '--no-lint']);
+  run(root, ['design-md']);
   const dos = read(root).split("## Do's and Don'ts\n\n")[1].trim().split('\n');
   assert.deepEqual(dos, [
     '- Do keep chrome quiet.',
@@ -127,7 +127,7 @@ test('Do and Don\'t bullets from every guideline are merged, once each', (t) => 
 test('a guideline with no filled content and no tokens gives no section; tokens alone give one', (t) => {
   const root = tempProject(t);
   fs.rmSync(path.join(root, 'design-system/guidelines/overview.md'));
-  const r = run(root, ['design-md', '--no-lint']);
+  const r = run(root, ['design-md']);
   assert.equal(r.code, 0, r.err);
   const text = read(root);
   assert.deepEqual([...text.matchAll(/^## (.+)$/gm)].map((m) => m[1]), ['Colors']);
@@ -140,7 +140,7 @@ test('tokens with modes use the default mode in the front matter and list the ot
   write(root, 'design-system/tokens/unpacked/Color/modes.tokens.json', JSON.stringify({
     color: { primary: { $type: 'color', $value: { light: color('#112233').$value, dark: color('#AABBCC').$value } } },
   }));
-  assert.equal(run(root, ['design-md', '--no-lint']).code, 0);
+  assert.equal(run(root, ['design-md']).code, 0);
   const text = read(root);
   assert.match(text, /^  primary: "#112233"$/m);
   assert.match(text, /\| Token \| light \| dark \|\n\| --- \| --- \| --- \|\n\| `primary` \| `#112233` \| `#AABBCC` \|/);
@@ -151,18 +151,18 @@ test('a token alias resolves to the value it points at', (t) => {
   write(root, 'design-system/tokens/unpacked/Color/modes.tokens.json', JSON.stringify({
     color: { base: color('#112233'), primary: { $type: 'color', $value: '{color.base}' } },
   }));
-  assert.equal(run(root, ['design-md', '--no-lint']).code, 0);
+  assert.equal(run(root, ['design-md']).code, 0);
   assert.match(read(root), /^  primary: "#112233"$/m);
 });
 
 test('every export replaces DESIGN.md: a change to the sources shows up, and an edit to the file is not kept', (t) => {
   const root = richProject(t);
-  assert.equal(run(root, ['design-md', '--no-lint']).code, 0);
+  assert.equal(run(root, ['design-md']).code, 0);
   const first = read(root);
 
   // A change to the sources replaces the file.
   write(root, 'design-system/guidelines/motion.md', '# Motion\n\n## Principles\n\nNothing moves for show.\n');
-  assert.equal(run(root, ['design-md', '--no-lint']).code, 0);
+  assert.equal(run(root, ['design-md']).code, 0);
   assert.match(read(root), /Nothing moves for show\./);
   assert.notEqual(read(root), first);
   const generated = read(root);
@@ -170,100 +170,83 @@ test('every export replaces DESIGN.md: a change to the sources shows up, and an 
   // An export is the end of the pipeline. An edit to it is replaced by the next run, with
   // no question and no flag; the place to change the wording is the guideline.
   write(root, DESIGN_MD, generated.replace('Nothing moves for show.', 'Motion is brief and never decorative.'));
-  const r = run(root, ['design-md', '--no-lint']);
+  const r = run(root, ['design-md']);
   assert.equal(r.code, 0, r.err);
   assert.equal(read(root), generated);
   assert.match(r.out, /Every export replaces design-system\/export\/DESIGN\.md\. To change what it says, change the guidelines or tokens and export again/);
 
   // The same for a file the command did not write, in the export folder.
   write(root, DESIGN_MD, '# My own design file\n');
-  assert.equal(run(root, ['--no-lint']).code, 0);
+  assert.equal(run(root, []).code, 0);
   assert.equal(read(root), generated);
 
   // --force is gone with the protection it overrode.
-  const forced = run(root, ['design-md', '--force', '--no-lint']);
+  const forced = run(root, ['design-md', '--force']);
   assert.equal(forced.code, 2);
 });
 
 test('the same sources give the same bytes, whatever was there before', (t) => {
   const root = richProject(t);
-  run(root, ['design-md', '--no-lint']);
+  run(root, ['design-md']);
   const first = read(root);
   write(root, DESIGN_MD, first.replace(/\n/g, '\r\n'));
-  assert.equal(run(root, ['design-md', '--no-lint']).code, 0);
+  assert.equal(run(root, ['design-md']).code, 0);
   assert.equal(read(root), first);
 });
 
 // --- Lint -------------------------------------------------------------------------------
 
-test('the pinned linter runs on what was written, and its findings are reported', (t) => {
+test('an export never starts the linter, whatever the targets', (t) => {
   const root = richProject(t);
+  const npx = fakeNpx(t, { stdout: lintReport() });
+  for (const targets of [[], ['design-md'], ['v0']]) {
+    const r = run(root, targets, { env: npx.env });
+    assert.equal(r.code, 0, r.err);
+    assert.doesNotMatch(r.out + r.err, /Lint/);
+  }
+  assert.deepEqual(npx.calls(), []);
+  // With no npx at all, an export is no different.
+  assert.equal(run(root, ['design-md'], { env: noNpx(t) }).code, 0);
+  // The option that used to skip the lint is gone with the lint.
+  assert.equal(run(root, ['design-md', '--no-lint']).code, 2);
+});
+
+test('--lint runs the pinned linter on the file that is there, and reports its findings', (t) => {
+  const root = richProject(t);
+  run(root, ['design-md']);
   const npx = fakeNpx(t, {
     stdout: lintReport([
       { severity: 'warning', path: 'colors', message: 'No secondary color.', rule: 'x' },
       { severity: 'info', message: 'Design system defines 3 colors.', rule: 'token-summary' },
     ], { errors: 0, warnings: 1, infos: 1 }),
   });
-  const r = run(root, ['design-md'], { env: npx.env });
+  const r = run(root, ['--lint'], { env: npx.env });
   assert.equal(r.code, 0, r.err);
   const [call] = npx.calls();
   assert.match(call, /^--yes @google\/design\.md@0\.4\.0 lint --format json .*DESIGN\.md$/);
   assert.match(r.out, /warning colors: No secondary color\./);
   assert.match(r.out, /Lint \(@google\/design\.md@0\.4\.0\): 0 error\(s\), 1 warning\(s\), 1 note\(s\)\./);
-});
 
-test('lint errors make the run exit 1, and the file is still written', (t) => {
-  const root = richProject(t);
-  const npx = fakeNpx(t, {
+  const broken = fakeNpx(t, {
     stdout: lintReport([{ severity: 'error', path: 'colors.x', message: 'Broken reference.', rule: 'broken-ref' }], { errors: 1, warnings: 0, infos: 0 }),
     status: 1,
   });
-  const r = run(root, ['design-md'], { env: npx.env });
-  assert.equal(r.code, 1);
-  assert.match(r.out, /error colors\.x: Broken reference\./);
-  assert.ok(fs.existsSync(path.join(root, DESIGN_MD)));
-});
+  const bad = run(root, ['--lint'], { env: broken.env });
+  assert.equal(bad.code, 1);
+  assert.match(bad.out, /error colors\.x: Broken reference\./);
 
-test('--no-lint does not start the linter', (t) => {
-  const root = richProject(t);
-  const npx = fakeNpx(t, { stdout: lintReport() });
-  const r = run(root, ['design-md', '--no-lint'], { env: npx.env });
-  assert.equal(r.code, 0, r.err);
-  assert.deepEqual(npx.calls(), []);
-  assert.match(r.out, /Lint skipped/);
-});
-
-test('platform-only runs do not lint', (t) => {
-  const root = richProject(t);
-  const npx = fakeNpx(t, { stdout: lintReport() });
-  assert.equal(run(root, ['v0'], { env: npx.env }).code, 0);
-  assert.deepEqual(npx.calls(), []);
-});
-
-test('when the linter cannot run, the file is written, the run says so and how to lint later, and exits 0', (t) => {
-  const root = richProject(t);
-  const r = run(root, ['design-md'], { env: noNpx(t) });
-  assert.equal(r.code, 0, r.err);
-  assert.ok(fs.existsSync(path.join(root, DESIGN_MD)));
-  assert.match(r.out, /Wrote design-system\/export\/DESIGN\.md/);
-  assert.match(r.err, /Lint did not run \(/);
-  assert.match(r.err, /npx uxagent design-export --lint/);
-});
-
-test('a linter that fails without a report (no network) counts as not run', (t) => {
-  const root = richProject(t);
-  const npx = fakeNpx(t, { stderr: 'npm ERR! code ENOTFOUND\nnpm ERR! network request failed', status: 1 });
-  const r = run(root, [], { env: npx.env });
-  assert.equal(r.code, 0, r.err);
-  assert.match(r.err, /Lint did not run \(npm ERR! code ENOTFOUND\)/);
-  assert.ok(fs.existsSync(path.join(root, 'design-system/export/platforms/lovable/instructions.md')));
+  // A linter that fails without a report (no network) did not run: exit 2, and it says so.
+  const offline = fakeNpx(t, { stderr: 'npm ERR! code ENOTFOUND\nnpm ERR! network request failed', status: 1 });
+  const none = run(root, ['--lint'], { env: offline.env });
+  assert.equal(none.code, 2);
+  assert.match(none.err, /Lint did not run \(npm ERR! code ENOTFOUND\)/);
 });
 
 test('--lint lints the existing file and writes nothing; it exits 2 when the linter cannot run', (t) => {
   const root = richProject(t);
   assert.equal(run(root, ['--lint']).code, 2, 'no DESIGN.md yet');
   assert.match(run(root, ['--lint']).err, /No file at design-system\/export\/DESIGN\.md/);
-  run(root, ['design-md', '--no-lint']);
+  run(root, ['design-md']);
   const before = read(root);
 
   const ok = fakeNpx(t, { stdout: lintReport() });
@@ -280,7 +263,7 @@ test('--lint lints the existing file and writes nothing; it exits 2 when the lin
 
 test('--lint also checks what the linter does not: the marker, components, project paths', (t) => {
   const root = richProject(t);
-  run(root, ['design-md', '--no-lint']);
+  run(root, ['design-md']);
   write(root, DESIGN_MD, `${read(root).replace(/<!-- GENERATED[^\n]*-->\n/, '')}\n## Components\n\nSee \`design-system/guidelines/\`.\n`);
   const npx = fakeNpx(t, { stdout: lintReport() });
   const r = run(root, ['--lint'], { env: npx.env });
