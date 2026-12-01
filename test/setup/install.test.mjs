@@ -416,3 +416,14 @@ test('a version 1 config stops setup with one clear error', async () => {
     await assert.rejects(() => setup(root, args), expected, args.join(' '));
   }
 });
+
+test('--help lists every option and changes nothing', async () => {
+  const root = tempRepo();
+  const { code, out } = await setup(root, ['--help'], { packages: null });
+  assert.equal(code, 0);
+  for (const flag of ['--check', '--status', '--reset <file>', '--reset ', '--adapted <file>', '--mode <prototype|production>', '--packages <add|skip>', '--design-system <folder>', '--kit <migrate|keep>', '--yes']) {
+    assert.ok(out.includes(flag), flag);
+  }
+  assert.match(out, /exits with code 3/);
+  assert.deepEqual(fs.readdirSync(root), []);
+});
