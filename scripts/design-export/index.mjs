@@ -22,8 +22,6 @@ const OPTIONS = `Options:
   --components <dir>     Read the component manifest from <dir>.
   --lint                 Lint the existing DESIGN.md and write nothing.
   --no-lint              Write DESIGN.md without linting it.
-  --force                Replace DESIGN.md even if it was edited or was not written by this
-                         command. Without it, an edited DESIGN.md is left alone.
   --self-test            Run the exporter against a throwaway project.
   -h, --help             Show this help.`;
 
@@ -49,20 +47,21 @@ skill. \`port-report\` prints the class names and data attributes a port must ke
 
 ${OPTIONS}
 
+Every export replaces what is in the export folder. To change what an export says, change
+the design system and export again.
+
 Exit codes: 0 done. 1 a package failed, or the lint found errors. 2 the command could not do
-what was asked: bad options, no project, nothing to export yet, or a DESIGN.md it will not
-replace.`;
+what was asked: bad options, no project, or nothing to export yet.`;
 }
 
 function parseArgs(argv) {
-  const opts = { targets: [], out: null, repo: null, components: null, selfTest: false, list: false, lint: false, noLint: false, force: false, help: false };
+  const opts = { targets: [], out: null, repo: null, components: null, selfTest: false, list: false, lint: false, noLint: false, help: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--list") opts.list = true;
     else if (arg === "--self-test") opts.selfTest = true;
     else if (arg === "--lint") opts.lint = true;
     else if (arg === "--no-lint") opts.noLint = true;
-    else if (arg === "--force") opts.force = true;
     else if (arg === "--help" || arg === "-h") opts.help = true;
     else if (arg === "--out" || arg === "--repo" || arg === "--components") {
       if (argv[i + 1] === undefined || argv[i + 1].startsWith("--")) throw new Error(`${arg} needs a value`);
@@ -141,30 +140,21 @@ export async function cli(argv) {
 
   if (design) {
     console.log("design-md");
-    const { written, state } = design.writeDesignMd(dest.designMd, built.text, { force: opts.force });
+    design.writeDesignMd(dest.designMd, built.text);
     const name = rel(config, dest.designMd);
-    if (!written) {
-      const why = state === "edited"
-        ? "has been edited since this command wrote it"
-        : "was not written by this command";
-      console.error(`  Not written: ${name} ${why}, and writing would replace it.`);
-      console.error(`  Keep it as it is, or replace it with: npx uxagent design-export design-md --force`);
-      code = Math.max(code, 2);
-    } else {
-      console.log(`  Wrote ${name}: ${built.sections.length} section(s), ${built.tokenCount} token(s).`);
-      console.log(`  Sections: ${built.sections.join(", ")}.`);
-      if (built.unfilled.length) console.log(`  Left out, still stubs: ${built.unfilled.join(", ")}. Components are always left out.`);
-      else console.log("  Components are always left out.");
-      for (const warning of built.warnings) console.error(`  warning: ${warning}`);
-      if (opts.noLint) console.log("  Lint skipped (--no-lint). Run it with: npx uxagent design-export --lint");
-      else {
-        const lint = design.lintDesignMd(config, dest.designMd);
-        design.printLint(config, dest.designMd, lint);
-        if (lint.problems.length || (lint.ran && lint.summary.errors > 0)) code = Math.max(code, 1);
-      }
-      next.push(`Use ${name}: attach it in Google AI Studio or Stitch, or commit it where a repo-reading agent will find it.`);
-      next.push(`DESIGN.md is rewritten from the guidelines and tokens on every export. To polish its wording, ask your agent to run /design-export; hand edits are not overwritten without --force.`);
+    console.log(`  Wrote ${name}: ${built.sections.length} section(s), ${built.tokenCount} token(s).`);
+    console.log(`  Sections: ${built.sections.join(", ")}.`);
+    if (built.unfilled.length) console.log(`  Left out, still stubs: ${built.unfilled.join(", ")}. Components are always left out.`);
+    else console.log("  Components are always left out.");
+    for (const warning of built.warnings) console.error(`  warning: ${warning}`);
+    if (opts.noLint) console.log("  Lint skipped (--no-lint). Run it with: npx uxagent design-export --lint");
+    else {
+      const lint = design.lintDesignMd(config, dest.designMd);
+      design.printLint(config, dest.designMd, lint);
+      if (lint.problems.length || (lint.ran && lint.summary.errors > 0)) code = Math.max(code, 1);
     }
+    next.push(`Use ${name}: attach it in Google AI Studio or Stitch, or commit it where a repo-reading agent will find it.`);
+    next.push(`Every export replaces ${name}. To change what it says, change the guidelines or tokens and export again; an edit to the file itself is not kept.`);
   }
 
   if (platformIds.length) {

@@ -3,8 +3,8 @@ name: design-export
 description: >-
   Export the project's design system for other AI tools: a portable DESIGN.md,
   and packages for Lovable, Replit, Bolt.new, v0, and Figma Make. Asks which
-  targets, runs `npx uxagent design-export`, ports components into the platform
-  packages, and offers to polish DESIGN.md. Use when the user invokes
+  targets, runs `npx uxagent design-export`, and ports components into the
+  platform packages. Use when the user invokes
   /design-export, asks to export or share the design system, asks for a
   DESIGN.md to drop into another AI tool (AI Studio, Stitch, Lovable, Figma
   Make, v0), wants the project's components packaged for those platforms, or
@@ -22,11 +22,16 @@ only for the components the registry lists.
 
 The script does the export. `npx uxagent design-export --help` lists the targets, the
 options, and the exit codes. It writes every target with no agent involved, so the same
-sources give the same files. This skill covers the three things the script cannot do:
+sources give the same files. This skill covers the two things the script cannot do:
 
 - choosing the targets with the user,
-- porting components so the platform packages can include them,
-- polishing the prose of DESIGN.md, when the user wants that.
+- porting components so the platform packages can include them.
+
+**An export is the end of the pipeline.** Every run replaces what is in the export folder,
+and an edit made to an exported file is not kept. Never edit DESIGN.md or a package to
+change what it says. If a sentence reads badly or a value is wrong, change the guideline in
+`design-system/guidelines/` (or the content guideline in `ux/content/`) or the tokens, and
+export again.
 
 How each platform takes in a design system, and what the export hands it:
 [`design-system-platforms.md`](../../context/design-system-platforms.md) and
@@ -63,8 +68,6 @@ Read what it prints, and act on it:
 - **"Lint did not run".** The file is written and valid by construction, but unchecked. Say so
   to the user and offer `npx uxagent design-export --lint` for later. Do not call the export
   linted.
-- **DESIGN.md not written (exit 2).** The file was edited since the script wrote it, or the
-  script did not write it. Go to step 4.
 - **Platform warnings.** A port that failed its checks is named; step 3 covers fixing it. A
   prompt over its length limit fails the run: shorten the guideline it names, then run again.
 
@@ -125,47 +128,12 @@ A package gains component source only when a port validates. Lovable then gets a
 Replit gets source under the skill's `assets/`, and Bolt, v0, and Figma Make get a source
 package. v0's registry lists those components and does not invent a shadcn theme.
 
-### 4. Offer to polish DESIGN.md
-
-Only when `design-md` was a target and the user cares how the file reads. The script's file
-is complete and valid as it is: the guidelines with the project's own parts removed, and the
-tokens in tables. Polishing is a rewrite of the prose for flow, and it has a cost the user
-should hear before saying yes:
-
-**The next export replaces a polished DESIGN.md.** The script regenerates the whole file from
-the sources. It notices a hand-edited file and stops rather than overwrite it, and replaces
-it only with `--force`. So a polish lasts until the sources change, and keeping it means
-doing it again after each export.
-
-Say that, and suggest the two ways to avoid the cost:
-
-- **Fix the wording at its source.** If a sentence reads badly, change the guideline in
-  `design-system/guidelines/` (or the content guideline in `ux/content/`) and export again.
-  That fix survives every run. Prefer it.
-- **Polish last, once.** Run the export, polish, and treat the file as a snapshot. When the
-  sources change later, run the export with `--force` and polish again, or accept the
-  unpolished file. Ask the user which; never decide for them.
-
-When the user wants the polish:
-
-- Edit prose only. Leave the front matter, the token tables, the section headings and their
-  order, and the marker comment alone. The marker is what lets the script and the lint check
-  recognize the file.
-- Add nothing the sources do not say, and do not add components, file paths, commands, or
-  project names. The file must make sense to a tool that has never seen this project.
-- Lint when done:
-
-  ```bash
-  npx uxagent design-export --lint
-  ```
-
-### 5. Report
+### 4. Report
 
 Tell the user, for each target, where its output is and how to use it in that tool (the
 platform docs above have the import steps). For DESIGN.md, also say which sections were
 included and which guidelines were left out as stubs, and the lint result, or that it did not
-run. Name any component port that was skipped, and why. If DESIGN.md was polished, say that
-the next export will replace it.
+run. Name any component port that was skipped, and why.
 
 Commit DESIGN.md, and any ports and manifest change, with the change that prompted the
 export, on a feature branch per [`git-workflow.md`](../../context/git-workflow.md) if the
@@ -175,6 +143,4 @@ project uses uxagent's git workflow.
 
 The exports go stale whenever guidelines or tokens change. When a change touches
 `design-system/` or the content guideline and an export exists, run the script again in the
-same change, which needs no agent, or say that the export is now out of date. If the script
-stops on a polished DESIGN.md, tell the user the polish would be lost, and ask whether to
-replace it and polish again.
+same change, which needs no agent, or say that the export is now out of date.
