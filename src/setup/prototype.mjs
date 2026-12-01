@@ -9,9 +9,54 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { LOCK_REL } from '../config/defaults.mjs';
+import { AnswerError } from '../cli/ask.mjs';
+import { AGENT_TOOLS, CONFIG_REL, STATE_DIR, initialConfig } from '../config/defaults.mjs';
+import { resolveConfig } from '../config/load.mjs';
 import { ENTRY_FILES, PROTOTYPE_README, desired } from './desired.mjs';
 import { readLock } from './lock.mjs';
+import { VERSION, sentence } from './reference.mjs';
+
+// The Prototype answer on a first run. Returns what the Production path of `firstRun()` in
+// index.mjs returns (the config to write and the lines to print), plus `finish`, which
+// ends the run; or an exit code when the folder cannot be a prototype workspace. Nothing
+// is written here. `bare` is whether the folder has no code, `schema` is the config's
+// `$schema` path, and `tools` names each agent tool for the report.
+export function firstPrototypeRun(root, opts, { bare, schema, tools, log }) {
+  if (opts.designSystem !== undefined) {
+    throw new AnswerError('`--design-system` does not apply in Prototype mode: a prototype workspace keeps design-system/ at its root, where it is easy to find.');
+  }
+  if (!bare) {
+    for (const line of NOT_BARE) log(line);
+    return { code: 1 };
+  }
+  const raw = initialConfig({ mode: 'prototype', agents: AGENT_TOOLS, apps: [] });
+  raw.$schema = schema;
+  const config = resolveConfig(raw, root);
+  const found = collisions(config);
+  if (found.length) {
+    for (const line of collisionLines(found)) log(line);
+    return { code: 1 };
+  }
+  const { designSystem, ux, prototypes } = config.paths;
+  return {
+    config,
+    lines: [
+      `uxagent setup: setting up a prototype workspace with uxagent ${VERSION}, for ${sentence(AGENT_TOOLS.map((tool) => tools[tool]))}.`,
+      `  The design system goes in ${designSystem}/, users and content in ${ux}/, and the prototypes in ${prototypes}/, one folder each. There is no prototype yet.`,
+    ],
+    configWrite: { path: CONFIG_REL, kind: 'config', action: 'create', bytes: `${JSON.stringify(raw, null, 2)}\n` },
+    // The workspace is uxagent's to set up, git included: its setup is the first commit.
+    finish: (result, spawn) => [
+      '',
+      ...firstCommit(root, result.writes.map((w) => w.path), spawn ? { run: spawn } : {}),
+      '',
+      'Next:',
+      '  1. Create the first prototype: `npx uxagent stack-setup`. With an agent, ask it to run /uxagent-stack-setup instead: it helps you choose what to build the prototype with.',
+      '  2. Then ask your agent to run /uxagent-setup. It brings in your design system and walks you through the rest.',
+      '  Without an agent: `npx uxagent setup --status` shows what is left, and .uxagent/skills/uxagent-setup/checklist.md says how to do each item.',
+    ],
+  };
+}
 
 // Every path a prototype workspace would write that is already here. Setup in Prototype
 // mode writes nothing when there is one: it never overwrites, and never merges its
@@ -22,7 +67,7 @@ import { readLock } from './lock.mjs';
 //     file, or `AGENTS.md`.
 // Two files are not collisions. `.gitignore` gets a marked section added, as in any
 // project; and the README is only for a folder that has none.
-export function collisions(config) {
+function collisions(config) {
   const { root, paths } = config;
   const exists = (rel) => fs.existsSync(path.join(root, rel));
   const inUse = (rel) => exists(rel) && (!fs.statSync(path.join(root, rel)).isDirectory() || fs.readdirSync(path.join(root, rel)).length > 0);
@@ -39,7 +84,7 @@ export function collisions(config) {
   return [...folders.map((dir) => `${dir}/`), ...[...files].sort()];
 }
 
-export function collisionLines(found) {
+function collisionLines(found) {
   return [
     `uxagent setup: a prototype workspace needs ${found.length === 1 ? 'this place' : 'these places'} to itself, and ${found.length === 1 ? 'it is' : 'they are'} already in use here:`,
     ...found.map((rel) => `  ${rel}`),
@@ -50,7 +95,7 @@ export function collisionLines(found) {
   ];
 }
 
-export const NOT_BARE = [
+const NOT_BARE = [
   'uxagent setup: Prototype mode needs a folder with no code in it. A prototype workspace keeps all its code in Code/, one folder per prototype, and this folder already has code of its own.',
   '  Nothing was changed. Choose one:',
   '  - Set uxagent up around the code that is here: `npx uxagent setup --mode production`.',
@@ -74,8 +119,10 @@ const COMMIT_MESSAGE = 'Set up the prototype workspace with uxagent';
 const LOCKFILES = ['package.json', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock', 'bun.lockb'];
 
 // Leaves the new workspace as a git repository with its setup as the first commit, or says
-// exactly why it did not. Only the files setup wrote are committed: anything else that
-// was in the folder is left for its owner to decide about. Returns the lines to print.
+// exactly why it did not. Only what setup wrote is committed: the files of this run, and
+// all of `.uxagent/`, which is setup's own folder (it was empty or absent before, or the
+// run would have stopped on it). Anything else that was in the folder is left for its
+// owner to decide about. Returns the lines to print.
 export function firstCommit(root, written, { run = spawnSync } = {}) {
   const git = (...args) => {
     const result = run('git', args, { cwd: root, encoding: 'utf8' });
@@ -115,7 +162,7 @@ export function firstCommit(root, written, { run = spawnSync } = {}) {
     started = true;
   }
 
-  const files = [...new Set([...written, LOCK_REL, ...LOCKFILES])].filter((rel) => fs.existsSync(path.join(root, rel)));
+  const files = [...new Set([...written, STATE_DIR, ...LOCKFILES])].filter((rel) => fs.existsSync(path.join(root, rel)));
   for (let i = 0; i < files.length; i += 100) {
     const added = git('add', '--', ...files.slice(i, i + 100));
     if (!added.ok) {
