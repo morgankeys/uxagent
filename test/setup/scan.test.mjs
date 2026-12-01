@@ -27,7 +27,7 @@ function makeProject({ preset = 'greenfield', paths = {}, modules, figma, comman
   if (commands) Object.assign(config.commands, commands);
   fs.mkdirSync(path.join(root, 'ux'), { recursive: true });
   fs.writeFileSync(path.join(root, 'ux/config.json'), JSON.stringify(config, null, 2));
-  fs.cpSync(path.join(PKG, 'templates/ux'), path.join(root, 'ux'), { recursive: true });
+  fs.cpSync(path.join(PKG, 'templates/ux'), path.join(root, config.paths.ux), { recursive: true });
   fs.cpSync(path.join(PKG, 'templates/design-system'), path.join(root, config.paths.designSystem), { recursive: true });
   fs.mkdirSync(path.join(root, '.github/workflows'), { recursive: true });
   fs.copyFileSync(path.join(PKG, 'templates/github/workflows/ci.yml'), path.join(root, '.github/workflows/ci.yml'));
@@ -220,6 +220,16 @@ describe('npx uxagent setup', () => {
     assert.match(out, /, 0 file gone,/);
     run(root, '--sync');
     assert.equal(statusRows(root).size, items.length);
+  });
+
+  test('a non-default paths.ux is honoured, and the status file stays in ux/', () => {
+    const root = makeProject({ paths: { ux: 'docs/ux' } });
+    const { out } = run(root);
+    assert.match(out, /open  stub-persona-user  docs\/ux\/users\/users\/example-user\/example-user\.md:/);
+    assert.match(out, /, 0 file gone,/);
+    run(root, '--sync');
+    assert.ok(fs.existsSync(path.join(root, 'ux/setup-status.md')));
+    assert.ok(!fs.existsSync(path.join(root, 'docs/ux/setup-status.md')));
   });
 
   test('rows that should be n/a are reported', () => {

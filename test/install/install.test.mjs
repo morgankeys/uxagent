@@ -192,10 +192,10 @@ test('seeded files are never rewritten, and a deleted one stays deleted', () => 
   const root = tempRepo();
   setUp(root);
   write(root, 'design-system/guidelines/color.md', '# Our color rules\n');
-  fs.rmSync(path.join(root, 'ux/personas'), { recursive: true });
+  fs.rmSync(path.join(root, 'ux/users'), { recursive: true });
   sync({ root, force: true, log: logger() });
   assert.equal(read(root, 'design-system/guidelines/color.md'), '# Our color rules\n');
-  assert.ok(!exists(root, 'ux/personas'));
+  assert.ok(!exists(root, 'ux/users'));
 });
 
 test('content outside the uxagent block survives a sync', () => {
@@ -228,12 +228,12 @@ test('a custom ux folder holds the UX content; uxagent state stays in ux/', () =
   setUp(root);
   setConfig(root, (c) => { c.paths.ux = 'docs/ux'; });
   sync({ root, log: logger() });
-  assert.ok(exists(root, 'docs/ux/personas/user-list.md'));
+  assert.ok(exists(root, 'docs/ux/users/user-list.md'));
   assert.ok(exists(root, 'docs/ux/README.md'));
   assert.ok(!exists(root, 'docs/ux/context'));
   assert.ok(exists(root, 'ux/context/README.md'));
   const block = read(root, 'AGENTS.md');
-  assert.match(block, /`docs\/ux\/personas\/`/);
+  assert.match(block, /`docs\/ux\/users\/`/);
   assert.match(block, /In this\s+repo it is `docs\/ux\/`/);
   assert.match(block, /`ux\/context\/`/);
   assert.match(block, /`ux\/config\.json`/);

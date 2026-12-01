@@ -13,7 +13,7 @@ description: Voice, tone, and UI copy conventions. Load when writing any user-fa
 
 ## Placeholder content
 
-<!-- What sample copy and data to use in mockups and screens; persona data lives in `ux/personas/`. -->
+<!-- What sample copy and data to use in mockups and screens; persona data lives in `ux/users/`. -->
 
 ## Do / Don't
 

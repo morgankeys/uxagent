@@ -123,7 +123,7 @@ else and never treats them as blockers ("Unfilled is fine": see
 | `content-ds-summary` | Summarize the design system at the top of `design-system/README.md`. | both | anytime | core | `tokens-namespace` | The summary comment is replaced with real text. |
 | `content-guidelines` | Fill in the guideline files in `design-system/guidelines/`. | both | anytime | core | | Report how many of the files are still stubs; there is no finish line. |
 | `content-supplemental` | List tokens and assets that aren't Figma variables in `design-system/supplemental/README.md`. | both | anytime | core | | The list comment is replaced, or the user says there are none. |
-| `content-personas` | Replace the example user and org in `ux/personas/` with real ones, or delete them. | user | anytime | core | | No `example-user` or `example-org` folder is left, and the two list files name real entries or say there are none. |
+| `content-personas` | Replace the example user and org in `ux/users/` with real ones, or delete them. | user | anytime | core | | No `example-user` or `example-org` folder is left, and the two list files name real entries or say there are none. |
 
 Exporting the design system (`/design-export`) is done as needed, so it isn't a setup item
 and isn't tracked.
@@ -192,8 +192,8 @@ When a seeded file gains a placeholder, add its row here in the same change.
 | `stub-guideline-accessibility` | `design-system/guidelines/accessibility.md` | `- **Do** …` | `content-guidelines` |
 | `stub-guideline-content` | `design-system/guidelines/content.md` | `- **Do** …` | `content-guidelines` |
 | `stub-guideline-components` | `design-system/guidelines/components.md` | `- **Do** …` | `content-guidelines` |
-| `stub-persona-user` | `ux/personas/users/example-user/example-user.md` | `Profile of user` | `content-personas` |
-| `stub-persona-org` | `ux/personas/orgs/example-org/example-org.md` | `Profile of organization` | `content-personas` |
+| `stub-persona-user` | `ux/users/users/example-user/example-user.md` | `Profile of user` | `content-personas` |
+| `stub-persona-org` | `ux/users/orgs/example-org/example-org.md` | `Profile of organization` | `content-personas` |
 
 ## Changing this checklist
 
