@@ -26,8 +26,8 @@ what it is built with (`stack`: framework, language, styling approach), and its 
 
 - **Add one:** `npx uxagent stack-setup` (the `/uxagent-stack-setup` skill) creates the
   code in `Code/<name>/` and records it.
-- **Remove one:** delete its folder, delete its entry under `apps` and its line under
-  `validate.globalStylesheets` in `.uxagent/config.json`, then run `npx uxagent setup`.
+- **Remove one:** delete its folder, delete its entry under `apps` and the lines that name
+  its folder under `validate` in `.uxagent/config.json`, then run `npx uxagent setup`.
 - **Work on one of several:** commands that act on one prototype take `--app <name>`.
 
 <!-- One line per prototype: what it explores, and whether it is the current one or kept

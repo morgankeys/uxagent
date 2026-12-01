@@ -121,10 +121,11 @@ test('with no answers and no terminal it asks for a name and a stack, with the p
   // Two or three stacks, from the React, Vue, and plain families, each with a good and a less good.
   assert.deepEqual(STACKS.map((s) => s.id), ['react', 'vue', 'plain']);
   for (const s of STACKS) {
-    assert.match(out, new RegExp(`^ {2}${s.id}: ${s.name.replace(/[+]/g, '\\$&')}, styled with `, 'm'));
-    assert.ok(out.includes(`    Good: ${s.good}`) && out.includes(`    Less good: ${s.lessGood}`), s.id);
+    assert.ok(out.includes(`  ${s.id}\n      Good: ${s.good}\n      Less good: ${s.lessGood}\n`), s.id);
   }
-  assert.match(out, /^ {2}react {2}React \+ TypeScript\. The default: the best fit for most prototypes\.$/m);
+  assert.match(out, /^ {2}react {2}React \+ TypeScript, styled with CSS modules\. The default: the best fit for most prototypes\.$/m);
+  assert.match(out, /^ {2}vue {4}Vue \+ TypeScript, styled with scoped style blocks\.$/m);
+  assert.match(out, /^ {2}plain {2}Plain HTML, CSS, and TypeScript, styled with CSS, scoped with @scope\.$/m);
   assert.match(out, /^ {2}Answer with: --stack <react\|vue\|plain>$/m);
   assert.match(out, /^ {2}npx uxagent stack-setup --name <name> --stack <react\|vue\|plain>$/m);
 
@@ -164,6 +165,8 @@ test('it scaffolds the prototype in Code/<name>/ and records it as an app', asyn
     commands: { dev: 'npm --prefix Code/shop run dev', build: 'npm --prefix Code/shop run build', lint: null, check: 'npm --prefix Code/shop run check', stories: null, 'stories-build': null, connect: null },
   }]);
   assert.deepEqual(config.raw.validate.globalStylesheets, ['Code/shop/src/index.css']);
+  assert.deepEqual(config.raw.validate.ignore, ['**/node_modules/**', 'Code/shop/dist/**'], 'build output is generated: the validator skips it');
+  assert.match(out, /^ {2}Told the design check about it, under `validate` in \.uxagent\/config\.json: Code\/shop\/src\/index\.css is its global stylesheet, and Code\/shop\/dist\/ is build output to skip$/m);
   assert.equal(readJson(root, 'Code/shop/package.json').scripts.check, 'tsc -b', 'the type check from its build script, as a command of its own');
   assert.equal(readJson(root, 'Code/shop/package.json').scripts.build, 'tsc -b && vite build');
 
@@ -233,6 +236,8 @@ test('every stack: its starter replaces the demo, and the reference validator pa
 
   // The hard constraint: the stacks work with the validator as it ships. A new prototype
   // has no deviation and no scoping error, with each stack's own way of scoping styles.
+  // After a build there is generated CSS in each prototype, which is not checked.
+  for (const s of STACKS) write(root, `Code/${s.id}/dist/assets/index-C50UyQk6.css`, '._page_1he1z_2{max-width:40rem;margin:0 auto;color:#fff}\n');
   const all = uxagent(root, 'design-validator');
   assert.equal(all.code, 0, all.out + all.err);
   assert.match(all.out, /^design-validator: 0 deviations\.$/m);
@@ -259,6 +264,7 @@ test('a second prototype is another app, and the tokens are loaded when they exi
   const config = loadConfig({ root });
   assert.deepEqual(config.apps.map((app) => [app.name, app.path, app.stack.framework]), [['shop', 'Code/shop', 'react'], ['admin', 'Code/admin', 'vue']]);
   assert.deepEqual(config.raw.validate.globalStylesheets, ['Code/shop/src/index.css', 'Code/admin/src/style.css']);
+  assert.deepEqual(config.raw.validate.ignore, ['**/node_modules/**', 'Code/shop/dist/**', 'Code/admin/dist/**']);
   assert.match(read(root, 'Code/admin/src/style.css'), /^@import '\.\.\/\.\.\/\.\.\/design-system\/tokens\/tokens\.css';$/m);
   assert.match(out, /^ {2}Loaded the design tokens \(design-system\/tokens\/tokens\.css\) in that stylesheet$/m);
   assert.doesNotMatch(out, /not loaded yet/);

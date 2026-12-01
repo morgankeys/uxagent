@@ -5,8 +5,8 @@
 //   1. scaffolds the codebase with the stack's own scaffolding tool (stacks.mjs), in a
 //      temporary folder, and replaces the tool's demo page with a blank starter page;
 //   2. moves it to its folder under the prototypes folder (`Code/<name>/`);
-//   3. records it under `apps` in the config, with its stack and commands, and names its
-//      global stylesheet for the validator;
+//   3. records it under `apps` in the config, with its stack and commands, and tells the
+//      validator which stylesheet is its global one and where its build output goes;
 //   4. installs its packages;
 //   5. runs `uxagent setup`, so AGENTS.md and the editor rules name the new folder.
 // Steps 1 and 4 need the network. If step 1 fails, nothing is left in the workspace. After
@@ -27,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { AnswerError, EXIT_NEEDS_ANSWER, createAsker } from 'uxagent/ask';
 import { ConfigError, findRoot, initialApp, loadConfig, updateConfig } from 'uxagent/config';
-import { DEFAULT_STACK, SCAFFOLDER, STACKS, scaffoldCommand } from './stacks.mjs';
+import { BUILD_OUTPUT, DEFAULT_STACK, SCAFFOLDER, STACKS, scaffoldCommand } from './stacks.mjs';
 
 const CONFIG = '.uxagent/config.json';
 
@@ -160,9 +160,9 @@ export async function cli(argv = [], io = {}) {
     stackId = await asker.ask({
       id: 'stack',
       question: `What should it be built with? All three work with the design system as they are. If you are not sure, take ${DEFAULT_STACK}.`,
-      detail: STACKS.flatMap((s) => [`${s.id}: ${s.name}, styled with ${s.styling}.`, `    Good: ${s.good}`, `    Less good: ${s.lessGood}`]),
+      detail: STACKS.flatMap((s) => [`${s.id}`, `    Good: ${s.good}`, `    Less good: ${s.lessGood}`]),
       flag: '--stack',
-      choices: STACKS.map((s) => ({ value: s.id, label: `${s.name}${s.id === DEFAULT_STACK ? '. The default: the best fit for most prototypes.' : ''}` })),
+      choices: STACKS.map((s) => ({ value: s.id, label: `${s.name}, styled with ${s.styling}.${s.id === DEFAULT_STACK ? ' The default: the best fit for most prototypes.' : ''}` })),
       answer: args.values.stack,
       fallback: DEFAULT_STACK,
     });
@@ -181,6 +181,7 @@ export async function cli(argv = [], io = {}) {
   const appPath = `${code}/${name}`;
   const target = path.join(root, appPath);
   const stylesheet = `${appPath}/${stack.globalStylesheet}`;
+  const output = `${appPath}/${BUILD_OUTPUT}`;
   const tokens = {
     tokens: path.posix.relative(path.posix.dirname(stylesheet), config.tokens.css),
     ready: fs.existsSync(config.abs(config.tokens.css)),
@@ -217,7 +218,12 @@ export async function cli(argv = [], io = {}) {
   updateConfig(root, (raw) => {
     const app = initialApp({ name, path: appPath });
     raw.apps = [...(raw.apps ?? []), { ...app, stack: { ...stack.stack }, commands: { ...app.commands, ...commands } }];
-    raw.validate = { ...raw.validate, globalStylesheets: [...new Set([...(raw.validate?.globalStylesheets ?? []), stylesheet])] };
+    raw.validate = {
+      ...raw.validate,
+      globalStylesheets: [...new Set([...(raw.validate?.globalStylesheets ?? []), stylesheet])],
+      // `config.validate.ignore` is what is in effect now, defaults included.
+      ignore: [...new Set([...config.validate.ignore, `${output}/**`])],
+    };
   });
 
   // 4 and 5. From here the prototype exists and is recorded: a failure is one command to rerun.
@@ -234,7 +240,7 @@ export async function cli(argv = [], io = {}) {
   if (installed.ok) say(`  Installed its packages into ${appPath}/node_modules/`);
   const wired = Object.entries(commands).filter(([, command]) => command).map(([role]) => role);
   say(`  Recorded it under \`apps\` in ${CONFIG}: its stack, and its ${sentence(wired)} command${wired.length === 1 ? '' : 's'}`);
-  say(`  Named ${stylesheet} as its global stylesheet (\`validate.globalStylesheets\`), so the design check knows which styles are global`);
+  say(`  Told the design check about it, under \`validate\` in ${CONFIG}: ${stylesheet} is its global stylesheet, and ${output}/ is build output to skip`);
   if (tokens.ready) say(`  Loaded the design tokens (${config.tokens.css}) in that stylesheet`);
   if (refreshed.ok) say(`  Ran \`npx uxagent setup\`, so AGENTS.md and the editor rules name ${appPath}/`);
 

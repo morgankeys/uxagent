@@ -17,6 +17,10 @@
 // and `npx uxagent design-validator`, which must report nothing for a new prototype.
 export const SCAFFOLDER = { name: 'create-vite', version: '9.4.0' };
 
+// Where a prototype's `build` command writes its output. It is generated, so the
+// validator must not read it.
+export const BUILD_OUTPUT = 'dist';
+
 // The command that scaffolds `name` in the current folder, as a list of words.
 export const scaffoldCommand = (stack, name) => ['npm', 'exec', '--yes', `${SCAFFOLDER.name}@${SCAFFOLDER.version}`, '--', name, '--template', stack.template, '--no-interactive'];
 

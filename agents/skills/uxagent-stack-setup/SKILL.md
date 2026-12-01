@@ -109,8 +109,9 @@ The config is the one record of a prototype. Under `apps` in `.uxagent/config.js
 | `stack` | `framework`, `language`, and `styling`. Skills that need to know what the code is built with read it here. |
 | `commands` | `dev`, `build`, and `check`, written to run from the workspace root. The other roles stay `null` until their skill wires them. |
 
-It also adds the prototype's global stylesheet to `validate.globalStylesheets`, so the
-validator knows which styles are global.
+It also tells the validator about the prototype, under `validate`: its global stylesheet
+goes in `globalStylesheets`, so the validator knows which styles are global, and its build
+output folder goes in `ignore`, because generated CSS is not checked.
 
 ## Several prototypes
 
@@ -119,7 +120,7 @@ prototype needs to be told which: `npx uxagent design-validator --app <name>`. W
 `--app`, the validator checks them all.
 
 To remove a prototype: delete its folder under `Code/`, delete its entry under `apps` and
-its line under `validate.globalStylesheets` in `.uxagent/config.json`, then run
+the lines that name its folder under `validate` in `.uxagent/config.json`, then run
 `npx uxagent setup`. Ask the user before deleting anything.
 
 ## Another stack
@@ -128,8 +129,9 @@ When the user needs a stack the command does not offer, in Prototype mode:
 
 1. Scaffold it with that stack's own, current scaffolding command, from its
    documentation, into `Code/<name>/`. Pin the version you ran.
-2. Record it under `apps` in `.uxagent/config.json` with the keys in the table above, and
-   name its global stylesheet under `validate.globalStylesheets`.
+2. Record it under `apps` in `.uxagent/config.json` with the keys in the table above. Under
+   `validate`, name its global stylesheet in `globalStylesheets` and its build output
+   folder in `ignore`.
 3. Import the token stylesheet (`design-system/tokens/tokens.css`) at the top of that
    global stylesheet, once it exists.
 4. Run `npx uxagent setup`, so `AGENTS.md` and the editor rules name the new folder.
