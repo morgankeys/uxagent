@@ -34,9 +34,9 @@ export const DEFAULTS = {
   since: 'main',
 };
 
-const HELP = `Usage: uxagent design-tokens [options]
-       uxagent design-tokens review [--since <ref>] [--json] [options]
-       uxagent design-tokens rename-namespace --from <old> --to <new> [--dry-run] <folder>...
+const HELP = `Usage: npx uxagent design-tokens [options]
+           npx uxagent design-tokens review [--since <ref>] [--json] [options]
+           npx uxagent design-tokens rename-namespace --from <old> --to <new> [--dry-run] <folder>...
 
 Turns the Figma variable exports in the tokens folder into CSS custom properties and a
 token manifest.
@@ -82,8 +82,9 @@ description, alias, usage-map group, or guideline changed.
   --json                Print the result as JSON.
 
 rename-namespace rewrites --<old>- to --<new>- in every text file under the folders
-given (default: each app's folder in the config), for use after changing the namespace. Only whole custom-property names with
-exactly that prefix change. Generated token files are skipped: rerun the build for those.
+given (default: each app's folder in the config), for use after changing the namespace.
+Only whole custom-property names with exactly that prefix change. Generated token files
+are skipped: rerun the build for those.
   --from <old>  --to <new>
   --dry-run             List what would change, and change nothing.
 `;

@@ -181,7 +181,7 @@ test('no exports, unknown arguments, and paths outside the project stop it with 
 test('--help prints usage and exits 0', async () => {
   const r = await makeProject({}).run(['--help']);
   assert.equal(r.code, 0);
-  assert.match(r.out, /Usage: uxagent design-tokens/);
+  assert.match(r.out, /Usage: npx uxagent design-tokens/);
   assert.match(r.out, /--tokens <dir>/);
 });
 

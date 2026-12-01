@@ -20,7 +20,7 @@ import { ConfigError, findRoot, loadConfig } from 'uxagent/config';
 import { detect } from './detect.mjs';
 import { JsoncError, applyOps, readKey } from './jsonc.mjs';
 
-const HELP = `Usage: uxagent editor-setup [options]
+const HELP = `Usage: npx uxagent editor-setup [options]
 
 Looks at the apps' folders for the file types and linters in use, and writes the editor
 files that belong in the repo:
