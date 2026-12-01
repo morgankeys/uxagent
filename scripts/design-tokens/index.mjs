@@ -28,6 +28,7 @@ export const DEFAULTS = {
   tokens: 'design-system/tokens',
   out: 'design-system/tokens/tokens.css',
   manifest: 'design-system/tokens/manifest.json',
+  styles: 'design-system/tokens/styles.json',
   usageMap: 'design-system/token-usage.json',
   guidelines: 'design-system/guidelines',
   since: 'main',
@@ -47,7 +48,9 @@ token manifest.
      goes under :root; its other modes go under [data-<namespace>-<collection>="<mode>"],
      or where the settings put them.
   3. Writes the token manifest the design validator reads.
-  4. Checks that every translucent colour kept its alpha, and fails if one did not.
+  4. Writes a utility class per compound style in tokens/styles.json (if there is one),
+     .<namespace>-<style>, setting each of the style's properties from its token.
+  5. Checks that every translucent colour kept its alpha, and fails if one did not.
 
 Options:
 Every default below comes from .uxagent/config.json when the project has one (the
@@ -152,6 +155,7 @@ export async function cli(argv = [], io = {}) {
     tokens: v.tokens ? abs(v.tokens) : fromConfig(config?.paths.tokens, DEFAULTS.tokens),
     out: v.out ? abs(v.out) : fromConfig(config?.tokens.css, DEFAULTS.out),
     manifest: v.manifest ? abs(v.manifest) : fromConfig(config?.validate.manifest, DEFAULTS.manifest),
+    styles: fromConfig(config?.paths.styles, DEFAULTS.styles),
   };
 
   try {
@@ -211,6 +215,10 @@ function printBuild(r, { say, warn, config }) {
   if (r.hidden) say(`  ${r.hidden} hidden from publishing in Figma: written, and marked hidden in the manifest.`);
   if (r.excluded.length) say(`  ${r.excluded.length} left out by the settings, e.g. ${r.excluded[0].collection}/${r.excluded[0].name}.`);
   for (const n of r.notes) say(`  Note: ${n}`);
+  if (r.styles.classes.length) {
+    say(`  ${r.styles.classes.length} style class${r.styles.classes.length === 1 ? '' : 'es'} from ${r.styles.file}: ${r.styles.classes.join(', ')}.`);
+    for (const u of r.styles.unbound) say(`  Note: the style ${u.style} sets ${u.prop} to ${u.value} in Figma without a variable, so its class leaves ${u.prop} out.`);
+  }
   say(`Wrote ${r.manifest}: type, collection, scopes, description, and alias for each variable.`);
   if (r.skipped.length) {
     const types = [...new Set(r.skipped.map((s) => s.type))].join(', ');

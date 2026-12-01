@@ -7,6 +7,7 @@ import { collect, formatColor, formatValue, isTranslucent, kebab, MODE_FILE, mod
 import { checkAlpha } from './guard.mjs';
 import { PipelineError } from './errors.mjs';
 import { targetKey } from './settings.mjs';
+import { className, readStyles, renderStyles, styleProblems } from './styles.mjs';
 
 export { PipelineError };
 
@@ -255,7 +256,7 @@ function assertOurs(file, kind, rel) {
 // Run the whole pipeline. Returns a report object for the CLI to print; throws
 // PipelineError on anything that stops the build. A failed alpha guard is reported, not
 // thrown, so the caller can list every offending token.
-export function run({ root, tokens: tokensDir, out, manifest: manifestPath, namespace, settings = {}, defaultModes = {}, formatColorFn }) {
+export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styles: stylesPath, namespace, settings = {}, defaultModes = {}, formatColorFn }) {
   const rel = (p) => path.relative(root, p).split(path.sep).join('/') || '.';
   for (const [flag, p] of [['--tokens', tokensDir], ['--out', out], ['--manifest', manifestPath]]) {
     if (!inside(root, p)) throw new PipelineError(`${flag} ${p} is outside the project. Point it at a path inside ${root}.`, 2);
@@ -263,6 +264,8 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, name
   assertOurs(out, 'css', rel(out));
   assertOurs(manifestPath, 'manifest', rel(manifestPath));
   const previousNamespace = fs.existsSync(out) ? namespaceOf(fs.readFileSync(out, 'utf8')) : undefined;
+  // Compound styles are read first: a malformed file stops the run before anything changes.
+  const styles = stylesPath ? readStyles(stylesPath, rel(stylesPath)) : [];
 
   const unpacked = unpack(tokensDir);
   const sources = readSources(tokensDir, root);
@@ -276,7 +279,8 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, name
   const collected = collect(sources, namespace, settings);
   const { tokens } = collected;
   const rendered = render(tokens, { plan, header: headerFor(`${rel(tokensDir)}/unpacked`, namespace), formatColorFn });
-  const allProblems = [...collected.problems, ...rendered.problems];
+  const stylesRel = stylesPath ? rel(stylesPath) : '';
+  const allProblems = [...collected.problems, ...rendered.problems, ...styleProblems(styles, namespace, new Set(Object.keys(rendered.manifest)), stylesRel)];
   if (allProblems.length) {
     const err = new PipelineError('The export has problems; nothing was written.');
     err.problems = allProblems;
@@ -284,7 +288,8 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, name
   }
 
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  fs.writeFileSync(out, rendered.css);
+  const stylesCss = renderStyles(styles, namespace, stylesRel);
+  fs.writeFileSync(out, stylesCss ? `${rendered.css}\n${stylesCss}\n` : rendered.css);
   fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
   fs.writeFileSync(manifestPath, `${JSON.stringify(rendered.manifest, null, 2)}\n`);
 
@@ -322,6 +327,11 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, name
     translucent: written.filter(isTranslucent).length,
     skipped: collected.skipped,
     alphaFailures,
+    styles: {
+      file: stylesRel,
+      classes: styles.map((s) => `.${className(namespace, s.name)}`),
+      unbound: styles.flatMap((s) => Object.entries(s.unbound).map(([prop, value]) => ({ style: s.name, prop, value }))),
+    },
     out: rel(out),
     manifest: rel(manifestPath),
     tokensDir: rel(tokensDir),
