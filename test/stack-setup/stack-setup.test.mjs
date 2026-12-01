@@ -14,7 +14,7 @@ import { cli } from '../../scripts/uxagent-stack-setup/index.mjs';
 import { DEFAULT_STACK, SCAFFOLDER, STACKS } from '../../scripts/uxagent-stack-setup/stacks.mjs';
 import { loadConfig } from '../../src/config/load.mjs';
 import { makeZip, sampleExports } from '../design-tokens/helpers.mjs';
-import { BIN, exists, gitEnv, linkPackages, read, readJson, setup, snapshot, tempRepo, write } from '../setup/helpers.mjs';
+import { BIN, exists, git, gitEnv, linkPackages, read, readJson, setConfig, setup, snapshot, tempRepo, write } from '../setup/helpers.mjs';
 
 // What create-vite 9.4.0 writes for each template (see `npm exec create-vite@9.4.0`).
 const DEMO_CSS = '.hero { color: #aa3bff; padding: 32px; }\n';
@@ -76,6 +76,7 @@ function scaffolder({ fail = null } = {}) {
       if (fail === 'setup') return { status: 1, stdout: 'uxagent setup: something is wrong\n', stderr: '' };
       return spawnSync(command, args, { ...options, env: gitEnv() });
     }
+    if (command === 'git') return spawnSync(command, args, { ...options, env: gitEnv() });
     throw new Error(`unexpected command: ${line}`);
   };
   return { run, calls };
@@ -446,4 +447,83 @@ test('as a command: the workspace\'s own copy runs, and lists itself in the help
   assert.equal(asked.code, 3, asked.out + asked.err);
   assert.match(asked.out, /^ {2}npx uxagent stack-setup --stack react --name <name>$/m);
   assert.deepEqual(snapshot(root), before);
+});
+
+test('--remove asks first, then deletes the prototype and takes it out of the config', async () => {
+  const root = await workspace();
+  await stackSetup(root, ['--name', 'shop', '--stack', 'react']);
+  await stackSetup(root, ['--name', 'admin', '--stack', 'vue']);
+  const before = snapshot(root);
+
+  // No terminal and no --yes: the question, its flag, and nothing changed.
+  const asked = await stackSetup(root, ['--remove', 'shop']);
+  assert.equal(asked.code, 3);
+  assert.match(asked.out, /Remove the prototype `shop`\?/);
+  assert.match(asked.out, /It deletes Code\/shop\/ and everything in it, and takes the prototype out of \.uxagent\/config\.json\./);
+  assert.match(asked.out, /This workspace is not in git, so the folder cannot be brought back\./);
+  assert.match(asked.out, /Answer with: --yes/);
+  assert.deepEqual(snapshot(root), before);
+
+  // On a terminal, "n" changes nothing.
+  const no = await stackSetup(root, ['--remove', 'shop'], { typed: ['n'] });
+  assert.equal(no.code, 0);
+  assert.match(no.out, /Nothing was removed\. The prototype `shop` is as it was\./);
+  assert.deepEqual(snapshot(root), before);
+
+  const { code, out, err, calls } = await stackSetup(root, ['--remove', 'shop', '--yes']);
+  assert.equal(code, 0, out + err);
+  assert.ok(!exists(root, 'Code/shop'));
+  assert.ok(exists(root, 'Code/admin/package.json'), 'the other prototype is not touched');
+  const config = loadConfig({ root });
+  assert.deepEqual(config.apps.map((app) => app.name), ['admin']);
+  assert.deepEqual(config.raw.validate.globalStylesheets, ['Code/admin/src/style.css']);
+  assert.deepEqual(config.raw.validate.ignore, ['**/node_modules/**', 'Code/admin/dist/**']);
+  assert.match(read(root, 'AGENTS.md'), /under `Code\/admin\/`\./);
+  assert.doesNotMatch(read(root, 'AGENTS.md'), /Code\/shop/);
+  assert.match(read(root, '.cursor/rules/ux-design-system.mdc'), /^globs: Code\/admin\/\*\*$/m);
+  assert.match(out, /^uxagent stack-setup: removed the prototype `shop`\.$/m);
+  assert.match(out, /^ {2}Deleted Code\/shop\/$/m);
+  assert.match(out, /^Still in this workspace: admin\.$/m);
+  assert.match(out, /git commit -m "Remove the prototype shop"/);
+  assert.ok(!calls.some((line) => line.startsWith('npm')), 'removing needs no npm');
+
+  // The last one: the workspace is back to having no prototype, and setup copes.
+  const last = await stackSetup(root, ['--remove', 'admin', '--yes']);
+  assert.equal(last.code, 0, last.out + last.err);
+  assert.deepEqual(loadConfig({ root }).apps, []);
+  assert.match(last.out, /This workspace has no prototype now\. `npx uxagent stack-setup` creates one\./);
+  assert.equal(uxagent(root, 'setup', '--check').code, 0);
+});
+
+test('--remove says what git can and cannot bring back, and refuses what it did not create', async () => {
+  const root = await workspace();
+  await stackSetup(root, ['--name', 'shop', '--stack', 'plain']);
+  git(root, 'init', '-q', '-b', 'main');
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'workspace');
+  assert.match((await stackSetup(root, ['--remove', 'shop'])).out, /Everything in it is committed, so git can bring it back\./);
+  write(root, 'Code/shop/src/new.ts', 'export {};\n');
+  assert.match((await stackSetup(root, ['--remove', 'shop'])).out, /It has 1 file with changes that are not committed\. Those cannot be brought back; what was committed can, with git\./);
+
+  const unknown = await stackSetup(root, ['--remove', 'nope', '--yes']);
+  assert.equal(unknown.code, 2);
+  assert.match(unknown.err, /this workspace has no prototype called `nope`\.\n {2}Its prototypes: shop\./);
+  const mixed = await stackSetup(root, ['--remove', 'shop', '--name', 'other']);
+  assert.equal(mixed.code, 2);
+  assert.match(mixed.err, /--remove takes the name of the prototype to remove/);
+
+  // An app recorded somewhere else is not this command's to delete.
+  setConfig(root, (config) => { config.apps.push({ name: 'site', path: 'web' }); });
+  write(root, 'web/index.html', '<p>Ours</p>\n');
+  const elsewhere = await stackSetup(root, ['--remove', 'site', '--yes']);
+  assert.equal(elsewhere.code, 2);
+  assert.match(elsewhere.err, /the app `site` is at web\/, not Code\/site\/, so this command did not create it and will not delete it\./);
+  assert.ok(exists(root, 'web/index.html'));
+
+  // A folder someone already deleted: the record still goes.
+  fs.rmSync(path.join(root, 'Code/shop'), { recursive: true });
+  const gone = await stackSetup(root, ['--remove', 'shop', '--yes']);
+  assert.equal(gone.code, 0, gone.out + gone.err);
+  assert.doesNotMatch(gone.out, /Deleted Code\/shop/);
+  assert.deepEqual(loadConfig({ root }).apps.map((app) => app.name), ['site']);
 });

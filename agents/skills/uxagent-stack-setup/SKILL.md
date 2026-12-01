@@ -119,9 +119,17 @@ Run the command again for each one. With more than one, a command that works on 
 prototype needs to be told which: `npx uxagent design-validator --app <name>`. Without
 `--app`, the validator checks them all.
 
-To remove a prototype: delete its folder under `Code/`, delete its entry under `apps` and
-the lines that name its folder under `validate` in `.uxagent/config.json`, then run
-`npx uxagent setup`. Ask the user before deleting anything.
+To remove a prototype, run:
+
+```bash
+npx uxagent stack-setup --remove <name>
+```
+
+It deletes `Code/<name>/`, takes the prototype out of `.uxagent/config.json` (its entry
+under `apps` and its lines under `validate`), and runs setup. It asks first, and says
+whether the folder holds changes that are not committed, which cannot be brought back.
+Put that question to the user in plain words; add `--yes` only once they have said yes.
+Afterwards run `npx uxagent design-validator`, so the backlog stops listing its files.
 
 ## Another stack
 

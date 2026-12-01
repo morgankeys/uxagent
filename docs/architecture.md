@@ -523,7 +523,9 @@ names it.
   validator, installs it, records the app with its `stack` and `dev`, `build`, and
   `check`, adds its global stylesheet and build output to `validate`, and runs setup. The
   token `@import` is written commented out until `tokens.css` exists. In Production mode
-  it exits 2.
+  it exits 2. `stack-setup --remove <name>` undoes it: after a yes (`--yes`), it deletes
+  `Code/<name>/`, removes the app and its `validate` lines, and runs setup. It deletes only
+  a folder directly under the prototypes folder.
 - `UXAGENT_PACKAGE` names where to install uxagent from (a tarball, a folder, or a git
   URL). `create-prototype` runs before uxagent is installed anywhere, so it is how an
   unpublished version is tried.

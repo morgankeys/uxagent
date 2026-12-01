@@ -14,7 +14,7 @@
     },
     {
       "name": "uxagent-stack-setup", "module": "core", "command": "stack-setup",
-      "summary": "Create a prototype in a prototype workspace: scaffold its code in Code/<name>/, install it, and record it as an app. Asks for a name and a stack (--name, --stack). Run it again to add another."
+      "summary": "Create a prototype in a prototype workspace: scaffold its code in Code/<name>/, install it, and record it as an app. Asks for a name and a stack (--name, --stack). Run it again to add another. --remove <name> throws one away."
     },
     {
       "name": "design-tokens", "module": "tokens", "command": "design-tokens",
@@ -53,7 +53,7 @@
     { "when": "`/uxagent-setup`, setting uxagent up, what is left to install or fill in, or skipping a tool", "read": "skills/uxagent-setup/SKILL.md", "module": "core", "skill": "uxagent-setup" },
     { "when": "What a fully set-up project needs", "read": "skills/uxagent-setup/checklist.md", "module": "core" },
     { "when": "`/uxagent-create-prototype`, or a new, separate workspace to prototype in, made in a new folder", "read": "skills/uxagent-create-prototype/SKILL.md", "module": "core", "skill": "uxagent-create-prototype" },
-    { "when": "`/uxagent-stack-setup`, creating a prototype in a prototype workspace (the first one or another), or choosing what to build it with", "read": "skills/uxagent-stack-setup/SKILL.md", "module": "core", "skill": "uxagent-stack-setup" },
+    { "when": "`/uxagent-stack-setup`, creating a prototype in a prototype workspace (the first one or another), choosing what to build it with, or removing a prototype", "read": "skills/uxagent-stack-setup/SKILL.md", "module": "core", "skill": "uxagent-stack-setup" },
     { "when": "Any work in the code (editing, adding, or debugging)", "read": "project:design-system/README.md", "note": "\"In this codebase\"", "module": "core" },
     { "when": "Which real command a role (`dev`, `build`, `lint`, …) maps to in an app", "read": "project:.uxagent/config.json", "note": "`commands` of the app, under `apps`", "module": "core" },
     { "when": "A convention this project has learned", "read": "project:.uxagent/context/learned/", "module": "core" },

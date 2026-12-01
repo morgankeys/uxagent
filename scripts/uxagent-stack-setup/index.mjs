@@ -32,6 +32,7 @@ import { BUILD_OUTPUT, DEFAULT_STACK, SCAFFOLDER, STACKS, scaffoldCommand } from
 const CONFIG = '.uxagent/config.json';
 
 const HELP = `Usage: npx uxagent stack-setup [--name <name>] [--stack <${STACKS.map((s) => s.id).join('|')}>]
+       npx uxagent stack-setup --remove <name> [--yes]
 
 Creates a prototype in this workspace: its code, in its own folder under Code/, set up
 and ready to run. Run it again to add another prototype; they share the design system.
@@ -48,6 +49,11 @@ Then it scaffolds the code with ${SCAFFOLDER.name} ${SCAFFOLDER.version}, replac
 with a blank starter page, installs the prototype's packages, records the prototype under
 \`apps\` in ${CONFIG} (its stack, and its dev, build, and check commands), and loads
 the design tokens in its global stylesheet. It needs npm and an internet connection.
+
+--remove <name> throws a prototype away: it deletes Code/<name>/ and takes the prototype
+out of ${CONFIG} (its entry under \`apps\`, and its lines under \`validate\`). It
+asks first; --yes answers. The design system and the other prototypes are not touched.
+What was committed can be brought back with git; what was not is gone.
 
 It works in a prototype workspace, which \`npx uxagent create-prototype <name>\` makes.`;
 
@@ -82,6 +88,92 @@ function prepare(dir, stack, name, appPath, tokens) {
   return { dev: scripts.dev ? command('dev') : null, build: scripts.build ? command('build') : null, check: check ? command('check') : null };
 }
 
+// Throws a prototype away: its folder, its app, and the two `validate` lines stack-setup
+// wrote for it. Asks first, because what was not committed cannot be brought back.
+async function remove(name, { root, config, argv, yes, io, say, warn, stop, run }) {
+  const code = config.paths.prototypes;
+  const app = config.apps.find((a) => a.name === name);
+  const names = config.apps.map((a) => a.name);
+  if (!app) {
+    return stop(
+      `this workspace has no prototype called \`${name}\`.`,
+      names.length ? `Its prototypes: ${sentence(names)}.` : 'It has no prototype yet.',
+    );
+  }
+  // Only a folder directly under the prototypes folder is this command's to delete.
+  if (app.path !== `${code}/${name}`) {
+    return stop(
+      `the app \`${name}\` is at ${app.path}/, not ${code}/${name}/, so this command did not create it and will not delete it.`,
+      `To remove it by hand: delete the folder, and its entry under \`apps\` in ${CONFIG}.`,
+    );
+  }
+  const target = path.join(root, app.path);
+  const exists = fs.existsSync(target);
+  const status = exists ? run('git', ['status', '--porcelain', '--', app.path], { cwd: root }) : { ok: true, output: '' };
+  const unsaved = status.ok ? status.output.split('\n').filter(Boolean).length : null;
+  const detail = [
+    exists ? `It deletes ${app.path}/ and everything in it, and takes the prototype out of ${CONFIG}.` : `${app.path}/ is already gone. This takes the prototype out of ${CONFIG}.`,
+    unsaved === null
+      ? 'This workspace is not in git, so the folder cannot be brought back.'
+      : unsaved
+        ? `It has ${unsaved} ${unsaved === 1 ? 'file' : 'files'} with changes that are not committed. Those cannot be brought back; what was committed can, with git.`
+        : exists ? 'Everything in it is committed, so git can bring it back.' : null,
+    'The design system and the other prototypes are not touched.',
+  ].filter(Boolean);
+
+  const asker = createAsker({ command: 'npx uxagent stack-setup', args: argv, input: io.input, output: io.output, interactive: io.interactive });
+  let go;
+  try {
+    go = await asker.ask({ id: 'remove', question: `Remove the prototype \`${name}\`?`, detail, flag: '--yes', confirm: true, answer: yes });
+  } catch (err) {
+    if (!(err instanceof AnswerError)) throw err;
+    return stop(err.message);
+  } finally {
+    asker.close();
+  }
+  if (asker.pending.length) {
+    asker.report(say);
+    return EXIT_NEEDS_ANSWER;
+  }
+  if (!go) {
+    say(`Nothing was removed. The prototype \`${name}\` is as it was.`);
+    return 0;
+  }
+
+  if (exists) fs.rmSync(target, { recursive: true, force: true });
+  const inApp = (entry) => entry === app.path || String(entry).startsWith(`${app.path}/`);
+  updateConfig(root, (raw) => {
+    raw.apps = (raw.apps ?? []).filter((a) => a.name !== name);
+    if (raw.validate) {
+      for (const key of ['globalStylesheets', 'ignore']) {
+        if (Array.isArray(raw.validate[key])) raw.validate[key] = raw.validate[key].filter((entry) => !inApp(entry));
+      }
+    }
+  });
+  const refreshed = run(process.execPath, [uxagentBin(), 'setup', '--packages', 'skip'], { cwd: root });
+
+  const left = names.filter((n) => n !== name);
+  say(`uxagent stack-setup: removed the prototype \`${name}\`.`);
+  say('');
+  say('What it did:');
+  if (exists) say(`  Deleted ${app.path}/`);
+  say(`  Took it out of ${CONFIG}: its entry under \`apps\`, and its lines under \`validate\``);
+  if (refreshed.ok) say('  Ran `npx uxagent setup`, so AGENTS.md and the editor rules no longer name it');
+  say('');
+  say(left.length ? `Still in this workspace: ${sentence(left)}.` : 'This workspace has no prototype now. `npx uxagent stack-setup` creates one.');
+  say('The deviations backlog still lists its files until the validator runs again: npx uxagent design-validator');
+  say(`To save this step in git: git add -A && git commit -m "Remove the prototype ${name}"`);
+  if (!refreshed.ok) {
+    warn('');
+    warn('uxagent stack-setup: AGENTS.md and the editor rules still name it, because `npx uxagent setup` did not finish.');
+    warn('  Run it yourself: npx uxagent setup');
+    warn('  What it printed:');
+    for (const line of lastLines(refreshed.output)) warn(line);
+    return 1;
+  }
+  return 0;
+}
+
 // `io` is for tests: { cwd, out(line), err(line), run, input, output, interactive }. `run`
 // stands in for every outside command: the scaffolder, npm, and `uxagent setup`.
 export async function cli(argv = [], io = {}) {
@@ -100,7 +192,7 @@ export async function cli(argv = [], io = {}) {
 
   let args;
   try {
-    args = parseArgs({ args: argv, options: { name: { type: 'string' }, stack: { type: 'string' }, help: { type: 'boolean', short: 'h' } } });
+    args = parseArgs({ args: argv, options: { name: { type: 'string' }, stack: { type: 'string' }, remove: { type: 'string' }, yes: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } });
   } catch (err) {
     return stop(err.message, 'Run `npx uxagent stack-setup --help` for the options.');
   }
@@ -130,6 +222,10 @@ export async function cli(argv = [], io = {}) {
       'To record what this codebase is built with, ask your agent to run /uxagent-setup, or fill in `stack` under `apps` in .uxagent/config.json.',
       'For a place to prototype, make a workspace outside this project: `npx uxagent create-prototype <name>`.',
     );
+  }
+  if (args.values.remove !== undefined) {
+    if (args.values.name !== undefined || args.values.stack !== undefined) return stop('--remove takes the name of the prototype to remove, and no --name or --stack.');
+    return remove(args.values.remove, { root, config, argv, yes: args.values.yes, io, say, warn, stop, run });
   }
   if (!run('npm', ['--version']).ok) {
     return stop('npm was not found. It comes with Node.js and is what creates the prototype and installs its packages. Install Node.js from https://nodejs.org, then run this again.');

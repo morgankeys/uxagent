@@ -46,9 +46,8 @@ Run these in a terminal in this folder, or ask your agent to.
 Each prototype is its own folder under `Code/`. They share the design system and the UX
 content, so you can try one idea two ways, or start over, without setting those up again.
 
-To throw a prototype away, ask your agent to remove it. By hand: delete its folder under
-`Code/`, delete its entry under `apps` and the lines that name its folder under `validate`
-in `.uxagent/config.json`, then run `npx uxagent setup`.
+To throw a prototype away, ask your agent to remove it, or run
+`npx uxagent stack-setup --remove <name>`. It asks before it deletes anything.
 
 ## On another computer
 
