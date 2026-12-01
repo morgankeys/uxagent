@@ -374,8 +374,9 @@ test('a lost lock file is rebuilt from the files that still match, without rewri
   const lock = read(root, '.uxagent/lock.json');
   remove(root, '.uxagent/lock.json');
   const before = snapshot(root);
-  const { code } = await setup(root);
+  const { code, out } = await setup(root);
   assert.equal(code, 0);
+  assert.match(out, /set up uxagent \S+ from the config that was already here/);
   const rebuilt = readJson(root, '.uxagent/lock.json');
   const original = JSON.parse(lock);
   delete original.copied[SKILL];

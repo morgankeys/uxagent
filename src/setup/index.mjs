@@ -263,8 +263,11 @@ async function run(opts, { cwd, log, input, output, interactive, spawn }) {
       log(overwrite.length ? 'uxagent setup --reset: done.' : 'uxagent setup --reset: no file was changed in this project, so there was nothing to put back.');
     } else if (!changes) {
       log(`uxagent setup: up to date (uxagent ${VERSION}, ${MODE_LABELS[config.mode]} mode). Nothing to change.`);
+    } else if (!result.previousVersion) {
+      // A config with no lock: somebody wrote the config by hand, or the lock was lost.
+      log(`uxagent setup: set up uxagent ${VERSION} from the config that was already here.`);
     } else {
-      log(`uxagent setup: updated${result.previousVersion && result.previousVersion !== VERSION ? ` from uxagent ${result.previousVersion} to ${VERSION}` : ''}.`);
+      log(`uxagent setup: updated${result.previousVersion !== VERSION ? ` from uxagent ${result.previousVersion} to ${VERSION}` : ''}.`);
     }
     if (!first && opts.mode !== undefined && opts.mode !== config.mode) {
       log(`  Note: this project is already set up in ${MODE_LABELS[config.mode]} mode, so \`--mode\` was not used. To change the mode, edit \`mode\` in ${CONFIG_REL} and run \`npx uxagent setup\` again.`);

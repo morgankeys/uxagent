@@ -17,10 +17,8 @@ export const LOCK_FORMAT = 1;
 
 export function readLock(root) {
   const file = path.join(root, LOCK_REL);
-  const exists = fs.existsSync(file);
-  const lock = exists ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  const lock = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
   return {
-    exists,
     uxagent: lock.uxagent ?? null,
     copied: lock.copied ?? {},
     generated: lock.generated ?? {},
