@@ -35,7 +35,7 @@ Read this before adding any page that is not meant for the audience, or any page
 
 Stories in the component workbench (Storybook by default) are the other home for specimen
 material. The same rules hold: story fixtures are sample content, and the workbench never
-ships with `build`. See [`component-catalog.md`](component-catalog.md).
+ships with `build`. See [`design-catalog.md`](design-catalog.md).
 
 How the exclusion and the guard are implemented depends on the project's stack; they are
 recorded in `ux/architecture.md` under "Dev-only pages guard".

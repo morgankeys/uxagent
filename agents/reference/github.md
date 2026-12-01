@@ -47,7 +47,7 @@ Promote often. Small promotions are easy to review and easy to roll back.
 
 The CI workflow, `.github/workflows/ci.yml`, runs on pull requests into
 `staging` and `main`: `lint`, `check`, `build`, `validate`, `stories-build` and `connect`
-(once `/component-catalog` has turned them on), then `git diff --exit-code` to fail the
+(once `/design-catalog` has turned them on), then `git diff --exit-code` to fail the
 run if build or validation changed a tracked file. `lint` is technical only (formatting,
 code lint, CSS validity). Design-system deviations come from `validate`, which prints them
 as a warning and exits 0. What fails the job is a scoping error, or a stale committed

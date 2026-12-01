@@ -9,7 +9,7 @@
     { "name": "design-tokens", "module": "tokens" },
     { "name": "design-validator", "module": "validator" },
     { "name": "token-usage-review", "module": "validator" },
-    { "name": "component-catalog", "module": "catalog" },
+    { "name": "design-catalog", "module": "catalog" },
     { "name": "export-design-md", "module": "export" },
     { "name": "design-system-export", "module": "export" },
     { "name": "uxagent-editor-setup", "module": "repo" },
@@ -39,8 +39,8 @@
     { "when": "`/design-validator`, wiring `validate`, or its settings", "read": "skills/design-validator/SKILL.md", "module": "validator", "skill": "design-validator" },
     { "when": "`/token-usage-review`, or reviewing token use before a pull request that changes styles", "read": "skills/token-usage-review/SKILL.md", "module": "validator", "skill": "token-usage-review" },
     { "when": "Adding a sandbox, test, specimen, or sample page, or anything under a `dev/` pages folder", "read": "context/dev-only-pages.md", "module": "dev-pages" },
-    { "when": "Adding a component, a story, or a Code Connect file", "read": "context/component-catalog.md", "module": "catalog" },
-    { "when": "`/component-catalog`, turning on Storybook or Code Connect, or the first components", "read": "skills/component-catalog/SKILL.md", "module": "catalog", "skill": "component-catalog" },
+    { "when": "Adding a component, a story, or a Code Connect file", "read": "context/design-catalog.md", "module": "catalog" },
+    { "when": "`/design-catalog`, turning on Storybook or Code Connect, or the first components", "read": "skills/design-catalog/SKILL.md", "module": "catalog", "skill": "design-catalog" },
     { "when": "`/export-design-md`, or a portable DESIGN.md for another AI tool", "read": "skills/export-design-md/SKILL.md", "module": "export", "skill": "export-design-md" },
     { "when": "Exporting the design system to Lovable, Replit, Bolt.new, v0, or Figma Make", "read": "skills/design-system-export/SKILL.md", "module": "export", "skill": "design-system-export" },
     { "when": "How those platforms ingest a design system", "read": "context/design-system-platforms.md", "module": "export" },
@@ -51,7 +51,7 @@
   ],
   "cursorRules": [
     { "name": "design-system", "module": "core" },
-    { "name": "component-catalog", "module": "catalog" },
+    { "name": "design-catalog", "module": "catalog" },
     { "name": "dev-only-pages", "module": "dev-pages" },
     { "name": "git-workflow", "module": "repo" }
   ]

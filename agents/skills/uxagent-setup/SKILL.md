@@ -134,7 +134,7 @@ tool by name ("skip Storybook") at any point, including in answer to the report.
   converter, validator language, or workbench that meets the contract counts.
 - Skipping Figma altogether is not a row edit: set `figma` to `false` in
   `ux/config.json`. Every `figma` item becomes `n/a`, and
-  [`component-catalog.md`](../../context/component-catalog.md#not-using-figma) lists the
+  [`design-catalog.md`](../../context/design-catalog.md#not-using-figma) lists the
   placeholders that can then be deleted.
 - Turning off a whole module (`modules` in `ux/config.json`) is the user's call; run
   `npx uxagent sync` afterwards so its managed files are removed, then `/uxagent-setup` again
@@ -157,7 +157,7 @@ one, say in a sentence what it is for; after it, say what changed.
   improvise its procedure, and don't ask the user to run commands for you. Tokens go
   through [`design-tokens`](../design-tokens/SKILL.md); the validator through
   [`/design-validator`](../design-validator/SKILL.md); the workbench and Code Connect
-  through [`/component-catalog`](../component-catalog/SKILL.md).
+  through [`/design-catalog`](../design-catalog/SKILL.md).
 - **Shared steps (`both`):** these need a decision. Ask about what the user knows (what
   they are building, who will see it, whether developers will take it over), recommend
   one option with a one-line reason, and proceed with it unless they object.
@@ -186,7 +186,7 @@ one, say in a sentence what it is for; after it, say what changed.
   file it goes in (`.env` at the project root). Never ask them to paste it into the chat.
 - **Branches and commits:** if the `repo` module is on, follow
   [`git-workflow.md`](../../context/git-workflow.md). Use the branch the linked skill
-  names (`tokens/<slug>` for the token pipeline, `chore/component-catalog` for the
+  names (`tokens/<slug>` for the token pipeline, `chore/design-catalog` for the
   catalog), otherwise a `chore/setup-<slug>` branch per piece of work, and commit
   `ux/setup-status.md` with the change that moved its rows. Mention once that work is saved
   in steps and can be undone; don't narrate git after that. If `repo` is off, use the

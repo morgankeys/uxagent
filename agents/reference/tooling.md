@@ -95,8 +95,8 @@ Get it: [developer docs](https://developers.figma.com/docs/figma-mcp-server/) ·
 ## Component catalog
 
 Facts about the tools themselves. The rules they must follow are in
-[`component-catalog.md`](../context/component-catalog.md), and
-`/component-catalog` installs them once a stack exists.
+[`design-catalog.md`](../context/design-catalog.md), and
+`/design-catalog` installs them once a stack exists.
 
 ### Storybook
 

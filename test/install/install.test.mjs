@@ -207,7 +207,7 @@ test('content outside the uxagent block survives a sync', () => {
   const text = read(root, 'AGENTS.md');
   assert.match(text, /^# Ours\n\nBefore\.\n/);
   assert.match(text, /<!-- uxagent:end -->\n\n## After\n\nKept\.\n$/);
-  assert.doesNotMatch(text, /component-catalog/);
+  assert.doesNotMatch(text, /design-catalog/);
   assert.equal((text.match(/<!-- uxagent:start -->/g) ?? []).length, 1);
 });
 

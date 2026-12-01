@@ -52,7 +52,7 @@ jobs:
         run: npx uxagent validate
 
       # Component catalog (uxagent's component catalog rules). Placeholders until
-      # /component-catalog turns them on. Delete `connect` if the project doesn't use Figma.
+      # /design-catalog turns them on. Delete `connect` if the project doesn't use Figma.
       - name: stories-build
         run: echo "TODO - <stories-build>"
 

@@ -94,13 +94,13 @@ working them down is gradual, not a setup blocker.
 | Item | What | Who | Level | Module | Needs | Done when |
 | --- | --- | --- | --- | --- | --- | --- |
 | `figma-mcp` | Connect the [Figma MCP server](../../reference/tooling.md#figma-mcp-server) to the agent tool in use, so agents can read the files and push captures back. Signing in is the user's step. | user | default | figma | `project-figma` | A Figma MCP tool answers in this session (for example, reading the library file). If none is available here, *ask*. |
-| `figma-registry` | List the library's components in the [component registry](../../context/component-catalog.md#the-registry) (`design-system/guidelines/components.md`), with node links and variant properties. | agent | default | figma | `figma-mcp` | The registry has real rows for the library's components and the placeholder row is gone. |
+| `figma-registry` | List the library's components in the [component registry](../../context/design-catalog.md#the-registry) (`design-system/guidelines/components.md`), with node links and variant properties. | agent | default | figma | `figma-mcp` | The registry has real rows for the library's components and the placeholder row is gone. |
 | `figma-capture` | Add [figma-capture-button](../../reference/tooling.md#figma-capture-button), loaded only in development. | agent | default | figma | `stack-choice` | It is a dev dependency, loaded behind the stack's dev-mode flag, and a search of the `build` output for `figma-capture` finds nothing. |
 
 ## 6. Component catalog
 
-All of these are done by [`/component-catalog`](../component-catalog/SKILL.md), which is
-safe to rerun. Rules: [`component-catalog.md`](../../context/component-catalog.md).
+All of these are done by [`/design-catalog`](../design-catalog/SKILL.md), which is
+safe to rerun. Rules: [`design-catalog.md`](../../context/design-catalog.md).
 
 | Item | What | Who | Level | Module | Needs | Done when |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -174,7 +174,7 @@ When a seeded file gains a placeholder, add its row here in the same change.
 | `stub-arch-styling` | `ux/architecture.md` | `<!-- How this stack scopes` | `stack-architecture` |
 | `stub-arch-validation` | `ux/architecture.md` | `<!-- Which validator implements` | `ds-validator` |
 | `stub-arch-dev-guard` | `ux/architecture.md` | `<!-- Where dev-only pages live` | `stack-dev-guard` |
-| `stub-arch-catalog` | `ux/architecture.md` | `<!-- Filled in by /component-catalog` | `catalog-workbench` |
+| `stub-arch-catalog` | `ux/architecture.md` | `<!-- Filled in by /design-catalog` | `catalog-workbench` |
 | `stub-arch-workflow` | `ux/architecture.md` | `<!-- Commands reference` | `stack-architecture` |
 | `stub-arch-maintenance` | `ux/architecture.md` | `<!-- When to regenerate tokens` | `stack-architecture` |
 | `stub-ci` | `.github/workflows/ci.yml` | `echo "TODO` | `stack-ci` |

@@ -49,7 +49,7 @@ never have it.
 | `stories-build` | Build the workbench to its static folder and check every story renders. |
 | `connect` | Validate the Figma Code Connect files without publishing. `connect --publish` publishes them to Figma: local only, needs `FIGMA_ACCESS_TOKEN` in the project's root `.env`. |
 
-The last three stay off until `/component-catalog` turns them on. `connect` becomes `n/a`
+The last three stay off until `/design-catalog` turns them on. `connect` becomes `n/a`
 if the project doesn't use Figma.
 
 ## Gotchas
@@ -83,7 +83,7 @@ if the project doesn't use Figma.
 
 ## Component catalog
 
-<!-- Filled in by /component-catalog; the contract is uxagent's component catalog rules,
+<!-- Filled in by /design-catalog; the contract is uxagent's component catalog rules,
      listed in the uxagent section of `AGENTS.md`.
      Workbench: the tool and version (Storybook by default, or a dev-only gallery page),
      where its config lives, how its preview loads the global stylesheet and token CSS,

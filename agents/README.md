@@ -18,7 +18,7 @@ itself goes in its own `ux/context/`.
   checklist and walks through what is left), `design-tokens` (regenerate tokens from an
   export and validate), `design-validator` (wire and tune the validator),
   `token-usage-review` (check that tokens are used for their intended purpose),
-  `component-catalog` (turn on the workbench and Figma Code Connect),
+  `design-catalog` (turn on the workbench and Figma Code Connect),
   `export-design-md` (build a portable `DESIGN.md`), `design-system-export` (package the
   design system for Lovable, Replit, Bolt.new, v0, and Figma Make), `uxagent-editor-setup` (make
   the editor highlight every file type and show lint problems), and `uxagent-pr` (commit, push,
@@ -32,7 +32,7 @@ itself goes in its own `ux/context/`.
     something themselves.
   - [`design-system.md`](context/design-system.md): styling and component conventions.
     Load before editing components or styles.
-  - [`component-catalog.md`](context/component-catalog.md): the component registry,
+  - [`design-catalog.md`](context/design-catalog.md): the component registry,
     workbench, and Code Connect rules. Load before adding a component, story, or mapping.
   - [`dev-only-pages.md`](context/dev-only-pages.md): the rules for sandbox and specimen
     pages. Load before adding a page that is not for the audience.

@@ -5,12 +5,12 @@ workbench (Storybook by default), and Figma Code Connect. Read this before addin
 component, a story, or a Code Connect file, or before turning these tools on for a stack.
 
 uxagent installs none of the tools by itself. The registry is plain docs and works from day one; the
-workbench and Code Connect are turned on with `/component-catalog` once their inputs exist. How
+workbench and Code Connect are turned on with `/design-catalog` once their inputs exist. How
 they are set up here is recorded in `ux/architecture.md`.
 
 This file holds the rules, and is the only place they are stated. The steps for turning
 the tools on are in
-[`component-catalog`](../skills/component-catalog/SKILL.md); facts
+[`design-catalog`](../skills/design-catalog/SKILL.md); facts
 about the tools themselves (gotchas, add-ons, setup by stack, plans) are in
 [`tooling.md`](../reference/tooling.md#component-catalog). Other files link here
 rather than restating a rule.
@@ -28,11 +28,11 @@ rather than restating a rule.
 | Piece | Needs | Turned on by |
 | --- | --- | --- |
 | Registry | Nothing | Already on: `design-system/guidelines/components.md` |
-| Workbench | At least one component in the project's code | `/component-catalog` |
-| Code Connect | At least one component, and a Figma library recorded as `figma.library` in `ux/config.json` (see [`design-system.md`](design-system.md#figma-sources)) | `/component-catalog` |
+| Workbench | At least one component in the project's code | `/design-catalog` |
+| Code Connect | At least one component, and a Figma library recorded as `figma.library` in `ux/config.json` (see [`design-system.md`](design-system.md#figma-sources)) | `/design-catalog` |
 
 The pieces turn on independently and in any order. A missing input is not an error: skip
-that piece, leave its registry column empty, and let a later run of `/component-catalog`
+that piece, leave its registry column empty, and let a later run of `/design-catalog`
 fill the gap. A Figma library that arrives after the components are built only needs its
 links added to the registry and the skill run again.
 
@@ -90,7 +90,7 @@ apply.
 ## Not using Figma?
 
 Set `figma` to `false` in `ux/config.json` (see
-[`design-system.md`](design-system.md#figma-sources)). Agents and `/component-catalog` then
+[`design-system.md`](design-system.md#figma-sources)). Agents and `/design-catalog` then
 skip Code Connect for good and mark its registry column `n/a`, and `/uxagent-setup` marks every
 `figma-*` item `n/a`. That is enough on its own.
 

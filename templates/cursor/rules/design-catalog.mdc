@@ -5,7 +5,7 @@ alwaysApply: false
 ---
 
 Auto-attaches when editing stories, Code Connect files, or their config. Before editing,
-read `{{doc:context/component-catalog.md}}`: each story or mapping must match its
+read `{{doc:context/design-catalog.md}}`: each story or mapping must match its
 component's row and property mapping in `{{designSystem}}/guidelines/components.md`.
 
 Managed by uxagent; `npx uxagent sync` rewrites this file.

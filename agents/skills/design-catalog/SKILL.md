@@ -1,16 +1,16 @@
 ---
-name: component-catalog
-description: Turn on the component workbench (Storybook by default) and Figma Code Connect for the project's stack, then fill in stories and mappings from the component registry. Use when the user invokes /component-catalog, after a stack is chosen and the first components exist, when components were added without stories or mappings, or when a Figma library was recorded after components were built.
+name: design-catalog
+description: Turn on the component workbench (Storybook by default) and Figma Code Connect for the project's stack, then fill in stories and mappings from the component registry. Use when the user invokes /design-catalog, after a stack is chosen and the first components exist, when components were added without stories or mappings, or when a Figma library was recorded after components were built.
 ---
 
-# /component-catalog
+# /design-catalog
 
 Turns uxagent's stack-neutral component catalog into working tools for the project's
 stack, then fills in whatever is missing.
 
 This file holds the steps only. Read these first and follow them throughout:
 
-- **Rules:** [`component-catalog.md`](../../context/component-catalog.md),
+- **Rules:** [`design-catalog.md`](../../context/design-catalog.md),
   the contract every story, mapping, and registry entry must meet.
 - **Tool facts:** the Storybook and Figma Code Connect entries in
   [`tooling.md`](../../reference/tooling.md#component-catalog): installer gotchas,
@@ -37,7 +37,7 @@ Work out which pieces can turn on, and tell the user before changing anything:
   [`design-system.md`](../../context/design-system.md#figma-sources)). If `figma` is
   `false`, or the library is still `null`, skip the Code Connect step.
 
-Work on a `chore/component-catalog` branch per
+Work on a `chore/design-catalog` branch per
 [`git-workflow.md`](../../context/git-workflow.md) if the project uses uxagent's git
 workflow, unless this chat is already on a branch for this work.
 
