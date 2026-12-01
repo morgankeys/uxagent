@@ -981,7 +981,7 @@ the README; do not edit the README.
 | WP10 | merged | `d4b34e2` | `figma-connect` (skill and script), `design-catalog` Storybook only with an inventory script, `figma-import` and `figma-styles` skills, style classes in the token build, `style-partial` rule |
 | WP11 | merged | `e0e8650` | `design-add-components` and the `editor-setup` script; the validator gains `--components-json` |
 | WP12 | in progress | | |
-| WP13 | done | `worktree-agent-a967a5344914df5f8` | One shared registry reader, uxagent/registry |
+| WP13 | merged | `926ef25` | One shared registry reader, uxagent/registry |
 
 ---
 
