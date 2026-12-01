@@ -30,7 +30,7 @@ uses the design system, and an app's `path` says where its styles and components
     never edit it.
 - `ux/`: users, flows, patterns, and content. Curated by people and agents. `paths.ux`
   can move it.
-  - `users/`, `assets/`: example users and organizations, and content assets.
+  - `users/`, `assets/`: example users (`users/personas/`) and organizations (`users/orgs/`), and content assets.
   - `flows/`, `patterns/`: placeholders until those formats are defined.
   - `content/`: the content guidelines (`content/guidelines.md`): voice, tone, and UI copy.
 - `design-system/`: the design system's sources and records (`paths.designSystem` can

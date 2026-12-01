@@ -452,7 +452,7 @@ describe('npx uxagent setup --status', () => {
   test('a non-default paths.ux is honoured, and the status file stays in .uxagent/', () => {
     const root = makeProject({ paths: { ux: 'docs/ux' } });
     const { out } = scan(root);
-    assert.match(out, /open  stub-persona-user  docs\/ux\/users\/users\/example-user\/example-user\.md:/);
+    assert.match(out, /open  stub-persona-user  docs\/ux\/users\/personas\/example-user\/example-user\.md:/);
     assert.match(out, /, 0 file gone,/);
     update(root);
     assert.ok(fs.existsSync(path.join(root, '.uxagent/setup-status.md')));

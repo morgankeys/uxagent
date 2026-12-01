@@ -16,7 +16,7 @@ export const HASH_MARKERS = ['# uxagent:start', '# uxagent:end'];
 export const markersFor = (rel) => (rel.endsWith('.gitignore') ? HASH_MARKERS : MD_MARKERS);
 
 // Where each agent tool finds project skills. Verified against each tool's own docs on
-// 2026-12-01 (see section 7 of docs/implementation-plan.md): Claude Code reads only
+// 2026-12-01: Claude Code reads only
 // `.claude/skills/`; Cursor reads `.cursor/skills/` and `.agents/skills/`; Copilot and
 // Gemini CLI both read `.agents/skills/`, the folder the tools share.
 export const SKILL_DIRS = {

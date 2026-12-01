@@ -9,9 +9,7 @@ Which of these a project needs, which are optional, and what each waits on is in
 [setup checklist](../skills/uxagent-setup/checklist.md). `/uxagent-setup` walks through them and
 records any the project skips.
 
-Worked examples below come from one site, the package owner's portfolio site
-(`morgankeys/morgankeysdotcomv3`). They are references to read, not
-files to copy in unchanged.
+The worked examples below are references to read, not files to copy in unchanged.
 
 ## Design ↔ code
 

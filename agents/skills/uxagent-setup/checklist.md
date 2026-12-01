@@ -216,7 +216,7 @@ When a seeded file gains a placeholder, add its row here in the same change.
 | `stub-guideline-accessibility` | `design-system/guidelines/accessibility.md` | `- **Do** …` | `content-guidelines` |
 | `stub-guideline-content` | `ux/content/guidelines.md` | `- **Do** …` | `content-guidelines` |
 | `stub-guideline-components` | `design-system/guidelines/components.md` | `- **Do** …` | `content-guidelines` |
-| `stub-persona-user` | `ux/users/users/example-user/example-user.md` | `Profile of user` | `content-personas` |
+| `stub-persona-user` | `ux/users/personas/example-user/example-user.md` | `Profile of user` | `content-personas` |
 | `stub-persona-org` | `ux/users/orgs/example-org/example-org.md` | `Profile of organization` | `content-personas` |
 
 ## Changing this checklist
