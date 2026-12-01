@@ -81,7 +81,7 @@ export function init(opts = {}) {
   const mode = opts.mode ?? found.mode;
   if (!Object.hasOwn(MODES, mode)) throw new ConfigError(`Unknown mode \`${mode}\`. Use one of: ${Object.keys(MODES).join(', ')}.`);
   // In a new repo, wire every tool. In an existing one, only the tools it already uses.
-  const agents = opts.agents ?? (found.mode === 'production' && found.agents.length ? found.agents : AGENT_TOOLS);
+  const agents = opts.agents ?? (mode === 'production' && found.agents.length ? found.agents : AGENT_TOOLS);
   for (const a of agents) if (!AGENT_TOOLS.includes(a)) throw new ConfigError(`Unknown agent tool \`${a}\`. Use any of: ${AGENT_TOOLS.join(', ')}.`);
   const designSystem = (opts.designSystem ?? 'design-system').replace(/\/+$/, '');
   const dsDir = path.join(root, designSystem);
