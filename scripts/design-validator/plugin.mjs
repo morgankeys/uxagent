@@ -236,6 +236,28 @@ defineRule('token-unpaired', (root, { settings, report }) => {
   }
 });
 
+// A compound style (design-system/tokens/styles.json) used in part: a block sets one of a
+// style's properties from the style's own token, and not all of the others.
+defineRule('style-partial', (root, { settings, report }) => {
+  if (!settings.styles.length) return;
+  for (const block of [root, ...collectRules(root)]) {
+    const uses = (block.nodes ?? [])
+      .filter((n) => n.type === 'decl')
+      .map((d) => ({ decl: d, prop: d.prop.toLowerCase(), tokens: tokensIn(settings, d) }));
+    const sets = (prop, token) => uses.some((u) => u.prop === prop && u.tokens.includes(token));
+    for (const style of settings.styles) {
+      const hit = uses.find((u) => style.triggers.has(u.prop) && u.tokens.includes(style.properties[u.prop]));
+      if (!hit) continue;
+      const missing = Object.entries(style.properties).filter(([prop, token]) => !sets(prop, token)).map(([prop]) => prop);
+      if (!missing.length) continue;
+      report(
+        hit.decl,
+        `${code(style.properties[hit.prop])} in ${code(hit.prop)} belongs to style ${code(style.name)}, which also sets ${missing.map(code).join(', ')}. Use the class ${code(`.${style.className}`)}.`,
+      );
+    }
+  }
+});
+
 function collectRules(root) {
   const rules = [];
   root.walkRules((r) => rules.push(r));

@@ -10,4 +10,8 @@ is tracked in git so token changes are reviewable in pull requests, then writes 
 CSS and the token manifest. Its settings, the token prefix (`namespace`) among them, are
 under `tokens` in `.uxagent/config.json`.
 
+`styles.json`, when present, records compound styles: each saved style from Figma (a
+type style, say) with the token each of its settings takes. The `figma-styles` skill
+writes it; correct it by hand. The token build writes a utility class per style.
+
 Procedure: the `design-tokens` skill.

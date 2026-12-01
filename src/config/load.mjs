@@ -72,6 +72,7 @@ export function resolvePaths(rawPaths = {}) {
     supplemental: `${designSystem}/supplemental`,
     tokens: `${designSystem}/tokens`,
     tokensUnpacked: `${designSystem}/tokens/unpacked`,
+    styles: `${designSystem}/tokens/styles.json`,
     designSystemAssets: `${designSystem}/assets`,
     usageMap: `${designSystem}/token-usage.json`,
     backlog: `${designSystem}/deviations-backlog.md`,

@@ -20,11 +20,14 @@ itself goes in its own `.uxagent/context/learned/`.
   from an export and validate, and check that tokens are used for their intended
   purpose), `design-validator` (wire and tune the validator),
   `design-add-components` (bring a project's existing components into the registry and
-  the allowlist), `design-catalog` (turn on the workbench and Figma Code Connect), `design-export`
+  the allowlist), `design-catalog` (turn on the workbench, and fill in the registry and stories), `design-export`
   (export the design system as a portable `DESIGN.md`, or as packages for Lovable,
   Replit, Bolt.new, v0, and Figma Make), `uxagent-editor-setup` (make the editor
   highlight every file type and show lint problems), and `uxagent-pr` (commit, push, and
-  open a pull request).
+  open a pull request). The `figma-` skills work with the Figma MCP server:
+  `figma-connect` (link code components to Figma with Code Connect, one component or
+  all), `figma-import` (build code components from a Figma link), `figma-styles` (record Figma's saved styles as compound styles, so each gets a
+  utility class).
 - **[`context/`](context/)**: durable conventions and background. Load the files that
   match your task before changing anything.
   - [`repo-structure.md`](context/repo-structure.md): how uxagent is laid out in a project

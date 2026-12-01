@@ -23,7 +23,7 @@ are in `design-system/README.md`. If tokens come from this repo, another reposit
 another design tool, `design-system/README.md` says so and points at where they are
 maintained.
 
-When `figma` is `false`, agents and `/design-catalog` skip Figma-only steps, such as
+When `figma` is `false`, agents and the `figma-` skills skip Figma-only steps, such as
 Code Connect, for good (see [`design-catalog.md`](design-catalog.md#not-using-figma)).
 
 ## Where design-system sources live

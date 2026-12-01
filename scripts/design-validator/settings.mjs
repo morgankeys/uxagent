@@ -23,6 +23,7 @@ export const DEVIATION_RULES = [
   'token-wrong-context',
   'token-unpaired',
   'token-unclassified',
+  'style-partial',
   'third-party-component',
 ];
 // Deviations the component checks find by reading imports (components.mjs), not Stylelint.
@@ -138,6 +139,7 @@ export function loadSettings(root) {
     manifestPath,
     manifest,
     usage: compileUsageMap(usageMap),
+    styles: compileStyles(readJson(config.abs(config.paths.styles), 'the compound styles'), namespace, config.paths.styles),
     ...componentSettings(config, raw),
     // Narrows the run to one app (`--app <name>`). Throws a ConfigError that lists the
     // apps when there is none of that name.
@@ -199,6 +201,37 @@ function compileUsageMap(map) {
     pairs: (g.pairs ?? []).map((p) => ({ properties: propertyList(p.properties, sets), tokens: p.tokens })),
   }));
   return { scopes, groups };
+}
+
+// The compound styles in `design-system/tokens/styles.json` (the token script checks the
+// file in full when it builds; this reads only what the `style-partial` rule needs).
+// Returns [{ name, className, properties: { prop: token }, triggers: Set(prop) }]. A
+// property is a trigger when no other style sets it from the same token, so a family
+// token shared by several type styles does not tie a block to any one of them.
+export function compileStyles(json, namespace, rel = 'styles.json') {
+  if (json === undefined) return [];
+  const styles = json?.styles;
+  if (!styles || typeof styles !== 'object' || Array.isArray(styles)) {
+    throw new ConfigError(`${rel} should hold \`styles\`, an object that maps each style to its \`properties\`. \`npx uxagent design-tokens\` says what is wrong with it.`);
+  }
+  const out = [];
+  for (const [name, style] of Object.entries(styles)) {
+    const props = style?.properties;
+    if (!props || typeof props !== 'object' || Array.isArray(props)) {
+      throw new ConfigError(`${rel}: the style \`${name}\` has no \`properties\`. \`npx uxagent design-tokens\` says what is wrong with it.`);
+    }
+    const properties = {};
+    for (const [prop, token] of Object.entries(props)) {
+      if (typeof token === 'string' && token) properties[prop.toLowerCase()] = `--${namespace}-${token}`;
+    }
+    out.push({ name, className: `${namespace}-${name}`, properties, triggers: new Set() });
+  }
+  for (const s of out) {
+    for (const [prop, token] of Object.entries(s.properties)) {
+      if (!out.some((o) => o !== s && o.properties[prop] === token)) s.triggers.add(prop);
+    }
+  }
+  return out;
 }
 
 const matches = (rel, globs) => globs.some((g) => path.matchesGlob(rel, g));

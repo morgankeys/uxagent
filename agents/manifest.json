@@ -21,11 +21,20 @@
       "name": "design-add-components", "module": "validator", "command": "design-add-components",
       "summary": "Bring a project's existing components into the workflow: propose registry rows and `validate.components.allow` entries, and write what you accept. --all, --components, --packages, --dry-run."
     },
-    { "name": "design-catalog", "module": "catalog", "command": null },
+    {
+      "name": "design-catalog", "module": "catalog", "command": "design-catalog",
+      "summary": "The component inventory: which components are registered, which have a story, and which are not registered. `--check` fails while a registered component has no story."
+    },
     {
       "name": "design-export", "module": "export", "command": "design-export",
       "summary": "Export the design system to DESIGN.md and to Lovable, Replit, Bolt.new, v0, and Figma Make. `design-export [targets]`, `--list`, `--help`."
     },
+    {
+      "name": "figma-connect", "module": "figma", "command": "figma-connect",
+      "summary": "Figma Code Connect for one component or all: check the setup, list what is connected, scaffold a component's mapping from the registry. `--connect` runs the app's `connect`."
+    },
+    { "name": "figma-import", "module": "figma", "command": null },
+    { "name": "figma-styles", "module": "figma", "command": null },
     {
       "name": "uxagent-editor-setup", "module": "core", "command": "editor-setup",
       "summary": "Write the committed editor files (VS Code and Cursor): recommended extensions and the Stylelint settings. Merges into what is there. --dry-run shows the change."
@@ -58,7 +67,10 @@
     { "when": "`/design-tokens review`, or reviewing token use before a pull request that changes styles", "read": "skills/design-tokens/SKILL.md", "note": "\"Review token use\"", "module": "tokens", "skill": "design-tokens" },
     { "when": "`/design-add-components`, bringing a project's existing coded components into the registry, or allow-listing the packages it uses", "read": "skills/design-add-components/SKILL.md", "module": "validator", "skill": "design-add-components" },
     { "when": "Adding a component, a story, or a Code Connect file", "read": "context/design-catalog.md", "module": "catalog" },
-    { "when": "`/design-catalog`, turning on Storybook or Code Connect, or the first components", "read": "skills/design-catalog/SKILL.md", "module": "catalog", "skill": "design-catalog" },
+    { "when": "`/design-catalog`, turning on Storybook, which components lack a story or a registry row, or stories for the first components", "read": "skills/design-catalog/SKILL.md", "module": "catalog", "skill": "design-catalog" },
+    { "when": "`/figma-connect`, linking code components to Figma (Code Connect) for one component or all, or Code Connect failing", "read": "skills/figma-connect/SKILL.md", "module": "figma", "skill": "figma-connect" },
+    { "when": "`/figma-import`, building a code component from a Figma component or frame link", "read": "skills/figma-import/SKILL.md", "module": "figma", "skill": "figma-import" },
+    { "when": "`/figma-styles`, Figma type styles or other saved styles in code, `design-system/tokens/styles.json`, the style classes, or `style-partial` deviations", "read": "skills/figma-styles/SKILL.md", "module": "figma", "skill": "figma-styles" },
     { "when": "`/design-export`, a portable DESIGN.md for another AI tool, or exporting the design system to Lovable, Replit, Bolt.new, v0, or Figma Make", "read": "skills/design-export/SKILL.md", "module": "export", "skill": "design-export" },
     { "when": "How those platforms ingest a design system", "read": "context/design-system-platforms.md", "module": "export" },
     { "when": "Creating a branch, committing, or separating tracks of work", "read": "context/git-workflow.md", "module": "workflow" },
@@ -68,7 +80,10 @@
   ],
   "cursorRules": [
     { "name": "design-system", "module": "core" },
-    { "name": "design-catalog", "module": "catalog", "command": null },
+    {
+      "name": "design-catalog", "module": "catalog", "command": "design-catalog",
+      "summary": "The component inventory: which components are registered, which have a story, and which are not registered. `--check` fails while a registered component has no story."
+    },
     { "name": "git-workflow", "module": "workflow" }
   ]
 }

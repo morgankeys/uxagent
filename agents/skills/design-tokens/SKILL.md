@@ -159,6 +159,20 @@ a collection:
 4. When the diff changed what tokens mean (values, scopes, descriptions, aliases),
    [review token use](#review-token-use) for those tokens next.
 
+### Style classes
+
+When `design-system/tokens/styles.json` exists (the
+[`figma-styles`](../figma-styles/SKILL.md) skill writes it), the build also writes one
+utility class per compound style at the end of the token CSS, `.<namespace>-<style>`,
+setting each of the style's properties from its token. Components use the class rather
+than setting those properties one by one; the validator's `style-partial` rule flags a
+style used in part.
+
+- A style that names a token the export no longer has stops the build: after a token
+  rename, correct the style (or rerun `/figma-styles`).
+- A setting Figma fixes without a variable is listed under `unbound` in the file, left out
+  of the class, and noted in the summary. Ask the designer to bind it to a variable.
+
 ### Change the prefix later
 
 The prefix is `tokens.namespace` in `.uxagent/config.json`, the only place it is set. To

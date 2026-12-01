@@ -91,17 +91,31 @@ Get it: npm [`figma-capture-button`](https://www.npmjs.com/package/figma-capture
 
 ### Figma MCP server
 
-Lets an agent session read designs, variables, and screenshots straight from a Figma file,
-and push captures back. Useful for implementing a page from the site file without
-copy-pasting specs.
+Lets an agent session read designs, variables, styles, and screenshots straight from a
+Figma file, and push captures back. Useful for implementing a page from the site file
+without copy-pasting specs. The Figma skills
+([`figma-connect`](../skills/figma-connect/SKILL.md),
+[`figma-import`](../skills/figma-import/SKILL.md), and
+[`figma-styles`](../skills/figma-styles/SKILL.md)) need it.
 
 - It is connected to the agent tool, not installed in the project. The remote server is
-  `https://mcp.figma.com/mcp`; the user signs in with their Figma account the first time.
-  In Claude Code: `claude mcp add --transport http figma https://mcp.figma.com/mcp`.
+  `https://mcp.figma.com/mcp`, and Figma recommends it for most users; the user signs in
+  with their Figma account the first time. In Claude Code:
+  `claude mcp add --transport http figma https://mcp.figma.com/mcp`. A desktop server
+  also runs through the Figma desktop app, on a Dev or Full seat of a paid plan.
 - Keep any MCP config that holds a token out of git (ignore `.cursor/` apart from
   rules and skills for this reason).
 - Figma also publishes agent skills for the server (design to code, Code Connect, and
   more). Load one when the task matches.
+- **What it reads** (tool names when last checked, December 2026; the
+  [tools list](https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/) is
+  the current one):
+
+  | Need | Tools |
+  | --- | --- |
+  | A component's structure, properties, and variants | `get_design_context` (structure and reference code for a selection), `get_metadata` (the layer outline), `get_context_for_code_connect` (properties, variant options, nested instances; remote server only), `get_screenshot` |
+  | Variables and styles | `get_variable_defs` (the variables and styles a selection uses), `search_design_system` (components, variables, and styles in the libraries; remote only), `use_figma` (runs Plugin API code in the file, so it can list every local style and the variables bound to it; remote only, load Figma's `figma-use` skill first) |
+  | Code Connect | `get_code_connect_map` (the mappings of the selected instances), `add_code_connect_map` |
 
 Get it: [developer docs](https://developers.figma.com/docs/figma-mcp-server/) ·
 [remote server setup, per client](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/) ·
@@ -110,8 +124,8 @@ Get it: [developer docs](https://developers.figma.com/docs/figma-mcp-server/) ·
 ## Component catalog
 
 Facts about the tools themselves. The rules they must follow are in
-[`design-catalog.md`](../context/design-catalog.md), and
-`/design-catalog` installs them once a stack exists.
+[`design-catalog.md`](../context/design-catalog.md). `/design-catalog` installs
+Storybook and `/figma-connect` installs Code Connect, once a stack exists.
 
 ### Storybook
 
@@ -137,23 +151,50 @@ Get it: `npx storybook@latest init` from the project root · [docs](https://stor
 ### Figma Code Connect
 
 Maps code components to Figma components, so Dev Mode and the Figma MCP server show this
-project's components instead of generic markup. Wired to the app's `connect` role.
+project's components instead of generic markup. Wired to the app's `connect` role, and set
+up by [`figma-connect`](../skills/figma-connect/SKILL.md). Facts below were checked
+against Figma's docs in December 2026.
 
-- **Setup by stack:**
+- **Template files for every stack.** A template file (`<Component>.figma.ts`, or
+  `.figma.js`) starts with a `// url=<node link>` comment and builds the snippet with
+  `figma.code` from the instance's properties (`getEnum`, `getBoolean`, `getString`,
+  `getInstanceSwap`, …). Figma calls them the recommended approach and the only actively
+  maintained one: the React, HTML, SwiftUI, and Compose parsers stopped receiving updates
+  and support on 17 August 2026, and `figma connect migrate` converts parser files to
+  templates.
+- **Setup by stack:** `figma.config.json` at the project (or app) root, with
+  `codeConnect.include` matching the template files, and `label` and `language` for the
+  snippet's name and highlighting:
 
-  | Stack | Setup |
-  | --- | --- |
-  | React, React Native | `react` parser |
-  | Web Components, Angular, Vue, plain HTML | `html` parser |
-  | SwiftUI | `swift` parser |
-  | Jetpack Compose | `compose` parser |
-  | Anything else (Svelte, Solid, …) | Template files (`.figma.js` or `.figma.ts`), with `label` and `language` set in `figma.config.json` so Figma highlights the snippet |
+  | Stack | `label` | `language` |
+  | --- | --- | --- |
+  | React, Preact, Solid | `React` | `jsx` |
+  | Vue, Svelte, Astro, Angular, Web Components, plain HTML | the framework's name | `html` |
+  | SwiftUI | `SwiftUI` | `swift` |
+  | Jetpack Compose | `Compose` | `kotlin` |
 
-- **Commands:** `figma connect parse` or `figma connect publish --dry-run` validate
-  without publishing; `figma connect publish` publishes. In CI, pass
-  `--exit-on-unreadable-files`.
-- **Publishing needs an Organization or Enterprise plan** and a personal access token
-  (`FIGMA_ACCESS_TOKEN`, server-side only).
+  `label` is free text; `language` only sets the highlighting (other values include
+  `tsx`, `typescript`, `javascript`, and `css`). With TypeScript, `@figma/code-connect/figma-types` in `compilerOptions.types` gives the
+  template API's types. `parser` is optional and only for the legacy parsers.
+- **Commands** (`npx figma connect …`): `parse` reads the files and prints what would be
+  published, `--exit-on-unreadable-files` makes a broken file fail it; `preview` renders
+  the snippets as Dev Mode would; `publish --dry-run` validates against the Figma API
+  (network and a token); `publish` publishes; `unpublish --node <link> --label <label>`
+  removes one; `create <node link>` writes a starting template from the Figma API (needs
+  a token). `npx uxagent figma-connect <Name>` writes a starting template from the
+  component registry instead, with no token.
+- **Plans:** a Dev or Full seat on a Professional, Organization, or Enterprise plan.
+  Professional plans allow one active library and one active framework (set by the first
+  publish; an admin changes it under Admin → Settings → Resources → Code Connect); the
+  mappings of another framework are kept but deactivated, and the Figma MCP server does
+  not return them.
+- **Tokens:** a personal access token in `FIGMA_ACCESS_TOKEN` (server-side only), with
+  the scopes Code Connect: Write and File content: Read. For publishing from CI, Figma
+  recommends a plan access token, which outlives its creator; Professional plans use a
+  personal token.
+- **Code Connect UI.** Figma can also make mappings in its own UI with a GitHub
+  connection. Mappings published from files show there but can only be edited in the
+  files; `publish --force` overwrites a conflicting UI mapping.
 - **Two kinds of component.** Core components come from the library file; project-specific
   ones are designed in the site file. Both are mapped the same way, each to the node in
   the file where its main component lives.
@@ -161,6 +202,8 @@ project's components instead of generic markup. Wired to the app's `connect` rol
 
 Get it: npm [`@figma/code-connect`](https://www.npmjs.com/package/@figma/code-connect) ·
 [docs](https://developers.figma.com/docs/code-connect/) ·
+[template files](https://developers.figma.com/docs/code-connect/template-files/) ·
+[CLI reference](https://developers.figma.com/docs/code-connect/cli-reference/) ·
 [source](https://github.com/figma/code-connect) ·
 [help center](https://help.figma.com/hc/en-us/articles/23920389749655).
 

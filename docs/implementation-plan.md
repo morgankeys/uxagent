@@ -943,8 +943,8 @@ the README; do not edit the README.
 | WP7 | merged | `e916630` | One export script, six targets; the script writes and lints DESIGN.md |
 | WP8 | merged | `f2e170e` | Component checks in the validator |
 | WP9 | in progress | | |
-| WP10 | in progress | | |
-| WP11 | merged | this merge | `design-add-components` and the `editor-setup` script; the validator gains `--components-json` |
+| WP10 | merged | this merge | `figma-connect` (skill and script), `design-catalog` Storybook only with an inventory script, `figma-import` and `figma-styles` skills, style classes in the token build, `style-partial` rule |
+| WP11 | merged | `e0e8650` | `design-add-components` and the `editor-setup` script; the validator gains `--components-json` |
 | WP12 | not started | | |
 
 ---
@@ -1344,6 +1344,94 @@ Add a line when you settle something the plan left open: date, package, decision
 - 2026-12-01, WP11: `test/cli/launcher.test.mjs` lists every command; it now includes
   `design-add-components` and `editor-setup`. Other packages that add a command change the
   same line.
+
+- 2026-12-01, WP10: Code Connect and the Figma MCP server, checked against Figma's own
+  docs on 2026-12-01 (developers.figma.com/docs/code-connect/ and its quickstart, config
+  file, template files, template API, CLI reference, and CI/CD pages;
+  developers.figma.com/docs/figma-mcp-server/ and its tools page). Template files
+  (`.figma.ts`/`.figma.js`, a `// url=` comment, `figma.code` and `getEnum`/`getBoolean`/
+  `getString`/`getInstanceSwap`) are the recommended way for every stack and "the only
+  actively maintained" one; the React, HTML, SwiftUI, and Compose parsers are legacy and
+  lost support on 17 August 2026. `parser` in `figma.config.json` is optional; `label` is
+  free text and `language` sets highlighting (`jsx`, `tsx`, `html`, `swift`, `kotlin`, …).
+  The CLI has `parse`, `preview`, `publish [--dry-run]`, `unpublish`, `create <node url>`
+  (needs a token), and `migrate`. Plans: a Dev or Full seat on Professional, Organization,
+  or Enterprise; Professional allows one active library and one active framework.
+  Tokens need the scopes Code Connect: Write and File content: Read; CI publishing is
+  recommended with a plan access token. **`tooling.md` said "Organization or Enterprise
+  plan" and listed the parsers as the setup by stack; both are corrected.** MCP: the
+  remote server (`https://mcp.figma.com/mcp`) is recommended; components and variants
+  are read with `get_design_context`, `get_metadata`, and `get_context_for_code_connect`
+  (remote only); styles with `get_variable_defs` (styles a selection uses),
+  `search_design_system`, and `use_figma` (Plugin API, so every local style with its
+  bound variables; remote only).
+- 2026-12-01, WP10: `figma-connect` writes template files only, `.figma.ts` when the app
+  records TypeScript or has a `tsconfig.json`, else `.figma.js`, next to the component,
+  named after its registry row. The scaffold comes from the registry row and its property
+  mapping (one `getEnum` per mapping line; a mapping whose Figma and code value counts
+  differ becomes a `getString` with a TODO), so it needs no token, unlike `figma connect
+  create`. It never overwrites a file, installs a package, edits `figma.config.json`, or
+  publishes; setup gaps are reported as `todo` lines for the skill to fix. Exit codes: 0
+  done, 1 the named component cannot be scaffolded (no Figma node link, no code, or a
+  missing file) or `connect` failed, 2 could not run (no config, unknown component or
+  app, `--connect` with several apps and no `--app`). `figma: false` exits 0 with nothing
+  to do. A component's app is the one whose folder holds its code path.
+- 2026-12-01, WP10: the skill points `connect` at `npx figma connect parse
+  --exit-on-unreadable-files` (local; the docs do not say it needs a token, and the skill
+  tells the agent to check). `publish --dry-run` needs the network and a token, so it is
+  no longer the suggested CI check.
+- 2026-12-01, WP10: `design-catalog` took the script WP1 had marked for WP11. It only
+  reports (exit 0; `--check` exits 1 while a registered component with code has no
+  story). A component file follows the validator's rule (component extensions plus
+  `validate.componentExtensions`, or `.jsx`/`.tsx`, PascalCase, `index` takes its folder's
+  name); stories and `.figma.*` files are excluded. A story is `<Name>.stories.<ext>` (or
+  the code file's own base name) in the same folder. It honours `validate.ignore`.
+- 2026-12-01, WP10: the registry parser is copied into `scripts/figma-connect/` and
+  `scripts/design-catalog/` (about 80 lines each), because a script may import only its own
+  folder; the validator has its own smaller reader. A shared reader (for example a
+  `uxagent/registry` export beside `uxagent/config`) would serve the validator, both
+  scripts, and WP11's `design-add-components`; that is an interface change for the
+  coordinator to decide.
+- 2026-12-01, WP10: `design-system/tokens/styles.json` is `{ "styles": { "<name>": {
+  "figma", "kind", "description", "properties": { "<css property>": "<token after the
+  prefix>" }, "unbound": { "<css property>": "<value>" } } } }`; keys starting with `$` are
+  allowed anywhere (for `$comment`). The name is lowercase words joined by dashes and is
+  the class name after the namespace; `kind` is `text`, `effect`, `color`, or `grid`.
+  Tokens are written after the prefix, as in the usage map, so a namespace change leaves
+  the file alone. `unbound` records settings Figma fixes without a variable; they are not
+  written to the class and the build notes each one. The file is not seeded; the skill
+  creates it. It is resolved as `config.paths.styles` (added to `resolvePaths()` in
+  `src/config/load.mjs`), so it moves with `paths.designSystem`.
+  `design-system/supplemental/` keeps values that are not variables at all; its seeded
+  README and the tokens README now say where compound styles go.
+- 2026-12-01, WP10: the token build reads `styles.json` before it unpacks anything (a
+  malformed file is exit 2 with nothing changed), treats a style naming a token the build
+  did not write as an export problem (exit 1, nothing written), and appends the classes
+  after the token blocks, under a comment naming the file: `.<namespace>-<name> { /*
+  <Figma name> */ <property>: var(--<namespace>-<token>); … }`. Plain classes, not
+  `:where()`, not mixins. The header and the alpha guard are unchanged (the guard reads
+  only custom properties, so the classes never trip it). The manifest is unchanged.
+- 2026-12-01, WP10: `style-partial` is an ordinary deviation in `DEVIATION_RULES`, run by
+  Stylelint. For each rule block (direct declarations only, as `token-unpaired` does) and
+  each style: when a declaration sets one of the style's *trigger* properties from the
+  style's token, every other property of the style must be set from its token in the same
+  block, or one finding is written on that declaration naming the missing properties and
+  the class. A trigger is a property whose token no other style uses for that property, so
+  a shared family token ties a block to no style. Detail: `` `--ds-type-body-size` in
+  `font-size` belongs to style `body-md`, which also sets `font-family`, `line-height`.
+  Use the class `.ds-body-md`. `` The validator reads only what the rule needs from the
+  file and stops (exit 2) when it is not an object of styles with `properties`; the token
+  script does the full check.
+- 2026-12-01, WP10: new setup item `figma-styles` (figma, default, needs `figma-mcp` and
+  `tokens-pipeline`). Existing item and stub ids are unchanged; `catalog-stories`,
+  `figma-connect-setup`, and `figma-connect-core` name the scripts in their "Done when".
+- 2026-12-01, WP10: what stays unscripted in the two MCP skills, and why. `figma-styles`:
+  reading the styles needs Figma; a script could call Figma's REST API with a token, but
+  that adds a credential and network step the MCP already covers, and guessing compounds
+  from token names without Figma would defeat the point (Figma is what knows which
+  variables belong together). Its checking and output are scripted (token build,
+  validator). `figma-import`: building a component is judgment throughout; it uses
+  `design-catalog`, the validator, and `figma-connect`.
 
 ---
 

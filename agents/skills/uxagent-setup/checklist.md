@@ -101,21 +101,23 @@ working them down is gradual, not a setup blocker.
 | --- | --- | --- | --- | --- | --- | --- |
 | `figma-mcp` | Connect the [Figma MCP server](../../reference/tooling.md#figma-mcp-server) to the agent tool in use, so agents can read the files and push captures back. Signing in is the user's step. | user | default | figma | `project-figma` | A Figma MCP tool answers in this session (for example, reading the library file). If none is available here, *ask*. |
 | `figma-registry` | List the library's components in the [component registry](../../context/design-catalog.md#the-registry) (`design-system/guidelines/components.md`), with node links and variant properties. | agent | default | figma | `figma-mcp` | The registry has real rows for the library's components and the placeholder row is gone. |
+| `figma-styles` | Record the library's saved type styles as compound styles in `design-system/tokens/styles.json` ([`/figma-styles`](../figma-styles/SKILL.md)), so the token build writes a utility class per style. | agent | default | figma | `figma-mcp`, `tokens-pipeline` | The file lists each text style of the library with its tokens, `npx uxagent design-tokens` writes its classes, or the user says the library has no saved styles. |
 | `figma-capture` | Add [figma-capture-button](../../reference/tooling.md#figma-capture-button), loaded only in development. | agent | default | figma | `stack-choice` | It is a dev dependency, loaded behind the stack's dev-mode flag, and a search of the `build` output for `figma-capture` finds nothing. |
 
 ## 6. Component catalog
 
-All of these are done by [`/design-catalog`](../design-catalog/SKILL.md), which is
-safe to rerun. Rules: [`design-catalog.md`](../../context/design-catalog.md).
+The `catalog-` items are done by [`/design-catalog`](../design-catalog/SKILL.md) and the
+Code Connect items by [`/figma-connect`](../figma-connect/SKILL.md); both are safe to
+rerun. Rules: [`design-catalog.md`](../../context/design-catalog.md).
 
 | Item | What | Who | Level | Module | Needs | Done when |
 | --- | --- | --- | --- | --- | --- | --- |
 | `catalog-workbench` | Turn on the component workbench ([Storybook](../../reference/tooling.md#storybook) by default). | agent | default | catalog | `stack-choice`, and at least one component in the app's folder | `stories` and `stories-build` have real commands, the installer's example stories are gone, and the preview loads the global stylesheet and token CSS. |
-| `catalog-stories` | A story for every component. | agent | default | catalog | `catalog-workbench` | Every registry row with a code path has a story id, and `stories-build` passes. |
+| `catalog-stories` | A story for every component. | agent | default | catalog | `catalog-workbench` | Every registry row with a code path has a story id, `stories-build` passes, and `npx uxagent design-catalog --check` exits 0. |
 | `catalog-addon-mcp` | Storybook's MCP add-on (`@storybook/addon-mcp`), so agents can query components and stories. | agent | optional | catalog | `catalog-workbench` | It is listed in the workbench's add-ons and pinned. |
 | `figma-addon-designs` | `@storybook/addon-designs`, to embed each component's Figma frame in its story. Offer it when Code Connect can't be published on the project's Figma plan. | agent | optional | figma | `catalog-workbench`, `project-figma` | It is listed in the workbench's add-ons, and stories with a Figma node link carry it. |
-| `figma-connect-setup` | Install and configure [Figma Code Connect](../../reference/tooling.md#figma-code-connect). | agent | default | figma | `stack-choice`, `project-figma`, and at least one component in the app's folder | `@figma/code-connect` is a pinned dev dependency, `figma.config.json` exists in the project, `connect` has a real command, and `FIGMA_ACCESS_TOKEN` is added to the project's root `.env.example`. |
-| `figma-connect-core` | Code Connect mappings for core components: the ones that come from the library file. | agent | default | figma | `figma-connect-setup`, `figma-registry` | Every registry row with a code path and a library node link has `✓` under Code Connect, and `connect` passes. |
+| `figma-connect-setup` | Install and configure [Figma Code Connect](../../reference/tooling.md#figma-code-connect) ([`/figma-connect`](../figma-connect/SKILL.md); `npx uxagent figma-connect` reports what is missing). | agent | default | figma | `stack-choice`, `project-figma`, and at least one component in the app's folder | `@figma/code-connect` is a pinned dev dependency, `figma.config.json` exists in the project, `connect` has a real command, and `FIGMA_ACCESS_TOKEN` is added to the project's root `.env.example`: `npx uxagent figma-connect` shows every setup line as `ok`. |
+| `figma-connect-core` | Code Connect mappings for core components: the ones that come from the library file. | agent | default | figma | `figma-connect-setup`, `figma-registry` | Every registry row with a code path and a library node link has `✓` under Code Connect, and `npx uxagent figma-connect --connect` lists none of them as ready and passes. |
 | `figma-connect-project` | Code Connect mappings for project-specific components: built for this project and designed in the site file, not the library. | agent | default | figma | `figma-connect-setup` | Every such component has a registry row with a site-file node link and `✓` under Code Connect, or its Figma column is empty because it has no Figma counterpart. |
 | `figma-connect-publish` | Publish the mappings: check the [plan requirement](../../reference/tooling.md#figma-code-connect), put a personal access token in `.env`, run `connect --publish`. Agents never publish. | user | default | figma | `figma-connect-core` | *Ask.* |
 
