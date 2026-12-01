@@ -76,9 +76,10 @@ bin/uxagent.mjs             entry
 src/cli/index.mjs           command dispatch
 src/config/                 defaults.mjs (presets, roles, modules), load.mjs (the only reader of ux/config.json)
 src/install/                init, sync, doctor, eject/restore, the lock file, managed blocks, stubs
-scripts/design-validator/               the design-system validator (Stylelint plugin)
-scripts/design-export/                 design-md/ and platforms/, behind cli.mjs
 src/setup/scan.mjs          reads the setup checklist and the project, writes ux/setup-status.md
+scripts/<name>/             one script per skill, with an index.mjs that exports cli
+  design-validator/         the design-system validator (Stylelint plugin)
+  design-export/            design-md/ and platforms/
 agents/                     read in place by agents, from node_modules/uxagent/agents/
   manifest.json             every skill, routing row, rule, and Cursor rule, with its module
   skills/<name>/SKILL.md

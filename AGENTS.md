@@ -12,7 +12,8 @@ file (managed, seeded, ejected), the config, and the rules for writing the docs 
 
 | Folder | What |
 | --- | --- |
-| `src/` | The CLI: config loader, installer (`init`, `sync`, `doctor`, `eject`), validator, exports, setup scan. |
+| `src/` | The CLI: config loader, installer (`init`, `sync`, `doctor`, `eject`), setup scan. |
+| `scripts/` | One script per skill (`design-validator`, `design-export`), each with an `index.mjs` that exports `cli`. |
 | `agents/` | What agents in a project read: skills, context, prompts, reference. Listed in `agents/manifest.json`. |
 | `templates/` | What `init` seeds into a project, and the templates `sync` renders. |
 | `schema/` | The JSON schema for `ux/config.json`. |
