@@ -49,7 +49,7 @@ const inside = (root, p) => {
   return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
 };
 
-// opts: { root, from, to, folders: [abs], skip: [abs files], dryRun }. Returns
+// opts: { root, from, to, folders: [abs], skip: [abs files or folders], dryRun }. Returns
 // { changed: [{ file, count }], total, scanned }.
 export function renameNamespace({ root, from, to, folders, skip = [], dryRun = false }) {
   if (from === to) throw new PipelineError(`--from and --to are both ${from}. Nothing to rename.`, 2);
@@ -66,7 +66,7 @@ export function renameNamespace({ root, from, to, folders, skip = [], dryRun = f
   for (const folder of folders) {
     const list = fs.statSync(folder).isDirectory() ? files(folder) : [folder];
     for (const file of list) {
-      if (seen.has(file) || skipped.has(file)) continue;
+      if (seen.has(file) || [...skipped].some((s) => file === s || file.startsWith(s + path.sep))) continue;
       seen.add(file);
       const text = fs.readFileSync(file, 'utf8');
       if (text.includes('\u0000') || text.includes(HEADER_MARK)) continue;

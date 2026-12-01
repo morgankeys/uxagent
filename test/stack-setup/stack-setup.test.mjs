@@ -303,9 +303,10 @@ test('zero, one, and two prototypes: the validator, the token script, the export
   assert.equal(built.code, 0, built.all);
   assert.match(built.all, /Alpha check passed/);
   assert.ok(exists(root, 'design-system/tokens/tokens.css'));
+  // With no prototype yet, a prefix change still has the design-system and UX docs to cover.
   const renamed = run('design-tokens', 'rename-namespace', '--from', 'ds', '--to', 'acme', '--dry-run');
-  assert.equal(renamed.code, 2);
-  assert.match(renamed.all, /lists no app yet/);
+  assert.equal(renamed.code, 0, renamed.all);
+  assert.match(renamed.all, /Would change \d+ names? from --ds- to --acme-/);
   assert.equal(run('design-export', 'design-md', '--no-lint').code, 0);
   assert.match(run('setup', '--status').out, /^Apps: no prototype yet\./m);
 

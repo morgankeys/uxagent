@@ -98,9 +98,11 @@ since that file's last check.
 The log is ${DEFAULTS.reviewLog}. Commit it, so everyone shares it.
 
 rename-namespace rewrites --<old>- to --<new>- in every text file under the folders
-given (default: each app's folder in the config), for use after changing the namespace.
-Only whole custom-property names with exactly that prefix change. Generated token files
-are skipped: rerun the build for those.
+given, for use after changing the namespace. With no folders it covers each app's folder
+and the design-system and UX folders, so guidelines, the deviations backlog, and review
+findings follow the code. Only whole custom-property names with exactly that prefix
+change. The token folder and the export folder are skipped: rebuild the tokens and
+export again for those.
   --from <old>  --to <new>
   --dry-run             List what would change, and change nothing.
 `;
@@ -282,12 +284,19 @@ function doRename(opts, v, named, { say, abs, config }) {
   if (!v.from || !v.to) throw new PipelineError('rename-namespace needs --from <old> and --to <new>.', 2);
   const from = checkNamespace(v.from, '--from');
   const to = checkNamespace(v.to, '--to');
-  // No folders named: each app's folder in the config.
-  const folders = named.length ? named.map(abs) : (config?.sourceFolders() ?? []).map((f) => config.abs(f));
+  // No folders named: everywhere a person or an agent writes a token name. That is each
+  // app's folder, and the design-system and UX folders, whose guidelines, backlog, and
+  // review findings name tokens too. A prefix change that left those behind would leave
+  // the docs describing tokens that no longer exist.
+  const written = config ? [...config.sourceFolders(), config.paths.designSystem, config.paths.ux].map((f) => config.abs(f)).filter((f) => fs.existsSync(f)) : [];
+  const folders = named.length ? named.map(abs) : written;
   if (!folders.length && config) {
-    throw new PipelineError('Name the folders to rewrite: `apps` in .uxagent/config.json lists no app yet, so there are none to default to.', 2);
+    throw new PipelineError('Name the folders to rewrite: `apps` in .uxagent/config.json lists no app yet, and there is no design-system or UX folder, so there are none to default to.', 2);
   }
-  const r = renameNamespace({ root: opts.root, from, to, folders, skip: [opts.out, opts.manifest], dryRun: Boolean(v['dry-run']) });
+  // Never rewritten: the token folder (the export is Figma's, and the CSS and manifest are
+  // rebuilt) and the export folder (DESIGN.md and the platform packages are regenerated).
+  const generated = config ? [config.paths.export].map((f) => config.abs(f)) : [];
+  const r = renameNamespace({ root: opts.root, from, to, folders, skip: [opts.tokens, opts.out, opts.manifest, ...generated], dryRun: Boolean(v['dry-run']) });
   const verb = v['dry-run'] ? 'Would change' : 'Changed';
   for (const c of r.changed) say(`  ${c.file}: ${c.count}`);
   say(`${verb} ${plural(r.total, 'name')} from --${from}- to --${to}- in ${plural(r.changed.length, 'file')} (${r.scanned} scanned).`);
@@ -299,6 +308,7 @@ function doRename(opts, v, named, { say, abs, config }) {
     else say(`  1. Set \`tokens.namespace\` in .uxagent/config.json to ${to}${config ? '' : ' (this folder has no config yet: run `npx uxagent setup`)'}.`);
     say(`  2. Rebuild the tokens: npx uxagent design-tokens${config ? '' : ` --namespace ${to}`}`);
     say('  3. Run npx uxagent design-validator, review the diff, and commit it with the regeneration.');
+    say('  4. If the design system was exported, export it again: npx uxagent design-export');
   }
   return 0;
 }

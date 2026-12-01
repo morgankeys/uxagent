@@ -468,7 +468,9 @@ reads for Figma scopes. The namespace is `tokens.namespace` (default `ds`); a pr
 export declares never overrides it. Each collection's default mode goes under `:root`, and
 other modes under `[data-<namespace>-<collection>="<mode>"]` or where the settings put
 them. The alpha guard (`guard.mjs`) fails the build when a translucent colour lost its
-alpha. `design-tokens rename-namespace` rewrites a prefix through the apps' code.
+alpha. `design-tokens rename-namespace` rewrites a prefix through the apps' code and the
+design-system and UX folders (guidelines, backlog, review findings), skipping the token
+folder and the export folder, which are rebuilt.
 
 `design-tokens review` (`review.mjs`) lists the token uses for the agent's review to
 judge, and judges nothing. Its default scope is the uncommitted changes, or the last

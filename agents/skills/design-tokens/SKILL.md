@@ -189,14 +189,15 @@ The prefix is `tokens.namespace` in `.uxagent/config.json`, the only place it is
 change it, rewrite the code first, so nothing is left pointing at the old name:
 
 1. `npx uxagent design-tokens rename-namespace --from <old> --to <new> --dry-run` lists
-   what would change. With no folders named, it covers each app's folder. Add
-   `design-system/guidelines` and any other folder that names tokens.
+   what would change. With no folders named, it covers each app's folder and the
+   `design-system/` and `ux/` folders, so the guidelines, the deviations backlog, and the
+   review findings follow the code. Name folders to keep it to those.
 2. Run it again without `--dry-run`.
 3. Set `tokens.namespace` to the new prefix.
 4. Run `npx uxagent design-tokens` to rebuild with it, then the validator.
 
-It rewrites whole `--<old>-` names only, and skips generated token files, `node_modules`,
-and folders that start with a dot. The rebuild after a prefix change prints this same
+It rewrites whole `--<old>-` names only. It skips the token folder (rebuild it) and the
+export folder (export again), `node_modules`, and folders that start with a dot. The rebuild after a prefix change prints this same
 command and tells you to run it.
 
 ### When to adapt the script instead

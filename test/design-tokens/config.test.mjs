@@ -131,7 +131,7 @@ test('rename-namespace takes each app\'s folder from the config when none are na
   assert.doesNotMatch(r.out, /usage map|token-usage/);
 });
 
-test('rename-namespace: folders named on the command line win, and no apps means folders must be named', async () => {
+test('rename-namespace: folders named on the command line win, and with no app it still covers the docs', async () => {
   const p = configured({ tokens: { namespace: 'acme' }, apps: [{ name: 'web', path: 'web' }] });
   p.write('web/a.css', '.a { color: var(--old-color); }\n');
   p.write('lib/b.css', '.b { color: var(--old-color); }\n');
@@ -141,10 +141,19 @@ test('rename-namespace: folders named on the command line win, and no apps means
   assert.match(p.read('web/a.css'), /--old-color/);
   assert.match(r.out, /Set `tokens\.namespace` in \.uxagent\/config\.json to ds/);
 
+  // No app yet: the design-system folder is still there to rewrite.
   const none = configured({ apps: [] });
+  none.write('design-system/guidelines/color.md', 'Use `--old-color-primary`.\n');
   r = await none.run(['rename-namespace', '--from', 'old', '--to', 'ds']);
+  assert.equal(r.code, 0, r.err);
+  assert.match(none.read('design-system/guidelines/color.md'), /`--ds-color-primary`/);
+
+  // Nothing at all to default to: the folders must be named.
+  const bare = makeProject({}, { usageMap: null });
+  bare.write('.uxagent/config.json', config({ apps: [], paths: { designSystem: 'ds-docs', ux: 'ux-docs' } }));
+  r = await bare.run(['rename-namespace', '--from', 'old', '--to', 'ds']);
   assert.equal(r.code, 2);
-  assert.match(r.err, /Name the folders to rewrite: `apps` in \.uxagent\/config\.json lists no app/);
+  assert.match(r.err, /Name the folders to rewrite: `apps` in \.uxagent\/config\.json lists no app yet, and there is no design-system or UX folder/);
 });
 
 test('the namespace-changed message points at the config, not the usage map', async () => {
@@ -186,4 +195,33 @@ test('a web name with another prefix gets the configured namespace, with the pre
   const r = await p.run();
   assert.equal(r.code, 0, r.err);
   assert.match(p.read('design-system/tokens/tokens.css'), /--acme-spacing-md: 16px/);
+});
+
+test('rename-namespace with no folders named carries the prefix through the docs too, and leaves what is rebuilt', async () => {
+  const p = configured({ tokens: { namespace: 'ds' }, apps: [{ name: 'web', path: 'web' }] });
+  p.write('web/a.css', '.a { color: var(--old-color); }\n');
+  p.write('design-system/guidelines/color.md', 'Use `--old-color-primary` for the main action.\n');
+  p.write('design-system/deviations-backlog.md', '- **L2 · token-unclassified** — `--old-misc` has no group.\n  - Rationale: kept on purpose\n');
+  p.write('design-system/token-usage-review.md', '- **`--old-color-primary` in `background-color`** (`.badge`)\n');
+  p.write('ux/content/guidelines.md', 'Errors use `--old-color-error`.\n');
+  // Rebuilt or regenerated, so never rewritten: the token folder and the export folder.
+  p.write('design-system/tokens/unpacked/Color/Light.tokens.json', '{ "note": "var(--old-color)" }\n');
+  p.write('design-system/tokens/README.md', 'Tokens look like `--old-color`.\n');
+  p.write('design-system/export/DESIGN.md', 'Primary is `--old-color-primary`.\n');
+  const r = await p.run(['rename-namespace', '--from', 'old', '--to', 'ds']);
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /Changed 5 names from --old- to --ds- in 5 files/);
+  assert.match(p.read('design-system/guidelines/color.md'), /`--ds-color-primary`/);
+  assert.match(p.read('design-system/deviations-backlog.md'), /`--ds-misc` has no group\.\n {2}- Rationale: kept on purpose/);
+  assert.match(p.read('design-system/token-usage-review.md'), /`--ds-color-primary`/);
+  assert.match(p.read('ux/content/guidelines.md'), /`--ds-color-error`/);
+  assert.match(p.read('design-system/tokens/unpacked/Color/Light.tokens.json'), /--old-color/);
+  assert.match(p.read('design-system/tokens/README.md'), /--old-color/);
+  assert.match(p.read('design-system/export/DESIGN.md'), /--old-color-primary/);
+  assert.match(r.out, /4\. If the design system was exported, export it again: npx uxagent design-export/);
+
+  // Naming folders keeps it to those.
+  p.write('web/b.css', '.b { color: var(--older-x); margin: var(--ds-space); }\n');
+  const only = await p.run(['rename-namespace', '--from', 'ds', '--to', 'acme', '--dry-run', 'web']);
+  assert.match(only.out, /Would change 2 names from --ds- to --acme- in 2 files/);
 });
