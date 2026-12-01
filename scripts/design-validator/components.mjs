@@ -8,6 +8,7 @@
 // with comments blanked out. The contract lists what this cannot see.
 import fs from 'node:fs';
 import path from 'node:path';
+import { isRegistered, readRegistry } from 'uxagent/registry';
 import { isExempt } from './settings.mjs';
 
 export const COMPONENT_RULE = 'third-party-component';
@@ -277,38 +278,6 @@ export function localComponentName(settings, file) {
   return /^[A-Z][A-Za-z0-9]*$/.test(name) ? name : undefined;
 }
 
-// The registry's rows: { names: Set (lowercase), code: [paths in the Code column] }. Undefined when missing.
-export function readRegistry(file) {
-  let text;
-  try {
-    text = fs.readFileSync(file, 'utf8');
-  } catch {
-    return undefined;
-  }
-  text = text.replace(/<!--[\s\S]*?-->/g, '');
-  const names = new Set();
-  const code = [];
-  let columns = null;
-  for (const line of text.split('\n')) {
-    if (!line.trim().startsWith('|')) {
-      columns = null;
-      continue;
-    }
-    const cells = line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
-    if (cells.every((c) => /^:?-{3,}:?$/.test(c))) continue;
-    if (!columns) {
-      const lower = cells.map((c) => c.toLowerCase());
-      columns = { name: lower.indexOf('component'), code: lower.indexOf('code') };
-      continue;
-    }
-    const name = columns.name >= 0 ? cells[columns.name]?.replace(/`/g, '') : undefined;
-    if (name && !name.includes('<')) names.add(name.toLowerCase());
-    const cell = columns.code >= 0 ? cells[columns.code] : undefined;
-    if (cell && !cell.includes('<')) code.push(...cell.replace(/`/g, '').split(/[\s,]+/).filter(Boolean));
-  }
-  return { names, code };
-}
-
 // Runs both component checks over the source folders.
 export function scanComponents(settings) {
   const context = readProjectContext(settings.root);
@@ -328,7 +297,7 @@ export function scanComponents(settings) {
       deviations.push(...componentFindings(text, { rel, kind: fileKind(settings, ext), context, allow: settings.componentAllow }));
     }
     const name = localComponentName(settings, file);
-    if (name && !(registry?.names.has(name.toLowerCase()) || registry?.code.includes(rel))) {
+    if (name && !isRegistered(registry, { name, file: rel })) {
       unregistered.push({ name, file: rel });
     }
   }

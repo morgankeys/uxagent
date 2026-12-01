@@ -15,7 +15,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { ConfigError, findRoot, loadConfig } from 'uxagent/config';
-import { isFigmaNodeLink, readRegistry } from './registry.mjs';
+import { isFigmaNodeLink, readRegistry } from 'uxagent/registry';
 import { MAPPING_EXTENSIONS, mappingPath, scaffold } from './scaffold.mjs';
 
 const HELP = `Usage: uxagent figma-connect [component] [--app <name>] [--connect]

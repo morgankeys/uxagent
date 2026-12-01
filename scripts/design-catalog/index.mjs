@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { ConfigError, findRoot, loadConfig } from 'uxagent/config';
-import { readRegistry } from './registry.mjs';
+import { readRegistry } from 'uxagent/registry';
 
 const HELP = `Usage: uxagent design-catalog [--app <name>] [--check]
 

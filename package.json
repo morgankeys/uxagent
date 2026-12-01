@@ -13,6 +13,7 @@
     ".": "./src/index.mjs",
     "./config": "./src/config/load.mjs",
     "./ask": "./src/cli/ask.mjs",
+    "./registry": "./src/registry/registry.mjs",
     "./package.json": "./package.json"
   },
   "files": [

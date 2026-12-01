@@ -7,7 +7,7 @@
 // and reads its report, so there is one scan, in one place.
 //
 // Script contract: exports `cli(argv, io)` and returns an exit code. Imports only `node:`
-// built-ins, files in this folder, `uxagent/config`, and `uxagent/ask`.
+// built-ins, files in this folder, `uxagent/config`, `uxagent/ask`, and `uxagent/registry`.
 //   0  done, or nothing to add
 //   2  the command could not run (no project, the validator failed, a name that matches
 //      nothing, a registry with no table)
@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { AnswerError, EXIT_NEEDS_ANSWER, createAsker } from 'uxagent/ask';
 import { findRoot, updateConfig } from 'uxagent/config';
-import { addRows, readRegistry, registered, writeRegistry } from './registry.mjs';
+import { addRows, readRegistryText, registered, writeRegistry } from './registry.mjs';
 
 const COMMAND = 'npx uxagent design-add-components';
 
@@ -195,7 +195,7 @@ export async function cli(argv = [], io = {}) {
   const { report } = found;
   const groups = groupPackages(report.packages);
   const registryFile = path.join(root, report.registry.path);
-  const known = registered(readRegistry(registryFile));
+  const known = registered(readRegistryText(registryFile));
 
   if (!report.unregistered.length && !groups.length) {
     say(`design-add-components: nothing to add. Every component of this project has a row in ${report.registry.path}, and no package renders components that are not on validate.components.allow.`);
@@ -254,7 +254,7 @@ export async function cli(argv = [], io = {}) {
   let wrote = false;
 
   if (components.length) {
-    const result = addRows(readRegistry(registryFile), components);
+    const result = addRows(readRegistryText(registryFile), components);
     if (result.problem) {
       warn(`design-add-components: ${report.registry.path} was left alone: ${result.problem}`);
       return 2;

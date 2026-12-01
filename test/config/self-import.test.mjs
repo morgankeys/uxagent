@@ -26,7 +26,7 @@ test('uxagent/config is the loader, resolved from inside the package', async () 
   for (const name of ['ConfigError', 'findRoot', 'loadConfig', 'resolveConfig']) assert.ok(name in byName, name);
 });
 
-test('a script imports only its own folder, node built-ins, uxagent/config, uxagent/ask, and the packages it declares', () => {
+test('a script imports only its own folder, node built-ins, uxagent/config, uxagent/ask, uxagent/registry, and the packages it declares', () => {
   const scripts = path.join(PKG, 'scripts');
   const manifest = JSON.parse(fs.readFileSync(path.join(PKG, 'agents/manifest.json'), 'utf8'));
   const problems = [];
@@ -43,7 +43,7 @@ test('a script imports only its own folder, node built-ins, uxagent/config, uxag
         const target = path.resolve(path.dirname(file), spec);
         if (!target.startsWith(folder + path.sep)) problems.push(`${rel} imports ${spec}, outside its folder`);
       } else if (spec === 'uxagent' || spec.startsWith('uxagent/')) {
-        if (!['uxagent/config', 'uxagent/ask'].includes(spec)) problems.push(`${rel} imports ${spec}; only uxagent/config and uxagent/ask are allowed`);
+        if (!['uxagent/config', 'uxagent/ask', 'uxagent/registry'].includes(spec)) problems.push(`${rel} imports ${spec}; only uxagent/config, uxagent/ask, and uxagent/registry are allowed`);
       } else if (!spec.startsWith('node:')) {
         // A package: the project owns it, so the skill must declare it under `requires`.
         const pkg = spec.split('/').slice(0, spec.startsWith('@') ? 2 : 1).join('/');

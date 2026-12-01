@@ -172,6 +172,31 @@ test('line endings and a comment holding a table-like example are kept', () => {
   assert.equal(result.text.match(/^\| Button \|/gm).length, 1);
 });
 
+test('mixed line endings are kept line by line, and a table without a trailing newline gets none', () => {
+  const head = '| Component | Code |\n| --- | --- |';
+  const text = `# Components\r\n\r\n${head}\n| Card | \`src/Card.tsx\` |\r\n\r\nNotes\n`;
+  const result = addRows(text, [{ name: 'Button', file: 'src/Button.tsx' }]);
+  assert.equal(result.text, `# Components\r\n\r\n${head}\n| Card | \`src/Card.tsx\` |\r\n| Button | \`src/Button.tsx\` |\r\n\r\nNotes\n`);
+  const end = addRows(`${head}\n| Card | x |`, [{ name: 'Button', file: 'src/Button.tsx' }]);
+  assert.equal(end.text, `${head}\n| Card | x |\n| Button | \`src/Button.tsx\` |`);
+});
+
+test('a component listed in a second inventory table is not added again; new rows go to the first', () => {
+  const head = '| Component | Code |\n| --- | --- |';
+  const text = `### Core\n\n${head}\n| <Name> | |\n\n### This project\n\n${head}\n| Hero | \`src/Hero.tsx\` |\n`;
+  const result = addRows(text, [{ name: 'Hero', file: 'src/Hero.tsx' }, { name: 'Button', file: 'src/Button.tsx' }]);
+  assert.deepEqual(result.added.map((c) => c.name), ['Button']);
+  assert.deepEqual(result.skipped.map((c) => c.name), ['Hero']);
+  assert.equal(result.text, `### Core\n\n${head}\n| Button | \`src/Button.tsx\` |\n\n### This project\n\n${head}\n| Hero | \`src/Hero.tsx\` |\n`);
+});
+
+test('a row named with a comment in its cell counts as listed', () => {
+  const text = '| Component | Code |\n| --- | --- |\n| Button <!-- was Btn --> | |\n';
+  const result = addRows(text, [{ name: 'Button', file: 'src/Button.tsx' }]);
+  assert.equal(result.text, null);
+  assert.deepEqual(result.skipped.map((c) => c.name), ['Button']);
+});
+
 test('a name or package that matches nothing stops the run before anything is written', async () => {
   const p = project();
   const before = snapshot(p);
