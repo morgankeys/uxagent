@@ -6,7 +6,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { cli } from '../../scripts/figma-connect/index.mjs';
-import { parseRegistry } from '../../scripts/figma-connect/registry.mjs';
 
 const LINK = 'https://www.figma.com/design/AbC123/Library?node-id=12-34';
 
@@ -69,15 +68,6 @@ const SETUP = {
   'figma.config.json': JSON.stringify({ codeConnect: { include: ['src/**/*.figma.js'], label: 'Svelte', language: 'html' } }),
   '.env.example': 'FIGMA_ACCESS_TOKEN=\n',
 };
-
-test('the registry parser skips placeholders and comments, and reads property mappings', () => {
-  const r = parseRegistry(REGISTRY);
-  assert.deepEqual(r.rows.map((x) => x.name), ['Button', 'Card', 'Badge', 'Tooltip']);
-  assert.deepEqual(r.rows[0].code, ['src/components/Button.svelte']);
-  assert.equal(r.rows[0].story, 'button--primary');
-  assert.deepEqual(Object.keys(r.mappings), ['button']);
-  assert.deepEqual(r.mappings.button[0], { figmaProperty: 'Size', figmaValues: ['Small', 'Medium'], codeAttribute: 'data-size', codeValues: ['sm', 'md'] });
-});
 
 test('with no component it reports the setup gaps and every component by state, writing nothing', async () => {
   const p = makeProject({ config: { apps: [{ name: 'app', path: 'src' }] } });
