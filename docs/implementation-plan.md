@@ -448,7 +448,7 @@ Side packages run beside the spine and own files the spine does not touch.
 | WP7 | Export consolidation | WP2 | side | Sonnet |
 | WP8 | Component checks | WP1 | side | Opus |
 | WP9 | Prototype mode | WP4 | after spine | Fable |
-| WP10 | Figma skills | WP4 | after spine | Opus |
+| WP10 | Figma skills and the catalog | WP4 | after spine | Opus |
 | WP11 | Small scripts and new skills | WP4 | after spine | Sonnet |
 | WP12 | Contributor docs and final checks | all | last | Opus |
 
@@ -853,39 +853,71 @@ is not, and a local component.
 **Goal:** `npx uxagent setup` in a bare folder can produce a working prototype
 workspace.
 
+**Owns:** `templates/prototype/`, the Prototype and old-kit branches of `src/setup/`
+(marked `TODO(WP9)`), `scripts/create-prototype/`, `scripts/stack-setup/`, their two
+skills, their tests, and the parts of the setup checklist and status scan that are about
+Prototype mode.
+
 **Do:**
 
 1. `templates/prototype/`: the skeleton. `design-system/` and `ux/` come from the same
-   templates Production uses; add an empty `Code/`, the `ARCHITECTURE.md` from WP2, and
-   a README for a prototype's owner. Nothing is cloned from another repo.
-2. `uxagent-create-prototype` (skill and script): creates a new folder and stops if it
+   templates Production uses; add an empty `Code/`, the `ARCHITECTURE.md` from WP2 seeded
+   at the root, and a README for a prototype's owner. Nothing is cloned from another repo.
+2. Prototype mode in setup: the mode answer installs the skeleton. Module defaults for
+   the mode are already in the config code. The five `ARCHITECTURE.md` stubs become live
+   in Prototype mode (`NOT_SEEDED` in the status scan becomes a mode check).
+3. `uxagent-create-prototype` (skill and script): creates a new folder and stops if it
    exists; run in an existing folder, it lists every path that would collide and writes
    nothing. Then it installs in Prototype mode.
-3. `uxagent-stack-setup` (skill and script): offers two or three stacks from the React,
+4. `uxagent-stack-setup` (skill and script): offers two or three stacks from the React,
    Vue, and plain Node families, with pros and cons and a default suited to general
    prototyping. The default must be one the reference scripts work with unchanged.
    Scaffolds into `Code/<name>/` and records the app in the config. The skill asks about
-   goals and recommends.
-4. Several prototypes: each is an app under `Code/`.
-5. Old kits: the migrate question from 3.6. Keep it small.
+   goals and recommends. Use the asking helper (`uxagent/ask`).
+5. Several prototypes: each is an app under `Code/`. Check that the validator, the token
+   script, and the status scan behave with none, one, and two.
+6. Old kits: the migrate question from 3.6. Keep it small.
 
-### WP10. Figma skills
+**Know before you start:** two checks forbid what this package needs, and you will have
+to change them deliberately, not weaken them: the docs check rejects `Code/` and
+`prototyping-kit` in shipped files as leftovers of the old template, and the status
+test rejects the word "prototype" and `Code/` in the checklist. Narrow each to what it
+is really guarding against.
+
+### WP10. Figma skills and the catalog
+
+**Owns:** the `design-catalog` skill, new `figma-connect`, `figma-import`, and
+`figma-styles` skills, `scripts/design-catalog/`, `scripts/figma-connect/`, the changes
+those need in `scripts/design-tokens/` and `scripts/design-validator/` (with the
+contract), their tests, and the Figma rows of the setup checklist.
 
 1. `figma-connect`: the one owner of Code Connect setup and troubleshooting, with a
    script that scaffolds and checks mappings for one component or all. Remove Code
    Connect from `design-catalog`, which may suggest it as a next step.
-2. `figma-import`: builds the components asked for, in the app's recorded stack and
+2. `design-catalog` is Storybook only, with a script for the scripted part (the
+   component inventory: what is registered, what has a story).
+3. `figma-import`: builds the components asked for, in the app's recorded stack and
    source folder, and calls `figma-connect` for those only. With no stack recorded, it
-   asks.
-3. `figma-styles`: reads Figma's saved styles for compound settings that variables
-   miss, and records them in `design-system/tokens/styles.json`. The token script writes
-   a utility class per style; a validator rule flags a style's settings used apart.
+   asks. No script yet; it needs the Figma MCP.
+4. `figma-styles`: reads Figma's saved styles for compound settings that variables
+   miss (a type style's size, weight, and line height), and records them in
+   `design-system/tokens/styles.json`. The token script writes a utility class per
+   style; a validator rule flags a style's settings used apart. The skill needs the
+   Figma MCP; the token and validator parts are scripted and tested.
 
 ### WP11. Small scripts and new skills
 
-`design-add-components` (skill and script: scan the source folder, propose registry rows
-and allowlist entries), `uxagent-editor-setup` script (write the editor
-recommendations), `design-catalog` script (the inventory).
+**Owns:** new `design-add-components` skill and `scripts/design-add-components/`, and
+`scripts/editor-setup/` for the existing `uxagent-editor-setup` skill, with tests.
+
+1. `design-add-components`: scan the source folders, propose rows for the component
+   registry and entries for `validate.components.allow`, and write what the user
+   accepts. The validator already reports unregistered local components and
+   third-party ones; reuse what it finds rather than scanning twice.
+2. `editor-setup`: write the editor recommendations and settings the skill describes
+   (for VS Code and Cursor: recommended extensions, and the Stylelint settings that
+   point at the project's copy of the validator's editor config). Installing an
+   extension stays a person's step.
 
 ### WP12. Contributor docs and final checks
 
