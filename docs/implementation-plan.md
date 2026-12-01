@@ -954,7 +954,7 @@ the README; do not edit the README.
 | WP2 | merged | `4f079d3` | Content folders match 3.1. Five `ARCHITECTURE.md` stubs are n/a until WP9 seeds that file |
 | WP3 | merged | `638726c` | Config v2 in `.uxagent/`; `uxagent/config` export; apps, modes, split modules, `tokens.namespace` |
 | WP4 | merged | this merge | `npx uxagent setup` is the only installer; skills, docs, and scripts are copied into `.uxagent/`; `uxagent/ask` |
-| WP5 | not started | | |
+| WP5 | done | `worktree-agent-ad4704c6c13658c7a` | Updates merge into edited files through git; rewritten files are never written; `.uxagent/base/`; `setup --merged`; the update notice |
 | WP6 | merged | `e717272` | The token pipeline script |
 | WP6b | merged | `d15c736` | Real export shapes, settings, `ds` default, `rename-namespace` |
 | WP6c | merged | `55976f6` | Token script reads the config; skill, checklist rows, and docs rewritten |
@@ -1320,8 +1320,9 @@ Add a line when you settle something the plan left open: date, package, decision
 - 2026-12-01, WP5: what "a clean working tree" means for an update. Setup checks only the
   files the run would change in place (replace, merge into, delete, or rewrite its section
   of), after planning and before asking or writing. (a) A file about to be merged must be
-  in git exactly as it is: tracked, nothing modified or staged. Untracked and ignored
-  count as not committed. (b) When the lock's version differs from the installed one, every
+  in git exactly as it is: tracked, nothing modified or staged, and the last commit's
+  copy identical to the file on disk (compared by content, so a file git was told to stop
+  watching does not pass). Untracked and ignored count as not committed. (b) When the lock's version differs from the installed one, every
   tracked file the run changes must be unmodified as well, so `git diff` shows the upgrade
   alone. It stops with exit 2, having changed nothing, and names each file. The whole tree
   is not required to be clean, because the standard flows start dirty: the skill edits the
@@ -1344,6 +1345,8 @@ Add a line when you settle something the plan left open: date, package, decision
   edited before the first commit never had its base committed. Setup writes a base while
   it can still be had (from the package when the file is not behind, else from git),
   removes it when no file needs it, and treats one that fails its own hash as missing.
+  `--adapted`, `--merged`, and `--reset <file>` keep the folder right for the files they
+  name.
   Saving one is a change, so `setup --check` exits 1 for a file edited since the last
   run, until setup has run once. Still not covered: a file edited and then the package
   upgraded with no setup run in between, in a project that never committed the untouched
