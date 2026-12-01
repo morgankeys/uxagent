@@ -279,6 +279,10 @@ test('a conflict: ordinary markers around both versions, the file reported, and 
   }
   assert.equal(read(root, SCRIPT), text);
 
+  // Half tidied up is not settled: one marker line left behind still counts.
+  write(root, SCRIPT, text.replace('<<<<<<< your version\n', ''));
+  assert.equal((await setup(root, ['--check'])).code, 1);
+
   // Settled by hand: keep mine. No command is needed to say so.
   write(root, SCRIPT, withLines(THEIRS[SCRIPT], { [a]: `// my own change at ${a}` }));
   const settled = await setup(root, ['--check']);
@@ -559,6 +563,20 @@ test('an update stops, having changed nothing, when a file it would merge into i
   assert.match(done.out, /^Merged uxagent's changes into a file/m);
   assert.equal(read(root, SKILL), THEIRS[SKILL]);
   assert.equal(read(root, 'src/app.css'), 'body { margin: 0; }\n');
+});
+
+test('a file git was told to stop watching is still compared with the last commit before a merge', async () => {
+  const root = await project();
+  const [a, , c] = far(THEIRS[SCRIPT]);
+  older(root, SCRIPT, [a]);
+  git(root, 'update-index', '--assume-unchanged', SCRIPT);
+  edit(root, SCRIPT, [c], { save: false });
+  assert.deepEqual(uncommittedFiles(root), [], 'git reports a clean tree');
+  const before = snapshot(root);
+  const { code, out } = await setup(root);
+  assert.equal(code, 2);
+  assert.match(out, /tokens\.mjs {2}\(edited here, and the edits are not committed\)/);
+  assert.deepEqual(snapshot(root), before);
 });
 
 test('a file that was never committed is not merged into: the run stops and says so', async () => {

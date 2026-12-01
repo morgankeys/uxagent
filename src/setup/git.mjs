@@ -65,6 +65,24 @@ export function uncommittedPaths(root, paths) {
   return found;
 }
 
+// Which of `paths` the last commit holds exactly as they are on disk now. This asks for
+// the content itself, not for git's opinion of the working tree, so a file git was told
+// to stop watching (`update-index --assume-unchanged`) cannot pass for committed.
+export function committedAsIs(root, paths) {
+  const same = new Set();
+  if (!paths.length) return same;
+  const tree = git(['ls-tree', '-z', 'HEAD', '--', ...paths], { cwd: root, literal: true });
+  const disk = git(['hash-object', '--', ...paths], { cwd: root });
+  if (tree.status !== 0 || disk.status !== 0) return same;
+  const committed = new Map(tree.out.toString('utf8').split('\0').filter(Boolean).map((row) => {
+    const [meta, rel] = row.split('\t');
+    return [rel, meta.split(' ')[2]];
+  }));
+  const ids = disk.out.toString('utf8').trim().split('\n');
+  paths.forEach((rel, i) => { if (committed.get(rel) === ids[i]) same.add(rel); });
+  return same;
+}
+
 function withTemp(files, run) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'uxagent-'));
   try {

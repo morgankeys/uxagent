@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { LOCK_REL } from '../config/defaults.mjs';
 import { desired, markersFor } from './desired.mjs';
-import { uncommittedPaths } from './git.mjs';
+import { committedAsIs, uncommittedPaths } from './git.mjs';
 import { classify, readLock, serializeLock } from './lock.mjs';
 import { BASE_DIR, baseFinder, basePlan, hasMarkers, isBase, isBinary, matches, remaining, threeWay, upstreamChange, withEndingsOf } from './merge.mjs';
 import { VERSION, blobHash, isLearned, posix } from './reference.mjs';
@@ -377,8 +377,10 @@ export function uncommitted(result) {
   // wrote before, so it waits for a commit only when the run is an upgrade, where the
   // point is a diff that shows the upgrade and nothing else.
   const upgrade = Boolean(result.previousVersion) && result.previousVersion !== VERSION;
+  const merges = [...targets].filter(([rel, action]) => action === 'merge' && !found.has(rel)).map(([rel]) => rel);
+  const exact = committedAsIs(result.root, merges);
   return [...targets]
-    .map(([rel, action]) => ({ path: rel, action, git: found.get(rel) }))
+    .map(([rel, action]) => ({ path: rel, action, git: found.get(rel) ?? (action === 'merge' && !exact.has(rel) ? 'modified' : undefined) }))
     .filter(({ action, git }) => (action === 'merge' ? Boolean(git) : upgrade && git === 'modified'));
 }
 

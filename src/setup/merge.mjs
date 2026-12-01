@@ -75,8 +75,9 @@ export function remaining(base, ours) {
 // both sides changed, and `>>>>>>> uxagent <version>` closes it.
 export const LABELS = { ours: 'your version', base: 'the version it started from', theirs: `uxagent ${VERSION}` };
 
-// Does a file still hold conflict markers that setup wrote?
-export const hasMarkers = (bytes) => !isBinary(bytes) && /^<{7} your version\r?$/m.test(bytes.toString('utf8')) && /^>{7} uxagent /m.test(bytes.toString('utf8'));
+// Does a file still hold a conflict marker that setup wrote? Either end of one counts:
+// a place that was half tidied up is not settled.
+export const hasMarkers = (bytes) => !isBinary(bytes) && /^(<{7} your version\r?$|>{7} uxagent )/m.test(bytes.toString('utf8'));
 
 // Merges uxagent's changes (base -> theirs) into the project's file (ours), in memory.
 // Returns { bytes, conflicts }, or null when git cannot merge the file. The result keeps
