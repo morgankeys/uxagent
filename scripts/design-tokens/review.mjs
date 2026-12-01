@@ -12,8 +12,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { collect, formatValue, MODE_FILE, modeName } from './tokens.mjs';
-import { PipelineError } from './build.mjs';
+import { collect, formatValue, MODE_FILE, modeOf } from './tokens.mjs';
+import { PipelineError } from './errors.mjs';
 
 // Files that can hold token references. Style files are read block by block; the rest
 // count as markup, where any change puts every reference in the file in scope.
@@ -33,8 +33,8 @@ function git(root, args, { allowFail = false } = {}) {
 const toPosix = (p) => p.split(path.sep).join('/');
 
 // The tokens of one snapshot, as { name: { collection, modes: { mode: value }, scopes, description, alias } }.
-function snapshot(sources, namespace) {
-  const { tokens } = collect(sources, namespace);
+function snapshot(sources, namespace, settings) {
+  const { tokens } = collect(sources, namespace, settings);
   const out = {};
   for (const t of tokens) {
     const e = (out[t.name] ??= { collection: t.collection, modes: {}, scopes: undefined, description: undefined, alias: undefined });
@@ -61,7 +61,8 @@ function sourcesAt(root, base, unpackedRel) {
     const text = git(root, ['show', `${base}:./${file}`], { allowFail: true });
     if (!text || rest === collection) continue;
     try {
-      sources.push({ collection, mode: modeName(file), file, json: JSON.parse(text) });
+      const json = JSON.parse(text);
+      sources.push({ collection, mode: modeOf(json, file), file, json });
     } catch {
       // A file that was not valid JSON at the base cannot be compared; its tokens show as added.
     }
@@ -79,7 +80,8 @@ function sourcesNow(root, unpackedRel) {
       if (e.isDirectory()) walk(p, collection ?? e.name);
       else if (collection && MODE_FILE.test(e.name)) {
         try {
-          sources.push({ collection, mode: modeName(e.name), file: toPosix(path.relative(root, p)), json: JSON.parse(fs.readFileSync(p, 'utf8')) });
+          const json = JSON.parse(fs.readFileSync(p, 'utf8'));
+          sources.push({ collection, mode: modeOf(json, e.name), file: toPosix(path.relative(root, p)), json });
         } catch (err) {
           throw new PipelineError(`${toPosix(path.relative(root, p))} is not valid JSON: ${err.message}`, 2);
         }
@@ -204,7 +206,7 @@ function references(text, prefix) {
 }
 
 // opts: { root, tokens (dir), namespace, since, usageMap, guidelines, exclude: [paths] }
-export function review({ root, tokens: tokensDir, namespace, since = 'main', usageMap, guidelines, exclude = [] }) {
+export function review({ root, tokens: tokensDir, namespace, settings = {}, since = 'main', usageMap, guidelines, exclude = [] }) {
   if (git(root, ['rev-parse', '--is-inside-work-tree'], { allowFail: true })?.trim() !== 'true') {
     throw new PipelineError(`${root} is not inside a git repository. The review compares against a git ref.`, 2);
   }
@@ -217,8 +219,8 @@ export function review({ root, tokens: tokensDir, namespace, since = 'main', usa
   const unpackedRel = `${rel(tokensDir)}/unpacked`;
 
   // 1. Tokens whose meaning changed.
-  const before = snapshot(sourcesAt(root, base, unpackedRel), namespace);
-  const after = snapshot(sourcesNow(root, unpackedRel), namespace);
+  const before = snapshot(sourcesAt(root, base, unpackedRel), namespace, settings);
+  const after = snapshot(sourcesNow(root, unpackedRel), namespace, settings);
   const changes = diffTokens(before, after);
   const reason = (name, why) => {
     const list = (changes[name] ??= []);

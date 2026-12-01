@@ -736,6 +736,14 @@ skill, `test/design-tokens/`.
    the review starts from `npx uxagent design-tokens review --since <ref> --json`.
 3. Add a test that runs the real validator on a manifest the token script wrote.
 4. Update the setup checklist's token items for a pipeline that ships with the package.
+5. Pass `config.tokens` through `normalizeSettings()` in place of the `--settings` file
+   read (the option stays and wins), and give `rename-namespace` the source folders from
+   the config when none are named.
+6. Document `"hidden": true` in the manifest part of the validator contract. The
+   skill's guidance on settings comes from the WP6b decisions in section 7: run with no
+   settings first; fix name clashes with `prefix`, `dropGroups`, and `exclude`; place
+   modes with `modes` and `defaultMode`; adapt the script only for conversions that
+   depend on another variable, extra project checks, or several output files.
 
 ### WP7. Export consolidation
 
@@ -834,16 +842,16 @@ the README; do not edit the README.
 
 | ID | State | Branch or commit | Notes |
 | --- | --- | --- | --- |
-| WP1 | merged | this merge | Skills, scripts, and commands under their final names; dev-only pages removed; `command` per skill with a docs check |
-| WP2 | done | `worktree-agent-ae08b90cc40723b72` | Content folders match 3.1 (apart from WP3's files); `paths.ux`; architecture split; content guideline in `ux/content/guidelines.md` |
-| WP3 | not started | | |
+| WP1 | merged | `ff2a7ca` | Skills, scripts, and commands under their final names; dev-only pages removed; `command` per skill with a docs check |
+| WP2 | merged | `4f079d3` | Content folders match 3.1. Five `ARCHITECTURE.md` stubs are n/a until WP9 seeds that file |
+| WP3 | in progress | | |
 | WP4 | not started | | |
 | WP5 | not started | | |
 | WP6 | merged | `e717272` | Command registered. Still to do: config defaults (`TODO(WP3)`), skill text, a test against the real validator |
-| WP6b | not started | | |
+| WP6b | merged | this merge | Real export shapes, settings, `ds` default, `rename-namespace` |
 | WP6c | not started | | |
-| WP7 | not started | | |
-| WP8 | done | `worktree-agent-a44618653cd67c9e0` | `third-party-component` deviation and the unregistered-components report; `validate.components.allow` read defensively (`TODO(WP3)` in `settings.mjs`) |
+| WP7 | in progress | | |
+| WP8 | merged | `f2e170e` | Component checks in the validator |
 | WP9 | not started | | |
 | WP10 | not started | | |
 | WP11 | not started | | |
@@ -953,6 +961,40 @@ Add a line when you settle something the plan left open: date, package, decision
   changes only, since WP8 owns its prose.
 - 2026-12-01, WP2: writing user-facing text has its own route to
   `ux/content/guidelines.md`; "copy" left the guidelines route.
+- 2026-12-01, WP6b: the namespace defaults to `ds` and is a setting (`namespace`);
+  `--namespace` wins. The script no longer reads it from `design-system/token-usage.json`
+  (removed, not deferred), so the usage map's `namespace` must be kept in step by hand.
+- 2026-12-01, WP6b: a prefix an export declares never overrides the configured namespace.
+  A web name (`com.figma.codeSyntax.WEB`) supplies the part after the namespace: the
+  export's own prefix is the first segment every declared web name shares, counted only
+  when the names come from two or more collections or that segment is already the
+  namespace (one collection alone cannot tell a project prefix from a group name).
+  `webNamePrefix` names it explicitly (`""` for none); `webNames: false` ignores web names.
+- 2026-12-01, WP6b: settings are one object: `namespace`, `webNames`, `webNamePrefix`, and
+  `collections.<name>` with `prefix`, `dropGroups`, `exclude`, `webNames`, `defaultMode`,
+  and `modes` (mode → selector, `"@media <query>"`, `{ media, selector }`, a list of
+  those, or `null` to skip). Unknown keys, collections, or modes stop the run (exit 2).
+  The default mode always goes under `:root`, and also where `modes` puts it; other modes
+  default to the data attribute. Blocks are written in the order `modes` lists them.
+- 2026-12-01, WP6b: an alias given by `com.figma.aliasData` becomes `var()` when its target
+  collection is exported (matched by collection and path, or by a unique end of path,
+  because alias data can use a shorter path than the export), and keeps Figma's resolved
+  value when it is not. Unlike a `{...}` reference, a missing target is not an error.
+- 2026-12-01, WP6b: two variables that end with one name in the same mode (two variables
+  declaring one web name, say) stop the build; `exclude` in the settings resolves it.
+- 2026-12-01, WP6b: variables hidden from publishing are written (other variables alias
+  them) and marked `"hidden": true` in the manifest.
+- 2026-12-01, WP6b: unit rules match the variable's Figma path, kebab-cased, not its CSS
+  name, so names from settings or web names never change a unit. Rows can carry a
+  `factor`. Weight names map to numbers for string variables scoped to font weight or
+  style, or named weight.
+- 2026-12-01, WP6b: the alpha guard checks every place a translucent colour is written,
+  media queries included, and follows `var()` to the value it ends at, so aliases of
+  translucent colours are guarded too.
+- 2026-12-01, WP6b: the generated CSS records its namespace in the header. When the next
+  build uses another one, it says so and names `design-tokens rename-namespace --from
+  <old> --to <new> [--dry-run] <folder>...`, which rewrites whole `--<old>-` names only and
+  skips generated token files, `node_modules`, and dot folders.
 
 ---
 

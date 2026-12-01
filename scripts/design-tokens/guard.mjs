@@ -1,16 +1,35 @@
 // The alpha regression guard. After the CSS is written, read it back and check that every
-// source colour with alpha < 1 came out with an alpha channel. Never simplify, remove, or
+// colour with alpha < 1 in Figma came out with an alpha channel, wherever it was written
+// (under :root, a selector, or a media query) and however it was written (a value, or a
+// var() alias, which is followed to the value it ends at). Never simplify, remove, or
 // bypass this check: if it fails, fix the colour transform in tokens.mjs.
 import { isTranslucent } from './tokens.mjs';
 
-// { selector: { '--name': 'value' } } from generated CSS. Comments are dropped first.
+// { key: { '--name': 'value' } } from generated CSS, where key is the selector, or
+// `@media <query> | <selector>` for a block inside a media query (settings.mjs targetKey).
+// Comments are dropped first. Blocks with the same key are merged.
 export function readDeclarations(css) {
   const out = {};
   const text = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  for (const block of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const selector = block[1].trim();
-    const decls = (out[selector] ??= {});
-    for (const d of block[2].matchAll(/(--[A-Za-z0-9_-]+)\s*:\s*([^;]+);/g)) decls[d[1]] = d[2].trim();
+  const stack = []; // enclosing headers
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '{') {
+      stack.push(text.slice(start, i).trim());
+      start = i + 1;
+    } else if (c === '}') {
+      const header = stack.pop();
+      if (header !== undefined && !header.startsWith('@')) {
+        const media = stack.map((h) => h.match(/^@media\s+(.+)$/i)?.[1].trim()).filter(Boolean);
+        const key = media.length ? `@media ${media.join(' and ')} | ${header}` : header;
+        const decls = (out[key] ??= {});
+        for (const d of text.slice(start, i).matchAll(/(--[A-Za-z0-9_-]+)\s*:\s*([^;]+);/g)) decls[d[1]] = d[2].trim();
+      }
+      start = i + 1;
+    } else if (c === ';' && !stack.length) {
+      start = i + 1;
+    }
   }
   return out;
 }
@@ -36,17 +55,41 @@ export function alphaOf(value) {
   return undefined;
 }
 
-// tokens: the collected source tokens. selectorFor(token) → the selector it was written
-// under. Returns [{ name, collection, mode, expected, found }] for each failure.
-export function checkAlpha(tokens, css, selectorFor) {
+const VAR = /^var\(\s*(--[A-Za-z0-9_-]+)\s*(?:,.*)?\)$/;
+
+// Follow var() from a declaration in block `key` to the value it ends at: the target in
+// the same block, else under :root. Returns the final value, or a description of where
+// the chain broke.
+export function resolveValue(decls, key, value) {
+  let v = value;
+  const seen = new Set();
+  for (let hops = 0; hops < 20; hops++) {
+    const m = v.match(VAR);
+    if (!m) return v;
+    if (seen.has(m[1])) return `${value} (loops)`;
+    seen.add(m[1]);
+    const next = decls[key]?.[m[1]] ?? decls[':root']?.[m[1]];
+    if (next === undefined) return `${v} (${m[1]} is not defined)`;
+    v = next;
+  }
+  return `${value} (too many hops)`;
+}
+
+// tokens: the collected source tokens. keysFor(token) → the block keys it was written
+// under. Returns [{ name, collection, mode, where, expected, found }] for each failure.
+export function checkAlpha(tokens, css, keysFor) {
   const decls = readDeclarations(css);
   const failures = [];
   for (const t of tokens) {
     if (!isTranslucent(t)) continue;
-    const found = decls[selectorFor(t)]?.[t.name];
-    const a = found === undefined ? undefined : alphaOf(found);
-    if (a === undefined || !(a < 1)) {
-      failures.push({ name: t.name, collection: t.collection, mode: t.mode, expected: Number(t.value.alpha), found: found ?? '(missing)' });
+    for (const key of keysFor(t)) {
+      const written = decls[key]?.[t.name];
+      const found = written === undefined ? undefined : resolveValue(decls, key, written);
+      const a = found === undefined ? undefined : alphaOf(found);
+      if (a === undefined || !(a < 1)) {
+        const shown = written === undefined ? '(missing)' : written === found ? written : `${written} → ${found}`;
+        failures.push({ name: t.name, collection: t.collection, mode: t.mode, where: key, expected: t.sourceAlpha, found: shown });
+      }
     }
   }
   return failures;
