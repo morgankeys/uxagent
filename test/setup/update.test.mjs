@@ -423,3 +423,44 @@ test('a lock file that is not JSON for another reason names the file', async () 
     return true;
   });
 });
+
+test('setup never writes through a link that leaves the project, and stops before the first write', async () => {
+  const root = await installed();
+  const elsewhere = fs.mkdtempSync(path.join(path.dirname(root), 'elsewhere-'));
+  fs.writeFileSync(path.join(elsewhere, 'SKILL.md'), read(root, SKILL));
+
+  // A copied file replaced by a link to a file outside the project.
+  remove(root, SKILL);
+  fs.symlinkSync(path.join(elsewhere, 'SKILL.md'), path.join(root, SKILL));
+  behind(root, SKILL);
+  remove(root, STUB);
+  const before = snapshot(root);
+  await assert.rejects(setup(root), (err) => {
+    assert.ok(err instanceof ConfigError);
+    assert.match(err.message, /stopped before changing anything/);
+    assert.ok(err.message.includes(SKILL));
+    return true;
+  });
+  assert.deepEqual(snapshot(root), before);
+  assert.ok(!exists(root, STUB), 'nothing else was written either');
+  assert.equal(fs.readFileSync(path.join(elsewhere, 'SKILL.md'), 'utf8'), 'An older version.\n', 'the file outside is as it was');
+
+  // A folder on the way to a file, linked to a folder outside the project.
+  fs.rmSync(path.join(root, SKILL));
+  write(root, SKILL, fs.readFileSync(path.join(elsewhere, 'SKILL.md'), 'utf8'));
+  fs.rmSync(path.join(root, path.dirname(path.dirname(STUB))), { recursive: true });
+  fs.symlinkSync(elsewhere, path.join(root, path.dirname(path.dirname(STUB))));
+  await assert.rejects(setup(root), ConfigError);
+  assert.deepEqual(fs.readdirSync(elsewhere), ['SKILL.md']);
+});
+
+test('a link that stays inside the project is written through as before', async () => {
+  const root = await installed();
+  const stubs = path.dirname(path.dirname(STUB));
+  fs.renameSync(path.join(root, stubs), path.join(root, 'shared-skills'));
+  fs.symlinkSync(path.join(root, 'shared-skills'), path.join(root, stubs));
+  fs.rmSync(path.join(root, 'shared-skills', path.relative(stubs, STUB)));
+  const result = await setup(root);
+  assert.equal(result.code, 0);
+  assert.ok(exists(root, path.join('shared-skills', path.relative(stubs, STUB))));
+});
