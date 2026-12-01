@@ -48,7 +48,7 @@ Promote often. Small promotions are easy to review and easy to roll back.
 The CI workflow, `.github/workflows/ci.yml` (seeded when the `ci` module is on), runs on
 pull requests into `staging` and `main`: each app's `lint`, `check`, and `build`, then
 `npx uxagent design-validator`, then `stories-build` and `connect` (once `/design-catalog`
-has turned them on), then `git diff --exit-code` to fail the run if build or validation
+and `/figma-connect` have turned them on), then `git diff --exit-code` to fail the run if build or validation
 changed a tracked file. `lint` is technical only (formatting, code lint, CSS validity).
 Design-system deviations come from the validator, which prints them as a warning and
 exits 0. What fails the job is a scoping error, or a stale committed backlog. `--strict`

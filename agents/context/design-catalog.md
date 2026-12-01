@@ -5,12 +5,13 @@ workbench (Storybook by default), and Figma Code Connect. Read this before addin
 component, a story, or a Code Connect file, or before turning these tools on for a stack.
 
 uxagent installs none of the tools by itself. The registry is plain docs and works from day one; the
-workbench and Code Connect are turned on with `/design-catalog` once their inputs exist. How
-they are set up here is recorded under "Component catalog" in `design-system/README.md`.
+workbench is turned on with `/design-catalog` and Code Connect with `/figma-connect`, once
+their inputs exist. How they are set up here is recorded under "Component catalog" in
+`design-system/README.md`.
 
 This file holds the rules, and is the only place they are stated. The steps for turning
-the tools on are in
-[`design-catalog`](../skills/design-catalog/SKILL.md); facts
+the tools on are in [`design-catalog`](../skills/design-catalog/SKILL.md) (the workbench)
+and [`figma-connect`](../skills/figma-connect/SKILL.md) (Code Connect); facts
 about the tools themselves (gotchas, add-ons, setup by stack, plans) are in
 [`tooling.md`](../reference/tooling.md#component-catalog). Other files link here
 rather than restating a rule.
@@ -29,12 +30,12 @@ rather than restating a rule.
 | --- | --- | --- |
 | Registry | Nothing | Already on: `design-system/guidelines/components.md` |
 | Workbench | At least one component in the project's code | `/design-catalog` |
-| Code Connect | At least one component, and a Figma library recorded as `figma.library` in `.uxagent/config.json` (see [`design-system.md`](design-system.md#figma-sources)) | `/design-catalog` |
+| Code Connect | At least one component, and a Figma library recorded as `figma.library` in `.uxagent/config.json` (see [`design-system.md`](design-system.md#figma-sources)) | `/figma-connect`, for one component or all |
 
 The pieces turn on independently and in any order. A missing input is not an error: skip
-that piece, leave its registry column empty, and let a later run of `/design-catalog`
-fill the gap. A Figma library that arrives after the components are built only needs its
-links added to the registry and the skill run again.
+that piece, leave its registry column empty, and let a later run of the skill that turns
+it on fill the gap. A Figma library that arrives after the components are built only needs
+its links added to the registry and `/figma-connect` run.
 
 ## The registry
 
@@ -73,8 +74,10 @@ from.
 - **The workbench never ships with the project.** Its static build is never deployed with
   `build`. A hosted workbench is public, so host one only when
   the owner asks.
-- **Code Connect files sit next to their component** (`<Component>.figma.*`) and map
-  Figma properties exactly as the registry's property mapping says.
+- **Code Connect files sit next to their component** (`<Component>.figma.ts`, or
+  `.figma.js`, as template files) and map Figma properties exactly as the registry's
+  property mapping says. `npx uxagent figma-connect <Component>` starts one from the
+  registry row.
 - **Publishing is manual and local.** `connect` validates in CI; `connect --publish`
   runs only on the owner's machine, with `FIGMA_ACCESS_TOKEN` in the project's `.env`. Agents and
   CI never publish. Plan requirements are in [`tooling.md`](../reference/tooling.md#figma-code-connect).
@@ -90,7 +93,7 @@ the dev server route. The rules above still apply.
 ## Not using Figma?
 
 Set `figma` to `false` in `.uxagent/config.json` (see
-[`design-system.md`](design-system.md#figma-sources)). Agents and `/design-catalog` then
+[`design-system.md`](design-system.md#figma-sources)). Agents and `/figma-connect` then
 skip Code Connect for good and mark its registry column `n/a`, and `/uxagent-setup` marks every
 `figma-*` item `n/a`. That is enough on its own.
 

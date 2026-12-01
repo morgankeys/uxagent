@@ -23,7 +23,9 @@ itself goes in its own `.uxagent/context/learned/`.
   (export the design system as a portable `DESIGN.md`, or as packages for Lovable,
   Replit, Bolt.new, v0, and Figma Make), `uxagent-editor-setup` (make the editor
   highlight every file type and show lint problems), and `uxagent-pr` (commit, push, and
-  open a pull request).
+  open a pull request). The `figma-` skills work with the Figma MCP server:
+  `figma-connect` (link code components to Figma with Code Connect, one component or
+  all).
 - **[`context/`](context/)**: durable conventions and background. Load the files that
   match your task before changing anything.
   - [`repo-structure.md`](context/repo-structure.md): how uxagent is laid out in a project
