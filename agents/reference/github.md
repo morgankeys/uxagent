@@ -109,7 +109,7 @@ delete head branches** on, this is rarely needed.
   If the repo is already dirty with work that chat did not create, the agent asks what to
   do and leaves that work untouched. Once the branch is clear, the agent commits and
   pushes without a separate ask. It asks first before committing or pushing `main` or
-  `staging`. An agent opens a PR only when asked (the `/pr` skill). Merging and promoting
+  `staging`. An agent opens a PR only when asked (the `/uxagent-pr` skill). Merging and promoting
   are always done by a person.
 - **Agent sessions can't delete branches.** Claude Code cloud sessions can push branches
   but get a 403 when deleting one, so branch cleanup is a person's job.

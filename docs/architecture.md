@@ -54,10 +54,10 @@ Every file uxagent writes in a project is one of these, recorded in the lock fil
 | --- | --- | --- | --- |
 | **Managed** | uxagent | Rewrites it. If a person edited it, leaves it and reports. | Skill stubs, Cursor rules, the block in `AGENTS.md` |
 | **Seeded** | The project | Nothing, ever. Written once by `init` if absent. | `design-system/guidelines/*`, `ux/architecture.md`, `ux/config.json` |
-| **Ejected** | The project | Nothing; reports when the packaged file has changed since. | `ux/overrides/skills/pr/SKILL.md` |
+| **Ejected** | The project | Nothing; reports when the packaged file has changed since. | `ux/overrides/skills/uxagent-pr/SKILL.md` |
 
 A file that already exists where a managed file would go, and that uxagent did not write,
-is left alone. That is how a project's own `/pr` skill wins over ours.
+is left alone. That is how a project's own skill of the same name wins over ours.
 
 **Package files never hold project facts.** A fact about one project (its Figma links, its
 token namespace, its stack, a convention it learned) goes in the project:
@@ -134,7 +134,7 @@ test/                       node --test; fixtures are built in temp folders
   have it.
 - `modules`: `core` is always on. The rest are `tokens`, `validator`, `dev-pages`, `figma`,
   `catalog`, `export`, `repo`; each is on unless the preset or this key turns it off.
-- `skills`: `{ "pr": false }` opts out of one skill.
+- `skills`: `{ "uxagent-pr": false }` opts out of one skill.
 - `agentFiles`: where agents read the skills from. Only `"package"` (from `node_modules`)
   exists today. A `"vendor"` mode that copies them into the project is planned for
   package managers without a `node_modules` folder.
@@ -154,7 +154,7 @@ test/                       node --test; fixtures are built in temp folders
 | `figma` | Figma MCP, capture button, Code Connect |
 | `catalog` | The component workbench (Storybook) |
 | `export` | DESIGN.md and the platform packages |
-| `repo` | Git workflow, `/pr`, GitHub settings, the CI skeleton, lint requirements, `/uxagent-editor-setup` |
+| `repo` | Git workflow, `/uxagent-pr`, GitHub settings, the CI skeleton, lint requirements, `/uxagent-editor-setup` |
 
 ## Commands
 

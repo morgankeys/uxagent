@@ -13,7 +13,7 @@
     { "name": "export-design-md", "module": "export" },
     { "name": "design-system-export", "module": "export" },
     { "name": "uxagent-editor-setup", "module": "repo" },
-    { "name": "pr", "module": "repo" }
+    { "name": "uxagent-pr", "module": "repo" }
   ],
   "routes": [
     { "when": "`/uxagent-setup`, setting uxagent up, what is left to install or fill in, or skipping a tool", "read": "skills/uxagent-setup/SKILL.md", "module": "core", "skill": "uxagent-setup" },
@@ -45,7 +45,7 @@
     { "when": "Exporting the design system to Lovable, Replit, Bolt.new, v0, or Figma Make", "read": "skills/design-system-export/SKILL.md", "module": "export", "skill": "design-system-export" },
     { "when": "How those platforms ingest a design system", "read": "context/design-system-platforms.md", "module": "export" },
     { "when": "Creating a branch, committing, or separating tracks of work", "read": "context/git-workflow.md", "module": "repo" },
-    { "when": "`/pr`: commit, push, and open a pull request", "read": "skills/pr/SKILL.md", "module": "repo", "skill": "pr" },
+    { "when": "`/uxagent-pr`: commit, push, and open a pull request", "read": "skills/uxagent-pr/SKILL.md", "module": "repo", "skill": "uxagent-pr" },
     { "when": "Repo settings, promoting to production, or branch cleanup", "read": "reference/github.md", "module": "repo" },
     { "when": "`/uxagent-editor-setup`, files showing as plain text or without lint underlines in the editor", "read": "skills/uxagent-editor-setup/SKILL.md", "module": "repo", "skill": "uxagent-editor-setup" }
   ],

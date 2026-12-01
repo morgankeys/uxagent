@@ -1,21 +1,21 @@
 ---
-name: pr
+name: uxagent-pr
 description: >-
   Commit the current changes, push the branch, and open a pull request, then
   note major conflicts with the base branch. Use when the user invokes
-  /pr or asks to commit, push, and open a PR.
+  /uxagent-pr or asks to commit, push, and open a PR.
 disable-model-invocation: true
 ---
 
-# /pr
+# /uxagent-pr
 
-Invoking `/pr` is the explicit ask to commit, push, and open a pull request in this turn. Once the branch for this chat is clear, committing and pushing does not require `/pr`. Opening the pull request does. If this chat was told to work on `main` or `staging` (when the project has one), ask before committing or pushing those branches.
+Invoking `/uxagent-pr` is the explicit ask to commit, push, and open a pull request in this turn. Once the branch for this chat is clear, committing and pushing does not require `/uxagent-pr`. Opening the pull request does. If this chat was told to work on `main` or `staging` (when the project has one), ask before committing or pushing those branches.
 
 Read [`git-workflow.md`](../../context/git-workflow.md) for commit style and branch names; where the project has its own git conventions, those win. Below, `<base>` is the branch this work was cut from. The default is `main` (or the project's default branch). Use another base only when the user specified one. A `staging` branch exists only if the project uses uxagent's git workflow; when it does, that includes a promotion pull request from `staging` into `main`. Run the conflict check, then ship. Do not resolve conflicts in this skill — report them and continue. Do not choose the merge method. When the base is `staging`, the person squash-merges into `staging` and merge-commits `staging` into `main`.
 
 This procedure uses the `gh` CLI for the PR steps below. Claude Code web sessions don't have `gh` available; in those sessions, use the GitHub MCP tools to accomplish the same steps instead.
 
-Extra words after `/pr` are the PR title and summary. Otherwise infer both from the diff.
+Extra words after `/uxagent-pr` are the PR title and summary. Otherwise infer both from the diff.
 
 ## Safety
 

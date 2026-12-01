@@ -58,7 +58,7 @@ If the repo is already dirty with work this chat did not create, ask what to do 
 
 Use `git push -u origin HEAD` the first time, then `git push` after later commits. Do not force-push.
 
-Opening a pull request is separate. Do not run `gh pr create` or any other command that opens a pull request unless the user asks in that turn. Invoking `/pr` is that ask — follow [`pr`](../skills/pr/SKILL.md). Without `/pr`, report the branch name and the commits so the user can open the pull request.
+Opening a pull request is separate. Do not run `gh pr create` or any other command that opens a pull request unless the user asks in that turn. Invoking `/uxagent-pr` is that ask — follow [`uxagent-pr`](../skills/uxagent-pr/SKILL.md). Without `/uxagent-pr`, report the branch name and the commits so the user can open the pull request.
 
 ## Commit style
 

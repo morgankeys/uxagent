@@ -66,7 +66,7 @@ When you learn something the next agent should know, add a file to `ux/context/`
   When the packaged file changes later, `sync` reports it so the override can be
   reconciled.
 - **Opt out of a skill:** set it to `false` under `skills` in `ux/config.json`, for
-  example `{ "pr": false }`, then run `npx uxagent sync`.
+  example `{ "uxagent-pr": false }`, then run `npx uxagent sync`.
 - **Add a skill of the project's own:** put it in the agent tool's own folder
   (`.claude/skills/<name>/`, `.cursor/skills/<name>/`) as usual. uxagent never touches a
   file it did not write, so a project's own skill of the same name wins over the packaged

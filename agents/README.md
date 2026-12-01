@@ -21,7 +21,7 @@ itself goes in its own `ux/context/`.
   `component-catalog` (turn on the workbench and Figma Code Connect),
   `export-design-md` (build a portable `DESIGN.md`), `design-system-export` (package the
   design system for Lovable, Replit, Bolt.new, v0, and Figma Make), `uxagent-editor-setup` (make
-  the editor highlight every file type and show lint problems), and `pr` (commit, push,
+  the editor highlight every file type and show lint problems), and `uxagent-pr` (commit, push,
   and open a pull request).
 - **[`context/`](context/)**: durable conventions and background. Load the files that
   match your task before changing anything.

@@ -237,7 +237,7 @@ token JSON, the deviations backlog) is stale, without failing on deviations them
 ### `git merge-tree --write-tree`
 
 Tests whether two branches merge cleanly without touching the working tree. The
-[`/pr` skill](../skills/pr/SKILL.md) uses it to check a branch against its base and
+[`/uxagent-pr` skill](../skills/uxagent-pr/SKILL.md) uses it to check a branch against its base and
 against other open work.
 
 ## Editor

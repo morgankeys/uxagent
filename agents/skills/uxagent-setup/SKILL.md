@@ -202,7 +202,7 @@ one, say in a sentence what it is for; after it, say what changed.
 ### 7. Existing codebases (the `repo` module is off)
 
 The project's own git workflow, PR process, CI, linters, and editor config stay in charge.
-uxagent's `/pr` skill is not installed, and existing skills are never replaced. Don't set
+uxagent's `/uxagent-pr` skill is not installed, and existing skills are never replaced. Don't set
 up lint, CI, or editor items; they are `n/a`.
 
 Offer `repo-suggestions` once, after the stack and the validator are in place:
@@ -210,7 +210,7 @@ Offer `repo-suggestions` once, after the stack and the validator are in place:
 1. Read how the project works today: branching and commit habits, PR template and
    review rules, CI config, linters, editor config.
 2. Compare it with uxagent's reference: [`git-workflow.md`](../../context/git-workflow.md),
-   [`github.md`](../../reference/github.md), and [`/pr`](../pr/SKILL.md).
+   [`github.md`](../../reference/github.md), and [`/uxagent-pr`](../uxagent-pr/SKILL.md).
 3. Offer improvements as suggestions, one at a time, each with what it adds and what it
    would change. The user accepts or declines each one. Change nothing without a yes, and
    don't raise a declined one again.
