@@ -7,7 +7,7 @@ import path from 'node:path';
 import {
   initialApp,
   AGENT_TOOLS, CONFIG_REL, CONFIG_VERSION, DEFAULT_APP, DEFAULT_MODE, DEFAULT_NAMESPACE, DEFAULT_PATHS,
-  DEFAULT_VALIDATE, LOCK_REL, MODES, MODULES, ROLES, STACK_FACTS, STATE_DIR,
+  DEFAULT_VALIDATE, LOCK_REL, MODES, MODULES, PROTOTYPES_DIR, ROLES, STACK_FACTS, STATE_DIR,
 } from './defaults.mjs';
 
 export class ConfigError extends Error {}
@@ -58,6 +58,8 @@ export function resolvePaths(rawPaths = {}) {
     lock: LOCK_REL,
     setupStatus: `${STATE_DIR}/setup-status.md`,
     learned: `${STATE_DIR}/context/learned`,
+    // Prototype mode only: the folder that holds one folder per prototype.
+    prototypes: PROTOTYPES_DIR,
     ux,
     users: `${ux}/users`,
     uxAssets: `${ux}/assets`,
@@ -178,22 +180,21 @@ function resolveTokens(rawTokens, paths) {
   };
 }
 
-function findApp(apps, name) {
+// In Prototype mode an app is a prototype, and a command creates it. Anywhere else the app
+// is the codebase that is already there, so the config is where it gets recorded.
+const NO_PROTOTYPE = 'This workspace has no prototype yet. Create one with `npx uxagent stack-setup`.';
+
+function findApp(apps, name, mode) {
+  const prototype = mode === 'prototype';
   if (name !== undefined && name !== null) {
     const app = apps.find((a) => a.name === name);
     if (app) return app;
-    throw new ConfigError(
-      apps.length
-        ? `No app is named \`${name}\` in ${CONFIG_REL}. The apps are: ${list(apps.map((a) => a.name))}.`
-        : `No app is named \`${name}\`: \`apps\` in ${CONFIG_REL} is empty.`,
-    );
+    if (apps.length) throw new ConfigError(`No app is named \`${name}\` in ${CONFIG_REL}. The apps are: ${list(apps.map((a) => a.name))}.`);
+    throw new ConfigError(prototype ? `No app is named \`${name}\`. ${NO_PROTOTYPE}` : `No app is named \`${name}\`: \`apps\` in ${CONFIG_REL} is empty.`);
   }
   if (apps.length === 1) return apps[0];
-  throw new ConfigError(
-    apps.length
-      ? `This project has more than one app. Say which one with \`--app <name>\`: ${list(apps.map((a) => a.name))}.`
-      : `No app is recorded yet: \`apps\` in ${CONFIG_REL} is empty. Add one, for example { "name": "app", "path": "src" }.`,
-  );
+  if (apps.length) throw new ConfigError(`This project has more than one app. Say which one with \`--app <name>\`: ${list(apps.map((a) => a.name))}.`);
+  throw new ConfigError(prototype ? NO_PROTOTYPE : `No app is recorded yet: \`apps\` in ${CONFIG_REL} is empty. Add one, for example { "name": "app", "path": "src" }.`);
 }
 
 // Normalizes a parsed config object. Split from loadConfig so setup can resolve a config
@@ -244,7 +245,7 @@ export function resolveConfig(raw, root) {
   validate.tokenFiles = [...new Set([tokens.css, ...(validate.tokenFiles ?? [])])];
 
   // The apps a script covers: the one named, or every app when no name is given.
-  const selectApps = (name) => (name === undefined || name === null ? apps : [findApp(apps, name)]);
+  const selectApps = (name) => (name === undefined || name === null ? apps : [findApp(apps, name, mode)]);
   const sourceFolders = (name) => [...new Set(selectApps(name).map((app) => app.path))];
 
   return {
@@ -264,7 +265,7 @@ export function resolveConfig(raw, root) {
     abs: (rel) => path.resolve(root, rel),
     // Exactly one app: the one named, or the only one. Throws a ConfigError that lists the
     // names when there is no such app, or when no name is given and there is not just one.
-    app: (name) => findApp(apps, name),
+    app: (name) => findApp(apps, name, mode),
     selectApps,
     // The folders of those apps, root-relative, each once.
     sourceFolders,
