@@ -12,7 +12,7 @@ export const COMMANDS = {
   'design-tokens': { load: () => import('../../scripts/design-tokens/index.mjs'), help: 'Turn Figma token exports into CSS variables and the token manifest. `design-tokens review` lists changed token uses.' },
   'design-validator': { load: () => import('../../scripts/design-validator/index.mjs'), help: 'Design-system validation. Writes the deviations backlog; fails on scoping errors. --strict fails on any deviation.' },
   setup: { load: () => import('../setup/scan.mjs'), help: 'Report setup progress against the checklist. --sync creates or updates ux/setup-status.md.' },
-  'design-export': { load: () => import('../../scripts/design-export/index.mjs'), help: 'Export the design system: `design-export design-md collect|lint`, `design-export platforms [targets]`, `design-export port-report <file>`.' },
+  'design-export': { load: () => import('../../scripts/design-export/index.mjs'), help: 'Export the design system to DESIGN.md and to Lovable, Replit, Bolt.new, v0, and Figma Make. `design-export [targets]`, `--list`, `--help`.' },
 };
 
 function usage() {

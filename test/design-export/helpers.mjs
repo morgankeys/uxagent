@@ -25,8 +25,32 @@ export function write(root, rel, content) {
   fs.writeFileSync(file, content);
 }
 
-// Runs `uxagent design-export <args>` from `cwd`.
-export function run(cwd, args) {
-  const r = spawnSync(process.execPath, [BIN, 'design-export', ...args], { cwd, encoding: 'utf8' });
+// Runs `uxagent design-export <args>` from `cwd`. `env` adds to or replaces the environment.
+export function run(cwd, args, { env = {} } = {}) {
+  const r = spawnSync(process.execPath, [BIN, 'design-export', ...args], { cwd, encoding: 'utf8', env: { ...process.env, ...env } });
   return { code: r.status, out: r.stdout, err: r.stderr };
 }
+
+// A PATH with a stand-in for `npx` first, so the lint step runs without the network. The
+// stand-in records its arguments in `log`, prints `stdout`, and exits with `status`.
+export function fakeNpx(t, { stdout = '', stderr = '', status = 0 } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'uxagent-npx-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const log = path.join(dir, 'calls.log');
+  const script = `#!/bin/sh\necho "$@" >> "${log}"\ncat <<'__OUT__'\n${stdout}\n__OUT__\ncat >&2 <<'__ERR__'\n${stderr}\n__ERR__\nexit ${status}\n`;
+  fs.writeFileSync(path.join(dir, 'npx'), script, { mode: 0o755 });
+  return {
+    env: { PATH: `${dir}${path.delimiter}${process.env.PATH}` },
+    calls: () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n') : []),
+  };
+}
+
+// A PATH with no `npx` on it, which is what offline and minimal machines look like to the
+// lint step. Node itself is started by absolute path, so the command still runs.
+export function noNpx(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'uxagent-nopath-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return { PATH: dir };
+}
+
+export const lintReport = (findings = [], summary = { errors: 0, warnings: 0, infos: 0 }) => JSON.stringify({ findings, summary });

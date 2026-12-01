@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { resolveConfig } from "../../../src/config/load.mjs"; // TODO(WP3): import from "uxagent/config".
 import { exportDesignSystem } from "./export.mjs";
+import { buildDesignMd } from "../design-md/design-md.mjs";
 
 function assert(cond, message) {
   if (!cond) throw new Error(message);
@@ -117,9 +118,11 @@ export function selfTest() {
     assert(instructions.length <= 10000, "instructions over the limit");
     assert(instructions.includes("chrome recedes"), "guideline text missing");
     assert(!existsSync(join(out, "lovable/project/src/components/Button.tsx")), "component shipped without a manifest");
-    const designReadme = readFileSync(join(out, "design-md/README.md"), "utf8");
-    assert(designReadme.includes("/design-export"), "DESIGN.md target did not point at the existing export");
-    assert(!existsSync(join(out, "design-md/DESIGN.md")), "a second DESIGN.md was written");
+    const designMd = buildDesignMd(config);
+    assert(designMd.text.includes("chrome recedes"), "DESIGN.md is missing the guideline text");
+    assert(designMd.text.includes('primary: "#112233"'), `DESIGN.md is missing the primary color\n${designMd.text}`);
+    assert(designMd.text === buildDesignMd(config).text, "DESIGN.md differs between two builds");
+    assert(!existsSync(join(out, "design-md")), "a design-md package was written");
 
     write(join(components, "Button.tsx"), port);
     write(join(components, "manifest.json"), JSON.stringify({

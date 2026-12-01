@@ -163,6 +163,7 @@ function isColorObject(v) {
 function isModeMap(v, type) {
   if (!v || typeof v !== "object" || Array.isArray(v)) return false;
   if (type === "color" && isColorObject(v)) return false;
+  if (type === "typography") return false; // a composite style, not a map of modes
   const entries = Object.entries(v);
   if (!entries.length) return false;
   return entries.every(([, child]) =>
@@ -203,6 +204,28 @@ export function tokenGroups(config) {
       ? [{ file, tokens: tokens.map((t) => ({ path: t.segments.join("."), type: t.type, value: digestOf(t.type, t.raw) })) }]
       : [];
   });
+}
+
+// Composite typography tokens (`$type: "typography"` with an object value). readTokens has no
+// CSS form for them, so the DESIGN.md writer reads them here.
+export function readTypographyTokens(config) {
+  const out = [];
+  for (const file of tokenDirs(config).flatMap((dir) => walk(dir, ".json"))) {
+    let parsed;
+    try {
+      parsed = JSON.parse(readFileSync(file, "utf8"));
+    } catch {
+      continue; // tokenGroups and readTokens already say which file was skipped
+    }
+    const found = [];
+    flatten(parsed, [], found);
+    for (const token of found) {
+      if (token.type === "typography" && token.raw && typeof token.raw === "object" && !Array.isArray(token.raw)) {
+        out.push({ path: token.segments.join("."), segments: token.segments, raw: token.raw });
+      }
+    }
+  }
+  return out;
 }
 
 const UNITLESS = /(weight|line-height|lineheight|opacity|alpha|z-index|zindex|scale|ratio|tracking|letter-spacing|order)$/i;
