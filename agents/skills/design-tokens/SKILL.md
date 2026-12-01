@@ -1,6 +1,6 @@
 ---
 name: design-tokens
-description: Regenerate design tokens from a token export, run design-system validation, and review whether tokens are used for their intended purpose. Figma variables are the default source. Use when a new token export arrives, when the token transform changes, when validating design-system compliance, when the user invokes /design-tokens or /design-tokens review, before opening a pull request that changes styles or components, or when asked to check that tokens are used appropriately.
+description: Turn a Figma token export into the project's token CSS and token manifest with `npx uxagent design-tokens`, fix what stops the build, place modes, change the token prefix, and review whether tokens are used for their intended purpose. Use when a new token export arrives, when tokens were added, removed, or renamed in Figma, when the build stops on names or modes, when the token prefix changes, when the user invokes /design-tokens or /design-tokens review, before opening a pull request that changes styles or components, or when asked to check that tokens are used appropriately.
 ---
 
 # /design-tokens
@@ -8,7 +8,7 @@ description: Regenerate design tokens from a token export, run design-system val
 The one skill for the project's tokens, in two parts:
 
 - **[Regenerate tokens](#regenerate-tokens):** turn a token export into the project's
-  token CSS, and check the result.
+  token CSS and manifest, and check the result.
 - **[Review token use](#review-token-use):** check that each token is used for what it
   means, beyond what the validator can check.
 
@@ -21,98 +21,188 @@ The one skill for the project's tokens, in two parts:
 
 ## Regenerate tokens
 
-Workflow for turning a token export into the project's token CSS, and checking the
-result. Figma variables are the default source. Tokens maintained in this project, another
-repository, or another design tool follow the same pipeline once they are stored under
-`design-system/`.
+`npx uxagent design-tokens` does the whole job: it unpacks the export, writes the token
+CSS and the token manifest, and checks that no translucent colour lost its alpha. No
+converter is installed in the project and nothing is written by hand. Run
+`npx uxagent design-tokens --help` for the options.
 
-Two commands are the same in every project: `npx uxagent design-tokens` builds the token
-CSS, and `npx uxagent design-validator` checks the code against the design system. `build`
-is a role: each app's real command for it is in the app's `commands`, under `apps` in
-`.uxagent/config.json`. How the pipeline is set up in this project is described in "In this
-codebase" in `design-system/README.md`.
-
-The steps below are the Figma variables export.
+The steps below are for a Figma variables export. Tokens kept in this project or another
+design tool follow the same steps once they are stored as the same kind of export under
+`design-system/tokens/`. How this project is set up is in "In this codebase" in
+`design-system/README.md`.
 
 ### When
 
-- A new Figma token export (`.zip`) has been added to `design-system/tokens/`.
+- A new Figma token export (`.zip`) is in `design-system/tokens/`.
 - Tokens were added, removed, or renamed in the Figma library file.
-- The token transform or converter config in the project changed.
-- You need to validate design-system compliance before committing styling changes.
+- The settings under `tokens` in `.uxagent/config.json` changed.
 
-### 1. Export from Figma
+### 1. Place the export
 
-Export each variable collection from the **library file** (see
-[`design-system.md`](../../context/design-system.md#figma-sources)) as a
-`.zip`. One zip per collection.
+Export each variable collection from the **library file** as a `.zip`, one per collection
+([how](../../reference/tooling.md#figma-variables-export)). Name each zip after its
+collection, because that name is what the settings call it. Put the zips in
+`design-system/tokens/`, replacing the ones with the same names.
 
-### 2. Place the export
+### 2. Run it with no settings
 
-Drop the zips in `design-system/tokens/`, replacing the previous ones with the
-same names.
+Run `npx uxagent design-tokens`. Most exports build as they are, so add settings only when
+the build asks for them. Where the files go comes from `.uxagent/config.json`:
+`design-system/tokens/` for the export, the stylesheet from `tokens.css`, and the manifest
+from `validate.manifest`. Without a setting, the stylesheet and manifest are in
+`design-system/tokens/`. The prefix is `tokens.namespace`, which is `ds` until it is set.
 
-### 3. Run the token command
+### 3. Read the summary
 
-`npx uxagent design-tokens` does two things in order:
+The command prints what it did. Check these lines:
 
-1. **Unpack.** Each zip expands into its own folder under
-   `design-system/tokens/unpacked/<collection>/`. They must not share a folder:
-   several Figma collections export a file with the same name, `Baseline.tokens.json`, and
-   would overwrite each other.
-2. **Build.** The converter reads the unpacked JSON and writes the generated token CSS,
-   whose header marks it as generated, plus the token manifest (`manifest.json` in
-   `design-system/tokens/`, unless `validate.manifest` in `.uxagent/config.json` names
-   another file): each variable's type, collection, Figma scopes, description, and alias
-   target. Every variable is named `--<namespace>-…`, where the namespace is
-   `tokens.namespace` in `.uxagent/config.json`. The validator reads the manifest
-   to check intended use (see "Token usage" in
-   [`design-in-code.md`](../../reference/design-in-code.md#token-usage)).
+- **Per collection:** which mode is under `:root` and where each other mode went. A mode
+  that landed on the wrong default or in a data attribute you did not want is fixed in
+  step 5.
+- **Names:** how many variables took the name Figma gives them for code, and how many were
+  named from their path. If the prefix Figma uses was swapped for yours, the line says so.
+- **Aliases:** an alias to a collection that is not in the export is written as its value,
+  and the line names the collection. Export that collection too to keep the link.
+- **Hidden, left out, skipped:** variables Figma hides from publishing are written and
+  marked hidden in the manifest; variables the settings exclude are not written; types CSS
+  does not use (booleans) are skipped.
+- **Alpha check:** it must say it passed. See [the alpha gotcha](#critical-the-alpha-gotcha).
 
-The unpacked JSON is **tracked in git** on purpose, so a token change shows up as a
-readable diff in the pull request. The generated CSS can be ignored or tracked.
-`tokens.css` in `.uxagent/config.json` says where it is written (`tokens.css` in
-`design-system/tokens/` when it is not set), and the validator never checks that file.
+Exit code 0 means done. 1 means the export has a problem, or the alpha check failed. 2
+means the command could not run: a bad option or setting, or no export to read.
 
-### 4. Review the diff
+### 4. When the build stops on names
 
-```bash
-git diff -- design-system/tokens/unpacked/
+The build lists the problems and writes nothing. Two variables ending in the same name is
+the usual one. Fix it with settings, in this order, under `tokens` in
+`.uxagent/config.json`:
+
+1. **`prefix`:** a collection's own prefix, put after the namespace in names made from the
+   path, so the same name in two collections stops clashing.
+2. **`dropGroups`:** leading groups to leave out of the name, so `Schemes/On Primary`
+   becomes `on-primary`.
+3. **`exclude`:** variables not to write at all, when two variables claim one name and one
+   of them is not needed. `*` stands for any one group or name.
+
+```json
+{
+  "tokens": {
+    "namespace": "ds",
+    "collections": {
+      "Color": { "prefix": "sys-color", "dropGroups": ["Schemes"], "exclude": ["Old/*"] }
+    }
+  }
+}
 ```
 
-Look for tokens added, removed, or renamed, values that changed, and any change to a
-token with `alpha < 1`. A removed or renamed token breaks every component that used it.
+A collection is named by its zip, without `.zip`. Rerun after each change. An unknown
+setting, collection, or mode stops the run with exit code 2 and names what it did not
+find. Naming a variable in Figma is the cleaner fix when the designer can make it; ask
+before working around a name that looks wrong.
 
-Also look for changes to `com.figma.scopes` and `$description`: they change what
-the validator allows. A token whose scopes went from specific to `ALL_SCOPES` has lost its
-restriction.
+If a project does not want the names Figma declares for code, `webNames: false` ignores
+them. `webNamePrefix` says which prefix those names carry when the script guesses wrong.
 
-### 5. Run `build`
+### 5. Place the modes
 
-Each app's `build` fails if the alpha regression guard finds a token that lost its alpha (see below)
-or the stack cannot compile the generated CSS.
+A collection's default mode goes under `:root`. Every other mode goes in a data attribute
+(`[data-ds-color="dark"]`) unless the settings place it. Use `defaultMode` and `modes` for
+a collection:
 
-### 6. Run the validator
+```json
+{
+  "tokens": {
+    "collections": {
+      "Color": {
+        "defaultMode": "Light",
+        "modes": { "Dark": ["@media (prefers-color-scheme: dark)", "[data-theme=\"dark\"]"] }
+      },
+      "Spacing": {
+        "defaultMode": "Compact",
+        "modes": { "Medium": "@media (min-width: 37.5em)", "Wide": "@media (min-width: 60em)", "Print": null }
+      }
+    }
+  }
+}
+```
 
-`npx uxagent design-validator` scans the code for design-system deviations and rewrites
-`design-system/deviations-backlog.md`. Write a `Rationale:` line for each new entry.
+- A mode maps to a selector, `"@media <query>"`, or a list of those.
+- **Window-size modes need media queries listed from narrow to wide.** The blocks are
+  written in the order `modes` lists them, so a later query wins.
+- `null` skips a mode that is used only in Figma.
+- The default mode is the one under `:root`; naming a different mode there stops the run.
+  Without `defaultMode`, the script picks `Default`, `Mode 1`, `Light`, `Baseline`, or
+  `Base`, else the first mode alphabetically. `--default-mode <collection>=<mode>` tries
+  one without editing the config.
 
-After a new export, also read the warnings the validator prints for usage-map groups that
-match no token, and the new `token-unclassified` entries. Both mean
-`design-system/token-usage.json` is behind the tokens: propose the update to the
-design-system owner rather than guessing intent.
-The backlog contract and the rules a validator checks are in
-[`design-in-code.md`](../../reference/design-in-code.md).
+### 6. Check the result
 
-Commit the regeneration on a `tokens/<slug>` branch, separately from any component fixes.
+1. Read the token changes:
 
-When the diff in step 4 changed what tokens mean (values, scopes, descriptions, aliases),
-[review token use](#review-token-use) for those tokens next.
+   ```bash
+   git diff -- design-system/tokens/unpacked/
+   ```
+
+   The unpacked JSON is **tracked in git** on purpose, so a token change shows up as a
+   readable diff. Look for tokens added, removed, or renamed, changed values, and any token
+   with `alpha < 1`. A removed or renamed token breaks every component that used it. Also
+   look at `com.figma.scopes` and `$description`: they change what the validator allows. A
+   token whose scopes went from specific to `ALL_SCOPES` has lost its restriction.
+2. Run the project's `build` for each app, then `npx uxagent design-validator`. It rewrites
+   `design-system/deviations-backlog.md`; write a `Rationale:` line for each new entry.
+   After a new export, also read the warnings for usage-map groups that match no token and
+   the new `token-unclassified` entries. Both mean `design-system/token-usage.json` is
+   behind the tokens: propose the update to the design-system owner rather than guessing
+   intent. The backlog contract is in
+   [`design-in-code.md`](../../reference/design-in-code.md).
+3. Commit the regeneration on a `tokens/<slug>` branch, separately from component fixes.
+4. When the diff changed what tokens mean (values, scopes, descriptions, aliases),
+   [review token use](#review-token-use) for those tokens next.
+
+### Change the prefix later
+
+The prefix is `tokens.namespace` in `.uxagent/config.json`, the only place it is set. To
+change it, rewrite the code first, so nothing is left pointing at the old name:
+
+1. `npx uxagent design-tokens rename-namespace --from <old> --to <new> --dry-run` lists
+   what would change. With no folders named, it covers each app's folder. Add
+   `design-system/guidelines` and any other folder that names tokens.
+2. Run it again without `--dry-run`.
+3. Set `tokens.namespace` to the new prefix.
+4. Run `npx uxagent design-tokens` to rebuild with it, then the validator.
+
+It rewrites whole `--<old>-` names only, and skips generated token files, `node_modules`,
+and folders that start with a dot. The rebuild after a prefix change prints this same
+command and tells you to run it.
+
+### When to adapt the script instead
+
+The script is a reference for a Node project styled with CSS, CSS modules, or style
+blocks. Try settings first. Adapt the script, in `.uxagent/scripts/design-tokens/`, only
+for what settings cannot say:
+
+- **A unit that depends on another variable**, such as `em`, or a ratio of the font size.
+- **`rem`** for sizes: change one row of the unit table (below), not the script.
+- **Extra checks for this project**, run after the build.
+- **Several output files**, such as one stylesheet per collection.
+
+**The unit table** is `UNIT_RULES` in `.uxagent/scripts/design-tokens/units.mjs`. Figma
+exports every size as a plain number, and the table says what each becomes. The first row
+that matches wins. A row matches on the variable's Figma scopes, its Figma path (not its
+CSS name, so settings never change a unit), or its value, and gives a `unit` and, when
+wanted, a `factor` that multiplies the number first. For `rem`, change the last row to
+`{ unit: 'rem', factor: 1 / 16 }`. The file also maps font-weight names such as
+`SemiBold` to numbers.
+
+After you adapt a file, tell setup it is adapted
+(`npx uxagent setup --adapted <the file you changed>`), so an upgrade brings the package's
+changes across instead of overwriting yours. Never change `guard.mjs`, and keep the alpha
+handling in `formatColor`.
 
 ## Critical: the alpha gotcha
 
-**This is the most important thing to understand about a Figma-fed token pipeline.** It
-holds for every stack, and the failure is silent.
+**This is the most important thing to understand about a Figma-fed token pipeline.** The
+script handles it, and the failure is silent when something else does the conversion.
 
 A Figma color token looks like this:
 
@@ -132,61 +222,54 @@ A Figma color token looks like this:
 
 ### What breaks
 
-A transform that reads only `hex` emits a fully opaque color for every translucent token.
-In a typical Material-style export that is around 150 tokens:
-
-- every **state layer** (each color role × each hover, focus, and pressed opacity), used
-  for hover, focus, and pressed overlays;
-- every **surface tint** step, used for elevation.
-
+A conversion that reads only `hex` emits a fully opaque color for every translucent token.
+In a typical Material-style export that is around 150 tokens: every **state layer** (each
+color role by each hover, focus, and pressed opacity) and every **surface tint** step.
 Hover states, focus rings, scrims, and surface tints vanish or turn solid. Nothing errors.
 
-### The fix
+### Where the rule lives
 
-The color transform must branch on `alpha`:
+- `formatColor` in `scripts/design-tokens/tokens.mjs` (in a project,
+  `.uxagent/scripts/design-tokens/tokens.mjs`) writes `alpha === 1` as the hex, and
+  `alpha < 1` as `rgb(r g b / a)`, with the channels from `components` and the raw alpha
+  after the slash: `rgb(43 99 139 / 0.08)`.
+- The guard, `guard.mjs` in the same folder, runs after every build. It reads the written
+  CSS back and checks that every source token with `alpha < 1` carries alpha, under `:root`,
+  in a media query, or through a `var()` alias. If one does not, the command exits 1 and
+  lists the tokens.
 
-1. `alpha === 1`: emit `hex` (e.g. `#2B638B`).
-2. `alpha < 1`: emit `rgb(r g b / a)`:
-   - take RGB from `components` (each float 0–1, × 255, rounded);
-   - use the raw `alpha` after the slash;
-   - e.g. `rgb(43 99 139 / 0.08)`.
-
-### The regression guard
-
-The build must include an assertion that, for every source token with `alpha < 1`, the
-emitted value carries an alpha channel (`rgb(… / a)`, or an 8-digit hex). On failure it
-exits non-zero and lists the offending tokens. It protects against:
-
-- a future export changing shape and reintroducing the bug;
-- a converter upgrade replacing the custom transform;
-- a refactor that "simplifies" the transform.
-
-**Never simplify, remove, or bypass the guard.** If it fails, fix the transform.
+**Never simplify, remove, or bypass the guard.** If it fails, the conversion is wrong:
+restore it in `formatColor`. Do not commit the CSS it refused.
 
 ## Other gotchas
 
-- **Only `color`, `number`, and `string` `$type`s come out of Figma.** Dimensions arrive
-  as unitless `number`s; the converter decides which become `px` (spacing, radius, font
-  size) and which stay unitless (font weight, line-height ratios). Typography families
-  arrive as `string`s.
-- **Names need normalizing.** Figma names have spaces and casing (`On Primary`). Map them to
-  kebab-case under the project's prefix (`--<prefix>-color-on-primary`). The prefix is
-  `tokens.namespace` in `.uxagent/config.json`, the only place it is set.
-- **Never hand-edit the generated CSS.** Change the transform, then run
-  `npx uxagent design-tokens` again.
+- **Only `color`, `number`, and `string` `$type`s come out of Figma.** Sizes arrive as
+  unitless numbers; the unit table decides which become `px` and which stay unitless
+  (weights, ratios, opacity).
+- **Names come from Figma first.** A variable's code syntax name for the web is its CSS
+  name, with the export's own prefix swapped for `tokens.namespace`. Other names are made
+  from the variable's path, kebab-cased: `On Primary` becomes `--<namespace>-color-on-primary`.
+- **Never hand-edit the generated CSS or the manifest.** Change the export or the settings,
+  then run `npx uxagent design-tokens` again. The script will not overwrite a CSS file or
+  manifest it did not write.
 
 ## Troubleshooting
 
-- **Build fails on the alpha guard.** The transform emitted a translucent token as opaque.
-  Fix the color transform as above.
-- **A new token does not appear in the CSS.** Check the zip is in
-  `design-system/tokens/`, that it unpacked into its own folder, and that the
-  converter's filters (by `$type` or collection) include it.
-- **Components broke after regeneration.** Run `npx uxagent design-validator` and search for the removed or
-  renamed names; update components to the new tokens and validate again.
+- **The build stops with a list of problems.** See "When the build stops on names", or fix
+  the variable in Figma and export again.
+- **The alpha check failed.** See [the alpha gotcha](#critical-the-alpha-gotcha).
+- **A new token does not appear in the CSS.** Check that its zip is in
+  `design-system/tokens/`, that the summary lists its collection, and that the settings do
+  not `exclude` it. Booleans are skipped.
+- **A mode is missing or in the wrong place.** The summary lists each mode and where it
+  went. See "Place the modes".
+- **Components broke after regeneration.** Run `npx uxagent design-validator` and search
+  for the removed or renamed names; update components to the new tokens and validate again.
+- **The validator does not see the tokens.** It reads `tokens.namespace` and
+  `validate.manifest` from the config; a build run with `--namespace` or `--manifest` by
+  hand puts them somewhere else.
 - **Validation flags a value that has no token.** Leave the deviation, write its
-  `Rationale:` line, and ask the design-system owner for a token. Never weaken the
-  rule.
+  `Rationale:` line, and ask the design-system owner for a token. Never weaken the rule.
 
 ## Review token use
 
@@ -212,8 +295,17 @@ scope:
 | `/design-tokens review since <ref>` | Changes since `<ref>`, such as a tag or the last full review's commit. |
 | `/design-tokens review full` | Every token reference in the project's source and every entry in the review file. |
 
-A change scope (the default or `since`) collects two sets of references from
-`git diff <base>...HEAD` plus the working tree:
+A change scope (the default or `since`) is two sets of references, from `git diff
+<base>...HEAD` plus the working tree. Start from the list the command gives:
+
+```bash
+npx uxagent design-tokens review --since <ref> --json
+```
+
+Without `--since` it uses `main`. It prints the changed tokens with the reason each
+changed, the removed tokens that are still in use, and the references in each set below.
+It reads the unpacked token JSON, the usage map, and the guidelines. It does not read
+`design-system/supplemental/`, so check that folder by hand.
 
 - **Changed uses.** Every token reference inside a rule block the diff touches, not only on
   changed lines, because pairing depends on the whole block. Add the token references in
@@ -360,5 +452,5 @@ entry there once its rationale explains why it stays.
   Figma sources, deviation handling
 - [`design-in-code.md`](../../reference/design-in-code.md)
   — validator contract and the deviations backlog
-- [`tooling.md`](../../reference/tooling.md) — token converters and linters
+- [`tooling.md`](../../reference/tooling.md) — the Figma variables export and linters
 - [W3C Design Tokens format](https://tr.designtokens.org/format/)

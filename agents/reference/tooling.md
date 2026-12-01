@@ -27,31 +27,45 @@ The tools below are the Figma path.
 Figma exports variable collections as DTCG-style JSON, one zip per collection, dropped in
 `design-system/tokens/`.
 
-- **Alpha is a separate field** from `hex`, and easy to drop. See
+- **Alpha is a separate field** from `hex`, and easy to drop. The token script keeps it and
+  checks that it did. See
   ["the alpha gotcha"](../skills/design-tokens/SKILL.md#critical-the-alpha-gotcha).
-- Several collections share the filename `Baseline.tokens.json`, so unpack each zip into
-  its own folder.
+- Several collections share the filename `Baseline.tokens.json`, so the script unpacks each
+  zip into its own folder.
 - Only `color`, `number`, and `string` `$type`s come out of the export.
 - Nothing to install: the export is found in Figma's Dev Mode, not the variables panel. Docs:
   [Guide to variables in Figma](https://help.figma.com/hc/en-us/articles/15339657135383).
 - **Scopes and descriptions come along.** Each variable's `$extensions` carries
-  `com.figma.scopes` (where it may be applied) and its `$description`. Most converters
-  ignore `$extensions`; read them explicitly to write the token manifest that the
-  validator uses to check intended use.
+  `com.figma.scopes` (where it may be applied) and its `$description`. The script reads them
+  into the token manifest that the validator uses to check intended use. It also reads the
+  variable's code syntax name for the web, its alias targets, and whether it is hidden from
+  publishing.
+
+### The token script
+
+uxagent turns the export into CSS custom properties and the token manifest with
+`npx uxagent design-tokens`. Nothing else is needed: no converter and no dependencies in the
+project. It is the default; the [`design-tokens`](../skills/design-tokens/SKILL.md) skill
+covers its settings and when to adapt it.
+
+- It reads the DTCG JSON natively, and writes a colour with `alpha < 1` as
+  `rgb(r g b / a)`, then checks every one.
+- Names, prefix, modes, and units are set by `tokens` in `.uxagent/config.json` and a unit
+  table in the script, so most projects change no code.
 
 ### Style Dictionary
 
-One option for turning token JSON into CSS custom properties. It reads the DTCG format
-natively.
+An alternative for a project that already builds its tokens with it and does not want to
+move. It reads the DTCG format natively.
 
 - **Needs a custom color transform and a regression guard.** The stock color transforms
-  lose alpha. Both requirements are specified in
+  lose alpha. Both requirements are described in
   ["the alpha gotcha"](../skills/design-tokens/SKILL.md#critical-the-alpha-gotcha).
-- Name transforms map Figma names with spaces and casing (`On Primary`) to names under the
-  project's prefix (`--<prefix>-color-on-primary`; the prefix is `tokens.namespace` in
-  `.uxagent/config.json`).
+- **Must still write the token manifest** (scopes, descriptions, aliases) where
+  `validate.manifest` in `.uxagent/config.json` says, under the names the validator reads:
+  `--<prefix>-color-on-primary`, with the prefix being `tokens.namespace`.
 
-Any other converter works if it meets the same two requirements.
+Any other converter works if it meets the same requirements.
 
 Get it: npm [`style-dictionary`](https://www.npmjs.com/package/style-dictionary) ·
 [styledictionary.com](https://styledictionary.com/) ·

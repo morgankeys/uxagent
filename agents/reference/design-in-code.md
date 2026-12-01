@@ -158,14 +158,19 @@ variable:
     "collection": "Color",
     "scopes": ["TEXT_FILL", "STROKE_COLOR"],
     "description": "Text and icons on primary.",
-    "aliasOf": "--<prefix>-ref-palette-primary-100"
+    "aliasOf": "--<prefix>-ref-palette-primary-100",
+    "hidden": true
   }
 }
 ```
 
 `scopes` and `description` come straight from the export; omit what the source lacks.
-`aliasOf` is set when the token's value references another token. Tokens from outside
-Figma can supply the same fields. The manifest is `manifest.json` in
+`aliasOf` is set when the token's value references another token. `hidden` is `true` for a
+variable the designer hid from publishing in Figma, and left out otherwise. A hidden
+variable is still written to the token CSS, because other variables alias it, and the
+validator checks it like any other token. The field only records that Figma does not
+publish it, for code or an agent that wants to prefer the published tokens. Tokens from
+outside Figma can supply the same fields. The manifest is `manifest.json` in
 `design-system/tokens/`, unless `validate.manifest` in `.uxagent/config.json` names another
 file. It is generated: never hand-edit it.
 
