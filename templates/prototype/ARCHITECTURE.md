@@ -1,38 +1,58 @@
 # Architecture
 
-How this project is built and run. Written for agents and the project's owner. Fill in
-each section for the stack in use, and verify every claim against the code before editing.
+How this prototype workspace is laid out and run. Written for agents and the workspace's
+owner. Verify every claim against the files before editing.
 
-How the UI implements the design system (styling rules, validation, the component
-catalog, token maintenance) is in "In this codebase" in `design-system/README.md`.
+## What this workspace is for
 
-## TL;DR
+<!-- In a few sentences: what is being prototyped here, for whom, and what a finished
+     prototype should show. -->
 
-<!-- Stack in one line, the non-negotiables that are specific to this stack, and the key
-     commands from the Commands section below. -->
+## Layout
 
-## Stack
+| Folder | Holds |
+| --- | --- |
+| `design-system/` | The design system: token exports and the generated token CSS, guidelines, the component registry. "In this codebase" in its `README.md` says how the prototypes implement it: styling rules, validation, the component catalog, token maintenance. |
+| `ux/` | Example users and organizations, flows, patterns, and the content guidelines. |
+| `Code/` | The prototypes, one folder each. Nothing here is a source of truth: a prototype can be deleted and built again from the two folders above. |
+| `.uxagent/` | uxagent's settings, skills, scripts, and docs for this workspace. |
 
-The framework, language, and styling approach of each app are recorded as its `stack`
-under `apps` in `.uxagent/config.json`. Skills read them there.
+## Prototypes
 
-<!-- Framework, language, and styling approach are in the config. Here: versions where
-     they matter, and anything else about the stack an agent must know before editing. -->
+Each prototype is a folder under `Code/` and an entry under `apps` in
+`.uxagent/config.json`. That entry is the record of the prototype: its folder (`path`),
+what it is built with (`stack`: framework, language, styling approach), and its commands.
+`npx uxagent setup --status` prints it. Those facts are not repeated here.
 
-## Project Structure
+- **Add one:** `npx uxagent stack-setup` (the `/uxagent-stack-setup` skill) creates the
+  code in `Code/<name>/` and records it.
+- **Remove one:** delete its folder, delete its entry under `apps` and its line under
+  `validate.globalStylesheets` in `.uxagent/config.json`, then run `npx uxagent setup`.
+- **Work on one of several:** commands that act on one prototype take `--app <name>`.
 
-<!-- The folders under the source folder and what lives in each: pages, components, styles,
-     generated token CSS, scripts. Mark generated folders. -->
+<!-- One line per prototype: what it explores, and whether it is the current one or kept
+     for reference. -->
+
+## Inside a prototype
+
+<!-- The folders inside a prototype and what lives in each: pages, components, styles.
+     Say where a new component and its styles go. If the prototypes differ, say so for each. -->
 
 ## Quick Start
 
-<!-- Fill in: install dependencies, generate the tokens, run `dev`, open the dev server's address. -->
+Run these from the workspace root.
 
 ```bash
-# 1. Install dependencies: <fill in>
-# 2. Generate tokens:      npx uxagent design-tokens
-# 3. Start the dev server: <dev>
+# 1. Install uxagent and the packages its checks need:
+npm install
+# 2. Create the first prototype (asks what to build it with):
+npx uxagent stack-setup
+# 3. Start a prototype, then open the address it prints:
+npm --prefix Code/<name> run dev
 ```
+
+On another computer, after cloning: run `npm install` here, then
+`npm --prefix Code/<name> install` for each prototype.
 
 ## Commands
 
@@ -41,32 +61,34 @@ Two commands are the same in every project:
 | Command | What it does |
 | --- | --- |
 | `npx uxagent design-tokens` | Unpack the token source (a Figma variables export, by default), regenerate the token CSS and the token manifest, and check that no translucent color lost its alpha. |
-| `npx uxagent design-validator` | Run design-system validation on every app and rewrite `design-system/deviations-backlog.md`. Exits 0 with deviations present, 1 on a scoping error; `--strict` also exits 1 on any deviation (local only). `--app <name>` checks one app. |
+| `npx uxagent design-validator` | Run design-system validation on every prototype and rewrite `design-system/deviations-backlog.md`. Exits 0 with deviations present, 1 on a scoping error; `--strict` also exits 1 on any deviation (local only). `--app <name>` checks one prototype. |
 
-Every other command belongs to an app. Docs, skills, and CI name those by **role**, never
-by tool. Each app under `apps` in `.uxagent/config.json` maps the roles to its real
+Every other command belongs to a prototype. Docs, skills, and CI name those by **role**,
+never by tool. Each entry under `apps` in `.uxagent/config.json` maps the roles to its real
 commands in `commands`; keep it current when the stack changes. `null` means the role
-isn't wired yet, and `"n/a"` means the app will never have it.
+isn't wired yet, and `"n/a"` means the prototype will never have it. Commands are written
+to run from the workspace root.
 
 | Role | What it must do |
 | --- | --- |
 | `dev` | Start the local dev server. Say how to pass a different port. |
-| `build` | Produce the production build. Regenerates the tokens first with `npx uxagent design-tokens`. |
+| `build` | Produce the production build. |
 | `lint` | Formatting check, code lint, and CSS validity. Technical only; design-system findings belong to the validator. |
 | `check` | Type or template check, if the stack has one. |
 | `stories` | Start the component workbench (Storybook by default) locally. Like `dev`, the only place it renders. |
 | `stories-build` | Build the workbench to its static folder and check every story renders. |
-| `connect` | Validate the Figma Code Connect files without publishing. `connect --publish` publishes them to Figma: local only, needs `FIGMA_ACCESS_TOKEN` in the project's root `.env`. |
+| `connect` | Validate the Figma Code Connect files without publishing. `connect --publish` publishes them to Figma: local only, needs `FIGMA_ACCESS_TOKEN` in the workspace's root `.env`. |
 
 The last three stay off until `/design-catalog` turns them on. `connect` becomes `n/a`
-if the project doesn't use Figma.
+if the workspace doesn't use Figma.
 
-## Gotchas
+## Typical loops
 
-<!-- Stack quirks that cost someone time: environment variables, system binaries a script
-     shells out to, framework behaviour that surprised you. One short entry each. -->
+- **After a new token export:** `npx uxagent design-tokens`, then
+  `npx uxagent design-validator`. Each prototype's global stylesheet imports the generated
+  token CSS, so every prototype picks the change up.
+- **Before committing component or style changes:** `npx uxagent design-validator`, and
+  the prototype's `lint` and `check` commands once they are wired.
 
-## Build & Dev Workflow
-
-<!-- Commands reference, the order things run in during `build`, and the typical loops:
-     after a new token export, before committing component changes. -->
+Stack quirks that cost someone time are learned conventions: record them in
+`.uxagent/context/learned/`, not here.

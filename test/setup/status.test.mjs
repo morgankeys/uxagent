@@ -10,7 +10,9 @@ import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { initialApp, initialConfig } from '../../src/config/defaults.mjs';
 import { resolveConfig } from '../../src/config/load.mjs';
-import { KNOWN_MODULES, NOT_SEEDED, parseChecklist } from '../../src/setup/status.mjs';
+import { prototypeSeeds } from '../../src/setup/desired.mjs';
+import { KNOWN_MODULES, parseChecklist } from '../../src/setup/status.mjs';
+import { passages } from '../docs/lib.mjs';
 
 const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const BIN = path.join(PKG, 'bin/uxagent.mjs');
@@ -18,6 +20,9 @@ const { items, stubs } = parseChecklist();
 const temps = [];
 
 after(() => temps.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
+
+// What only a prototype workspace is seeded with, by project path.
+const PROTOTYPE_SEEDS = prototypeSeeds({ prototypes: 'Code' });
 
 // A project with the seeded folders copied in and a config written from initialConfig().
 // `commands` and `stack` fill in the first app; `apps` replaces the list.
@@ -37,6 +42,12 @@ function makeProject({ mode = 'prototype', paths = {}, modules, figma, commands,
   fs.cpSync(path.join(PKG, 'templates/design-system'), path.join(root, config.paths.designSystem), { recursive: true });
   fs.mkdirSync(path.join(root, '.github/workflows'), { recursive: true });
   fs.copyFileSync(path.join(PKG, 'templates/github/workflows/ci.yml'), path.join(root, '.github/workflows/ci.yml'));
+  if (mode === 'prototype') {
+    for (const [rel, source] of PROTOTYPE_SEEDS) {
+      fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+      fs.copyFileSync(source, path.join(root, rel));
+    }
+  }
   return root;
 }
 
@@ -61,7 +72,7 @@ const statusRows = (root) => {
 // Where a checklist stub's file lives in templates/.
 const templateFile = (where) => {
   if (where.startsWith('.github/')) return path.join(PKG, 'templates/github', where.slice('.github/'.length));
-  if (NOT_SEEDED.has(where)) return path.join(PKG, 'templates/prototype', where);
+  if (PROTOTYPE_SEEDS.has(where)) return PROTOTYPE_SEEDS.get(where);
   return path.join(PKG, 'templates', where);
 };
 
@@ -126,9 +137,25 @@ describe('the checklist', () => {
 
   test('uses no pre-package paths or words', () => {
     const text = fs.readFileSync(path.join(PKG, 'agents/skills/uxagent-setup/checklist.md'), 'utf8');
-    for (const old of ['Code/', 'Docs/', 'Agents/', 'prototype', 'template-only', 'new-prototype']) {
+    for (const old of ['Docs/', 'Agents/', 'template-only', 'new-prototype', 'prototyping-kit']) {
       assert.ok(!text.includes(old), `checklist still mentions ${old}`);
     }
+  });
+
+  // The checklist is for every project, so it must not take the project to be a prototype
+  // or its code to be in `Code/`, as the template this package replaced did. Both are true
+  // in Prototype mode only: a paragraph, list item, or table row that names either must say
+  // it is about that mode. The one exception is a stub row quoting a marker from a file
+  // only a prototype workspace has.
+  test('names prototypes and Code/ only where it says it is about Prototype mode', () => {
+    const text = fs.readFileSync(path.join(PKG, 'agents/skills/uxagent-setup/checklist.md'), 'utf8');
+    const units = passages(text).map((passage) => passage.text);
+    const prototypeStub = (unit) => stubs.some((stub) => unit.startsWith(`| \`${stub.id}\` |`) && PROTOTYPE_SEEDS.has(stub.where));
+    const loose = units.filter((unit) => /\bCode\/|\bprototypes?\b/i.test(unit) && !/Prototype mode|mode: "prototype"/.test(unit) && !prototypeStub(unit));
+    assert.deepEqual(loose, []);
+    // And the rule has something to hold: the mode is described, and its stubs are listed.
+    assert.ok(units.some((unit) => /Prototype mode/.test(unit) && /`Code\/`/.test(unit)));
+    assert.deepEqual(stubs.filter((stub) => PROTOTYPE_SEEDS.has(stub.where)).map((stub) => stub.id), ['stub-arch-tldr', 'stub-arch-stack', 'stub-arch-structure']);
   });
 
   test('every file stub marker is present in the seeded template', () => {
@@ -332,12 +359,24 @@ describe('npx uxagent setup --status', () => {
   });
 
   test('no app yet: the scan says so, and the per-app stubs are open', () => {
-    const root = makeProject({ apps: [] });
+    const root = makeProject({ mode: 'production', apps: [] });
     const { code, out } = scan(root);
     assert.equal(code, 0);
     assert.match(out, /Apps: none in `\.uxagent\/config\.json` yet/);
     assert.match(out, /open  stub-stack-framework  config apps\[\]\.stack\.framework \(no app in the config yet\)/);
     assert.match(out, /open  stub-cmd-dev  config apps\[\]\.commands\.dev \(no app in the config yet\)/);
+  });
+
+  test('a prototype workspace with no prototype yet says how to create one', () => {
+    const root = makeProject({ mode: 'prototype', apps: [] });
+    const { code, out } = scan(root);
+    assert.equal(code, 0);
+    assert.match(out, /\(mode: prototype\)/);
+    assert.match(out, /^Apps: no prototype yet\. `npx uxagent stack-setup` creates the first one in Code\/\.$/m);
+    assert.match(out, /stack-choice\n(  open  stub-stack-\w+  config apps\[\]\.stack\.\w+ \(no app in the config yet\)\n)+  open  stub-arch-stack  ARCHITECTURE\.md:\d+/);
+    // A setup run tracks every item; none is n/a for want of an app.
+    update(root);
+    for (const row of statusRows(root).values()) assert.equal(row.status, 'todo');
   });
 
   test('a file stub closes when its marker is gone, and a missing file is not open', () => {
@@ -352,18 +391,51 @@ describe('npx uxagent setup --status', () => {
     assert.match(out, /open  stub-guideline-layout /);
   });
 
-  test('the design-system README holds the UI stubs; ARCHITECTURE.md stubs are never open', () => {
-    const root = makeProject();
+  const ARCH_STUBS = ['stub-arch-tldr', 'stub-arch-stack', 'stub-arch-structure'];
+
+  test('Production mode: the design-system README holds the UI stubs, and ARCHITECTURE.md stubs are n/a', () => {
+    const root = makeProject({ mode: 'production' });
     // A root ARCHITECTURE.md the project wrote itself, even one with the markers, is not ours.
     fs.copyFileSync(path.join(PKG, 'templates/prototype/ARCHITECTURE.md'), path.join(root, 'ARCHITECTURE.md'));
     const { out } = scan(root);
     for (const id of ['stub-arch-styling', 'stub-arch-validation', 'stub-arch-catalog', 'stub-arch-maintenance']) {
       assert.match(out, new RegExp(`open  ${id}  design-system/README\\.md:\\d+`), id);
     }
-    for (const id of ['stub-quick-start', 'stub-arch-tldr', 'stub-arch-stack', 'stub-arch-structure', 'stub-arch-workflow']) {
-      assert.doesNotMatch(out, new RegExp(`\\b${id}\\b`), id);
-    }
+    for (const id of ARCH_STUBS) assert.doesNotMatch(out, new RegExp(`\\b${id}\\b`), id);
     assert.match(out, /, 0 file gone,/);
+    // Without the file, they are still n/a, not "file gone".
+    fs.rmSync(path.join(root, 'ARCHITECTURE.md'));
+    assert.match(scan(root).out, /, 0 file gone,/);
+  });
+
+  test('Prototype mode: the ARCHITECTURE.md stubs are live, and close as the file is filled in', () => {
+    const root = makeProject({ mode: 'prototype' });
+    const first = scan(root).out;
+    for (const id of ARCH_STUBS) assert.match(first, new RegExp(`open  ${id}  ARCHITECTURE\\.md:\\d+`), id);
+    for (const id of ['stub-arch-styling', 'stub-arch-validation']) assert.match(first, new RegExp(`open  ${id}  design-system/README\\.md:\\d+`), id);
+    assert.match(first, /, 0 file gone,/);
+    const count = (out) => Number(/(\d+) open,/.exec(out)[1]);
+
+    const file = path.join(root, 'ARCHITECTURE.md');
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/<!-- One line per prototype[\s\S]*?-->/, '- `shop`: the checkout flow. Current.'));
+    const second = scan(root).out;
+    assert.doesNotMatch(second, /open  stub-arch-stack /);
+    assert.match(second, /open  stub-arch-tldr /);
+    assert.equal(count(second), count(first) - 1);
+
+    // A deleted file is the owner's choice: gone, not open.
+    fs.rmSync(file);
+    const third = scan(root).out;
+    assert.match(third, /, 3 file gone,/);
+    for (const id of ARCH_STUBS) assert.match(third, new RegExp(`^  ${id}  ARCHITECTURE\\.md  \\(`, 'm'), id);
+  });
+
+  test('ARCHITECTURE.md asks for prose only: it does not ask for what the config records', () => {
+    const text = fs.readFileSync(path.join(PKG, 'templates/prototype/ARCHITECTURE.md'), 'utf8');
+    const asks = [...text.matchAll(/<!--([\s\S]*?)-->/g)].map((m) => m[1]);
+    assert.equal(asks.length, ARCH_STUBS.length, 'one placeholder per stub');
+    for (const ask of asks) assert.doesNotMatch(ask, /framework|language|styling|command|dev server|install/i);
+    assert.match(text, /`stack`: framework, language, styling approach\), and its commands\.\n`npx uxagent setup --status` prints it\. Those facts are not repeated here\./);
   });
 
   test('a non-default paths.designSystem is honoured', () => {

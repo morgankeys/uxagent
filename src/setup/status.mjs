@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { MODULES, STATE_DIR } from '../config/defaults.mjs';
 import { projectPath as mapPath } from '../config/load.mjs';
-import { liveSkills } from './desired.mjs';
+import { liveSkills, prototypeSeeds } from './desired.mjs';
 import { missingPackages } from './packages.mjs';
 import { PKG_ROOT, hasScript } from './reference.mjs';
 
@@ -148,9 +148,10 @@ function figmaSummary(figma) {
   return 'used (links recorded)';
 }
 
-// Files the checklist has stubs in that no setup writes yet, so their stubs cannot be open.
-// TODO(WP9): Prototype mode seeds `ARCHITECTURE.md`; then its stubs apply in that mode.
-export const NOT_SEEDED = new Set(['ARCHITECTURE.md']);
+// A file only a prototype workspace is seeded with (the root `ARCHITECTURE.md`): its stubs
+// apply in Prototype mode. Anywhere else no setup wrote it, so a file of that name is the
+// project's own and its stubs cannot be open.
+export const prototypeOnly = (config, rel) => prototypeSeeds(config.paths).has(rel);
 
 // Evaluates every stub: open, filled, gone (file missing), or off (its item does not apply).
 function evaluateStubs(config, items, stubs) {
@@ -159,7 +160,7 @@ function evaluateStubs(config, items, stubs) {
   for (const stub of stubs) {
     const item = byId.get(stub.item);
     const why = notApplicable(config, item)
-      ?? (stub.kind === 'file' && NOT_SEEDED.has(stub.where) ? `no setup writes \`${stub.where}\` yet` : null);
+      ?? (stub.kind === 'file' && config.mode !== 'prototype' && prototypeOnly(config, stub.where) ? `\`${stub.where}\` is written in Prototype mode only` : null);
     if (why) {
       result.off.push({ ...stub, why });
     } else if (stub.kind === 'config') {
@@ -194,7 +195,11 @@ export function status(config, { log = console.log } = {}) {
   log(`Figma: ${figmaSummary(config.figma)}`);
   const chosen = typeof config.raw.tokens?.namespace === 'string';
   log(`Token prefix: --${config.tokens.namespace}-${chosen ? '' : ' (the default; `tokens.namespace` is not set in `.uxagent/config.json`)'}`);
-  if (!config.apps.length) log('Apps: none in `.uxagent/config.json` yet');
+  if (!config.apps.length) {
+    log(config.mode === 'prototype'
+      ? `Apps: no prototype yet. \`npx uxagent stack-setup\` creates the first one in ${config.paths.prototypes}/.`
+      : 'Apps: none in `.uxagent/config.json` yet');
+  }
   for (const app of config.apps) {
     const stack = Object.entries(app.stack).map(([fact, value]) => `${fact} ${value ?? 'not recorded'}`).join(', ');
     const roles = (test) => Object.entries(app.commands).filter(([, c]) => test(c)).map(([role]) => role).join(', ') || 'none';

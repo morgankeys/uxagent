@@ -17,6 +17,16 @@ don't edit it by hand. Settings are in `.uxagent/config.json`.
 <!-- if:hasApps -->
 - The code that uses the design system is under {{sourceFolders}}.
 <!-- endif -->
+<!-- if:prototype -->
+- This is a prototype workspace. `{{prototypes}}/` holds the code, one folder per
+  prototype, each recorded as an app under `apps` in `.uxagent/config.json`.
+  `npx uxagent stack-setup` adds one. Nothing there is a source of truth, so a prototype
+  can be deleted and built again. `ARCHITECTURE.md` describes the workspace.
+<!-- endif -->
+<!-- if:noPrototype -->
+- There is no prototype yet. Before any work in code, create one with
+  `/uxagent-stack-setup`, which helps the user choose what to build it with.
+<!-- endif -->
 <!-- if:customDesignSystem -->
 - uxagent's docs write `design-system/` for the design-system folder. In this repo it is
   `{{designSystem}}/`.

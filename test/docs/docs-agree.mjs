@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { commands } from '../../src/cli/index.mjs';
 import { MODULES, ROLES } from '../../src/config/defaults.mjs';
-import { ROOT, codeIn, exists, read, report, tableRows, trackedFiles } from './lib.mjs';
+import { ROOT, codeIn, exists, passages, read, report, tableRows, trackedFiles } from './lib.mjs';
 
 const problems = [];
 const manifest = JSON.parse(read('agents/manifest.json'));
@@ -161,15 +161,33 @@ for (const m of ci.matchAll(/^\s*- name: ([a-z-]+)\s*$/gm)) {
   }
 }
 
-// 7. Nothing shipped still describes the old template layout, or the installer commands
-//    that `npx uxagent setup` replaced.
-const stale = /\b(Code|Docs|Agents|Export)\/|new-prototype|template-only|prototyping-kit|ds-validate\.config/;
+// 7. Nothing shipped still describes the layout of the template this package replaced
+//    (the prototyping kit), or the installer commands that `npx uxagent setup` replaced.
+//    - `Docs/`, `Agents/`, and `Export/` were that template's folders. No project has them.
+//    - `Code/` was where that template kept its one codebase, and its docs took every
+//      project to have it. Now only a prototype workspace has it, as the folder its
+//      prototypes go in. So the files that are only about a prototype workspace may name
+//      it; anywhere else, the passage that names it (a paragraph, list item, or table
+//      row; a line, outside Markdown) must say it is about Prototype mode.
+//    - The template itself is named only as something old that setup detects ("old
+//      prototyping-kit"). Nothing is cloned from it, and nothing tells an agent to use it.
+const stale = /\b(Docs|Agents|Export)\/|new-prototype|template-only|(?<!\bold )prototyping-kit|ds-validate\.config/;
 const gone = /uxagent (init|sync|doctor|eject|restore)\b|setup --sync|\.uxagent\/overrides/;
+const PROTOTYPE_ONLY = ['templates/prototype/', 'agents/skills/uxagent-create-prototype/', 'agents/skills/uxagent-stack-setup/', 'scripts/uxagent-create-prototype/', 'scripts/uxagent-stack-setup/'];
+const aboutPrototypeMode = /Prototype mode|prototype workspace|mode: "prototype"/i;
 for (const file of trackedFiles('agents', 'templates', 'scripts', 'schema')) {
-  read(file).split('\n').forEach((line, i) => {
+  const text = read(file);
+  text.split('\n').forEach((line, i) => {
     if (stale.test(line)) problems.push(`${file}:${i + 1} still names the old template layout: ${line.trim().slice(0, 80)}`);
     if (gone.test(line)) problems.push(`${file}:${i + 1} names a command or folder that is gone (setup does all installing and updating): ${line.trim().slice(0, 80)}`);
   });
+  if (PROTOTYPE_ONLY.some((dir) => file.startsWith(dir))) continue;
+  const units = /\.mdc?$/.test(file) ? passages(text) : text.split('\n').map((line, i) => ({ text: line, line: i + 1 }));
+  for (const unit of units) {
+    if (/\bCode\//.test(unit.text) && !aboutPrototypeMode.test(unit.text)) {
+      problems.push(`${file}:${unit.line} names \`Code/\` without saying it is about Prototype mode; no other project has that folder: ${unit.text.trim().slice(0, 80)}`);
+    }
+  }
 }
 
 report('docs agree', problems);
