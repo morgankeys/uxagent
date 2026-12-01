@@ -954,7 +954,7 @@ the README; do not edit the README.
 | WP2 | merged | `4f079d3` | Content folders match 3.1. Five `ARCHITECTURE.md` stubs are n/a until WP9 seeds that file |
 | WP3 | merged | `638726c` | Config v2 in `.uxagent/`; `uxagent/config` export; apps, modes, split modules, `tokens.namespace` |
 | WP4 | merged | `63e5683` | `npx uxagent setup` is the only installer; skills, docs, and scripts are copied into `.uxagent/`; `uxagent/ask` |
-| WP5 | merged | this merge | Updates merge into edited files through git; rewritten files are never written; `.uxagent/base/`; `setup --merged`; the update notice |
+| WP5 | merged | `698ccfd` | Updates merge into edited files through git; rewritten files are never written; `.uxagent/base/`; `setup --merged`; the update notice |
 | WP6 | merged | `e717272` | The token pipeline script |
 | WP6b | merged | `d15c736` | Real export shapes, settings, `ds` default, `rename-namespace` |
 | WP6c | merged | `55976f6` | Token script reads the config; skill, checklist rows, and docs rewritten |
