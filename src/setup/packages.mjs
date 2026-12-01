@@ -46,8 +46,17 @@ export function requirements(skills) {
 // in the project; `self: false` leaves that out (the package's own copy needs no install).
 export function missingPackages(fromDir, skills, { self = true } = {}) {
   const needed = requirements(skills);
-  if (self && skills.length) needed.unshift({ name: PKG_NAME, version: VERSION, for: skills.map((s) => s.name) });
+  if (self && skills.length) needed.unshift({ name: PKG_NAME, version: VERSION, for: skills.map((s) => s.name), ...selfSpec() });
   return needed.filter((p) => !findPackage(fromDir, p.name));
+}
+
+// Where to install uxagent itself from, when it is not the npm registry: UXAGENT_PACKAGE
+// names a tarball, a folder, or a git URL. It is for trying a version that is not
+// published. A local path is made absolute, since the install runs in the project root.
+function selfSpec() {
+  const from = process.env.UXAGENT_PACKAGE;
+  if (!from) return {};
+  return { spec: fs.existsSync(from) ? path.resolve(from) : from };
 }
 
 // Installed packages whose major version is not the one the script is tested with.
@@ -73,7 +82,7 @@ export function packageManager(root) {
 }
 
 // The command that adds those packages as dev dependencies, as a list of words.
-export const addCommand = (root, packages) => [...packageManager(root).add, ...packages.map((p) => `${p.name}@${p.version}`)];
+export const addCommand = (root, packages) => [...packageManager(root).add, ...packages.map((p) => p.spec ?? `${p.name}@${p.version}`)];
 
 // Runs it. A project with no package.json gets a minimal one first, so the packages are
 // recorded somewhere. Returns { ok, command, createdManifest }.

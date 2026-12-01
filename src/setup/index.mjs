@@ -13,6 +13,7 @@ import { ConfigError, findRoot, loadConfig, resolveConfig } from '../config/load
 import { detect } from './detect.mjs';
 import { addCommand, addPackages, findPackage, missingPackages, versionNotes } from './packages.mjs';
 import { apply, describe, describeLeftAlone, pending, plan, planAdapted, planReset } from './plan.mjs';
+import { KIT_STEPS, NOT_BARE, collisionLines, collisions, firstCommit } from './prototype.mjs';
 import { PKG_NAME, VERSION, posix, sentence } from './reference.mjs';
 import { ChecklistError, status } from './status.mjs';
 
@@ -34,14 +35,19 @@ at any time: it only changes what is out of date, and never a file you changed.
                         never replaces it.
 
 Answers, for when setup has a question and cannot ask (it then exits with code 3):
-  --mode <prototype|production>   What a new folder is for.
+  --mode <prototype|production>   What a new folder is for. \`prototype\` makes a workspace
+                                  for prototypes: it needs a folder with no code in it,
+                                  and \`npx uxagent create-prototype <name>\` makes one.
   --packages <add|skip>           Add the packages the scripts need as dev dependencies.
   --design-system <folder>        Where the design-system sources go, when design-system/
                                   is already taken.
   --kit <migrate|keep>            What to do in an old prototyping-kit workspace.
   --yes                           Go ahead with --reset.
 
-Paths are relative to the project root.`;
+Paths are relative to the project root.
+
+To try a version of uxagent that is not on npm, set UXAGENT_PACKAGE to where it is (a
+tarball, a folder, or a git URL). Setup then installs uxagent itself from there.`;
 
 class UsageError extends Error {}
 
@@ -108,15 +114,13 @@ async function firstRun(root, opts, asker, log) {
       question: 'This looks like a workspace made from the old prototyping-kit template (it has Agents/ and Docs/Design system/). uxagent replaces that template. What should setup do?',
       flag: '--kit',
       choices: [
-        { value: 'migrate', label: 'Move the kit\'s design system, docs, and code into uxagent\'s layout.' },
+        { value: 'migrate', label: 'Start a new prototype workspace and move the kit\'s content into it by hand. Setup prints the steps and changes nothing here.' },
         { value: 'keep', label: 'Leave the kit\'s files alone and set uxagent up beside them, as in any existing codebase.' },
       ],
       answer: opts.kit,
     });
     if (kit === 'migrate') {
-      // TODO(WP9): migrate an old kit workspace here, then carry on as a Prototype install.
-      log('uxagent setup: moving an old prototyping-kit workspace across is not built yet. It arrives with a later version of uxagent.');
-      log('  Nothing was changed. To set uxagent up beside the kit\'s files now, run `npx uxagent setup --kit keep`.');
+      for (const line of KIT_STEPS) log(line);
       return { code: 1 };
     }
     situation = 'codebase';
@@ -139,14 +143,7 @@ async function firstRun(root, opts, asker, log) {
   } else if (mode !== undefined && !Object.hasOwn(MODES, mode)) {
     throw new AnswerError(`\`--mode\` takes \`prototype\` or \`production\`, not \`${mode}\`.`);
   }
-  if (mode === 'prototype') {
-    // TODO(WP9): Prototype mode plugs in here. Build the prototype workspace
-    // (`create-prototype`: the skeleton from templates/prototype/, an empty Code/, no app
-    // until a stack is set up), then return its config like the Production branch below.
-    log('uxagent setup: Prototype mode is not built yet. It arrives with a later version of uxagent.');
-    log('  Nothing was changed. To set uxagent up for a codebase now, run `npx uxagent setup --mode production`.');
-    return { code: 1 };
-  }
+  if (mode === 'prototype') return firstPrototypeRun(root, opts, situation, log);
   mode ??= 'production'; // Also what the rest of the plan assumes while the mode question is open.
 
   // The design-system folder. Its starter files never go into a folder that is in use.
@@ -183,6 +180,35 @@ async function firstRun(root, opts, asker, log) {
     `  The app's code is taken to be under ${found.source}/. If it is somewhere else, change \`path\` under \`apps\` in ${CONFIG_REL} and run \`npx uxagent setup\` again.`,
   ];
   if (!fs.existsSync(path.join(root, '.git'))) lines.push('  Note: this folder is not a git repository yet. Run `git init` so changes can be reviewed and undone.');
+  return { config, lines, configWrite: { path: CONFIG_REL, kind: 'config', action: 'create', bytes: `${JSON.stringify(raw, null, 2)}\n` } };
+}
+
+// A first run in Prototype mode: a workspace with a fixed layout that uxagent owns. The
+// design system and the UX content are at the root, all code goes under one folder, and
+// there is no app until `npx uxagent stack-setup` creates the first prototype. It needs a
+// folder with no code in it and nothing where the workspace's own files go
+// (prototype.mjs). `npx uxagent create-prototype` makes a folder and runs this.
+function firstPrototypeRun(root, opts, situation, log) {
+  if (opts.designSystem !== undefined) {
+    throw new AnswerError('`--design-system` does not apply in Prototype mode: a prototype workspace keeps design-system/ at its root, where it is easy to find.');
+  }
+  if (situation !== 'bare') {
+    for (const line of NOT_BARE) log(line);
+    return { code: 1 };
+  }
+  const raw = initialConfig({ mode: 'prototype', agents: AGENT_TOOLS, apps: [] });
+  raw.$schema = schemaPath(root);
+  const config = resolveConfig(raw, root);
+  const found = collisions(config);
+  if (found.length) {
+    for (const line of collisionLines(found)) log(line);
+    return { code: 1 };
+  }
+  const { designSystem, ux, prototypes } = config.paths;
+  const lines = [
+    `uxagent setup: setting up a prototype workspace with uxagent ${VERSION}, for ${sentence(AGENT_TOOLS.map((a) => TOOL_NAMES[a]))}.`,
+    `  The design system goes in ${designSystem}/, users and content in ${ux}/, and the prototypes in ${prototypes}/, one folder each. There is no prototype yet.`,
+  ];
   return { config, lines, configWrite: { path: CONFIG_REL, kind: 'config', action: 'create', bytes: `${JSON.stringify(raw, null, 2)}\n` } };
 }
 
@@ -295,7 +321,15 @@ async function run(opts, { cwd, log, input, output, interactive, spawn }) {
       log(`  ${sentence([...new Set(missing.flatMap((p) => p.for))].map((name) => `\`npx uxagent ${result.scripts.find((s) => s.name === name)?.command ?? name}\``))} will not run until they are added: \`npx uxagent setup --packages add\`, or \`${addCommand(root, missing).join(' ')}\`.`);
     }
 
-    if (first) {
+    if (first && config.mode === 'prototype') {
+      // The workspace is uxagent's to set up, git included: its setup is the first commit.
+      log('');
+      for (const line of firstCommit(root, result.writes.map((w) => w.path), spawn ? { run: spawn } : {})) log(line);
+      log('\nNext:');
+      log('  1. Create the first prototype: `npx uxagent stack-setup`. With an agent, ask it to run /uxagent-stack-setup instead: it helps you choose what to build the prototype with.');
+      log('  2. Then ask your agent to run /uxagent-setup. It brings in your design system and walks you through the rest.');
+      log('  Without an agent: `npx uxagent setup --status` shows what is left, and .uxagent/skills/uxagent-setup/checklist.md says how to do each item.');
+    } else if (first) {
       if (config.mode === 'production') {
         log('\nIn Production mode this repo\'s own git workflow, linters, and CI stay in charge, so uxagent\'s `workflow`, `lint`, and `ci` modules are off.');
         log(`  /uxagent-setup offers them. To turn one on yourself, set it to true under \`modules\` in ${CONFIG_REL} and run \`npx uxagent setup\` again.`);

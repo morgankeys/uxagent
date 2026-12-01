@@ -281,7 +281,12 @@ export const pending = (result) => result.writes.length + result.deletes.length 
 // A short, plain account of a plan, for people and agents.
 
 const LIST_MAX = 6;
-const folders = (list, depth) => [...new Set(list.map((w) => `${w.path.split('/').slice(0, depth).join('/')}/`))].join(', ');
+// The folders a list of files is in, `depth` levels down. A file nearer the root than
+// that (`ARCHITECTURE.md`) is named itself.
+const folders = (list, depth) => [...new Set(list.map((w) => {
+  const parts = w.path.split('/');
+  return parts.length > depth ? `${parts.slice(0, depth).join('/')}/` : w.path;
+}))].join(', ');
 
 const GROUPS = [
   { test: (w) => w.kind === 'config', done: 'Created', would: 'Would create' },
