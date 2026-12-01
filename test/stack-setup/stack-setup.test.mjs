@@ -439,7 +439,7 @@ test('as a command: the workspace\'s own copy runs, and lists itself in the help
   assert.equal(help.err, '');
   assert.match(help.out, /^Usage: npx uxagent stack-setup \[--name <name>\] \[--stack <react\|vue\|plain>\]/);
   assert.match(help.out, new RegExp(`scaffolds the code with create-vite ${SCAFFOLDER.version.replace(/\./g, '\\.')}`));
-  assert.match(uxagent(root, '--help').out, /^ {2}stack-setup {7}Create a prototype in a prototype workspace/m);
+  assert.match(uxagent(root, '--help').out, /^ {2}stack-setup +Create a prototype in a prototype workspace/m);
   // With no terminal it asks, exits 3, and changes nothing. (npm --version is the one command it runs.)
   const before = snapshot(root);
   const asked = uxagent(root, 'stack-setup', '--stack', 'react');

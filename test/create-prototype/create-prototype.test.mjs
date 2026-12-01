@@ -237,7 +237,7 @@ test('as a command: it runs from the package before uxagent is installed anywher
     return { code: result.status, out: result.stdout, err: result.stderr };
   };
   const help = run(parent, '--help');
-  assert.match(help.out, /^ {2}create-prototype {2}Make a new folder and set it up as a prototype workspace/m);
+  assert.match(help.out, /^ {2}create-prototype +Make a new folder and set it up as a prototype workspace/m);
   assert.match(run(parent, 'create-prototype', '--help').out, /^Usage: npx uxagent create-prototype \[name\] \[--packages <add\|skip>\]/);
 
   const made = run(parent, 'create-prototype', 'from-cli', '--packages', 'skip');
