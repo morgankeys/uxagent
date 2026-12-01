@@ -778,3 +778,60 @@ test('a stub the person edited is still left alone, and --reset <file> drops a b
   setConfig(root, (c) => { c.agents = ['claude']; });
   assert.equal((await setup(root)).code, 0, 'a config change in an uncommitted tree is an ordinary rerun');
 });
+
+// ---------------------------------------------------------------------------------------
+// The update notice.
+
+const run = (cwd, ...args) => {
+  const result = spawnSync(process.execPath, [BIN, ...args], { cwd, encoding: 'utf8' });
+  return { code: result.status, out: result.stdout, err: result.stderr };
+};
+const NOTICE = /^uxagent: this project's copies are from uxagent 0\.0\.1, and uxagent \S+ is installed with 1 file changed\. To update, run \/uxagent-setup with your agent, or `npx uxagent setup`\.\n$/;
+
+test('any command says, in one line on stderr, when the installed package has newer copies', async () => {
+  const root = await installed();
+  linkPackages(root);
+  const quiet = run(root, 'design-export', '--list');
+  assert.equal(quiet.code, 0, quiet.err);
+  assert.equal(quiet.err, '', 'up to date: nothing');
+
+  // Another version in the lock, but every copy is the same: still nothing.
+  setLock(root, (lock) => { lock.uxagent = '0.0.1'; });
+  assert.equal(run(root, 'design-export', '--list').err, '');
+
+  // Another version, and a copy that differs.
+  write(root, SKILL, 'older\n');
+  setLock(root, (lock) => { lock.copied[SKILL].ref = blobHash('older\n'); });
+  const noticed = run(path.join(root, 'design-system'), 'design-export', '--list');
+  assert.equal(noticed.code, 0);
+  assert.match(noticed.err, NOTICE);
+  assert.equal(noticed.out, quiet.out, 'what the command prints is untouched');
+
+  // The same version with a copy that differs is a project somebody edited: no hashing,
+  // no notice.
+  setLock(root, (lock) => { lock.uxagent = VERSION; });
+  assert.equal(run(root, 'design-export', '--list').err, '');
+});
+
+test('the notice is not printed for setup, and never gets in a command\'s way', async () => {
+  const root = await installed();
+  linkPackages(root);
+  write(root, SKILL, 'older\n');
+  setLock(root, (lock) => { lock.uxagent = '0.0.1'; lock.copied[SKILL].ref = blobHash('older\n'); });
+  for (const args of [['setup', '--check'], ['setup', '--status'], ['setup', '--help'], ['--help'], ['--version']]) {
+    assert.equal(run(root, ...args).err, '', args.join(' '));
+  }
+  assert.match(run(root, 'design-export', '--list').err, NOTICE);
+
+  // Running setup is what makes it go away.
+  assert.equal(run(root, 'setup', '--packages', 'skip').code, 0);
+  assert.equal(run(root, 'design-export', '--list').err, '');
+
+  // A lock that cannot be read costs the command nothing.
+  const good = run(root, 'design-export', '--list');
+  write(root, LOCK, '{ this is not json');
+  const broken = run(root, 'design-export', '--list');
+  assert.equal(broken.code, 0);
+  assert.equal(broken.err, '');
+  assert.equal(broken.out, good.out);
+});

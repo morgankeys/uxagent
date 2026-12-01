@@ -12,6 +12,7 @@ import { STATE_DIR } from '../config/defaults.mjs';
 import { ConfigError, findRoot } from '../config/load.mjs';
 import { missingMessage, missingPackages } from '../setup/packages.mjs';
 import { VERSION, hasScript, readManifest, scriptEntry } from '../setup/reference.mjs';
+import { updateNotice } from './notice.mjs';
 
 const SETUP = {
   name: 'setup',
@@ -84,10 +85,11 @@ export async function main(argv, { cwd = process.cwd(), log = console.log, error
     error(`uxagent: unknown command \`${name}\`.\n\n${usage(list)}`);
     return 1;
   }
-  // TODO(WP5): the update notice goes here: when the lock's `uxagent` version is not
-  // VERSION, compare the lock with the reference copies and print one line to stderr.
   try {
     if (command === SETUP) return await (await import('../setup/index.mjs')).cli(rest, { cwd });
+    // Before the command runs, and on stderr, so it never mixes with what the command prints.
+    const notice = await updateNotice(cwd);
+    if (notice) error(notice);
     return await runScript(command, rest, { cwd, error });
   } catch (err) {
     // A project's script throws the ConfigError of the uxagent it imports, which is another
