@@ -113,7 +113,7 @@ not need it to do the work. Everything decided is restated below.
 ```
 .uxagent/                   everything uxagent runs and everything that changes as it runs
   config.json               the one config file
-  lock.json                 what setup wrote here, with a state per file
+  lock.json                 what setup wrote here, and from which reference copy
   setup-status.md           setup progress
   skills/<name>/            every skill (copied from the package)
   context/                  agent context (copied from the package)
@@ -135,7 +135,7 @@ ux/                         users, flows, patterns, content
   content/                  content guidelines
   assets/
 AGENTS.md                   gets a marked uxagent block; the rest is the project's
-.claude/skills/ .cursor/skills/ .cursor/rules/   stubs that point into .uxagent/
+.claude/skills/ .cursor/skills/ .agents/skills/ .cursor/rules/   stubs that point into .uxagent/
 node_modules/uxagent/       the setup command, the launcher, and reference copies
 ```
 
@@ -149,7 +149,7 @@ is empty until a stack is set up, and a root `ARCHITECTURE.md` that setup writes
 
 ```
 bin/uxagent.mjs             entry
-src/cli/                    the launcher: finds the command, runs the right copy
+src/cli/                    the launcher: finds the command, runs the right copy; the asking helper
 src/config/                 defaults and the loader; the only reader of .uxagent/config.json
 src/setup/                  the setup command: detect, install, upgrade, check, reset, status
 agents/                     copied to .uxagent/ (skills/, context/, reference/, prompts/)
@@ -162,7 +162,11 @@ docs/                       for people working on the package
 ```
 
 The directory structure under `agents/` and `scripts/` is mirrored exactly in
-`.uxagent/`, so a relative link between two packaged files resolves in both places.
+`.uxagent/`, so a relative link between two packaged files resolves in both places. A
+link must stay among `agents/skills/`, `context/`, `reference/`, and `prompts/`, or inside
+`scripts/`: `scripts/` sits beside those four in a project, and above them in the
+package, so a link from one side to the other cannot work in both.
+`agents/README.md` and `agents/manifest.json` are not copied.
 
 ### 3.3 Skills and commands
 
@@ -281,7 +285,9 @@ changes without a yes.
 ### 3.5 The lock file: `.uxagent/lock.json`
 
 Records the uxagent version that last ran setup and, for every file setup copied, the
-hash of the reference copy it was written from and a state:
+hash of the reference copy it was written from (its git blob id, so the copy can be found
+again in the project's own history). A file is in one of three states. Only a declared
+`adapted` is written in the lock; the other two are worked out on each run:
 
 | State | Means | On upgrade | Recognized by |
 | --- | --- | --- | --- |
@@ -289,8 +295,9 @@ hash of the reference copy it was written from and a state:
 | `edited` | small changes | three-way merged; ordinary conflict markers where both sides changed | hash differs and most of the reference is still present |
 | `adapted` | rewritten for another stack | never merged; setup shows what changed upstream and the skill brings it across | declared by the skill or `--adapted <file>`, or under about half of the reference remains, or the merge conflicts in many places |
 
-It also lists seeded files (written once, then the project's) and the marked blocks
-setup maintains inside files the project owns.
+It also records the files setup generates (stubs, Cursor rules, entry files) with the
+hash of the text it wrote, and lists seeded files (written once, then the project's) and
+the marked blocks setup maintains inside files the project owns.
 
 There is no eject and no restore. Editing a copied file is how a project takes it over.
 
@@ -302,12 +309,16 @@ project copy.
 | Invocation | Does |
 | --- | --- |
 | `setup` | Detects the situation, then installs or updates |
-| `setup --check` | Reports what would change. Changes nothing. Exits non-zero if anything would |
-| `setup --reset <file>` | Restores one copied file from its reference copy |
+| `setup --check` | Reports what would change. Changes nothing. Exits non-zero if anything would. A file left alone is reported, and is not a change |
+| `setup --reset <file>` | Restores one copied or generated file, or a folder of them, from its reference copy |
 | `setup --reset` | Restores every skill, script, and stub. Leaves the config, setup status, learned context, `ux/`, and `design-system/` alone. Lists what it will overwrite and asks first |
 | `setup --status` | Shows setup progress against the checklist |
-| `setup --adapted <file>` | Marks a script as adapted |
+| `setup --adapted <file>` | Marks a copied file, or a folder of them, as adapted |
 | `setup --mode <prototype\|production>` | Answers the mode question without a prompt |
+| `setup --packages <add\|skip>` | Answers the packages question |
+| `setup --design-system <folder>` | Answers where the design-system sources go, when `design-system/` is in use |
+| `setup --kit <migrate\|keep>` | Answers the old-kit question |
+| `setup --yes` | Confirms `--reset` |
 
 What it detects on a first run:
 
@@ -322,13 +333,14 @@ What it detects on a first run:
 stdin is a terminal, the script asks. When it is not a terminal, the script prints the
 question and the flag that answers it, and exits with code 3. The skill reads that, asks
 the user, and reruns with the flag. Use this one pattern everywhere a script needs a
-decision.
+decision. The helper is `uxagent/ask`. A command asks everything before it changes
+anything, so with no terminal it lists every open question at once.
 
 **Linting packages.** The project owns Stylelint and its parsers; uxagent does not
 depend on them at runtime. Each script declares what it needs in the manifest. Setup
 checks whether those packages are installed and, if not, asks before adding them as dev
 dependencies (same asking pattern). A script whose packages are missing says which and
-how to add them, and exits non-zero.
+how to add them, and exits non-zero: the launcher checks before it loads the script.
 
 **Upgrade.** Runs through git: it needs a clean working tree, and the user reviews the
 result as a normal diff. See the states in 3.5.
@@ -343,7 +355,8 @@ A feature script lives in `scripts/<skill name>/` with an `index.mjs` that expor
 
 - `node:` built-ins;
 - files inside its own folder;
-- `uxagent/config` (the loader) and nothing else from the package;
+- `uxagent/config` (the loader) and `uxagent/ask` (the asking helper), and nothing else
+  from the package;
 - packages it declares under `requires` in the manifest, which the project owns.
 
 A script must run unchanged from `scripts/<name>/` in the package and from
@@ -351,7 +364,8 @@ A script must run unchanged from `scripts/<name>/` in the package and from
 (`uxagent/config`), which Node resolves in both places.
 
 The launcher runs the project's copy when `.uxagent/scripts/<name>/index.mjs` exists, and
-the package's copy otherwise, with a note that the project copy is missing.
+the package's copy otherwise, with a note that the project copy is missing. It finds its
+commands in the manifest: a skill's `command`, `summary`, and `requires`.
 
 Reference scripts are written for one stack: a Node project styled with CSS, CSS
 modules, or Svelte, Vue, or Astro style blocks. They can be adapted; a skill says when
@@ -380,6 +394,7 @@ without the skill.
 | the `repo` module | `workflow`, `lint`, `ci` |
 | the `dev-pages` module and everything about dev-only pages | gone |
 | `node_modules/uxagent/agents/...` in stubs and `AGENTS.md` | `.uxagent/...` |
+| the `uxagent/stylelint` export | import `.uxagent/scripts/design-validator/editor-config.mjs` |
 | `src/validate/` | `scripts/design-validator/` |
 | `src/export/` | `scripts/design-export/` |
 | `src/install/`, `src/setup/scan.mjs` | `src/setup/` |
@@ -888,7 +903,7 @@ the README; do not edit the README.
 | WP1 | merged | `ff2a7ca` | Skills, scripts, and commands under their final names; dev-only pages removed; `command` per skill with a docs check |
 | WP2 | merged | `4f079d3` | Content folders match 3.1. Five `ARCHITECTURE.md` stubs are n/a until WP9 seeds that file |
 | WP3 | merged | `638726c` | Config v2 in `.uxagent/`; `uxagent/config` export; apps, modes, split modules, `tokens.namespace` |
-| WP4 | in progress | | |
+| WP4 | done | `worktree-agent-a0e1a2254209a6c36` | `npx uxagent setup` is the only installer; everything a project uses is copied into `.uxagent/`; `uxagent/ask`; linting packages belong to the project |
 | WP5 | not started | | |
 | WP6 | merged | `e717272` | The token pipeline script |
 | WP6b | merged | `d15c736` | Real export shapes, settings, `ds` default, `rename-namespace` |
@@ -1158,6 +1173,100 @@ Add a line when you settle something the plan left open: date, package, decision
   next export replaces it. It prefers fixing the wording in the guideline, which survives
   every run, and otherwise polishing once as a snapshot.
 
+- 2026-12-01, WP4: where each supported agent reads skills and instructions, checked
+  against each tool's own documentation on 2026-12-01.
+  Claude Code (code.claude.com/docs/en/skills, /memory): project skills only from
+  `.claude/skills/<name>/SKILL.md`; it reads `AGENTS.md` itself only when the repo has no
+  `CLAUDE.md` (v2.1.277 or later), and a `CLAUDE.md` that imports `@AGENTS.md` works in
+  every version.
+  Cursor (cursor.com/docs/context/skills, which now redirects to
+  docs.grok.com/build/agents-window/skills and /rules, under the name "Grok Build"):
+  `.agents/skills/` and `.cursor/skills/`, and for compatibility `.claude/skills/` and
+  `.codex/skills/`; rules are `.cursor/rules/*.mdc`; it reads `AGENTS.md` at the root.
+  Forum reports from early 2026 say older builds missed `.agents/skills/`.
+  GitHub Copilot (docs.github.com, "About agent skills" and "Adding repository custom
+  instructions"): `.github/skills`, `.claude/skills`, and `.agents/skills`; instructions
+  from `.github/copilot-instructions.md` and `AGENTS.md`.
+  Gemini CLI (geminicli.com/docs/cli/skills, /gemini-md): `.gemini/skills/` or its alias
+  `.agents/skills/`; `GEMINI.md` by default, `AGENTS.md` only when `context.fileName`
+  lists it; `GEMINI.md` can import a file with `@./file.md`.
+  So three of the four read the generic folder `.agents/skills/`, and Claude Code does not.
+- 2026-12-01, WP4: stubs are written to `.claude/skills/` for Claude Code, `.cursor/skills/`
+  for Cursor, and `.agents/skills/` for Copilot and Gemini (one folder serves both). Cursor
+  keeps its own folder because it works on every Cursor version and adds no top-level
+  folder (`.cursor/` is there for the rules). `.github/skills/` and `.gemini/skills/` are
+  not written: both tools document `.agents/skills/` as an equal location, and two more
+  folders of identical stubs would be clutter. The cost: a tool that reads several of
+  these folders (Cursor reads all three, Copilot two) sees the same skill name more than
+  once, with identical content. The table is `SKILL_DIRS` in `src/setup/desired.mjs`; a
+  folder is one line to add. A project's own skill of the same name wins in each folder
+  separately.
+- 2026-12-01, WP4: the entry files stay (`CLAUDE.md`, `GEMINI.md`,
+  `.github/copilot-instructions.md`), because none of the three tools is sure to read
+  `AGENTS.md` in every setup. `GEMINI.md` now imports it with `@./AGENTS.md`, as
+  `CLAUDE.md` does with `@AGENTS.md`, so the routing table is loaded and not just linked.
+- 2026-12-01, WP4: context, reference docs, and prompts are copied whole, whatever the
+  modules. Modules and opt-outs decide skills, scripts, stubs, routing rows, and Cursor
+  rules. Reason: the docs link to each other, and the setup skill compares a project with
+  the workflow docs while that module is off. A skill of a module that is off is not in
+  `.uxagent/skills/`; the setup skill reads the package's copy for that comparison.
+- 2026-12-01, WP4: the lock (`.uxagent/lock.json`, `"lock": 1`). `copied` maps each copied
+  file to `{ "ref": <git blob id of the reference copy it was written from> }`, plus
+  `"state": "adapted"` when declared. `generated` maps each stub, Cursor rule, and entry
+  file setup created to `{ "ref": <git blob id of the text setup wrote> }`. `blocks` and
+  `seeded` are lists, as before. One line per file. The id is what `git hash-object`
+  gives, so once a project has committed its copies, `git cat-file -p <ref>` returns the
+  merge base with no other bookkeeping. `stock` and `edited` are not stored: they are
+  worked out on each run by comparing the file with `ref` (`classify()` in
+  `src/setup/lock.mjs`). A file left alone keeps its old `ref`.
+- 2026-12-01, WP4: a recorded file that is no longer wanted is deleted when untouched; one
+  that was changed is kept, reported once, and dropped from the lock, so it is the
+  project's from then on. A file found at a copied or generated path that the lock does
+  not record is never written, by an update or by any reset. A lost lock is rebuilt from
+  the files that still match their reference copies.
+- 2026-12-01, WP4: `setup --check` exits 1 only when a run would write, delete, or record
+  something. Files left alone and packages that are not installed are reported and do not
+  change the exit code: a project that took a file over must still get a green check.
+  With no install at all it exits 1.
+- 2026-12-01, WP4: every question is asked before anything is written. With no terminal,
+  setup plans as far as it can, lists every open question together with its flag, and
+  exits 3 having changed nothing, so one rerun can carry all the answers. The answer
+  flags are `--mode`, `--packages <add|skip>`, `--design-system <folder>`,
+  `--kit <migrate|keep>`, and `--yes`. `--mode` on a project that is already set up is
+  ignored with a note. `init`'s `--agents`, `--source`, `--no-install`, and `--force` are
+  gone: the config is edited and setup run again.
+- 2026-12-01, WP4: the asking helper is a second module scripts may import from the
+  package, `uxagent/ask` (`src/cli/ask.mjs`), beside `uxagent/config`. 3.7 said "nothing
+  else from the package", but a script copied into a project cannot share a helper any
+  other way, and every script must ask the same way. `uxagent/config` also exports
+  `initialApp`, so a script can record an app with `updateConfig()`.
+- 2026-12-01, WP4: the launcher reads its commands from the manifest. A skill's `command`
+  runs `scripts/<skill name>/index.mjs`; `summary` is its line in `npx uxagent --help`;
+  `requires` lists the packages its script imports, each pinned to the version in this
+  package's `devDependencies`. A package that adds a script edits the manifest and adds
+  the folder; `src/cli/` needs no change. The launcher checks `requires` (and, for a
+  project's copy, that `uxagent` itself is installed) before it loads a script, and exits
+  2 with the missing packages and the command that adds them. The scripts are unchanged.
+- 2026-12-01, WP4: the packages question is asked on every bare `setup` run while a
+  package is missing; a "skip" is not remembered, because the validator stays broken
+  until they are added. `uxagent` itself is on the list when the project does not have it.
+  They are added with the project's package manager as exact versions (`-D -E`). An
+  installed package with another major version gets a note, nothing more.
+- 2026-12-01, WP4: `--reset <file>` and `--adapted <file>` take one or more paths relative
+  to the project root (or to the current folder), each a file or a folder. `--reset`
+  takes any copied or generated file; `--adapted` takes copied files only. A path that is
+  not one stops the command with exit 2 and nothing changed. `--adapted` keeps the
+  recorded `ref`; `--reset <file>` clears the mark. `--reset` with no file asks with
+  `--yes` only when it would overwrite a changed file.
+- 2026-12-01, WP4: a bare `setup` run also adds the status file's rows (the old
+  `setup --sync`), and `--status` is the read-only report. Both read the project's copy of
+  the checklist once it is there.
+- 2026-12-01, WP4: the `uxagent/stylelint` export is gone; an editor config imports the
+  project's copy, `.uxagent/scripts/design-validator/editor-config.mjs`. The package's
+  main export no longer re-exports `validate`: it would load Stylelint, which the package
+  no longer depends on, and it would run the package's copy.
+- 2026-12-01, WP4: the Prototype answer, and "migrate" in an old kit workspace, print
+  that they are not built yet and exit 1 with nothing written. WP9 replaces both.
 - 2026-12-01, coordinator: exit code 3 is reserved for "a decision is needed" (3.6).
   `design-export` used 3 for "nothing to export yet"; it now exits 2 for that.
 - 2026-12-01, coordinator: docs outside WP7's files that still named the removed export
