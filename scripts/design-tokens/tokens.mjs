@@ -44,8 +44,6 @@ export function kebab(text) {
 
 const joinKebab = (parts) => parts.map(kebab).filter(Boolean).join('-');
 
-export const cssName = (namespace, path) => `--${namespace}-${joinKebab(path)}`;
-
 export const modeName = (file) => file.split('/').pop().replace(MODE_FILE, '');
 
 // The mode a file holds: the name it declares, else its file name.

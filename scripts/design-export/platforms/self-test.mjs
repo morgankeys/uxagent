@@ -152,7 +152,7 @@ export function selfTest() {
     } catch (err) {
       code = err.code;
     }
-    assert(code === 3, `empty project exited ${code}`);
+    assert(code === "NOTHING_TO_EXPORT", `empty project gave ${code}`);
 
     const huge = join(root, "huge");
     const hugeConfig = project(huge);

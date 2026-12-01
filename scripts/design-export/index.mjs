@@ -194,7 +194,7 @@ export async function cli(argv) {
         next.push(`To add the ${ready.length} component(s) above, a React port of each has to be written and checked against its source. That needs an agent: ask it to run /design-export. Then run this command again.`);
       }
     } catch (err) {
-      if (err.code === 3) return nothingToExport(config);
+      if (err.code === "NOTHING_TO_EXPORT") return nothingToExport(config);
       console.error(`  ${err.message}`);
       code = Math.max(code, 1);
     }
