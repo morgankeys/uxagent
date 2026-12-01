@@ -68,8 +68,8 @@ from.
   rules as components.
 - **The workbench loads the real styles.** Its preview imports the global stylesheet and
   the generated token CSS, so a story looks like the project.
-- **Story fixtures are sample content.** The [dev-only pages](dev-only-pages.md) rules
-  apply: real pages never import a story or its fixtures.
+- **Story fixtures are sample content.** Real pages never import a story or its
+  fixtures.
 - **The workbench never ships with the project.** Its static build is never deployed with
   `build`. A hosted workbench is public, so host one only when
   the owner asks.
@@ -82,8 +82,8 @@ from.
 ## Without Storybook
 
 The workbench is a role; Storybook is its default. A stack where Storybook doesn't fit can
-use a single gallery page under the [`dev/` pages folder](dev-only-pages.md) instead: one
-section per registry component, every variant shown. Record the choice in
+use a single gallery page that only the local dev server renders instead: one section
+per registry component, every variant shown. Record the choice in
 `ux/architecture.md` and point `stories` at the dev server route. The rules above still
 apply.
 

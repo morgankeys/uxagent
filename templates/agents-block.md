@@ -59,10 +59,6 @@ These apply to every task.
   directly to `main` or `staging` unless this chat was told to work on that branch.
   Opening a pull request still waits for an ask.
 <!-- endif -->
-<!-- if:dev-pages -->
-- **Sandbox, specimen, and sample pages never ship.** They render only on the local dev
-  server. Never weaken whatever build check enforces this.
-<!-- endif -->
 <!-- if:tokens -->
 - **The token pipeline must preserve alpha.** A translucent token must come out of the
   pipeline translucent, and the build includes a regression guard that fails when one

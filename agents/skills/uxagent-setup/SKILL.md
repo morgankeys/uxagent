@@ -229,8 +229,8 @@ rows are never changed by the update.
 - **The status file is a record, not the truth.** The project is. That is why every run
   rechecks `done` rows instead of trusting them.
 - **Non-negotiable rules still apply during setup.** In particular, never mark
-  `tokens-alpha-guard` or `stack-dev-guard` done on the strength of a guard that was
-  weakened to pass (the alpha and dev-only pages rules in the uxagent section of `AGENTS.md`).
+  `tokens-alpha-guard` done on the strength of a guard that was weakened to pass (the
+  alpha rule in the uxagent section of `AGENTS.md`).
 - **Adding to the checklist:** see "Changing this checklist" at the end of
   [`checklist.md`](checklist.md). A new placeholder in a seeded file gets a stub row in the
   same change.

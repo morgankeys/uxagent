@@ -41,7 +41,7 @@ jobs:
         run: echo "TODO - <check>"
 
       # `build` regenerates tokens first, so this also catches a token pipeline that no
-      # longer builds, a token that lost its alpha, and a dev-only page that leaked.
+      # longer builds, and a token that lost its alpha.
       - name: build
         run: echo "TODO - <build>"
 

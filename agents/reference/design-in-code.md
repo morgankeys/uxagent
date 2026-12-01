@@ -45,8 +45,8 @@ an exit code: `lint`'s config never loads the design-system rules, and
 `validate` decides its own exit code.
 
 Both always run. The hard failures that protect the design system are the alpha
-regression guard and the dev-only pages guard, both in `build`; scoping errors, in
-`validate`; and the stale-backlog check in CI.
+regression guard, in `build`; scoping errors, in `validate`; and the stale-backlog check
+in CI.
 
 Which linters a project can use, and why the token-only Stylelint plugin is not one of them:
 [`tooling.md`](tooling.md#stylelint).

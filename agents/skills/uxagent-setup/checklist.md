@@ -24,7 +24,7 @@ them) in [`tooling.md`](../../reference/tooling.md).
 | **Item** | Stable id. Never rename one; status rows are matched on it. |
 | **Who** | `user`: only a person can do it (a decision, an account, a file from Figma). `agent`: an agent does it once its inputs exist. `both`: the user decides or supplies something, then the agent does the work. |
 | **Level** | `required`: a rule or check depends on it, so it can't be opted out of. The tool that does the job can still be swapped for an equivalent. `default`: set up unless the user opts out. `optional`: offered once, set up only if the user opts in. `anytime`: content that fills in as the project goes; reported, never a blocker. |
-| **Module** | The uxagent module the item belongs to (`core`, `tokens`, `validator`, `dev-pages`, `figma`, `catalog`, `export`, `repo`). When that module is off in `ux/config.json`, the item is `n/a`, and the scan says why. |
+| **Module** | The uxagent module the item belongs to (`core`, `tokens`, `validator`, `figma`, `catalog`, `export`, `repo`). When that module is off in `ux/config.json`, the item is `n/a`, and the scan says why. |
 | **Needs** | Items that must be `done` first. An item whose needs aren't met is `waiting`, not `todo`. A need that is `n/a` or `opted out` doesn't block. |
 | **Done when** | What to check in the project. *Ask* means it can't be seen from the project: take the user's word and record the date. |
 
@@ -55,7 +55,6 @@ workflow, PR process, CI, linters, and editor config stay in charge, so the `rep
 | `stack-choice` | In an existing codebase, record its stack. In a bare repo, pick a stack and scaffold it, keeping `ux/` and `design-system/`. | both | required | core | `project-install` | The source folder (`paths.source`) has a project manifest, and "Stack" in `ux/architecture.md` names the framework, language, and styling approach. |
 | `stack-commands` | Wire the `dev`, `build`, and `check` roles in `commands`, and fill in Quick Start in `ux/architecture.md`. | agent | required | core | `stack-choice` | `dev` and `build` have real commands, `check` has one or `"n/a"`, and Quick Start has real commands and the dev URL. |
 | `stack-gitignore` | Ignore the stack's dependency folders, build output, and caches in `.gitignore`. | agent | required | repo | `stack-choice` | After an install and a `build`, `git status` shows no dependency or build files. |
-| `stack-dev-guard` | Keep dev-only pages out of every build, with a guard that fails the build if one leaks ([contract](../../context/dev-only-pages.md)). | agent | required | dev-pages | `stack-choice` | A `dev/` pages folder is excluded from `build`, `build` runs the guard, and "Dev-only pages guard" in `ux/architecture.md` describes both. |
 | `stack-architecture` | Fill in `ux/architecture.md`. | agent | required | core | `stack-choice` | No section is still only its template comment, apart from sections for pieces that are opted out or `waiting`. |
 | `stack-ci` | Replace the placeholders in `.github/workflows/ci.yml` with real commands. | agent | default | repo | `stack-commands` | No step whose role has a real command still echoes `TODO`. Steps for roles the project will never use (opted out or `"n/a"`) are deleted, not left as placeholders. |
 | `stack-editor` | Set up the user's editor so every file type in the source folder is highlighted and the project's linters show as underlines ([`/uxagent-editor-setup`](../uxagent-editor-setup/SKILL.md)). | both | default | repo | `stack-choice`, `lint-role` | The user says their files look right. For VS Code or Cursor, `.vscode/extensions.json` also recommends an extension for each file type and linter that needs one. |
@@ -173,7 +172,6 @@ When a seeded file gains a placeholder, add its row here in the same change.
 | `stub-arch-structure` | `ux/architecture.md` | `<!-- The folders under the source folder` | `stack-architecture` |
 | `stub-arch-styling` | `ux/architecture.md` | `<!-- How this stack scopes` | `stack-architecture` |
 | `stub-arch-validation` | `ux/architecture.md` | `<!-- Which validator implements` | `ds-validator` |
-| `stub-arch-dev-guard` | `ux/architecture.md` | `<!-- Where dev-only pages live` | `stack-dev-guard` |
 | `stub-arch-catalog` | `ux/architecture.md` | `<!-- Filled in by /design-catalog` | `catalog-workbench` |
 | `stub-arch-workflow` | `ux/architecture.md` | `<!-- Commands reference` | `stack-architecture` |
 | `stub-arch-maintenance` | `ux/architecture.md` | `<!-- When to regenerate tokens` | `stack-architecture` |

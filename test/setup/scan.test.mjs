@@ -62,7 +62,7 @@ describe('the checklist', () => {
 
   test('every item has a known module, and the module is one the config knows', () => {
     for (const item of items) assert.ok(KNOWN_MODULES.includes(item.module), `${item.id}: ${item.module}`);
-    assert.deepEqual(new Set(KNOWN_MODULES), new Set(['core', 'tokens', 'validator', 'dev-pages', 'figma', 'catalog', 'export', 'repo']));
+    assert.deepEqual(new Set(KNOWN_MODULES), new Set(['core', 'tokens', 'validator', 'figma', 'catalog', 'export', 'repo']));
   });
 
   test('every need names a known item', () => {

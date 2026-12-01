@@ -34,8 +34,6 @@ itself goes in its own `ux/context/`.
     Load before editing components or styles.
   - [`design-catalog.md`](context/design-catalog.md): the component registry,
     workbench, and Code Connect rules. Load before adding a component, story, or mapping.
-  - [`dev-only-pages.md`](context/dev-only-pages.md): the rules for sandbox and specimen
-    pages. Load before adding a page that is not for the audience.
   - [`git-workflow.md`](context/git-workflow.md): branches, commits, and pull requests,
     for projects that use uxagent's git workflow. Load before creating a branch or
     committing.

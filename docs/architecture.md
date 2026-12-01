@@ -133,7 +133,7 @@ test/                       node --test; fixtures are built in temp folders
 - `figma`: `false` means the project doesn't use Figma. A `null` link is undecided.
 - `commands`: `null` means the role isn't wired yet. `"n/a"` means the project will never
   have it.
-- `modules`: `core` is always on. The rest are `tokens`, `validator`, `dev-pages`, `figma`,
+- `modules`: `core` is always on. The rest are `tokens`, `validator`, `figma`,
   `catalog`, `export`, `repo`; each is on unless the preset or this key turns it off.
 - `skills`: `{ "uxagent-pr": false }` opts out of one skill.
 - `agentFiles`: where agents read the skills from. Only `"package"` (from `node_modules`)
@@ -151,7 +151,6 @@ test/                       node --test; fixtures are built in temp folders
 | `core` | `/uxagent-setup`, design-system conventions, guiding users, troubleshooting |
 | `tokens` | The token pipeline skill and its token use review, the alpha guard |
 | `validator` | `validate`, the deviations backlog |
-| `dev-pages` | The dev-only pages guard |
 | `figma` | Figma MCP, capture button, Code Connect |
 | `catalog` | The component workbench (Storybook) |
 | `export` | DESIGN.md and the platform packages |

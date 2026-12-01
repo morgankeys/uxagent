@@ -9,7 +9,7 @@ export const CONFIG_VERSION = 1;
 export const AGENT_TOOLS = ['claude', 'cursor', 'copilot', 'gemini'];
 
 // `core` is always on and is not listed in the config.
-export const MODULES = ['tokens', 'validator', 'dev-pages', 'figma', 'catalog', 'export', 'repo'];
+export const MODULES = ['tokens', 'validator', 'figma', 'catalog', 'export', 'repo'];
 
 // Command roles. Docs and skills name commands by role; `commands` in the config maps
 // each role to the project's real command. `null` means not wired yet.

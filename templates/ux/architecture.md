@@ -39,8 +39,8 @@ never have it.
 
 | Role | What it must do |
 | --- | --- |
-| `dev` | Start the local dev server. The only place dev-only pages render. Say how to pass a different port. |
-| `build` | Produce the production build. Runs `tokens` first, the alpha regression guard, and the dev-only pages guard. |
+| `dev` | Start the local dev server. Say how to pass a different port. |
+| `build` | Produce the production build. Runs `tokens` first, then the alpha regression guard. |
 | `lint` | Formatting check, code lint, and CSS validity. Technical only; design-system findings belong to `validate`. |
 | `check` | Type or template check, if the stack has one. |
 | `tokens` | Unpack the token source (a Figma variables export, by default) and regenerate the token CSS. |
@@ -75,17 +75,11 @@ if the project doesn't use Figma.
      the validator resolves a rule block's selector for the token usage rules (nesting,
      scoped-style rewriting). -->
 
-## Dev-only pages guard
-
-<!-- Where dev-only pages live, how this stack keeps them out of every build, and how the
-     build fails if one leaks. The contract is uxagent's dev-only pages rules, listed in the
-     uxagent section of `AGENTS.md`. -->
-
 ## Component catalog
 
 <!-- Filled in by /design-catalog; the contract is uxagent's component catalog rules,
      listed in the uxagent section of `AGENTS.md`.
-     Workbench: the tool and version (Storybook by default, or a dev-only gallery page),
+     Workbench: the tool and version (Storybook by default, or a gallery page only the dev server renders),
      where its config lives, how its preview loads the global stylesheet and token CSS,
      how token modes are switched, and where its static output goes.
      Code Connect: the parser or template setup, where figma.config.json lives, what
