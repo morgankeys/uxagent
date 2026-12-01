@@ -161,11 +161,18 @@ for (const m of ci.matchAll(/^\s*- name: ([a-z-]+)\s*$/gm)) {
   }
 }
 
-// 7. Nothing shipped still describes the old template layout.
+// 7. Nothing shipped still describes the old template layout, or the installer commands
+//    that `npx uxagent setup` replaced.
 const stale = /\b(Code|Docs|Agents|Export)\/|new-prototype|template-only|prototyping-kit|ds-validate\.config/;
-for (const file of trackedFiles('agents', 'templates')) {
+const gone = /uxagent (init|sync|doctor|eject|restore)\b|setup --sync|\.uxagent\/overrides/;
+// TODO(coordinator): two messages in the token script still say `npx uxagent init`. WP4
+// was told not to edit scripts/design-tokens/ (WP6c had it); change them to `npx uxagent
+// setup`, with the assertion in test/design-tokens/config.test.mjs, and drop this line.
+const notYet = new Set(['scripts/design-tokens/index.mjs']);
+for (const file of trackedFiles('agents', 'templates', 'scripts', 'schema')) {
   read(file).split('\n').forEach((line, i) => {
     if (stale.test(line)) problems.push(`${file}:${i + 1} still names the old template layout: ${line.trim().slice(0, 80)}`);
+    if (gone.test(line) && !notYet.has(file)) problems.push(`${file}:${i + 1} names a command or folder that is gone (setup does all installing and updating): ${line.trim().slice(0, 80)}`);
   });
 }
 

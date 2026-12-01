@@ -6,18 +6,23 @@ and before editing any file you did not create.
 ## What uxagent adds
 
 uxagent adds three folders, a block in `AGENTS.md`, and some generated stubs. The
-project's code stays where it was. `apps` in `.uxagent/config.json` lists each app that
+project's code stays where it was. `npx uxagent setup` writes all of it, and is the one
+command that installs, updates, checks, and resets. `apps` in `.uxagent/config.json` lists each app that
 uses the design system, and an app's `path` says where its styles and components live.
 
-- `.uxagent/`: how this project uses uxagent. It does not move.
+- `.uxagent/`: everything uxagent runs and reads in this project. It does not move.
   - `config.json`: the mode, the two content folders, the apps (each with its folder,
     its stack, and its command for each role), Figma links, modules, and the token and
     validator settings.
   - `setup-status.md`: setup progress, written by `/uxagent-setup`.
+  - `skills/`, `scripts/`, `context/`, `reference/`, `prompts/`: uxagent's skills, the
+    scripts behind its commands, and its docs, copied from the package. These copies are
+    the ones agents read and the ones that run.
   - `context/learned/`: conventions this project has learned, in a folder per subject
-    (`design-system/`, `ux/`, `codebase/`). Read these along with the packaged context.
-  - `overrides/`: ejected skills and context files, if any.
-  - `lock.json`: what uxagent wrote here, and at which version.
+    (`design-system/`, `ux/`, `codebase/`). Read these along with the rest of `context/`.
+    Setup never writes, resets, or removes anything here.
+  - `lock.json`: what setup wrote here, at which version, and from which version of each
+    file.
 - `ux/`: users, flows, patterns, and content. Curated by people and agents. `paths.ux`
   can move it.
   - `users/`, `assets/`: example users and organizations, and content assets.
@@ -29,26 +34,32 @@ uses the design system, and an app's `path` says where its styles and components
   `guidelines/`, `token-usage.json`, the backlog and review files that the validator and
   the token usage review write, `platform-components/`, and `export/`.
 - `AGENTS.md`: has a marked uxagent block. The rest of the file belongs to the project.
-- `.claude/skills/`, `.cursor/skills/`, `.cursor/rules/`: generated stubs that point into
-  the package.
-
-The skills, context, and reference files themselves are read in place from the installed
-package, `node_modules/uxagent/agents/`. They are not copied into the project.
+- `.claude/skills/`, `.cursor/skills/`, `.agents/skills/`, `.cursor/rules/`: generated
+  stubs, one set for each agent tool listed under `agents` in the config. Each points at
+  a file in `.uxagent/`.
+- `node_modules/uxagent/`: the installed package: the setup command, the launcher behind
+  `npx uxagent`, and a reference copy of every copied file. Never edit it, and do not read
+  skills or run scripts from there when the project has its own copy.
 
 ## Three kinds of file
 
-| Kind | Owner | What `npx uxagent sync` does |
+| Kind | Owner | What `npx uxagent setup` does on a later run |
 | --- | --- | --- |
-| Managed | uxagent | Rewrites it. If a person edited it, leaves it and reports. |
-| Seeded | The project | Nothing, ever. Written once by `init` if absent. |
-| Ejected | The project | Nothing; reports when the packaged file has changed since. |
+| Copied | uxagent, until the project changes it | Replaces it with the package's newer version while it is untouched. Once it has been changed here, leaves it alone and says so. |
+| Generated | uxagent | Rewrites it from the config while it is untouched. If a person edited it, leaves it and says so. |
+| Seeded | The project | Nothing, ever. Written once if absent. |
 
-- **Managed:** the skill and rule stubs, and the uxagent block in `AGENTS.md`. Never
-  hand-edit them. Change the cause (a config value, a module) and run `npx uxagent sync`.
+- **Copied:** the skills, scripts, and docs in `.uxagent/`. Editing one is how a project
+  takes it over; there is no separate override folder.
+- **Generated:** the skill and rule stubs, the agent entry files (`CLAUDE.md` and the
+  like, when setup created them), and the uxagent block in `AGENTS.md`. Don't hand-edit
+  them. Change the cause (a config value, a module) and run `npx uxagent setup`.
 - **Seeded:** `.uxagent/config.json`, `design-system/README.md`, the files under
   `design-system/guidelines/`, the starter files in `ux/`, and the README in
   `.uxagent/context/learned/`. Edit these freely; they are the project's.
-- **Ejected:** a packaged skill or context file the project took over.
+
+A file that was already in the project where uxagent would write one is never
+overwritten.
 
 ## Where facts go
 
@@ -67,14 +78,16 @@ project.
 When you learn something the next agent should know, add a file to
 `.uxagent/context/learned/`, in the folder for its subject (its `README.md` lists them).
 
-## Changing what the package provides
+## Changing what uxagent provides
 
-- **Override a skill or context file:** `npx uxagent eject <file>` copies it to
-  `.uxagent/overrides/`, where it takes over. `npx uxagent restore <file>` drops the override.
-  When the packaged file changes later, `sync` reports it so the override can be
-  reconciled.
+- **Change a skill, a doc, or a script:** edit the project's copy in `.uxagent/`. Setup
+  leaves a changed file alone from then on and reports it on each run.
+  `npx uxagent setup --reset <file>` puts uxagent's version back.
+- **Adapt a script to another stack:** rewrite the copy, then record it with
+  `npx uxagent setup --adapted <file>`, so setup never replaces it.
 - **Opt out of a skill:** set it to `false` under `skills` in `.uxagent/config.json`, for
-  example `{ "uxagent-pr": false }`, then run `npx uxagent sync`.
+  example `{ "uxagent-pr": false }`, then run `npx uxagent setup`. Its copy, its script,
+  and its stubs are removed. A module turned off under `modules` works the same way.
 - **Add a skill of the project's own:** put it in the agent tool's own folder
   (`.claude/skills/<name>/`, `.cursor/skills/<name>/`) as usual. uxagent never touches a
   file it did not write, so a project's own skill of the same name wins over the packaged
@@ -82,8 +95,11 @@ When you learn something the next agent should know, add a file to
 
 ## Updating
 
-Run `npm update uxagent`, then `npx uxagent sync`. Seeded files are not changed. Use
-`npx uxagent doctor` to check the install.
+Update the `uxagent` package with the project's package manager, then run
+`npx uxagent setup`. It replaces the copied and generated files that are untouched, and
+lists the ones it left alone. Seeded files are not changed. `npx uxagent setup --check`
+reports what a run would change without changing anything, and
+`npx uxagent setup --help` lists the rest.
 
 ## Single source of truth
 
