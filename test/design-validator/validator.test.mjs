@@ -471,3 +471,31 @@ test('designSystemConfig carries the project root and the custom component exten
   assert.match(c.overrides[0].files[0], /mdx/);
   assert.throws(() => designSystemConfig({ root: fs.mkdtempSync(path.join(os.tmpdir(), 'ds-validate-none-')) }), /\.uxagent\/config\.json/);
 });
+
+test('token-not-for-direct-use: a variable hidden from publishing in Figma, used directly', async () => {
+  const manifest = {
+    ...MANIFEST,
+    '--ds-tracking-small': { type: 'number', hidden: true },
+    '--ds-ref-blue-500': { type: 'color', hidden: true },
+    // A published token that points at the hidden one is the way to reach it.
+    '--ds-type-body-tracking': { type: 'number', aliasOf: '--ds-tracking-small' },
+  };
+  const proj = makeProject({
+    'src/lib/A.svelte': svelte(
+      [
+        '.a { letter-spacing: var(--ds-tracking-small); }',
+        '.b { letter-spacing: var(--ds-type-body-tracking); }',
+        '.c { color: var(--ds-ref-blue-500); }',
+        '.d { margin: calc(var(--ds-tracking-small) * 2); }',
+      ].join('\n'),
+    ),
+  }, { manifest });
+  const r = await proj.run();
+  assert.deepEqual(details(r.deviations, 'token-not-for-direct-use').sort(), [
+    '`--ds-ref-blue-500` in `color` is not for direct use (hidden from publishing in Figma; group `primitive`).',
+    '`--ds-tracking-small` in `letter-spacing` is not for direct use (hidden from publishing in Figma).',
+    '`--ds-tracking-small` in `margin` is not for direct use (hidden from publishing in Figma).',
+  ]);
+  // The generated token CSS, where published tokens alias hidden ones, is never checked.
+  assert.ok(!r.deviations.some((x) => x.file.endsWith('tokens.css')));
+});

@@ -167,10 +167,10 @@ variable:
 `scopes` and `description` come straight from the export; omit what the source lacks.
 `aliasOf` is set when the token's value references another token. `hidden` is `true` for a
 variable the designer hid from publishing in Figma, and left out otherwise. A hidden
-variable is still written to the token CSS, because other variables alias it, and the
-validator checks it like any other token. The field only records that Figma does not
-publish it, for code or an agent that wants to prefer the published tokens. Tokens from
-outside Figma can supply the same fields. The manifest is `manifest.json` in
+variable is still written to the token CSS, because other variables alias it. It is not
+for direct use: Figma keeps designers in other files from picking it, and the validator
+holds code to the same rule with `token-not-for-direct-use`. Reach it through a published
+token that points at it. Tokens from outside Figma can supply the same fields. The manifest is `manifest.json` in
 `design-system/tokens/`, unless `validate.manifest` in `.uxagent/config.json` names another
 file. It is generated: never hand-edit it.
 
@@ -220,7 +220,7 @@ property is not known there.
 | Rule | Flags |
 | --- | --- |
 | `token-wrong-property` | A token in a property outside its Figma scopes, or outside its usage-map group's `properties`. A token must pass both when both apply. |
-| `token-not-for-direct-use` | A token whose group sets `direct: false`. |
+| `token-not-for-direct-use` | A token whose group sets `direct: false`, or that the manifest marks `hidden` (hidden from publishing in Figma). The detail says which. |
 | `token-wrong-context` | A token whose group sets `selectors`, in a rule whose selector contains none of them. |
 | `token-unpaired` | A rule block whose tokens break a group's `pairs`, such as `on-primary` text on a `surface` background. Only declarations in the same block are compared. |
 | `token-unclassified` | A token with no restricting scope and no usage-map group: nothing records what it is for. |

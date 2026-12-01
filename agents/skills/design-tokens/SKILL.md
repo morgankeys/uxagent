@@ -66,8 +66,9 @@ The command prints what it did. Check these lines:
 - **Aliases:** an alias to a collection that is not in the export is written as its value,
   and the line names the collection. Export that collection too to keep the link.
 - **Hidden, left out, skipped:** variables Figma hides from publishing are written and
-  marked hidden in the manifest; variables the settings exclude are not written; types CSS
-  does not use (booleans) are skipped.
+  marked hidden in the manifest, and the validator flags code that uses one directly
+  (`token-not-for-direct-use`): use the published token that points at it. Variables the
+  settings exclude are not written; types CSS does not use (booleans) are skipped.
 - **Alpha check:** it must say it passed. See [the alpha gotcha](#critical-the-alpha-gotcha).
 
 Exit code 0 means done. 1 means the export has a problem, or the alpha check failed. 2

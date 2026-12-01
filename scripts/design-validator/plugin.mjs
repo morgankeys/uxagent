@@ -178,11 +178,19 @@ defineRule('token-wrong-property', (root, { settings, report }) =>
   }),
 );
 
+// Two sources say a token is not for direct use: its usage-map group (`direct: false`),
+// and Figma, where the designer hid the variable from publishing. A hidden variable is a
+// building block that published variables point at, so code reaches it through one of
+// those, as a designer has to.
 defineRule('token-not-for-direct-use', (root, { settings, report }) =>
   eachDecl(root, (decl, prop) => {
     for (const token of tokensIn(settings, decl)) {
       const g = groupFor(settings, token)?.group;
-      if (g && !g.direct) report(decl, `${code(token)} in ${code(prop)} is not for direct use (group ${code(g.id)}).`);
+      const why = [
+        ...(settings.manifest?.[token]?.hidden ? ['hidden from publishing in Figma'] : []),
+        ...(g && !g.direct ? [`group ${code(g.id)}`] : []),
+      ];
+      if (why.length) report(decl, `${code(token)} in ${code(prop)} is not for direct use (${why.join('; ')}).`);
     }
   }),
 );

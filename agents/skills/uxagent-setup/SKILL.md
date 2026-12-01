@@ -448,9 +448,9 @@ file and take uxagent's, use `npx uxagent setup --reset <file>`.
 
 - **The status file is a record, not the truth.** The project is. That is why every run
   rechecks `done` rows instead of trusting them.
-- **Non-negotiable rules still apply during setup.** In particular, never mark
-  `tokens-alpha-guard` done on the strength of a guard that was weakened to pass (the
-  alpha rule in the uxagent section of `AGENTS.md`).
+- **Non-negotiable rules still apply during setup.** In particular, never weaken or
+  replace the token script's alpha check to get a build through (the alpha rule in the
+  uxagent section of `AGENTS.md`).
 - **Adding to the checklist:** see "Changing this checklist" at the end of
   [`checklist.md`](checklist.md). A new placeholder in a seeded file gets a stub row in the
   same change.
