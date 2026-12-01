@@ -4,7 +4,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findRoot, loadConfig, ConfigError } from '../../src/config/load.mjs'; // TODO(WP3): import from 'uxagent/config'.
-import { ALL_RULES, GATE_RULES, resolveComponentExtensions } from './settings.mjs';
+import { GATE_RULES, STYLE_RULES, resolveComponentExtensions } from './settings.mjs';
 
 const pluginPath = fileURLToPath(new URL('./plugin.mjs', import.meta.url));
 
@@ -15,7 +15,7 @@ export function designSystemConfig({ root, extends: base } = {}) {
     throw new ConfigError('No ux/config.json found here or in a parent folder. Run `npx uxagent init` first.');
   }
   const rules = {};
-  for (const id of ALL_RULES) {
+  for (const id of STYLE_RULES) {
     rules[`ds/${id}`] = [true, { root: projectRoot, severity: GATE_RULES.includes(id) ? 'error' : 'warning' }];
   }
   // Component files (and HTML) carry their styles in <style> blocks, which postcss-html reads.

@@ -27,7 +27,7 @@ code, whatever the stack. These principles are enforced by the design-system val
 The one place this split is written down; other files link here.
 
 - **`validate` owns every design-system finding**: hardcoded values, tokens used outside
-  their purpose, and unscoped or leaking styles. Most findings are deviations: each is
+  their purpose, unscoped or leaking styles, and components from packages. Most findings are deviations: each is
   written to the backlog, and none fails `validate` or CI. The exception is a **scoping
   error** (a style in the wrong place, global or component), which fails both (see
   [Scoping: global or component](#scoping-global-or-component) and
@@ -75,6 +75,7 @@ them stable once chosen, because rationale is matched on them.
 | `local-token-override` | A component redefining a namespace token with a literal value. |
 | `unscoped-style` | **Scoping error.** A style block in a component file that is not scoped, or an escape to global scope (`:global()` and the like) that is not nested under one of the component's own selectors. |
 | `global-component-leak` | **Scoping error.** A rule in the global stylesheet whose selector targets a component: a class, an id, or a `data-component` or variant attribute, unless the class is on the allowed global classes list. |
+| `third-party-component` | A component a file renders from a package that is not on the components allowlist. Read from imports, not styles: see [Component checks](#component-checks). |
 
 Allowed values the rules ignore (`0`, `inherit`, `auto`, `transparent`, `currentcolor`, and
 so on), explicit exemptions (a file that defines primitives the export lacks), how the
@@ -247,6 +248,115 @@ Its findings are advisory and never gate CI. They live in
 generated). Each entry is keyed by file, token, and property, with a `Rationale:` line in
 the same form as the backlog.
 
+## Component checks
+
+The rules above read styles. The component checks read **imports**: which components a
+file renders and where they come from. They never read styles, and the style rules do not
+change because of them.
+
+They read the project's source folder (`paths.source` in `ux/config.json`): JavaScript and
+TypeScript files (`.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx`, `.mts`, `.cts`; not
+`.d.ts`) and component files (`.svelte`, `.vue`, `.astro`, and any `componentExtensions`),
+skipping `validate.ignore`. There are two checks.
+
+### Components from packages
+
+`third-party-component` flags a component that comes from a package instead of from this
+codebase, unless the package is on the allowlist. An import is flagged only when all
+three of these hold.
+
+1. **It names a package.** These are this codebase, never a package:
+   - a relative or absolute path (`./Card.svelte`, `../ui`);
+   - a path alias: one starting `$` (`$lib/`), `@/`, `~/`, or `#`, or one listed under
+     `compilerOptions.paths` in `tsconfig.json` or `jsconfig.json` at the project root;
+   - a package that the root `package.json` declares with a `workspace:`, `file:`,
+     `link:`, or `portal:` version, and the project's own package name.
+
+   The framework is not a design-system choice, so these are never flagged either:
+   `react`, `react-dom`, `preact`, `solid-js`, `vue`, `svelte`, `astro`, `next`, `nuxt`,
+   `@sveltejs/kit` and their subpaths (`next/link`), and specifiers with a scheme
+   (`astro:assets`, `node:fs`).
+2. **The file renders it as an element.** A capitalized binding used as a tag
+   (`<Button>`, `<Dialog.Root>`), any binding used as a member tag (`<motion.div>`), or, in
+   a Vue file, the kebab-case form of a two-word name (`<date-picker>` for `DatePicker`).
+   Frameworks treat a lowercase tag as an HTML element, so this is what tells rendered UI
+   apart from a function, a hook, a class, or a constant. Type-only imports never count,
+   and neither does a name ending in `Provider`, which supplies context and renders no UI.
+3. **The package is not on `validate.components.allow`** in `ux/config.json`.
+
+| Import and use | Flagged? |
+| --- | --- |
+| `import { Button } from '@mui/material'`, then `<Button>` | Yes |
+| `import * as Dialog from '@radix-ui/react-dialog'`, then `<Dialog.Root>` | Yes, as `Dialog` |
+| `import { ChevronDown } from 'lucide-react'`, then `<ChevronDown />` | Yes: an icon set is part of the design system |
+| `import { motion } from 'framer-motion'`, then `<motion.div>` | Yes: it renders and animates UI |
+| `import { Button } from '@mui/material'`, with `@mui/material` on the allowlist | No |
+| `import Card from '$lib/Card.svelte'` or `from './Card'` | No: this codebase |
+| `import { debounce } from 'lodash'`, `import clsx from 'clsx'` | No: not rendered |
+| `import { useForm } from 'react-hook-form'` | No: a hook, not rendered |
+| `import { DateTime } from 'luxon'`, used as `DateTime.now()` | No: capitalized, but not rendered |
+| `import type { ButtonProps } from '@mui/material'` | No: type only |
+| `<QueryClientProvider>` from `@tanstack/react-query` | No: a provider |
+| `<Suspense>` from `react`, `<Link>` from `next/link` | No: the framework |
+
+**The allowlist** is a list of package names. A name covers the package and every subpath
+import of it: `@mui/material` covers `@mui/material/Button`. A name ending in `/*` covers a
+family: `@radix-ui/*` covers every package in the scope. There are no other wildcards.
+Putting a package on the list is a design-system decision for the owner, held to the same
+standard as the usage map: never add one to make a deviation disappear.
+
+**Each finding is an ordinary deviation**, not a scoping error. A package component is a
+choice to record and review; unlike a style in the wrong place, it changes no page it was
+not written for. So it goes to the backlog, `validate` exits 0, and only `--strict` fails
+on it. Exemptions cover it like any other deviation rule. There is one entry per component
+per file, on the line of its import, and the detail names the binding and the import, so
+its rationale carries forward:
+
+```markdown
+- **L3 · third-party-component** — `DatePicker` from `@mui/x-date-pickers` is a component from a package that is not on `validate.components.allow`.
+  - Rationale: Our design system has no date picker yet; the registry lists none.
+```
+
+The rationale records a judgment the script cannot make: whether a component already in
+this codebase could have been used. See [Working a deviation](#working-a-deviation).
+
+### Local components not in the registry
+
+A local component is a file in the source folder of a component file type, or a `.jsx` or
+`.tsx` file, named in PascalCase (`Card.svelte`, `PrimaryButton.tsx`). A file named
+`index` takes its folder's name (`Modal/index.tsx` is `Modal`). Route files such as
+`+page.svelte` or `index.astro`, and stories and tests (`Card.stories.tsx`), are not
+components by this rule.
+
+A local component is registered when the registry, `design-system/guidelines/components.md`,
+has a row whose Component cell is its name (any case) or whose Code cell is its path from
+the project root. `validate` prints every unregistered component after its summary. This
+is input for whoever maintains the registry, not a finding: it never goes to the backlog
+and never changes the exit code.
+
+### What the component checks cannot see
+
+They read source text with patterns, not a parser, so they see only static imports and
+tags written out in the same file. They do not see:
+
+- **Dynamic and indirect imports:** `import()`, `require()`, `React.lazy`,
+  `defineAsyncComponent`.
+- **Re-exports through a barrel file.** If a file in this codebase does
+  `export { Button } from 'some-ui'`, every file that imports `Button` from it sees a local
+  import, and the barrel renders nothing, so nothing is flagged.
+- **A component used as a value instead of a tag:** `component={Button}`,
+  `<svelte:component this={Button}>`, `h(Button)`, `createElement(Button)`, or wrapped
+  first (`styled(Button)`).
+- **Components with no import in the file:** Vue components registered globally or by an
+  auto-import plugin, and web components a side-effect import defines
+  (`import 'some-ui/button.js'`, then `<some-button>`).
+- **Aliases set only in the bundler** (`resolve.alias` in a Vite config) or inherited
+  through `extends` in `tsconfig.json`. Imports through them look like packages; list the
+  alias under `compilerOptions.paths` in the root `tsconfig.json` or `jsconfig.json`.
+- **Files outside the source folder**, and file types it does not read, such as MDX.
+- **Unusual source text:** an import written inside a string, or code just after a regular
+  expression that contains a quote, can be misread.
+
 ## Handling deviations
 
 Design-system validation creates and updates a running backlog of deviations,
@@ -310,6 +420,12 @@ The one place these steps are written down; other files link here.
    its `Rationale:` line. Leave the sentinel `Unknown — needs review` only if the reason
    is genuinely unclear; that flags it for the owner.
 4. If it is technical debt, log it the same way and add a TODO comment in the code.
+
+For a `third-party-component` deviation, the same steps apply with a component in place of
+a token: check the component registry and the source folder for a component in this
+codebase that does the job. If one does, use it (extend it with a variant if needed). If
+none does, the rationale says so and why, naming the closest local component if there is
+one.
 
 The backlog is a transparent record of legitimate exceptions and work in progress, not a
 place to hide violations.

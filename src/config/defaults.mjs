@@ -37,6 +37,7 @@ export const DEFAULT_VALIDATE = {
   allowedValues: [],
   allowedVariables: [],
   exemptions: [],
+  components: { allow: [] },
 };
 
 // What `uxagent init` writes for a preset. Kept minimal: anything equal to a default is
