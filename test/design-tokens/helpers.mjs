@@ -61,12 +61,39 @@ export const color = (r, g, b, alpha = 1, hex) => ({
   hex: hex ?? `#${[r, g, b].map((f) => Math.round(f * 255).toString(16).padStart(2, '0')).join('').toUpperCase()}`,
 });
 
-export const token = ($type, $value, { scopes, description } = {}) => ({
-  $type,
+// A Figma colour value with `components` as an array, the shape real exports use.
+export const colorArr = (r, g, b, alpha = 1) => ({ ...color(r, g, b, alpha), components: [r, g, b] });
+
+// A token as Figma exports it. Options add the extensions real exports carry:
+//   web        `com.figma.codeSyntax.WEB`, e.g. 'var(--acme-spacing-sm)'
+//   aliasData  [collection, 'Group/Name'] → `com.figma.aliasData` (the $value stays resolved)
+//   hidden     `com.figma.hiddenFromPublishing`
+//   figmaType  `com.figma.type`; noType drops `$type`
+export const token = ($type, $value, { scopes, description, web, aliasData, hidden, figmaType, noType } = {}) => ({
+  ...(noType ? {} : { $type }),
   $value,
   ...(description ? { $description: description } : {}),
-  $extensions: { 'com.figma.variableId': 'VariableID:1:1', ...(scopes ? { 'com.figma.scopes': scopes } : {}) },
+  $extensions: {
+    'com.figma.variableId': 'VariableID:1:1',
+    ...(scopes ? { 'com.figma.scopes': scopes } : {}),
+    ...(figmaType ? { 'com.figma.type': figmaType } : {}),
+    ...(hidden ? { 'com.figma.hiddenFromPublishing': true } : {}),
+    ...(web ? { 'com.figma.codeSyntax': { WEB: web } } : {}),
+    ...(aliasData
+      ? {
+          'com.figma.aliasData': {
+            targetVariableId: 'VariableID:0123abcd/-1:-1',
+            targetVariableName: aliasData[1],
+            targetVariableSetId: 'VariableCollectionId:4567ef/-1:-1',
+            targetVariableSetName: aliasData[0],
+          },
+        }
+      : {}),
+  },
 });
+
+// A mode file that declares its mode name, as real exports do.
+export const modeFile = (modeName, groups) => JSON.stringify({ ...groups, $extensions: { 'com.figma.modeName': modeName } });
 
 // Two collections that both export `Baseline.tokens.json`, translucent state layers,
 // aliases (within and across collections), a second mode, numbers, and a string.

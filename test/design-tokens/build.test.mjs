@@ -135,25 +135,33 @@ test('writes the manifest the validator reads: type, collection, scopes, descrip
   assert.deepEqual(Object.keys(m), Object.keys(m).sort(), 'sorted for stable diffs');
 });
 
-test('options move every input and output; the namespace can come from the usage map', async () => {
-  const p = makeProject(sampleExports(), { usageMap: { namespace: 'acme' } });
-  p.write('figma/x.txt', '');
+test('options move every input and output', async () => {
+  const p = makeProject(sampleExports());
   for (const [name, files] of Object.entries(sampleExports())) p.write(`figma/${name}`, makeZip(files));
-  const r = await p.run(['--tokens', 'figma', '--out', 'src/styles/tokens.css', '--manifest', 'src/styles/tokens.json']);
+  const r = await p.run(['--tokens', 'figma', '--out', 'src/styles/tokens.css', '--manifest', 'src/styles/tokens.json', '--namespace', 'acme']);
   assert.equal(r.code, 0, r.err);
   assert.match(p.read('src/styles/tokens.css'), /--acme-color-primary:/);
   assert.ok(JSON.parse(p.read('src/styles/tokens.json'))['--acme-spacing-md']);
   assert.ok(p.exists('figma/unpacked/Scheme/Dark.tokens.json'));
-  const r2 = await p.run(['--namespace', 'zz']);
-  assert.match(p.read(CSS), /--zz-color-primary:/);
-  assert.equal(r2.code, 0);
 });
 
-test('without a namespace, it says how to give one', async () => {
-  const p = makeProject(sampleExports(), { usageMap: { namespace: '<prefix>' } });
-  const r = await p.run();
+test('the namespace is ds unless the settings or --namespace say otherwise; the usage map is not read', async () => {
+  const p = makeProject(sampleExports(), { usageMap: { namespace: 'fromusagemap' } });
+  let r = await p.run();
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /each starting --ds-/);
+  assert.match(p.read(CSS), /--ds-color-primary:/);
+  assert.match(p.read(CSS), /^ \* Namespace: ds$/m);
+  assert.doesNotMatch(p.read(CSS), /fromusagemap/);
+  p.write('tokens.settings.json', JSON.stringify({ namespace: 'acme' }));
+  r = await p.run(['--settings', 'tokens.settings.json']);
+  assert.match(p.read(CSS), /--acme-color-primary:/);
+  r = await p.run(['--settings', 'tokens.settings.json', '--namespace', 'zz']);
+  assert.equal(r.code, 0);
+  assert.match(p.read(CSS), /--zz-color-primary:/);
+  r = await p.run(['--namespace', 'bad name']);
   assert.equal(r.code, 2);
-  assert.match(r.err, /Pass --namespace <name>/);
+  assert.match(r.err, /not a usable CSS name/);
 });
 
 test('no exports, unknown arguments, and paths outside the project stop it with exit 2', async () => {
@@ -266,8 +274,8 @@ test('alpha guard: a transform that reads only hex is caught, listed, and fails 
   const r = await p.run([], { formatColorFn: hexOnly });
   assert.equal(r.code, 1);
   assert.match(r.err, /Alpha check FAILED: 6 translucent colours lost the alpha channel/);
-  assert.match(r.err, /--ds-color-state-layers-primary-hover \(Scheme, Light\): alpha 0\.08 in the export, written as #6750A4/);
-  assert.match(r.err, /--ds-color-scrim \(Scheme, Dark\): alpha 0\.32/);
+  assert.match(r.err, /--ds-color-state-layers-primary-hover \(Scheme, Light\) under :root: alpha 0\.08 in the export, written as #6750A4/);
+  assert.match(r.err, /--ds-color-scrim \(Scheme, Dark\) under \[data-ds-scheme="dark"\]: alpha 0\.32/);
   assert.doesNotMatch(r.out, /Alpha check passed/);
 });
 
@@ -280,8 +288,8 @@ test('alpha guard: a transform that rounds alpha up to 1 is caught too', async (
 });
 
 test('alpha guard: checks what is in the file, and reports a token that is missing from it', () => {
-  const t = { name: '--ds-x', type: 'color', collection: 'C', mode: 'M', value: color(0, 0, 0, 0.5) };
-  const where = () => ':root';
+  const t = { name: '--ds-x', type: 'color', collection: 'C', mode: 'M', value: color(0, 0, 0, 0.5), sourceAlpha: 0.5 };
+  const where = () => [':root'];
   assert.deepEqual(checkAlpha([t], ':root { --ds-x: rgb(0 0 0 / 0.5); }', where), []);
   assert.deepEqual(checkAlpha([t], ':root { --ds-x: #00000080; }', where), []);
   assert.equal(checkAlpha([t], ':root { --ds-x: #000000; }', where).length, 1);
