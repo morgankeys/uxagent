@@ -981,6 +981,7 @@ the README; do not edit the README.
 | WP10 | merged | `d4b34e2` | `figma-connect` (skill and script), `design-catalog` Storybook only with an inventory script, `figma-import` and `figma-styles` skills, style classes in the token build, `style-partial` rule |
 | WP11 | merged | `e0e8650` | `design-add-components` and the `editor-setup` script; the validator gains `--components-json` |
 | WP12 | in progress | | |
+| WP13 | done | `worktree-agent-a967a5344914df5f8` | One shared registry reader, uxagent/registry |
 
 ---
 
@@ -1605,6 +1606,32 @@ Add a line when you settle something the plan left open: date, package, decision
   variables belong together). Its checking and output are scripted (token build,
   validator). `figma-import`: building a component is judgment throughout; it uses
   `design-catalog`, the validator, and `figma-connect`.
+- 2026-12-01, WP13: the registry is read by one module, `src/registry/registry.mjs`,
+  exported as `uxagent/registry` and allowed to scripts beside `uxagent/config` and
+  `uxagent/ask`. It only reads. `parseRegistry(text)` and `readRegistry(file)` return
+  `{ tables, inventory, rows, placeholders, mappings, names, paths }`; `isRegistered` and
+  `isFigmaNodeLink` go with it. The validator, `design-catalog`, `figma-connect`, and
+  `design-add-components` use it; their own parsers are gone. Writing stays in
+  `design-add-components`, which edits the file line by line from the reader's line numbers.
+- 2026-12-01, WP13: an inventory table is a table (header row, then a delimiter row) whose
+  header has a Component and a Code column. Every such table is read, so a registry split
+  into several (core and project components, say) lists all its rows; new rows go after the
+  last row of the first. Reason: the four readers disagreed (every table, every table with a
+  Component column, the first with both), and reading all inventory tables is the only
+  choice that never reports a listed component as unregistered and never adds it twice.
+  A table with a Component column but no Code column (a do/don't table) is not inventory.
+- 2026-12-01, WP13: the reader follows the Markdown the registry renders as: HTML comments
+  (inline, multi-line, or never closed) and fenced code blocks hide what is in them; `\|`
+  is a pipe inside a cell; a delimiter cell needs one dash, not three; in the Component cell
+  a link counts by its text, in the other cells by its target, and an autolink
+  (`<https://…>`) is a link, not a placeholder. A placeholder (`<…>`) in one code path drops
+  that path only. Any row whose Component cell is a placeholder is a placeholder row, and
+  `design-add-components` removes those from the table it adds to (not only `<Name>`).
+- 2026-12-01, WP13: `readRegistry` returns null only when the file does not exist; any other
+  read error is thrown. A registry that exists but cannot be read is not reported as missing.
+- 2026-12-01, WP13: `design-add-components` keeps each line's own ending when it adds rows;
+  new rows take the ending of the table's last row, and a file that ends without a newline
+  still does.
 
 ---
 
