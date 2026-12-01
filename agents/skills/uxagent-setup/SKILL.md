@@ -58,6 +58,7 @@ Read everything it prints, then act on it before going further:
 | --- | --- |
 | `Question:` blocks, and it exited with code 3 | It changed nothing and is waiting for answers. See "When setup asks" below. |
 | "Left alone, because they were changed in this project" | See "When setup leaves a file alone" below. |
+| "stopped before changing anything", "Merged ...", "conflicts for you to settle", or "What changed in uxagent's version" | The project is being updated. See "Updating uxagent" below. |
 | "Left alone: … the project has its own … skill" | Nothing. The project's skill of that name wins; uxagent's is not offered to that tool. Mention it once if the user may not know. |
 | "Not installed: …" | Some packages the scripts need are missing. The commands it names will not run until they are added; see the packages question below. |
 | "… is not built yet" | That path is not available in this version. Tell the user plainly, and offer what the message offers instead. |
@@ -303,11 +304,114 @@ Offer `repo-suggestions` once, after the stack and the validator are in place:
 
 ## Updating uxagent
 
-Update the `uxagent` package with the project's package manager, then run this skill.
-Step 1 replaces every copied file that was not changed in this project, and reports the
-ones it left alone. The new checklist arrives with the update, and any new item shows up
-as a new row to walk through. Existing rows are never changed by the update. Review the
-result with the user as an ordinary diff before it is committed.
+An update goes through git: the command changes files, and git shows what it did and can
+undo it. The command decides what happens to each file. This section is how to act on
+what it reports.
+
+Before you start, tell the user in a sentence what is about to happen: uxagent's files
+get the new version, their own changes to those files are kept, and where the two cannot
+be combined you will ask.
+
+### Run the update
+
+1. Commit what is uncommitted, following the project's commit habits. Ask first if the
+   changes are not yours. Setup stops, and names the files, when one it would change is
+   not committed.
+2. Update the `uxagent` package with the project's package manager.
+3. Run `npx uxagent setup` (step 1 of this skill).
+
+Any uxagent command prints one line when the installed package is newer than the
+project's copies. That line is the cue to do this.
+
+### Read the report
+
+| It printed | What it means | What to do |
+| --- | --- | --- |
+| "stopped before changing anything" | A file it would change is not committed, so git could not give it back. Nothing was changed. | Commit the files it lists, then run it again. |
+| "Updated ..." | Files nobody changed here now hold the new version. | Nothing. |
+| "Merged uxagent's changes into ..." | The file had edits made in this project. uxagent's changes went in around them. | "Check each merged file" below. |
+| "Merged, with conflicts for you to settle" | The project and uxagent changed the same lines. The file holds both versions, marked. | "Settle each conflict" below. |
+| "Left alone ... uxagent's version has changed since", then "What changed in uxagent's version" | The file was rewritten here, so setup did not write to it. It shows what changed in uxagent's version instead. | "Bring a change into a rewritten file" below. |
+| "Left alone ... (edited)" and nothing more about that file | It was changed here, and uxagent's version did not change. | Nothing. |
+| "Put back ..., which was missing" | A copied file had been deleted here. | Nothing, unless it was deleted on purpose: then turn its skill off in the config instead (step 5, "Opt-outs"). |
+
+### Check each merged file
+
+1. Read `git diff <file>`. It shows what the update added around the project's edits.
+2. Check that each edit made here still does what it was for, now that the text around it
+   changed. A merge can be clean line by line and still wrong: the project calls
+   something that uxagent renamed, or adds a step to a list that uxagent reordered.
+3. Fix what no longer fits. For a script, run its command once to see that it loads.
+
+### Settle each conflict
+
+A file with conflict markers is unfinished: a script does not run, and a skill misleads.
+The report names each file and how many places it has.
+
+1. Open the file and find each marked place. It begins at a line that says
+   `<<<<<<< your version`. The project's lines come first. After a line of `=======` come
+   uxagent's new lines, down to a line that begins `>>>>>>> uxagent`.
+2. Work out why each side changed. `git log -p -- <file>` shows the project's change and
+   the commit message that explains it.
+3. Write the lines the file should have. Usually that is uxagent's new lines with the
+   project's change made again on top. Keep a change that records a decision made in this
+   project. Take uxagent's when it fixes a bug in the same lines.
+4. If you cannot tell which is right, ask the user. Show both versions in plain words,
+   say what each would do, and recommend one.
+5. Delete the three marker lines of that place. When you are done, search the file for
+   `<<<<<<<` to be sure none is left.
+6. For a script, run its command once to see that it loads.
+
+There is nothing to record afterwards. Setup sees that the markers are gone.
+
+### Bring a change into a rewritten file
+
+Setup never writes to a file that was rewritten here: one marked with `--adapted`, one
+that keeps under half of uxagent's version, or one where too many places overlap.
+
+1. Read the diff under "What changed in uxagent's version". It runs from the version the
+   project's file started from to the new one. When it is cut short, or you need it
+   again, run the `git diff --no-index` command printed below it.
+2. For each change, decide whether it applies to the project's version. A fix in logic
+   the project kept does. A change to code the project replaced often does not.
+3. Make the changes that apply in the project's file, in that file's own style. Never
+   copy the package's file over it.
+4. For a script, run its command once to see that it still works.
+5. Record that the file is up to date with this version, so setup stops showing the
+   change:
+
+   ```bash
+   npx uxagent setup --merged <file>
+   ```
+
+   Run it when nothing applied, too. Do not run it before you have read the diff: setup
+   takes your word for it and does not check the file.
+
+Under the file's name the report may say why it was not merged:
+
+- *The version it started from could not be found.* There is no diff to show. Compare the
+  project's file with uxagent's new version using the command it prints, bring across
+  what is new, then record it with `--merged` as above.
+- *This folder is not a git repository.* Offer to set git up (`git init`, then a first
+  commit) and run the update again. The file is then merged like any other.
+
+### Confirm, and commit
+
+1. Run `npx uxagent setup --check`. It is done when the output has no "conflict markers"
+   and no "What changed in uxagent's version".
+2. Tell the user what the update brought, which of their changes were kept, and anything
+   you decided for them. Offer to show the diff.
+3. Commit the update as one change, with `.uxagent/lock.json` and `.uxagent/base/` in it.
+   `.uxagent/base/` holds the uxagent version each changed file started from; setup needs
+   it to merge the next update. Never edit it.
+4. The new checklist arrived with the update. A new item shows up as a new row in
+   `.uxagent/setup-status.md`; existing rows are never changed. Carry on with step 2,
+   "See where setup stands".
+
+To back out of an update before it is committed, discard all of its changes together,
+`.uxagent/lock.json` and `.uxagent/base/` included. Do not put back one file on its own:
+the lock would then be wrong about that file. To give up the project's version of one
+file and take uxagent's, use `npx uxagent setup --reset <file>`.
 
 ## Notes
 
