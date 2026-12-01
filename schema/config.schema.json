@@ -5,6 +5,7 @@
   "type": "object",
   "additionalProperties": false,
   "required": ["version"],
+  "patternProperties": { "^\\$": {} },
   "properties": {
     "$schema": { "type": "string" },
     "version": { "const": 2, "description": "Config format version." },
@@ -17,12 +18,14 @@
       "type": "array",
       "uniqueItems": true,
       "items": { "enum": ["claude", "cursor", "copilot", "gemini"] },
+      "default": ["claude", "cursor", "copilot", "gemini"],
       "description": "Agent tools uxagent writes entry files, skill stubs, and rules for. AGENTS.md is always written."
     },
     "paths": {
       "type": "object",
       "additionalProperties": false,
       "description": "The two content folders, relative to the project root. `.uxagent/` does not move, and each app's folder is its `path` under `apps`.",
+      "patternProperties": { "^\\$": {} },
       "properties": {
         "designSystem": { "type": "string", "default": "design-system", "description": "The design-system folder: token exports, assets, guidelines, usage map, backlog, and the export folder." },
         "ux": { "type": "string", "default": "ux", "description": "The UX folder: example users and organizations, flows, patterns, content guidelines, and assets." }
@@ -35,6 +38,7 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["name", "path"],
+        "patternProperties": { "^\\$": {} },
         "properties": {
           "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$", "description": "What `--app <name>` takes. Each app has its own." },
           "path": { "type": "string", "description": "The app's folder, relative to the project root: where its components and styles live. \".\" is the project root." },
@@ -86,7 +90,7 @@
       "properties": {
         "tokens": { "type": "boolean", "description": "The token pipeline, its token usage review, and the alpha guard." },
         "validator": { "type": "boolean", "description": "The design-system validator, the deviations backlog, and the component checks." },
-        "figma": { "type": "boolean", "description": "Figma MCP, the capture button, and Code Connect." },
+        "figma": { "type": "boolean", "description": "Figma MCP, the capture button, Code Connect, and the figma-connect, figma-import, and figma-styles skills." },
         "catalog": { "type": "boolean", "description": "The component workbench (Storybook)." },
         "export": { "type": "boolean", "description": "DESIGN.md and the platform packages." },
         "workflow": { "type": "boolean", "description": "uxagent's git workflow, /uxagent-pr, the pull request template, and the GitHub settings. Off by default in production mode." },
@@ -103,6 +107,7 @@
       "type": "object",
       "additionalProperties": false,
       "description": "The design tokens: their prefix, where the generated stylesheet goes, and the settings of `npx uxagent design-tokens`.",
+      "patternProperties": { "^\\$": {} },
       "properties": {
         "namespace": {
           "type": ["string", "null"],
@@ -148,6 +153,7 @@
       "type": "object",
       "additionalProperties": false,
       "description": "Settings for `npx uxagent design-validator`. Paths and globs are relative to the project root.",
+      "patternProperties": { "^\\$": {} },
       "properties": {
         "include": {
           "type": ["array", "null"], "items": { "type": "string" },

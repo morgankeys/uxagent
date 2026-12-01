@@ -6,7 +6,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { AGENT_TOOLS, MODES, MODULES, ROLES, STACK_FACTS, initialApp, initialConfig } from '../../src/config/defaults.mjs';
+import {
+  AGENT_TOOLS, DEFAULT_MODE, DEFAULT_NAMESPACE, DEFAULT_PATHS, DEFAULT_VALIDATE, MODES, MODULES, ROLES, STACK_FACTS, initialApp, initialConfig,
+} from '../../src/config/defaults.mjs';
 import { ConfigError, findRoot, loadConfig, resolveConfig, updateConfig } from '../../src/config/load.mjs';
 
 const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -58,7 +60,7 @@ test('a bare version 2 config resolves to the defaults', () => {
   assert.ok(!('source' in config.paths));
 });
 
-test('what init writes is a valid config, with every open question written as null', () => {
+test('what setup writes is a valid config, with every open question written as null', () => {
   const raw = initialConfig();
   const config = resolve(raw);
   assert.equal(raw.version, 2);
@@ -258,7 +260,7 @@ test('the schema and the loader name the same modes, modules, roles, and keys', 
   assert.deepEqual(Object.keys(app.commands.properties), ROLES);
   assert.deepEqual(Object.keys(app.stack.properties), STACK_FACTS);
   assert.deepEqual(Object.keys(props.paths.properties), ['designSystem', 'ux']);
-  // Every key init writes is one the schema knows, at each level it writes.
+  // Every key setup writes is one the schema knows, at each level it writes.
   const raw = initialConfig();
   for (const key of Object.keys(raw)) assert.ok(key in props, key);
   for (const key of Object.keys(raw.apps[0])) assert.ok(key in app, key);
@@ -266,4 +268,29 @@ test('the schema and the loader name the same modes, modules, roles, and keys', 
   for (const key of Object.keys(raw.validate)) assert.ok(key in props.validate.properties, key);
   for (const gone of ['preset', 'commands', 'agentFiles']) assert.ok(!(gone in props), gone);
   assert.ok(!('namespace' in props.validate.properties));
+});
+
+test('the schema states the loader\'s defaults, and allows `$` keys wherever the loader does', () => {
+  const schema = JSON.parse(fs.readFileSync(path.join(PKG, 'schema/config.schema.json'), 'utf8'));
+  const props = schema.properties;
+  const defaults = resolve();
+  assert.equal(props.mode.default, DEFAULT_MODE);
+  assert.equal(defaults.mode, DEFAULT_MODE);
+  assert.deepEqual(props.agents.default, AGENT_TOOLS);
+  assert.deepEqual(defaults.agents, AGENT_TOOLS);
+  for (const [key, value] of Object.entries(DEFAULT_PATHS)) {
+    assert.equal(props.paths.properties[key].default, value, key);
+    assert.equal(defaults.paths[key], value, key);
+  }
+  assert.equal(props.tokens.properties.namespace.default, DEFAULT_NAMESPACE);
+  assert.equal(defaults.tokens.namespace, DEFAULT_NAMESPACE);
+  assert.deepEqual(props.validate.properties.ignore.default, DEFAULT_VALIDATE.ignore);
+  assert.deepEqual(defaults.validate.ignore, DEFAULT_VALIDATE.ignore);
+  assert.deepEqual(props.validate.properties.components.properties.allow.default, DEFAULT_VALIDATE.components.allow);
+  // The loader takes `$schema`, `$comment`, and any other key that starts with `$` at these levels.
+  const note = { $comment: 'ours' };
+  assert.doesNotThrow(() => resolve({ ...note, paths: { ...note }, apps: [{ name: 'app', path: 'src', ...note }], tokens: { ...note }, validate: { ...note } }));
+  const takesNote = (node) => Object.keys(node.patternProperties ?? {}).some((pattern) => new RegExp(pattern).test('$comment'));
+  const levels = { top: schema, paths: props.paths, app: props.apps.items, tokens: props.tokens, validate: props.validate };
+  for (const [where, node] of Object.entries(levels)) assert.ok(takesNote(node), `the schema refuses $comment at ${where}`);
 });
