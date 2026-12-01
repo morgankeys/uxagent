@@ -26,7 +26,10 @@
       "name": "design-export", "module": "export", "command": "design-export",
       "summary": "Export the design system to DESIGN.md and to Lovable, Replit, Bolt.new, v0, and Figma Make. `design-export [targets]`, `--list`, `--help`."
     },
-    { "name": "uxagent-editor-setup", "module": "core", "command": null },
+    {
+      "name": "uxagent-editor-setup", "module": "core", "command": "editor-setup",
+      "summary": "Write the committed editor files (VS Code and Cursor): recommended extensions and the Stylelint settings. Merges into what is there. --dry-run shows the change."
+    },
     { "name": "uxagent-pr", "module": "workflow", "command": null }
   ],
   "routes": [
