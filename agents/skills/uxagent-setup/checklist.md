@@ -46,7 +46,7 @@ the project turns them on, and their items are `n/a`. The stack was there first:
 
 In Prototype mode (`mode: "prototype"`) the project is a workspace that starts with no
 code. Each prototype is an app in its own folder under `Code/`, and `apps` is empty until
-the first one is created with `/uxagent-stack-setup`.
+the first one is created with [`/uxagent-stack-setup`](../uxagent-stack-setup/SKILL.md).
 Every module is on.
 
 ## 1. Project
@@ -62,7 +62,7 @@ Every module is on.
 
 | Item | What | Who | Level | Module | Needs | Done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| `stack-choice` | In an existing codebase, record its stack. In a bare repo, pick a stack and scaffold it, keeping `ux/` and `design-system/`. In Prototype mode, create the first prototype with `/uxagent-stack-setup`, which scaffolds it and records it. Either way the result is an entry for each app under `apps` in `.uxagent/config.json`. | both | required | core | `project-install` | `apps` has at least one app. Each app's `path` is the folder its code is in, that code has a project manifest, and its `stack` names the `framework`, `language`, and `styling` approach (none is `null`). |
+| `stack-choice` | In an existing codebase, record its stack. In a bare repo, pick a stack and scaffold it, keeping `ux/` and `design-system/`. In Prototype mode, create the first prototype with [`/uxagent-stack-setup`](../uxagent-stack-setup/SKILL.md), which scaffolds it and records it. Either way the result is an entry for each app under `apps` in `.uxagent/config.json`. | both | required | core | `project-install` | `apps` has at least one app. Each app's `path` is the folder its code is in, that code has a project manifest, and its `stack` names the `framework`, `language`, and `styling` approach (none is `null`). |
 | `stack-commands` | Wire the `dev`, `build`, and `check` roles in each app's `commands`. | agent | required | core | `stack-choice` | In every app, `dev` and `build` have real commands and `check` has one or `"n/a"`. |
 | `stack-gitignore` | Ignore the stack's dependency folders, build output, and caches in `.gitignore`. | agent | required | workflow | `stack-choice` | After an install and a `build`, `git status` shows no dependency or build files. |
 | `stack-architecture` | Fill in "In this codebase" in `design-system/README.md`. In Prototype mode, also fill in the root `ARCHITECTURE.md`: prose only, since each prototype's stack and commands are in the config. | agent | required | core | `stack-choice` | No section is still only its template comment, apart from sections for pieces that are opted out or `waiting`. |

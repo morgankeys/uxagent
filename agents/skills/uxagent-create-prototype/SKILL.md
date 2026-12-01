@@ -20,8 +20,8 @@ designer who has not set up a project before.
 | The user wants | Use |
 | --- | --- |
 | A new, separate place to prototype, starting from nothing | This skill. |
-| Another prototype in a workspace that already exists (it has `.uxagent/` and `Code/`) | `/uxagent-stack-setup`, in that workspace. |
-| uxagent in a codebase that is already there | `/uxagent-setup`. It installs around the code. |
+| Another prototype in a workspace that already exists (it has `.uxagent/` and `Code/`) | [`/uxagent-stack-setup`](../uxagent-stack-setup/SKILL.md), in that workspace. |
+| uxagent in a codebase that is already there | [`/uxagent-setup`](../uxagent-setup/SKILL.md). It installs around the code. |
 
 If you are working inside a uxagent project now, a new workspace cannot go inside it. Make
 it beside the project, not in it: the command refuses otherwise and says so.

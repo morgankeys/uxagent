@@ -1,0 +1,273 @@
+// `npx uxagent stack-setup`: creates a prototype's codebase in a prototype workspace and
+// records it as an app. Run it again to add another prototype.
+//
+// It asks for a name and a stack, then:
+//   1. scaffolds the codebase with the stack's own scaffolding tool (stacks.mjs), in a
+//      temporary folder, and replaces the tool's demo page with a blank starter page;
+//   2. moves it to its folder under the prototypes folder (`Code/<name>/`);
+//   3. records it under `apps` in the config, with its stack and commands, and names its
+//      global stylesheet for the validator;
+//   4. installs its packages;
+//   5. runs `uxagent setup`, so AGENTS.md and the editor rules name the new folder.
+// Steps 1 and 4 need the network. If step 1 fails, nothing is left in the workspace. After
+// step 2 the prototype is complete and recorded; a later failure is reported with the one
+// command that finishes the job.
+//
+// Script contract: exports `cli(argv)` and returns an exit code. Imports only `node:`
+// built-ins, files in this folder, `uxagent/ask`, and `uxagent/config`. It runs
+// `uxagent setup` as a command, from the same installed package it imports those from.
+//   0  done
+//   1  a step failed: scaffolding, installing the packages, or the setup run
+//   2  the command could not run: bad options, no prototype workspace here, or no npm
+//   3  a question is open; nothing was changed
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { AnswerError, EXIT_NEEDS_ANSWER, createAsker } from 'uxagent/ask';
+import { ConfigError, findRoot, initialApp, loadConfig, updateConfig } from 'uxagent/config';
+import { DEFAULT_STACK, SCAFFOLDER, STACKS, scaffoldCommand } from './stacks.mjs';
+
+const CONFIG = '.uxagent/config.json';
+
+const HELP = `Usage: npx uxagent stack-setup [--name <name>] [--stack <${STACKS.map((s) => s.id).join('|')}>]
+
+Creates a prototype in this workspace: its code, in its own folder under Code/, set up
+and ready to run. Run it again to add another prototype; they share the design system.
+
+It asks for what is not given:
+  --name <name>     What to call the prototype. It becomes its folder (Code/<name>/) and
+                    the name that \`--app <name>\` takes. Lowercase letters, digits, and
+                    dashes.
+  --stack <stack>   What to build it with:
+${STACKS.map((s) => `                      ${s.id.padEnd(6)} ${s.name}, styled with ${s.styling}${s.id === DEFAULT_STACK ? ' (the default)' : ''}`).join('\n')}
+  -h, --help        Show this help.
+
+Then it scaffolds the code with ${SCAFFOLDER.name} ${SCAFFOLDER.version}, replaces the scaffolder's demo page
+with a blank starter page, installs the prototype's packages, records the prototype under
+\`apps\` in ${CONFIG} (its stack, and its dev, build, and check commands), and loads
+the design tokens in its global stylesheet. It needs npm and an internet connection.
+
+It works in a prototype workspace, which \`npx uxagent create-prototype <name>\` makes.`;
+
+const uxagentBin = () => path.join(path.dirname(fileURLToPath(import.meta.resolve('uxagent/package.json'))), 'bin/uxagent.mjs');
+const lastLines = (text, n = 12) => String(text ?? '').trim().split('\n').slice(-n).map((line) => `    ${line}`);
+const sentence = (items) => (items.length < 3 ? items.join(' and ') : `${items.slice(0, -1).join(', ')}, and ${items.at(-1)}`);
+
+// The part of a scaffold's `build` script that checks types, when it has one
+// (`tsc -b && vite build`), so the prototype gets a `check` command of its own.
+function typeCheck(build) {
+  const steps = String(build ?? '').split('&&').map((step) => step.trim());
+  return steps.length > 1 && /^vite build\b/.test(steps.at(-1)) ? steps.slice(0, -1).join(' && ') : null;
+}
+
+// Turns a fresh scaffold into a blank prototype: the scaffolder's demo page goes, and the
+// stack's starter files take its place. Returns the app's commands, as run from the root.
+function prepare(dir, stack, name, appPath, tokens) {
+  for (const rel of stack.remove) fs.rmSync(path.join(dir, rel), { recursive: true, force: true });
+  for (const [rel, text] of Object.entries(stack.files(name, tokens))) {
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+    fs.writeFileSync(path.join(dir, rel), text);
+  }
+  const manifest = path.join(dir, 'package.json');
+  const pkg = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+  const scripts = pkg.scripts ?? {};
+  const check = scripts.check ?? typeCheck(scripts.build);
+  if (check && !scripts.check) {
+    pkg.scripts = { ...scripts, check };
+    fs.writeFileSync(manifest, `${JSON.stringify(pkg, null, 2)}\n`);
+  }
+  const command = (script) => `npm --prefix ${appPath} run ${script}`;
+  return { dev: scripts.dev ? command('dev') : null, build: scripts.build ? command('build') : null, check: check ? command('check') : null };
+}
+
+// `io` is for tests: { cwd, out(line), err(line), run, input, output, interactive }. `run`
+// stands in for every outside command: the scaffolder, npm, and `uxagent setup`.
+export async function cli(argv = [], io = {}) {
+  const say = io.out ?? ((line) => console.log(line));
+  const warn = io.err ?? ((line) => console.error(line));
+  const cwd = path.resolve(io.cwd ?? process.cwd());
+  const exec = io.run ?? spawnSync;
+  const run = (command, args, options) => {
+    const result = exec(command, args, { encoding: 'utf8', stdio: 'pipe', ...options });
+    return { ok: result.status === 0, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
+  };
+  const stop = (...lines) => {
+    lines.forEach((line, i) => warn(i ? `  ${line}` : `uxagent stack-setup: ${line}`));
+    return 2;
+  };
+
+  let args;
+  try {
+    args = parseArgs({ args: argv, options: { name: { type: 'string' }, stack: { type: 'string' }, help: { type: 'boolean', short: 'h' } } });
+  } catch (err) {
+    return stop(err.message, 'Run `npx uxagent stack-setup --help` for the options.');
+  }
+  if (args.values.help) {
+    say(HELP);
+    return 0;
+  }
+
+  // Where this is, and whether it can work here.
+  const root = findRoot(cwd);
+  if (!root) {
+    return stop(
+      'this folder is not a uxagent project, so there is no workspace to put a prototype in.',
+      'To make a prototype workspace: `npx uxagent create-prototype <name>`, then run this inside it.',
+    );
+  }
+  let config;
+  try {
+    config = loadConfig({ root });
+  } catch (err) {
+    if (!(err instanceof ConfigError)) throw err;
+    return stop(err.message);
+  }
+  if (config.mode !== 'prototype') {
+    return stop(
+      `this project is set up in Production mode: uxagent is installed around a codebase that is already here. This command creates prototypes in a prototype workspace.`,
+      'To record what this codebase is built with, ask your agent to run /uxagent-setup, or fill in `stack` under `apps` in .uxagent/config.json.',
+      'For a place to prototype, make a workspace outside this project: `npx uxagent create-prototype <name>`.',
+    );
+  }
+  if (!run('npm', ['--version']).ok) {
+    return stop('npm was not found. It comes with Node.js and is what creates the prototype and installs its packages. Install Node.js from https://nodejs.org, then run this again.');
+  }
+
+  const code = config.paths.prototypes;
+  const taken = (name) => {
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) return `\`${name}\` cannot be a prototype's name. It becomes a folder and a package name, so use lowercase letters, digits, and dashes: for example \`checkout\`.`;
+    if (config.apps.some((app) => app.name === name)) return `This workspace already has a prototype called \`${name}\`. Choose another name.`;
+    if (fs.existsSync(path.join(root, code, name))) return `${code}/${name}/ already exists. Choose another name, or move that folder away first.`;
+    return null;
+  };
+
+  // Everything is asked before anything is changed.
+  const asker = createAsker({ command: 'npx uxagent stack-setup', args: argv, input: io.input, output: io.output, interactive: io.interactive });
+  let name;
+  let stackId;
+  try {
+    name = await asker.ask({
+      id: 'name',
+      question: `What should the prototype be called? The name becomes its folder (${code}/<name>/). Use lowercase letters, digits, and dashes, for example \`checkout\`.`,
+      detail: config.apps.length ? [`Already in this workspace: ${sentence(config.apps.map((app) => app.name))}.`] : [],
+      flag: '--name',
+      placeholder: '<name>',
+      answer: args.values.name,
+      check: taken,
+    });
+    stackId = await asker.ask({
+      id: 'stack',
+      question: `What should it be built with? All three work with the design system as they are. If you are not sure, take ${DEFAULT_STACK}.`,
+      detail: STACKS.flatMap((s) => [`${s.id}: ${s.name}, styled with ${s.styling}.`, `    Good: ${s.good}`, `    Less good: ${s.lessGood}`]),
+      flag: '--stack',
+      choices: STACKS.map((s) => ({ value: s.id, label: `${s.name}${s.id === DEFAULT_STACK ? '. The default: the best fit for most prototypes.' : ''}` })),
+      answer: args.values.stack,
+      fallback: DEFAULT_STACK,
+    });
+  } catch (err) {
+    if (!(err instanceof AnswerError)) throw err;
+    return stop(err.message);
+  } finally {
+    asker.close();
+  }
+  if (asker.pending.length) {
+    asker.report(say);
+    return EXIT_NEEDS_ANSWER;
+  }
+
+  const stack = STACKS.find((s) => s.id === stackId);
+  const appPath = `${code}/${name}`;
+  const target = path.join(root, appPath);
+  const stylesheet = `${appPath}/${stack.globalStylesheet}`;
+  const tokens = {
+    tokens: path.posix.relative(path.posix.dirname(stylesheet), config.tokens.css),
+    ready: fs.existsSync(config.abs(config.tokens.css)),
+  };
+
+  // 1 and 2. Scaffold beside where the prototype will go, so that a failure leaves
+  // nothing behind and the finished folder appears in one move.
+  say(`Creating the prototype \`${name}\` (${stack.name}). This downloads the scaffolding tool, so it can take a minute.`);
+  fs.mkdirSync(path.join(root, code), { recursive: true });
+  const work = fs.mkdtempSync(path.join(root, code, '.new-'));
+  // Ctrl+C stops the scaffolding tool, which then counts as failed, and the temporary
+  // folder is still cleaned up. Without a listener the script would die where it stands.
+  const hold = () => {};
+  process.on('SIGINT', hold);
+  let commands;
+  try {
+    const [command, ...commandArgs] = scaffoldCommand(stack, name);
+    const scaffold = run(command, commandArgs, { cwd: work });
+    if (!scaffold.ok || !fs.existsSync(path.join(work, name, 'package.json'))) {
+      warn(`uxagent stack-setup: the prototype was not created. Nothing was changed in this workspace.`);
+      warn(`  The scaffolding tool did not finish: ${[command, ...commandArgs].join(' ')}`);
+      warn('  It is downloaded from npm, so check the internet connection, then run this again. What it printed:');
+      for (const line of lastLines(scaffold.output)) warn(line);
+      return 1;
+    }
+    commands = prepare(path.join(work, name), stack, name, appPath, tokens);
+    fs.renameSync(path.join(work, name), target);
+  } finally {
+    fs.rmSync(work, { recursive: true, force: true });
+    process.removeListener('SIGINT', hold);
+  }
+
+  // 3. The record. The config is the one place the stack and the commands are written.
+  updateConfig(root, (raw) => {
+    const app = initialApp({ name, path: appPath });
+    raw.apps = [...(raw.apps ?? []), { ...app, stack: { ...stack.stack }, commands: { ...app.commands, ...commands } }];
+    raw.validate = { ...raw.validate, globalStylesheets: [...new Set([...(raw.validate?.globalStylesheets ?? []), stylesheet])] };
+  });
+
+  // 4 and 5. From here the prototype exists and is recorded: a failure is one command to rerun.
+  say('Installing its packages.');
+  const installed = run('npm', ['install', '--no-audit', '--no-fund'], { cwd: target });
+  const refreshed = run(process.execPath, [uxagentBin(), 'setup', '--packages', 'skip'], { cwd: root });
+
+  say('');
+  say(`uxagent stack-setup: created the prototype \`${name}\` in ${appPath}/. It is built with ${stack.name}, styled with ${stack.styling}.`);
+  say('');
+  say('What it did:');
+  say(`  Scaffolded ${appPath}/ with ${SCAFFOLDER.name} ${SCAFFOLDER.version} (template ${stack.template})`);
+  say(`  Replaced the scaffolder's demo page with a blank starter page`);
+  if (installed.ok) say(`  Installed its packages into ${appPath}/node_modules/`);
+  const wired = Object.entries(commands).filter(([, command]) => command).map(([role]) => role);
+  say(`  Recorded it under \`apps\` in ${CONFIG}: its stack, and its ${sentence(wired)} command${wired.length === 1 ? '' : 's'}`);
+  say(`  Named ${stylesheet} as its global stylesheet (\`validate.globalStylesheets\`), so the design check knows which styles are global`);
+  if (tokens.ready) say(`  Loaded the design tokens (${config.tokens.css}) in that stylesheet`);
+  if (refreshed.ok) say(`  Ran \`npx uxagent setup\`, so AGENTS.md and the editor rules name ${appPath}/`);
+
+  if (!tokens.ready) {
+    say('');
+    say(`Design tokens: not loaded yet, because ${config.tokens.css} does not exist until \`npx uxagent design-tokens\` has run.`);
+    say(`  Once it has, open ${stylesheet} and remove the comment marks around its @import line. That one line loads the tokens.`);
+  }
+  if (!installed.ok) {
+    warn('');
+    warn(`uxagent stack-setup: the prototype is created and recorded, but its packages were not installed, so it will not start yet.`);
+    warn(`  Check the internet connection, then run: npm --prefix ${appPath} install`);
+    warn('  What npm printed:');
+    for (const line of lastLines(installed.output)) warn(line);
+  }
+  if (!refreshed.ok) {
+    warn('');
+    warn(`uxagent stack-setup: AGENTS.md and the editor rules do not name ${appPath}/ yet, because \`npx uxagent setup\` did not finish.`);
+    warn('  Run it yourself: npx uxagent setup');
+    warn('  What it printed:');
+    for (const line of lastLines(refreshed.output)) warn(line);
+  }
+
+  if (installed.ok && commands.dev) {
+    say('');
+    say('Start it, from this workspace\'s root:');
+    say(`  ${commands.dev}`);
+    say('  Then open the address it prints (usually http://localhost:5173). Stop it with Ctrl+C.');
+  }
+  say('');
+  say(`To save this step in git: git add -A && git commit -m "Add the prototype ${name}"`);
+  say(config.apps.length
+    ? `Commands that work on one prototype now need to be told which: \`--app ${name}\`.`
+    : 'Next: ask your agent to run /uxagent-setup. It brings in your design system and sets up the checks. Without an agent, `npx uxagent setup --status` shows what is left.');
+  return installed.ok && refreshed.ok ? 0 : 1;
+}
