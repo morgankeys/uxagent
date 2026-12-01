@@ -43,7 +43,8 @@ at any time: it only changes what is out of date, and never replaces a file you 
 An update, file by file:
   A file you did not touch is replaced with uxagent's new version.
   A file you edited gets uxagent's changes merged in, and your edits stay. Where both
-  changed the same lines, the file gets ordinary conflict markers for you to settle.
+  changed the same lines, the file gets ordinary conflict markers for you to settle,
+  and setup exits 1 until they are gone.
   A file you rewrote (marked with --adapted, or mostly different) is never written.
   Setup shows what changed in uxagent's version, for you to bring across by hand.
 An update merges only into files that are committed in git, so that git diff shows what
