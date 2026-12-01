@@ -959,7 +959,7 @@ the README; do not edit the README.
 | WP6c | merged | `55976f6` | Token script reads the config; skill, checklist rows, and docs rewritten |
 | WP7 | merged | `e916630` | One export script, six targets; the script writes and lints DESIGN.md |
 | WP8 | merged | `f2e170e` | Component checks in the validator |
-| WP9 | not started | | |
+| WP9 | done | `worktree-agent-ab6a4ca548b92ecea` | Prototype mode in setup; `create-prototype` and `stack-setup` (React default, Vue, plain; create-vite 9.4.0); three `ARCHITECTURE.md` stubs live in Prototype mode |
 | WP10 | not started | | |
 | WP11 | not started | | |
 | WP12 | not started | | |
