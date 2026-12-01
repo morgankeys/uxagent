@@ -56,3 +56,29 @@ jobs:
           test -f .uxagent/scripts/design-validator/index.mjs
           npx uxagent design-validator
           npx uxagent design-export --list
+
+      # The path a designer takes: a prototype workspace from nothing, then a prototype in
+      # it. UXAGENT_PACKAGE stands in for the registry, which does not have this version.
+      - name: creates a prototype workspace and a prototype
+        if: ${{ !cancelled() }}
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          export UXAGENT_PACKAGE="$(ls "$RUNNER_TEMP"/uxagent-*.tgz)"
+          git config --global user.name "CI"
+          git config --global user.email "ci@example.com"
+          cd "$RUNNER_TEMP"
+          npm exec --yes --package="$UXAGENT_PACKAGE" -- uxagent create-prototype workspace --packages add < /dev/null
+          cd workspace
+          # The setup is the first commit, and nothing is left over.
+          test "$(git rev-list --count HEAD)" -eq 1
+          test -z "$(git status --porcelain)"
+          # With no answers, stack-setup asks, exits 3, and changes nothing.
+          npx uxagent stack-setup < /dev/null && exit 1 || test $? -eq 3
+          test -z "$(git status --porcelain)"
+          npx uxagent stack-setup --name shop --stack react < /dev/null
+          npm --prefix Code/shop run check
+          npm --prefix Code/shop run build
+          # A new prototype gives the validator nothing to report, build output included.
+          npx uxagent design-validator --strict
+          npx uxagent setup --check
+          npx uxagent setup --status
