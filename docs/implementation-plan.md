@@ -232,6 +232,12 @@ deferred (section 8).
   are per app.
 - `commands` values keep their meaning: `null` is not wired yet, `"n/a"` is never.
 - `figma: false` still means the project does not use Figma.
+- `tokens.namespace` is the prefix every design token variable gets. It defaults to
+  `ds` (`--ds-color-primary`) and is the only place the prefix is set: the token script,
+  the validator, and the usage map all read it from here. The `namespace` key in
+  `design-system/token-usage.json` goes away. A prefix that an export declares for
+  itself never overrides it. Changing it later is done with the token script's rename
+  command, which rewrites the variable names in the project's source.
 
 Modules, each on or off:
 
@@ -529,7 +535,11 @@ lock and status paths, config mentions across `agents/` and `templates/`.
 6. Connect the token script to the config: replace the `DEFAULTS` marked `TODO(WP3)` in
    `scripts/design-tokens/index.mjs` (options still win over config), and add a
    `tokens.css` key for the generated stylesheet, and read the settings object WP6b
-   defines from the config's `tokens` key. Rewrite the pipeline part of the
+   defines from the config's `tokens` key. Make `tokens.namespace` (default `ds`) the one
+   source of the prefix: the validator and the usage map read it from the config, the
+   `namespace` key and its `<prefix>` placeholder leave `token-usage.json`, the
+   `tokens-namespace` checklist item and its stub are updated to match (the id stays),
+   and the rename command gets its source folders from the config. Rewrite the pipeline part of the
    `design-tokens` skill around `npx uxagent design-tokens`: the command now unpacks,
    builds, and runs the alpha guard, so the skill no longer has an agent install a
    converter. Document modes, `--default-mode`, the unit table, and that the review
@@ -698,6 +708,12 @@ same shapes.
    queries (window size for spacing and type; colour scheme for colour). Add a setting
    that maps a collection's modes to a selector or a media query. The data-attribute
    selectors stay the default.
+8. The prefix. The default namespace is `ds`, set by `namespace` in the settings; the
+   script no longer reads it from the usage map or fails without one. The old project's
+   prefix must not appear anywhere in this repo. A web name an export declares supplies
+   the part after the namespace only: the export's own prefix is swapped for the
+   configured one. A rename command rewrites `--old-` to `--new-` across the folders it
+   is given, with a dry run, for a project that changes its prefix later.
 7. Font weights given as names (`SemiBold`) and other string values a browser needs as
    numbers. Keep the mapping in the unit table's file.
 
@@ -831,6 +847,9 @@ Add a line when you settle something the plan left open: date, package, decision
   prose, so skills and scripts can read them.
 - 2026-12-01, plan: packaged context and learned context share `.uxagent/context/`;
   learned notes sit in `learned/` so a reset never touches them.
+- 2026-12-01, owner: the token prefix defaults to `ds` and is a config setting
+  (`tokens.namespace`). No project's own prefix is ever a default. The tool must be able
+  to carry a prefix change through a codebase.
 - 2026-12-01, plan: the `repo` module is split into `workflow`, `lint`, and `ci` so the
   CI skeleton can default differently per mode.
 - 2026-12-01, WP6: each `<Mode>.tokens.json` in a collection zip is one mode. The
