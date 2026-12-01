@@ -2,16 +2,17 @@
   "$comment": [
     "Everything uxagent ships for agents, with the module that carries it. `uxagent sync` renders the project's AGENTS.md block, skill stubs, and Cursor rules from this file.",
     "`read` is a path under agents/, or `project:<path>` for a file in the project (written with the default layout; sync substitutes the configured design-system folder).",
-    "A route with `skill` is dropped when that skill is opted out, its module is off, or the project has its own skill of that name."
+    "A route with `skill` is dropped when that skill is opted out, its module is off, or the project has its own skill of that name.",
+    "A skill's `command` is the uxagent command that runs its script (`npx uxagent <command>`), or null when the skill has no script."
   ],
   "skills": [
-    { "name": "uxagent-setup", "module": "core" },
-    { "name": "design-tokens", "module": "tokens" },
-    { "name": "design-validator", "module": "validator" },
-    { "name": "design-catalog", "module": "catalog" },
-    { "name": "design-export", "module": "export" },
-    { "name": "uxagent-editor-setup", "module": "repo" },
-    { "name": "uxagent-pr", "module": "repo" }
+    { "name": "uxagent-setup", "module": "core", "command": "setup" },
+    { "name": "design-tokens", "module": "tokens", "command": null },
+    { "name": "design-validator", "module": "validator", "command": "design-validator" },
+    { "name": "design-catalog", "module": "catalog", "command": null },
+    { "name": "design-export", "module": "export", "command": "design-export" },
+    { "name": "uxagent-editor-setup", "module": "repo", "command": null },
+    { "name": "uxagent-pr", "module": "repo", "command": null }
   ],
   "routes": [
     { "when": "`/uxagent-setup`, setting uxagent up, what is left to install or fill in, or skipping a tool", "read": "skills/uxagent-setup/SKILL.md", "module": "core", "skill": "uxagent-setup" },
@@ -47,7 +48,7 @@
   ],
   "cursorRules": [
     { "name": "design-system", "module": "core" },
-    { "name": "design-catalog", "module": "catalog" },
+    { "name": "design-catalog", "module": "catalog", "command": null },
     { "name": "git-workflow", "module": "repo" }
   ]
 }

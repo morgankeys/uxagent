@@ -3,6 +3,7 @@
 //   node test/docs/docs-agree.mjs
 import fs from 'node:fs';
 import path from 'node:path';
+import { COMMANDS } from '../../src/cli/index.mjs';
 import { MODULES, ROLES } from '../../src/config/defaults.mjs';
 import { ROOT, codeIn, exists, read, report, tableRows, trackedFiles } from './lib.mjs';
 
@@ -58,6 +59,24 @@ for (const skill of manifest.skills) {
 }
 for (const rule of manifest.cursorRules) {
   if (!exists(`templates/cursor/rules/${rule.name}.mdc`)) problems.push(`templates/cursor/rules/${rule.name}.mdc is missing.`);
+}
+
+// 2b. Every skill names its command, or null when it has no script. Every non-null command
+//     is one the launcher knows, and every command the launcher knows belongs to a skill.
+// TODO(WP4): drop these exemptions when `setup` replaces the installer commands.
+const INSTALLER_COMMANDS = ['init', 'sync', 'doctor', 'eject', 'restore'];
+const launcher = Object.keys(COMMANDS);
+for (const skill of manifest.skills) {
+  if (!('command' in skill)) problems.push(`agents/manifest.json: the skill \`${skill.name}\` has no \`command\` (use null when it has no script).`);
+  else if (skill.command !== null && !launcher.includes(skill.command)) problems.push(`agents/manifest.json: the skill \`${skill.name}\` names the command \`${skill.command}\`, which src/cli/index.mjs doesn't know.`);
+}
+const claimed = manifest.skills.map((s) => s.command).filter(Boolean);
+for (const name of launcher) {
+  if (INSTALLER_COMMANDS.includes(name)) continue;
+  if (!claimed.includes(name)) problems.push(`src/cli/index.mjs has the command \`${name}\`, which no skill in agents/manifest.json names as its \`command\`.`);
+}
+for (const name of new Set(claimed)) {
+  if (claimed.filter((c) => c === name).length > 1) problems.push(`agents/manifest.json: more than one skill names the command \`${name}\`.`);
 }
 
 // 3. Every `{{doc:…}}` in a template names a packaged file.

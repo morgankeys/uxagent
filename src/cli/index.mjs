@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { ConfigError } from '../config/load.mjs';
 
-const COMMANDS = {
+export const COMMANDS = {
   init: { load: () => import('../install/init.mjs'), help: 'Set uxagent up in this repo (creates ux/ and design-system/, wires agent files).' },
   sync: { load: () => import('../install/sync.mjs'), help: 'Re-apply uxagent\'s managed files after an update or a config change. --check only reports.' },
   doctor: { load: () => import('../install/doctor.mjs'), help: 'Check the install: missing or edited managed files, overrides with upstream changes.' },
