@@ -7,7 +7,7 @@ description: Spacing, grid, breakpoints, and page structure. Load when building 
 
 ## Sources
 
-- Tokens: `../figma/tokens/unpacked/<collection>/`
+- Tokens: `../tokens/unpacked/<collection>/`
 - Supplemental: `../supplemental/` — <file, if any>
 - Figma: `<link to the library page or frame>`
 

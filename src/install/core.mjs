@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_PATHS, LOCK_REL } from '../config/defaults.mjs';
+import { projectPath as mapPath } from '../config/load.mjs';
 
 export const PKG_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const VERSION = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'), 'utf8')).version;
@@ -111,12 +112,14 @@ function desired(config, lock, pkg) {
   const ours = (rel) => rel in lock.managed;
 
   const doc = (rel) => (lock.ejected[rel] ? `${paths.overrides}/${rel}` : `${pkg.path}/agents/${rel}`);
-  const projectPath = (rel) => (rel === 'design-system' || rel.startsWith('design-system/')
-    ? paths.designSystem + rel.slice('design-system'.length)
-    : rel);
+  const projectPath = (rel) => mapPath(paths, rel);
   const ctx = {
-    flags: { ...modules, customDesignSystem: paths.designSystem !== DEFAULT_PATHS.designSystem },
-    vars: { pkg: pkg.path, designSystem: paths.designSystem, source: paths.source },
+    flags: {
+      ...modules,
+      customDesignSystem: paths.designSystem !== DEFAULT_PATHS.designSystem,
+      customUx: paths.ux !== DEFAULT_PATHS.ux,
+    },
+    vars: { pkg: pkg.path, designSystem: paths.designSystem, ux: paths.ux, source: paths.source },
     doc,
   };
 
@@ -198,7 +201,11 @@ function desired(config, lock, pkg) {
   const seedTree = (from, to) => {
     for (const rel of listFiles(path.join(PKG_ROOT, from))) seeds.set(`${to}/${rel}`, path.join(PKG_ROOT, from, rel));
   };
+  // The context folder stays in `ux/` when `paths.ux` moves the UX folder. TODO(WP3): it
+  // moves to `.uxagent/context/learned/`.
   seedTree('templates/ux', paths.ux);
+  for (const rel of [...seeds.keys()]) if (rel.startsWith(`${paths.ux}/context/`)) seeds.delete(rel);
+  seedTree('templates/ux/context', paths.context);
   seedTree('templates/design-system', paths.designSystem);
   if (modules.repo) seedTree('templates/github', '.github');
 

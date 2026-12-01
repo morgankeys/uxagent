@@ -103,16 +103,16 @@ Start with the fuller explanation, and adjust:
 Too terse, and it assumes too much:
 
 > `tokens-source` is todo. Export the variable collections and drop the zips in
-> `design-system/figma/tokens/`, then I'll run `tokens`.
+> `design-system/tokens/`, then I'll run `tokens`.
 
 Guided:
 
 > Next I need the colors, type sizes, and spacing from your Figma library, so the
 > project uses exactly what's in your design file. Figma calls these *variables*.
 >
-> In your library file, open the variables panel and export each collection; you'll get
+> In your library file, switch to Dev Mode and export each variable collection; you'll get
 > one `.zip` per collection. Then drag those zips into this chat, or into the folder
-> `design-system/figma/tokens/`.
+> `design-system/tokens/`.
 >
 > Tell me when they're in and I'll take it from there. If the export option isn't where I
 > described, here's Figma's guide: …

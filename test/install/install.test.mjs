@@ -28,12 +28,14 @@ test('init in a bare repo sets up everything', () => {
     assert.ok(exists(root, `.cursor/skills/${skill}/SKILL.md`), `cursor stub for ${skill}`);
   }
   for (const file of ['AGENTS.md', 'CLAUDE.md', 'GEMINI.md', '.github/copilot-instructions.md', '.gitignore', 'package.json',
-    'ux/architecture.md', 'ux/README.md', 'design-system/README.md', 'design-system/token-usage.json',
-    'design-system/guidelines/components.md', '.github/workflows/ci.yml', '.cursor/rules/ux-design-system.mdc']) {
+    'ux/content/guidelines.md', 'ux/README.md', 'ux/flows/README.md', 'ux/patterns/README.md', 'design-system/README.md', 'design-system/token-usage.json',
+    'design-system/guidelines/components.md', 'design-system/tokens/README.md', 'design-system/assets/README.md',
+    'design-system/export/README.md', 'ux/users/user-list.md', '.github/workflows/ci.yml', '.cursor/rules/ux-design-system.mdc']) {
     assert.ok(exists(root, file), file);
   }
+  assert.ok(!exists(root, 'ARCHITECTURE.md') && !exists(root, 'ux/architecture.md'), 'no architecture file is seeded');
   assert.match(read(root, 'CLAUDE.md'), /^@AGENTS\.md$/m);
-  assert.match(read(root, '.gitignore'), /design-system\/exports\/platforms\//);
+  assert.match(read(root, '.gitignore'), /design-system\/export\/platforms\//);
   assert.equal(readJson(root, 'ux/uxagent.lock.json').uxagent, VERSION);
   assert.match(log.text(), /\/uxagent-setup/);
 });
@@ -192,10 +194,10 @@ test('seeded files are never rewritten, and a deleted one stays deleted', () => 
   const root = tempRepo();
   setUp(root);
   write(root, 'design-system/guidelines/color.md', '# Our color rules\n');
-  fs.rmSync(path.join(root, 'ux/personas'), { recursive: true });
+  fs.rmSync(path.join(root, 'ux/users'), { recursive: true });
   sync({ root, force: true, log: logger() });
   assert.equal(read(root, 'design-system/guidelines/color.md'), '# Our color rules\n');
-  assert.ok(!exists(root, 'ux/personas'));
+  assert.ok(!exists(root, 'ux/users'));
 });
 
 test('content outside the uxagent block survives a sync', () => {
@@ -219,8 +221,25 @@ test('a custom design-system folder is used everywhere', () => {
   const block = read(root, 'AGENTS.md');
   assert.match(block, /`docs\/ds\/guidelines\/components\.md`/);
   assert.match(block, /In this repo it is\s+`docs\/ds\/`/);
-  assert.match(read(root, '.gitignore'), /docs\/ds\/exports\/platforms\//);
+  assert.match(read(root, '.gitignore'), /docs\/ds\/export\/platforms\//);
   assert.match(read(root, '.cursor/rules/ux-design-system.mdc'), /globs: web\/src\/\*\*/);
+});
+
+test('a custom ux folder holds the UX content; uxagent state stays in ux/', () => {
+  const root = tempRepo();
+  setUp(root);
+  setConfig(root, (c) => { c.paths.ux = 'docs/ux'; });
+  sync({ root, log: logger() });
+  assert.ok(exists(root, 'docs/ux/users/user-list.md'));
+  assert.ok(exists(root, 'docs/ux/README.md'));
+  assert.ok(!exists(root, 'docs/ux/context'));
+  assert.ok(exists(root, 'ux/context/README.md'));
+  const block = read(root, 'AGENTS.md');
+  assert.match(block, /`docs\/ux\/users\/`/);
+  assert.match(block, /In this\s+repo it is `docs\/ux\/`/);
+  assert.match(block, /`ux\/context\/`/);
+  assert.match(block, /`ux\/config\.json`/);
+  assert.equal(loadConfig({ root }).paths.setupStatus, 'ux/setup-status.md');
 });
 
 test('init refuses to seed into a design-system folder that already has files', () => {

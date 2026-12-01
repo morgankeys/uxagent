@@ -8,7 +8,7 @@ import path from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { initialConfig } from '../../src/config/defaults.mjs';
-import { KNOWN_MODULES, parseChecklist } from '../../src/setup/scan.mjs';
+import { KNOWN_MODULES, NOT_SEEDED, parseChecklist } from '../../src/setup/scan.mjs';
 
 const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const BIN = path.join(PKG, 'bin/uxagent.mjs');
@@ -27,7 +27,7 @@ function makeProject({ preset = 'greenfield', paths = {}, modules, figma, comman
   if (commands) Object.assign(config.commands, commands);
   fs.mkdirSync(path.join(root, 'ux'), { recursive: true });
   fs.writeFileSync(path.join(root, 'ux/config.json'), JSON.stringify(config, null, 2));
-  fs.cpSync(path.join(PKG, 'templates/ux'), path.join(root, 'ux'), { recursive: true });
+  fs.cpSync(path.join(PKG, 'templates/ux'), path.join(root, config.paths.ux), { recursive: true });
   fs.cpSync(path.join(PKG, 'templates/design-system'), path.join(root, config.paths.designSystem), { recursive: true });
   fs.mkdirSync(path.join(root, '.github/workflows'), { recursive: true });
   fs.copyFileSync(path.join(PKG, 'templates/github/workflows/ci.yml'), path.join(root, '.github/workflows/ci.yml'));
@@ -51,6 +51,7 @@ const statusRows = (root) => {
 // Where a checklist stub's file lives in templates/.
 const templateFile = (where) => {
   if (where.startsWith('.github/')) return path.join(PKG, 'templates/github', where.slice('.github/'.length));
+  if (NOT_SEEDED.has(where)) return path.join(PKG, 'templates/prototype', where);
   return path.join(PKG, 'templates', where);
 };
 
@@ -211,6 +212,20 @@ describe('npx uxagent setup', () => {
     assert.match(out, /open  stub-guideline-layout /);
   });
 
+  test('the design-system README holds the UI stubs; ARCHITECTURE.md stubs are never open', () => {
+    const root = makeProject();
+    // A root ARCHITECTURE.md the project wrote itself, even one with the markers, is not ours.
+    fs.copyFileSync(path.join(PKG, 'templates/prototype/ARCHITECTURE.md'), path.join(root, 'ARCHITECTURE.md'));
+    const { out } = run(root);
+    for (const id of ['stub-arch-styling', 'stub-arch-validation', 'stub-arch-catalog', 'stub-arch-maintenance']) {
+      assert.match(out, new RegExp(`open  ${id}  design-system/README\\.md:\\d+`), id);
+    }
+    for (const id of ['stub-quick-start', 'stub-arch-tldr', 'stub-arch-stack', 'stub-arch-structure', 'stub-arch-workflow']) {
+      assert.doesNotMatch(out, new RegExp(`\\b${id}\\b`), id);
+    }
+    assert.match(out, /, 0 file gone,/);
+  });
+
   test('a non-default paths.designSystem is honoured', () => {
     const root = makeProject({ paths: { designSystem: 'docs/ds' } });
     assert.ok(!fs.existsSync(path.join(root, 'design-system')));
@@ -220,6 +235,16 @@ describe('npx uxagent setup', () => {
     assert.match(out, /, 0 file gone,/);
     run(root, '--sync');
     assert.equal(statusRows(root).size, items.length);
+  });
+
+  test('a non-default paths.ux is honoured, and the status file stays in ux/', () => {
+    const root = makeProject({ paths: { ux: 'docs/ux' } });
+    const { out } = run(root);
+    assert.match(out, /open  stub-persona-user  docs\/ux\/users\/users\/example-user\/example-user\.md:/);
+    assert.match(out, /, 0 file gone,/);
+    run(root, '--sync');
+    assert.ok(fs.existsSync(path.join(root, 'ux/setup-status.md')));
+    assert.ok(!fs.existsSync(path.join(root, 'docs/ux/setup-status.md')));
   });
 
   test('rows that should be n/a are reported', () => {

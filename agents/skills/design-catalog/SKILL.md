@@ -98,7 +98,7 @@ Skip when no Figma library is recorded; mark the Code Connect column `n/a` when
 4. Point `connect` and `connect --publish` at the validate and publish commands in
    [`tooling.md`](../../reference/tooling.md#component-catalog). Prefer a validation that
    needs no token, so CI can run it; if it needs `FIGMA_ACCESS_TOKEN`, add it as a CI
-   secret and say so in `ux/architecture.md`.
+   secret and say so under "Component catalog" in `design-system/README.md`.
 5. Add `FIGMA_ACCESS_TOKEN` to `.env.example` at the project root.
 6. Don't publish. Tell the user to put a Figma personal access token in the project's root
    `.env`, run `connect --publish`, and check the plan requirement in `tooling.md` first.
@@ -109,7 +109,7 @@ Mark the Code Connect column `✓` for each component whose file passes `connect
 
 - `ux/config.json`: real commands for `stories`, `stories-build`, and `connect` under
   `commands`.
-- `ux/architecture.md`: the "Component catalog" section: how the workbench and Code Connect
+- `design-system/README.md`: the "Component catalog" part of "In this codebase": how the workbench and Code Connect
   are set up here.
 - CI: if the project has a workflow that runs checks (uxagent's is
   `.github/workflows/ci.yml`), replace the `stories-build` and `connect` placeholders with

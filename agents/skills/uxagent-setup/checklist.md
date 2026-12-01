@@ -52,10 +52,10 @@ workflow, PR process, CI, linters, and editor config stay in charge, so the `rep
 
 | Item | What | Who | Level | Module | Needs | Done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| `stack-choice` | In an existing codebase, record its stack. In a bare repo, pick a stack and scaffold it, keeping `ux/` and `design-system/`. | both | required | core | `project-install` | The source folder (`paths.source`) has a project manifest, and "Stack" in `ux/architecture.md` names the framework, language, and styling approach. |
-| `stack-commands` | Wire the `dev`, `build`, and `check` roles in `commands`, and fill in Quick Start in `ux/architecture.md`. | agent | required | core | `stack-choice` | `dev` and `build` have real commands, `check` has one or `"n/a"`, and Quick Start has real commands and the dev URL. |
+| `stack-choice` | In an existing codebase, record its stack. In a bare repo, pick a stack and scaffold it, keeping `ux/` and `design-system/`. | both | required | core | `project-install` | The source folder (`paths.source`) has a project manifest, and "In this codebase" in `design-system/README.md` names the framework, language, and styling approach. <!-- TODO(WP3): the stack is recorded in `apps[].stack` in the config. --> |
+| `stack-commands` | Wire the `dev`, `build`, and `check` roles in `commands`, and fill in Quick Start in the root `ARCHITECTURE.md` if the project has one. | agent | required | core | `stack-choice` | `dev` and `build` have real commands, `check` has one or `"n/a"`, and Quick Start, where there is one, has real commands and the dev URL. |
 | `stack-gitignore` | Ignore the stack's dependency folders, build output, and caches in `.gitignore`. | agent | required | repo | `stack-choice` | After an install and a `build`, `git status` shows no dependency or build files. |
-| `stack-architecture` | Fill in `ux/architecture.md`. | agent | required | core | `stack-choice` | No section is still only its template comment, apart from sections for pieces that are opted out or `waiting`. |
+| `stack-architecture` | Fill in "In this codebase" in `design-system/README.md`, and the root `ARCHITECTURE.md` if the project has one. | agent | required | core | `stack-choice` | No section is still only its template comment, apart from sections for pieces that are opted out or `waiting`. |
 | `stack-ci` | Replace the placeholders in `.github/workflows/ci.yml` with real commands. | agent | default | repo | `stack-commands` | No step whose role has a real command still echoes `TODO`. Steps for roles the project will never use (opted out or `"n/a"`) are deleted, not left as placeholders. |
 | `stack-editor` | Set up the user's editor so every file type in the source folder is highlighted and the project's linters show as underlines ([`/uxagent-editor-setup`](../uxagent-editor-setup/SKILL.md)). | both | default | repo | `stack-choice`, `lint-role` | The user says their files look right. For VS Code or Cursor, `.vscode/extensions.json` also recommends an extension for each file type and linter that needs one. |
 
@@ -63,10 +63,10 @@ workflow, PR process, CI, linters, and editor config stay in charge, so the `rep
 
 | Item | What | Who | Level | Module | Needs | Done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| `tokens-source` | Bring in the token source. Default: export each variable collection from the Figma library file and drop the zips in `design-system/figma/tokens/` ([Figma variables export](../../reference/tooling.md#figma-variables-export)). | user | required | tokens | `project-figma` | The folder holds at least one export `.zip`, or `design-system/README.md` says where tokens are maintained and they are stored under `design-system/`. |
+| `tokens-source` | Bring in the token source. Default: export each variable collection from the Figma library file and drop the zips in `design-system/tokens/` ([Figma variables export](../../reference/tooling.md#figma-variables-export)). | user | required | tokens | `project-figma` | The folder holds at least one export `.zip`, or `design-system/README.md` says where tokens are maintained and they are stored under `design-system/`. |
 | `tokens-pipeline` | Install a token converter ([Style Dictionary](../../reference/tooling.md#style-dictionary) by default) and wire the `tokens` role ([design-tokens skill](../design-tokens/SKILL.md)). | agent | required | tokens | `tokens-source`, `stack-choice` | `tokens` has a real command; each collection is unpacked into its own tracked folder; the generated token CSS exists with a generated-file header; the token manifest is written; `build` runs `tokens` first. |
 | `tokens-alpha-guard` | Preserve alpha in the color transform and add the regression guard ([the alpha gotcha](../design-tokens/SKILL.md#critical-the-alpha-gotcha)). | agent | required | tokens | `tokens-pipeline` | `build` runs an assertion that fails when a source token with `alpha < 1` is emitted without alpha, and every such token in the generated CSS is alpha-bearing. |
-| `tokens-namespace` | Record the token namespace. | agent | required | tokens | `tokens-pipeline` | `namespace` in `design-system/token-usage.json` is the real prefix and matches the generated token CSS, and "Styling rules" in `ux/architecture.md` uses it. |
+| `tokens-namespace` | Record the token namespace. | agent | required | tokens | `tokens-pipeline` | `namespace` in `design-system/token-usage.json` is the real prefix and matches the generated token CSS, and "Styling rules" in `design-system/README.md` uses it. |
 | `tokens-usage-map` | Replace the example groups in `design-system/token-usage.json` with this project's ([Token usage](../../reference/design-in-code.md#token-usage)). The agent proposes; the design-system owner decides. | both | default | validator | `tokens-pipeline`, `ds-validator` | The "starting example" note is gone from the file, and `validate` prints no warning for a group that matches no token. |
 
 ## 4. Enforcement
@@ -121,9 +121,9 @@ else and never treats them as blockers ("Unfilled is fine": see
 | Item | What | Who | Level | Module | Needs | Done when |
 | --- | --- | --- | --- | --- | --- | --- |
 | `content-ds-summary` | Summarize the design system at the top of `design-system/README.md`. | both | anytime | core | `tokens-namespace` | The summary comment is replaced with real text. |
-| `content-guidelines` | Fill in the guideline files in `design-system/guidelines/`. | both | anytime | core | | Report how many of the files are still stubs; there is no finish line. |
+| `content-guidelines` | Fill in the guideline files in `design-system/guidelines/` and the content guideline, `ux/content/guidelines.md`. | both | anytime | core | | Report how many of the files are still stubs; there is no finish line. |
 | `content-supplemental` | List tokens and assets that aren't Figma variables in `design-system/supplemental/README.md`. | both | anytime | core | | The list comment is replaced, or the user says there are none. |
-| `content-personas` | Replace the example user and org in `ux/personas/` with real ones, or delete them. | user | anytime | core | | No `example-user` or `example-org` folder is left, and the two list files name real entries or say there are none. |
+| `content-personas` | Replace the example user and org in `ux/users/` with real ones, or delete them. | user | anytime | core | | No `example-user` or `example-org` folder is left, and the two list files name real entries or say there are none. |
 
 Exporting the design system (`/design-export`) is done as needed, so it isn't a setup item
 and isn't tracked.
@@ -140,6 +140,10 @@ told apart by the **Where** column:
 - **Config stub:** Where is `config:` and a key path in `ux/config.json`, such as
   `config:commands.dev`. The marker column says `null`. It is **open** while the value is
   `null`; a command string, `"n/a"`, or `figma: false` all close it.
+
+A stub in `ARCHITECTURE.md` at the project root is not open either: no setup writes that
+file yet, so the scan counts its stubs as `n/a` even when the project has a file of that
+name.
 
 A stub whose item is `n/a` (its module is off, or Figma is not used) is not open. The
 scan, `npx uxagent setup`, reads this table, so a marker must be copied exactly from the
@@ -166,15 +170,15 @@ When a seeded file gains a placeholder, add its row here in the same change.
 | `stub-cmd-stories` | `config:commands.stories` | `null` | `catalog-workbench` |
 | `stub-cmd-stories-build` | `config:commands.stories-build` | `null` | `catalog-workbench` |
 | `stub-cmd-connect` | `config:commands.connect` | `null` | `figma-connect-setup` |
-| `stub-quick-start` | `ux/architecture.md` | `<!-- Fill in: install dependencies` | `stack-commands` |
-| `stub-arch-tldr` | `ux/architecture.md` | `<!-- Stack in one line` | `stack-architecture` |
-| `stub-arch-stack` | `ux/architecture.md` | `<!-- Framework, language` | `stack-choice` |
-| `stub-arch-structure` | `ux/architecture.md` | `<!-- The folders under the source folder` | `stack-architecture` |
-| `stub-arch-styling` | `ux/architecture.md` | `<!-- How this stack scopes` | `stack-architecture` |
-| `stub-arch-validation` | `ux/architecture.md` | `<!-- Which validator implements` | `ds-validator` |
-| `stub-arch-catalog` | `ux/architecture.md` | `<!-- Filled in by /design-catalog` | `catalog-workbench` |
-| `stub-arch-workflow` | `ux/architecture.md` | `<!-- Commands reference` | `stack-architecture` |
-| `stub-arch-maintenance` | `ux/architecture.md` | `<!-- When to regenerate tokens` | `stack-architecture` |
+| `stub-quick-start` | `ARCHITECTURE.md` | `<!-- Fill in: install dependencies` | `stack-commands` |
+| `stub-arch-tldr` | `ARCHITECTURE.md` | `<!-- Stack in one line` | `stack-architecture` |
+| `stub-arch-stack` | `ARCHITECTURE.md` | `<!-- Framework, language` | `stack-choice` |
+| `stub-arch-structure` | `ARCHITECTURE.md` | `<!-- The folders under the source folder` | `stack-architecture` |
+| `stub-arch-styling` | `design-system/README.md` | `<!-- How this stack scopes` | `stack-architecture` |
+| `stub-arch-validation` | `design-system/README.md` | `<!-- Which validator implements` | `ds-validator` |
+| `stub-arch-catalog` | `design-system/README.md` | `<!-- Filled in by /design-catalog` | `catalog-workbench` |
+| `stub-arch-workflow` | `ARCHITECTURE.md` | `<!-- Commands reference` | `stack-architecture` |
+| `stub-arch-maintenance` | `design-system/README.md` | `<!-- When to regenerate tokens` | `stack-architecture` |
 | `stub-ci` | `.github/workflows/ci.yml` | `echo "TODO` | `stack-ci` |
 | `stub-namespace-map` | `design-system/token-usage.json` | `"namespace": "<prefix>"` | `tokens-namespace` |
 | `stub-usage-map-example` | `design-system/token-usage.json` | `starting example for a Material-style system` | `tokens-usage-map` |
@@ -190,10 +194,10 @@ When a seeded file gains a placeholder, add its row here in the same change.
 | `stub-guideline-shape` | `design-system/guidelines/shape.md` | `- **Do** …` | `content-guidelines` |
 | `stub-guideline-motion` | `design-system/guidelines/motion.md` | `- **Do** …` | `content-guidelines` |
 | `stub-guideline-accessibility` | `design-system/guidelines/accessibility.md` | `- **Do** …` | `content-guidelines` |
-| `stub-guideline-content` | `design-system/guidelines/content.md` | `- **Do** …` | `content-guidelines` |
+| `stub-guideline-content` | `ux/content/guidelines.md` | `- **Do** …` | `content-guidelines` |
 | `stub-guideline-components` | `design-system/guidelines/components.md` | `- **Do** …` | `content-guidelines` |
-| `stub-persona-user` | `ux/personas/users/example-user/example-user.md` | `Profile of user` | `content-personas` |
-| `stub-persona-org` | `ux/personas/orgs/example-org/example-org.md` | `Profile of organization` | `content-personas` |
+| `stub-persona-user` | `ux/users/users/example-user/example-user.md` | `Profile of user` | `content-personas` |
+| `stub-persona-org` | `ux/users/orgs/example-org/example-org.md` | `Profile of organization` | `content-personas` |
 
 ## Changing this checklist
 

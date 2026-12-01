@@ -9,21 +9,24 @@ uxagent adds two visible folders, a block in `AGENTS.md`, and some generated stu
 project's code stays where it was; `paths.source` in `ux/config.json` says where its
 styles and components live.
 
-- `ux/`: how this project uses uxagent. Curated by people and agents.
+- `ux/`: users, flows, patterns, and content, plus how this project uses uxagent.
+  Curated by people and agents. `paths.ux` can move the content folders; the config,
+  setup status, context, overrides, and lock file stay in `ux/`.
   - `config.json`: paths, the command for each role, Figma links, modules, and validator
     settings.
-  - `architecture.md`: how this codebase implements the design system (stack, structure,
-    styling, how checks are wired, gotchas).
   - `setup-status.md`: setup progress, written by `/uxagent-setup`.
-  - `personas/`, `assets/`: example users and organizations, and content assets.
+  - `users/`, `assets/`: example users and organizations, and content assets.
+  - `flows/`, `patterns/`: placeholders until those formats are defined.
+  - `content/`: the content guidelines (`content/guidelines.md`): voice, tone, and UI copy.
   - `context/`: conventions this project has learned. Read these along with the packaged
     context.
   - `overrides/`: ejected skills and context files, if any.
   - `uxagent.lock.json`: what uxagent wrote here, and at which version.
 - `design-system/`: the design system's sources and records (`paths.designSystem` can
-  move it): `README.md`, `figma/tokens/`, `figma/assets/`, `supplemental/`,
+  move it): `README.md` (including "In this codebase", how this codebase implements the
+  system), `tokens/`, `assets/`, `supplemental/`,
   `guidelines/`, `token-usage.json`, the backlog and review files that `validate` and the
-  token usage review write, `platform-components/`, and `exports/`.
+  token usage review write, `platform-components/`, and `export/`.
 - `AGENTS.md`: has a marked uxagent block. The rest of the file belongs to the project.
 - `.claude/skills/`, `.cursor/skills/`, `.cursor/rules/`: generated stubs that point into
   the package.
@@ -41,8 +44,9 @@ package, `node_modules/uxagent/agents/`. They are not copied into the project.
 
 - **Managed:** the skill and rule stubs, and the uxagent block in `AGENTS.md`. Never
   hand-edit them. Change the cause (a config value, a module) and run `npx uxagent sync`.
-- **Seeded:** `ux/config.json`, `ux/architecture.md`, and the files under
-  `design-system/guidelines/`. Edit these freely; they are the project's.
+- **Seeded:** `ux/config.json`, `design-system/README.md`, the files under
+  `design-system/guidelines/`, and the starter files in `ux/`. Edit these freely; they are
+  the project's.
 - **Ejected:** a packaged skill or context file the project took over.
 
 ## Where facts go
@@ -53,9 +57,9 @@ project.
 | Fact | Home |
 | --- | --- |
 | Paths, the command for each role, Figma links or `false`, modules, validator settings | `ux/config.json` |
-| Stack, project structure, styling rules, how checks are wired, gotchas | `ux/architecture.md` |
 | What the design system is, its token namespace and groups | `design-system/README.md`, `design-system/token-usage.json` |
-| Conventions learned while working | `ux/context/` |
+| The stack, styling rules, how checks and the component catalog are wired | "In this codebase" in `design-system/README.md` <!-- TODO(WP3): the stack moves to `apps[].stack` in the config. --> |
+| Conventions learned while working, including stack quirks that cost someone time | `ux/context/` |
 
 When you learn something the next agent should know, add a file to `ux/context/`.
 

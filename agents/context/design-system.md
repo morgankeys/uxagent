@@ -2,7 +2,7 @@
 
 Durable styling and component conventions for the project's UI. Load this before editing
 components, styles, or anything that renders UI. Stack-specific detail, including how this
-project scopes styles, is in `ux/architecture.md`.
+project scopes styles, is in "In this codebase" in `design-system/README.md`.
 
 For the token pipeline — how token CSS is generated, and the alpha transform — see
 [`design-tokens`](../skills/design-tokens/SKILL.md). Figma is the default source. The same
@@ -30,16 +30,16 @@ Code Connect, for good (see [`design-catalog.md`](design-catalog.md#not-using-fi
 
 All under `design-system/`:
 
-- `figma/tokens/` — Figma variables exports and their unpacked JSON (input to `tokens`).
-- `figma/assets/` — mockups, images, and icons exported from Figma.
+- `tokens/` — Figma variables exports and their unpacked JSON (input to `tokens`).
+- `assets/` — mockups, images, and icons exported from Figma.
 - `supplemental/` — tokens and assets that aren't Figma variables (from production code,
   hand-maintained, …). Check here before concluding a value has no token.
 - `guidelines/` — written patterns and guidelines that tokens don't capture, one file per
-  topic (color, typography, layout, components, …). Load only the files your task needs;
+  topic (color, typography, layout, accessibility, components, …). Load only the files your task needs;
   `guidelines/README.md` lists each one and when to read it. Read `components.md` before
   building UI, so you reuse a component instead of recreating it.
 
-`design-system/exports/DESIGN.md` is a generated, portable summary of all this for other AI tools. Don't
+`design-system/export/DESIGN.md` is a generated, portable summary of all this for other AI tools. Don't
 read it as a source or edit it; regenerate it with `/design-export` after changing
 guidelines or tokens.
 
@@ -49,7 +49,7 @@ why to use a token; they don't restate its value.
 ## Styling rules
 
 **Scoped styles only.** Component styling lives in the component's own scoped styles, the
-way this project scopes them (`ux/architecture.md`). No inline styles, and no global CSS
+way this project scopes them ("Styling rules" in `design-system/README.md`). No inline styles, and no global CSS
 outside the minimal global stylesheet and the generated token files.
 
 **Global or component, never both.** Before writing a style, decide which it is. Global
@@ -121,4 +121,4 @@ styling hooks, they cannot drift from what is rendered. In DevTools,
   agent review of whether tokens are used for their intended purpose
 - [`design-in-code.md`](../reference/design-in-code.md) — principles, validator contract,
   token usage checks, deviations backlog
-- `ux/architecture.md` — how this project's stack implements it
+- "In this codebase" in `design-system/README.md` — how this project's stack implements it

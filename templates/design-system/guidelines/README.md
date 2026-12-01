@@ -16,11 +16,11 @@ extended.
 | [`motion.md`](motion.md) | Any animation or transition |
 | [`components.md`](components.md) | Before building UI, to reuse a component instead of recreating it |
 | [`accessibility.md`](accessibility.md) | Interactive UI, forms, focus, media |
-| [`content.md`](content.md) | Writing user-facing text |
+| `ux/content/guidelines.md` | Writing user-facing text. It lives with the rest of the UX content. |
 
 ## Conventions
 
-- **Cite token names, never copy values.** Values live in `../figma/tokens/` (a Figma
+- **Cite token names, never copy values.** Values live in `../tokens/` (a Figma
   variables export, by default) and `../supplemental/`; when a guideline and a token
   disagree on a value, the token wins.
   Guidelines say *when* and *why*.
@@ -33,7 +33,8 @@ extended.
 - **Unfilled is fine.** Leave a stub's placeholders in place until there's a real answer;
   add gaps under *Open questions* rather than inventing a rule.
 - **Portable export.** `/design-export` turns the filled-in parts of these files (all
-  but `components.md`) into `design-system/exports/DESIGN.md`. Re-run it after editing them.
+  but `components.md`) and of the content guideline into `design-system/export/DESIGN.md`.
+  Re-run it after editing them.
 - **New topic:** copy [`_template.md`](_template.md) and add a row above.
 - Docs that live elsewhere: link to them rather than copying, and note when they were last
   checked.

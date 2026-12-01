@@ -7,7 +7,7 @@ description: Corner radius and shape language. Load when choosing a radius or sh
 
 ## Sources
 
-- Tokens: `../figma/tokens/unpacked/<collection>/`
+- Tokens: `../tokens/unpacked/<collection>/`
 - Supplemental: `../supplemental/` — <file, if any>
 - Figma: `<link to the library page or frame>`
 

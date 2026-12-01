@@ -1,9 +1,10 @@
 # Architecture
 
-How this codebase implements the design system, and how to work with it. Written for
-agents and the project's owner. Fill in each section for the stack in use, and verify every
-claim against the code before editing. In an existing codebase, this file records what is
-already there rather than what uxagent chose.
+How this project is built and run. Written for agents and the project's owner. Fill in
+each section for the stack in use, and verify every claim against the code before editing.
+
+How the UI implements the design system (styling rules, validation, the component
+catalog, token maintenance) is in "In this codebase" in `design-system/README.md`.
 
 ## TL;DR
 
@@ -57,42 +58,7 @@ if the project doesn't use Figma.
 <!-- Stack quirks that cost someone time: environment variables, system binaries a script
      shells out to, framework behaviour that surprised you. One short entry each. -->
 
-## Styling Rules
-
-<!-- How this stack scopes component styles, where the generated token CSS lives, the
-     token namespace (`--<prefix>-*`), how the global stylesheet is kept minimal, which
-     file it is, and where the allowed global classes list lives (`validate.allowedGlobalClasses`
-     in `ux/config.json`). The rule behind it is "Scoping: global or component" in uxagent's
-     design-in-code reference, listed in the uxagent section of `AGENTS.md`. -->
-
-## Validation
-
-<!-- Which validator implements the validator contract (listed in the uxagent section of
-     `AGENTS.md`) and on what engine (uxagent's Stylelint-based validator by default; where
-     its settings live in `validate` in `ux/config.json`), which linters `lint` runs (they
-     are technical only), where each one's config lives, and any stack-specific
-     exemptions. Include where `tokens` writes the token manifest, and how
-     the validator resolves a rule block's selector for the token usage rules (nesting,
-     scoped-style rewriting). -->
-
-## Component catalog
-
-<!-- Filled in by /design-catalog; the contract is uxagent's component catalog rules,
-     listed in the uxagent section of `AGENTS.md`.
-     Workbench: the tool and version (Storybook by default, or a gallery page that only
-     the dev server renders), where its config lives, how its preview loads the global stylesheet and token CSS,
-     how token modes are switched, and where its static output goes.
-     Code Connect: the parser or template setup, where figma.config.json lives, what
-     `connect` runs in CI and whether it needs a token. Write "Not used" if the project
-     doesn't use Figma. -->
-
 ## Build & Dev Workflow
 
 <!-- Commands reference, the order things run in during `build`, and the typical loops:
      after a new token export, before committing component changes. -->
-
-## Maintenance
-
-<!-- When to regenerate tokens, how to add a component (with its registry row, story,
-     and Code Connect file), how to work down the deviations backlog, and which docs to
-     update when this file changes. -->

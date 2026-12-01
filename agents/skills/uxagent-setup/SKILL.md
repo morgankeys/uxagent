@@ -163,10 +163,11 @@ one, say in a sentence what it is for; after it, say what changed.
   one option with a one-line reason, and proceed with it unless they object.
 - **The stack (`stack-choice`):**
   - *The project already has a stack.* Don't choose one. Read the manifest, the config
-    files, and the source folder, then record what is there in `ux/architecture.md`
-    (framework, language, styling approach) and set `paths.source` in `ux/config.json` if
-    the code is not under `src/`. Wire the roles in `commands` to the project's own
-    scripts. Don't change the stack to suit uxagent.
+    files, and the source folder, then record what is there in "In this codebase" in
+    `design-system/README.md` (framework, language, styling approach) and set
+    `paths.source` in `ux/config.json` if the code is not under `src/`. Wire the roles in
+    `commands` to the project's own scripts. Don't change the stack to suit uxagent.
+    <!-- TODO(WP3): the stack is recorded in `apps[].stack` in the config. -->
   - *A bare repo.* This is a choice and a scaffold. Never open with a list of frameworks:
     ask what they are building and recommend one. Scaffolders usually want an empty
     folder, so scaffold into a temporary folder and move the result in, or use the
@@ -181,7 +182,7 @@ one, say in a sentence what it is for; after it, say what changed.
 - **Tools in general:** before installing one, read its entry in
   [`tooling.md`](../../reference/tooling.md) for where to get it and its gotchas. Pin
   the version. If the user would rather use a different tool for the same job, use it and
-  record it in `ux/architecture.md`.
+  record it in "In this codebase" in `design-system/README.md`.
 - **Secrets:** when a step needs a token (publishing Code Connect), tell the user which
   file it goes in (`.env` at the project root). Never ask them to paste it into the chat.
 - **Branches and commits:** if the `repo` module is on, follow

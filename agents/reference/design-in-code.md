@@ -82,7 +82,7 @@ so on), explicit exemptions (a file that defines primitives the export lacks), h
 validator finds component style blocks, which file is the global stylesheet, and where the
 allowed global classes list lives are project decisions. They are set under `validate` in
 `ux/config.json` (`exemptions`, `globalStylesheets`, `allowedGlobalClasses`, and so on) and
-explained in `ux/architecture.md`.
+explained in `design-system/README.md`.
 
 The two rules marked **scoping error** are not deviations. `validate` reports them
 separately, never writes them to the backlog, and exits 1 when any exists.

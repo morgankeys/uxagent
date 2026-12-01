@@ -26,13 +26,13 @@ result. Figma variables are the default source. Tokens maintained in this projec
 repository, or another design tool follow the same pipeline once they are stored under
 `design-system/`. Commands are named by role; `commands` in `ux/config.json` maps each
 role to the project's real command. uxagent ships no token converter yet, so the pipeline
-is built per project and described in `ux/architecture.md`.
+is built per project and described in "In this codebase" in `design-system/README.md`.
 
 The steps below are the Figma variables export.
 
 ### When
 
-- A new Figma token export (`.zip`) has been added to `design-system/figma/tokens/`.
+- A new Figma token export (`.zip`) has been added to `design-system/tokens/`.
 - Tokens were added, removed, or renamed in the Figma library file.
 - The token transform or converter config in the project changed.
 - You need to validate design-system compliance before committing styling changes.
@@ -45,7 +45,7 @@ Export each variable collection from the **library file** (see
 
 ### 2. Place the export
 
-Drop the zips in `design-system/figma/tokens/`, replacing the previous ones with the
+Drop the zips in `design-system/tokens/`, replacing the previous ones with the
 same names.
 
 ### 3. Run `tokens`
@@ -53,7 +53,7 @@ same names.
 `tokens` does two things in order:
 
 1. **Unpack.** Each zip expands into its own folder under
-   `design-system/figma/tokens/unpacked/<collection>/`. They must not share a folder:
+   `design-system/tokens/unpacked/<collection>/`. They must not share a folder:
    several Figma collections export a file with the same name, `Baseline.tokens.json`, and
    would overwrite each other.
 2. **Build.** The converter reads the unpacked JSON and writes the generated token CSS,
@@ -65,13 +65,13 @@ same names.
 
 The unpacked JSON is **tracked in git** on purpose, so a token change shows up as a
 readable diff in the pull request. The generated CSS can be ignored or tracked; the
-project's `ux/architecture.md` says where it lives; `validate.tokenFiles` in `ux/config.json`
+project's `design-system/README.md` ("Styling rules") says where it lives; `validate.tokenFiles` in `ux/config.json`
 lists it.
 
 ### 4. Review the diff
 
 ```bash
-git diff -- design-system/figma/tokens/unpacked/
+git diff -- design-system/tokens/unpacked/
 ```
 
 Look for tokens added, removed, or renamed, values that changed, and any change to a
@@ -173,7 +173,7 @@ exits non-zero and lists the offending tokens. It protects against:
 - **Build fails on the alpha guard.** The transform emitted a translucent token as opaque.
   Fix the color transform as above.
 - **A new token does not appear in the CSS.** Check the zip is in
-  `design-system/figma/tokens/`, that it unpacked into its own folder, and that the
+  `design-system/tokens/`, that it unpacked into its own folder, and that the
   converter's filters (by `$type` or collection) include it.
 - **Components broke after regeneration.** Run `validate` and search for the removed or
   renamed names; update components to the new tokens and validate again.
@@ -214,7 +214,7 @@ A change scope (the default or `since`) collects two sets of references from
   background.
 - **Changed tokens.** Every reference anywhere in the project's source, changed or not, to a token whose
   intent changed:
-  - its value, scopes, description, or alias changed in `design-system/figma/tokens/unpacked/`
+  - its value, scopes, description, or alias changed in `design-system/tokens/unpacked/`
     or `design-system/supplemental/`;
   - the usage-map group it matches changed in `design-system/token-usage.json`;
   - a changed file in `design-system/guidelines/` names it or its group.

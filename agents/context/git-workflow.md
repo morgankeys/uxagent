@@ -86,7 +86,7 @@ cd ../<repo>-<slug>
 # install dependencies, then run `dev` on the next free port
 ```
 
-Dependency folders are not shared between worktrees; install them in each one. The main checkout owns `<dev port>`; the next worktree uses `<dev port> + 1`, then `+ 2`. `ux/architecture.md` says how to pass a port to `dev`.
+Dependency folders are not shared between worktrees; install them in each one. The main checkout owns `<dev port>`; the next worktree uses `<dev port> + 1`, then `+ 2`. How to pass a port to `dev` is in Quick Start in the root `ARCHITECTURE.md`, when the project has one, or in the stack's own docs.
 
 After the branch is merged:
 
@@ -99,4 +99,4 @@ git branch -d <type>/<slug>
 
 - Rebase onto `main`, or onto the base the user specified. Do not merge that base into a feature branch.
 - Never commit generated output: build output and dependency folders belong in the project's `.gitignore`. If generated files show up in `git status`, fix the ignore rules.
-  Exception: unpacked Figma token JSON under `design-system/figma/tokens/` is tracked on purpose, even though the `tokens` command regenerates it, so token diffs are reviewable in pull requests.
+  Exception: unpacked Figma token JSON under `design-system/tokens/` is tracked on purpose, even though the `tokens` command regenerates it, so token diffs are reviewable in pull requests.

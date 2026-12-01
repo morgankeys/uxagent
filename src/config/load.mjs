@@ -22,18 +22,26 @@ export function findRoot(start = process.cwd()) {
 }
 
 // Every project path, relative to the project root, with forward slashes.
+// The config, lock, status file, learned context, and overrides stay in `ux/` whatever
+// `paths.ux` says. TODO(WP3): they move to `.uxagent/`, and this list goes.
+const UXAGENT_STATE = ['ux/config.json', 'ux/uxagent.lock.json', 'ux/setup-status.md', 'ux/context', 'ux/overrides'];
+
 export function resolvePaths(rawPaths = {}) {
   const designSystem = posix(rawPaths.designSystem ?? DEFAULT_PATHS.designSystem);
+  const ux = posix(rawPaths.ux ?? DEFAULT_PATHS.ux);
   const source = posix(rawPaths.source ?? DEFAULT_PATHS.source);
-  const exports = posix(rawPaths.exports ?? `${designSystem}/exports`);
+  const exportDir = posix(rawPaths.exports ?? `${designSystem}/export`);
   return {
-    ux: 'ux',
+    ux,
     config: CONFIG_REL,
     lock: LOCK_REL,
     setupStatus: 'ux/setup-status.md',
-    architecture: 'ux/architecture.md',
-    personas: 'ux/personas',
-    assets: 'ux/assets',
+    users: `${ux}/users`,
+    uxAssets: `${ux}/assets`,
+    flows: `${ux}/flows`,
+    patterns: `${ux}/patterns`,
+    content: `${ux}/content`,
+    contentGuideline: `${ux}/content/guidelines.md`,
     context: 'ux/context',
     overrides: 'ux/overrides',
     source,
@@ -42,18 +50,26 @@ export function resolvePaths(rawPaths = {}) {
     guidelines: `${designSystem}/guidelines`,
     registry: `${designSystem}/guidelines/components.md`,
     supplemental: `${designSystem}/supplemental`,
-    figma: `${designSystem}/figma`,
-    figmaTokens: `${designSystem}/figma/tokens`,
-    figmaTokensUnpacked: `${designSystem}/figma/tokens/unpacked`,
-    figmaAssets: `${designSystem}/figma/assets`,
+    tokens: `${designSystem}/tokens`,
+    tokensUnpacked: `${designSystem}/tokens/unpacked`,
+    designSystemAssets: `${designSystem}/assets`,
     usageMap: `${designSystem}/token-usage.json`,
     backlog: `${designSystem}/deviations-backlog.md`,
     usageReview: `${designSystem}/token-usage-review.md`,
     platformComponents: `${designSystem}/platform-components`,
-    exports,
-    designMd: `${exports}/DESIGN.md`,
-    platformExports: `${exports}/platforms`,
+    export: exportDir,
+    designMd: `${exportDir}/DESIGN.md`,
+    platformExports: `${exportDir}/platforms`,
   };
+}
+
+// Maps a path written with the default layout (`design-system/…`, `ux/…`), as packaged
+// docs, the manifest, and the checklist write them, to its place in this project.
+export function projectPath(paths, rel) {
+  const under = (folder) => rel === folder || rel.startsWith(`${folder}/`);
+  if (under('design-system')) return paths.designSystem + rel.slice('design-system'.length);
+  if (under('ux') && !UXAGENT_STATE.some(under)) return paths.ux + rel.slice('ux'.length);
+  return rel;
 }
 
 export function resolveModules(preset, rawModules = {}) {
@@ -81,8 +97,9 @@ export function resolveConfig(raw, root) {
     if (!MODULES.includes(name)) throw new ConfigError(`Unknown module \`${name}\` in ${CONFIG_REL}. Modules: ${MODULES.join(', ')}.`);
   }
   const paths = resolvePaths(raw.paths);
-  for (const key of ['designSystem', 'source', 'exports']) {
-    if (path.isAbsolute(paths[key]) || paths[key].split('/').includes('..')) {
+  for (const [key, resolved] of [['designSystem'], ['ux'], ['source'], ['exports', 'export']]) {
+    const value = paths[resolved ?? key];
+    if (path.isAbsolute(value) || value.split('/').includes('..')) {
       throw new ConfigError(`paths.${key} in ${CONFIG_REL} must be a folder inside the project, relative to its root.`);
     }
   }

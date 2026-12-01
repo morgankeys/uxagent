@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODULES } from '../config/defaults.mjs';
-import { loadConfig } from '../config/load.mjs';
+import { loadConfig, projectPath as mapPath } from '../config/load.mjs';
 
 export const CHECKLIST = fileURLToPath(new URL('../../agents/skills/uxagent-setup/checklist.md', import.meta.url));
 export const KNOWN_MODULES = ['core', ...MODULES];
@@ -75,13 +75,8 @@ export function notApplicable(config, item) {
   return null;
 }
 
-// Checklist stubs name files by the default layout; map the design-system folder.
-export function projectPath(config, rel) {
-  if (rel === 'design-system' || rel.startsWith('design-system/')) {
-    return config.paths.designSystem + rel.slice('design-system'.length);
-  }
-  return rel;
-}
+// Checklist stubs name files by the default layout; map them to this project's folders.
+export const projectPath = (config, rel) => mapPath(config.paths, rel);
 
 const configValue = (config, keyPath) =>
   keyPath.split('.').reduce((value, key) => (value && typeof value === 'object' ? value[key] : undefined), config);
@@ -114,13 +109,18 @@ function figmaSummary(figma) {
   return 'used (links recorded)';
 }
 
+// Files the checklist has stubs in that no setup writes yet, so their stubs cannot be open.
+// TODO(WP9): Prototype mode seeds `ARCHITECTURE.md`; then its stubs apply in that mode.
+export const NOT_SEEDED = new Set(['ARCHITECTURE.md']);
+
 // Evaluates every stub: open, filled, gone (file missing), or off (its item does not apply).
 function evaluateStubs(config, items, stubs) {
   const byId = new Map(items.map((item) => [item.id, item]));
   const result = { open: [], filled: [], gone: [], off: [] };
   for (const stub of stubs) {
     const item = byId.get(stub.item);
-    const why = notApplicable(config, item);
+    const why = notApplicable(config, item)
+      ?? (stub.kind === 'file' && NOT_SEEDED.has(stub.where) ? `no setup writes \`${stub.where}\` yet` : null);
     if (why) {
       result.off.push({ ...stub, why });
     } else if (stub.kind === 'config') {

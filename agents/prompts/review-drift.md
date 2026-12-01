@@ -16,7 +16,8 @@ today.
 
 1. Load [`repo-structure.md`](../context/repo-structure.md) and the project's `AGENTS.md`
    for orientation.
-2. Read `ux/architecture.md` and `commands` in `ux/config.json`. For every command, path,
+2. Read "In this codebase" in `design-system/README.md`, the root `ARCHITECTURE.md` if
+   the project has one, and `commands` in `ux/config.json`. For every command, path,
    script name, and rule they state, confirm it exists in the project and behaves as
    described. Confirm each path in `ux/config.json` (including those under `validate`)
    exists.
@@ -27,7 +28,7 @@ today.
    project's code: every component has a row, and every Story and Code Connect `✓` has a
    file behind it.
 5. Check that each project rule or fact is stated in one place and linked from the others:
-   facts in `ux/architecture.md` and `design-system/`, learned conventions in
+   facts in `design-system/` (and the root `ARCHITECTURE.md`, if any), learned conventions in
    `ux/context/`. Do not restate what the packaged context, skills, or reference already
    say; link to it. Entry points (`README.md`, guideline files, `.cursor/rules/`) may keep
    a one-line reminder plus a link. Replace any fuller restatement with a link.

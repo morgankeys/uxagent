@@ -8,7 +8,7 @@ description: >-
   DESIGN.md to drop into another AI tool (AI Studio, Stitch, Lovable, Figma
   Make, v0), wants the project's components packaged for those platforms, or
   after a change to the design-system guidelines or tokens when
-  design-system/exports/DESIGN.md already exists.
+  design-system/export/DESIGN.md already exists.
 ---
 
 # /design-export
@@ -23,17 +23,17 @@ There are six targets:
 
 | Target | What it is | Written to |
 | --- | --- | --- |
-| `design-md` | A portable, single-file summary in Google's [DESIGN.md](https://github.com/google-labs-code/design.md) format, for AI Studio, Stitch, or any agent that reads one | `design-system/exports/DESIGN.md` (tracked) |
-| `lovable` | Instructions, guidelines, and token CSS for Lovable | `design-system/exports/platforms/lovable/` |
-| `replit` | An agent skill for Replit | `design-system/exports/platforms/replit/` |
-| `bolt` | A project prompt for Bolt.new | `design-system/exports/platforms/bolt/` |
-| `v0` | Import notes for v0 | `design-system/exports/platforms/v0/` |
-| `figma-make` | Guidelines and token CSS for a Figma Make kit | `design-system/exports/platforms/figma-make/` |
+| `design-md` | A portable, single-file summary in Google's [DESIGN.md](https://github.com/google-labs-code/design.md) format, for AI Studio, Stitch, or any agent that reads one | `design-system/export/DESIGN.md` (tracked) |
+| `lovable` | Instructions, guidelines, and token CSS for Lovable | `design-system/export/platforms/lovable/` |
+| `replit` | An agent skill for Replit | `design-system/export/platforms/replit/` |
+| `bolt` | A project prompt for Bolt.new | `design-system/export/platforms/bolt/` |
+| `v0` | Import notes for v0 | `design-system/export/platforms/v0/` |
+| `figma-make` | Guidelines and token CSS for a Figma Make kit | `design-system/export/platforms/figma-make/` |
 
 Who writes what:
 
 - **The command** is deterministic. `npx uxagent design-export platforms [targets...]`
-  reads `design-system/` and writes `design-system/exports/platforms/<target>/` with no
+  reads `design-system/` and writes `design-system/export/platforms/<target>/` with no
   agent in the loop. It is the only writer of that folder. For `design-md` it writes only
   a pointer to the DESIGN.md file, not a second copy.
 - **This skill** is the front door. It asks which targets, writes DESIGN.md itself from a
@@ -65,15 +65,16 @@ Then verify and report (steps 5 and 6).
 
 ### 2. Write DESIGN.md (`design-md`)
 
-Builds `design-system/exports/DESIGN.md`. The helpers are `npx uxagent design-export
+Builds `design-system/export/DESIGN.md`. The helpers are `npx uxagent design-export
 design-md collect` and `npx uxagent design-export design-md lint [file]`; the linter is
 fetched with `npx` at a pinned version.
 
 **What goes in, what stays out:**
 
 - **In:** brand and principles, color, typography, layout and spacing, elevation, shape,
-  motion, accessibility, and voice — whatever in `design-system/guidelines/` is actually
-  filled in — plus token values from `design-system/figma/tokens/` and
+  motion, accessibility, and voice — whatever in `design-system/guidelines/` and the
+  content guideline (`ux/content/guidelines.md`) is actually filled in — plus token values
+  from `design-system/tokens/` and
   `design-system/supplemental/`.
 - **Out:** components, and everything specific to this project: file paths, commands, lint
   rules, validation, git workflow, the deviations backlog. The export must make sense to a
@@ -96,7 +97,7 @@ sample system.
 
 #### Write the file
 
-Overwrite `design-system/exports/DESIGN.md` each time; never patch the previous export.
+Overwrite `design-system/export/DESIGN.md` each time; never patch the previous export.
 
 **Front matter (tokens).** Normative values, taken only from the token digest:
 
@@ -121,7 +122,7 @@ only if its source has content:
 
 | Section | From |
 | --- | --- |
-| Overview | `overview.md`, plus a short voice-and-tone paragraph from `content.md` |
+| Overview | `overview.md`, plus a short voice-and-tone paragraph from `ux/content/guidelines.md` |
 | Colors | `color.md` |
 | Typography | `typography.md` |
 | Layout | `layout.md` |
@@ -174,7 +175,7 @@ copied from the project's own CSS.
 shadcn and Tailwind name mappings are not guessed. Exports speak in the system's own
 token names.
 
-Output goes to `design-system/exports/platforms/` (`--out <dir>` writes elsewhere). It is
+Output goes to `design-system/export/platforms/` (`--out <dir>` writes elsewhere). It is
 generated and git-ignored. Do not hand-edit it.
 
 ### 4. Port components, when they exist
@@ -243,8 +244,8 @@ registry lists those components and does not invent a shadcn theme.
 
 ### 5. Verify
 
-Read the warnings the command printed. `design-system/exports/platforms/design-md/README.md`
-points at `design-system/exports/DESIGN.md`; it does not contain a second copy. Lovable's
+Read the warnings the command printed. `design-system/export/platforms/design-md/README.md`
+points at `design-system/export/DESIGN.md`; it does not contain a second copy. Lovable's
 `instructions.md` and Bolt's `project-prompt.md` must stay at or under 10,000 characters.
 The command exits 1 when they do not.
 
@@ -267,6 +268,6 @@ project uses uxagent's git workflow. The platform packages are git-ignored.
 
 ## Keeping DESIGN.md current
 
-`design-system/exports/DESIGN.md` goes stale whenever guidelines or tokens change. When a
+`design-system/export/DESIGN.md` goes stale whenever guidelines or tokens change. When a
 change touches `design-system/` and the export exists, redo step 2 in the same change, or
 say that the export is now out of date.

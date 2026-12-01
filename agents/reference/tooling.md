@@ -3,7 +3,7 @@
 A menu, not a manifest. uxagent installs none of these except the validator; each is a tool
 a project has found worth adding. Pick what fits your stack, wire it to a command role under
 `commands` in `ux/config.json`, and record stack-specific quirks in the project's
-`ux/architecture.md` (under "Gotchas"), not here.
+`ux/context/`, not here.
 
 Which of these a project needs, which are optional, and what each waits on is in the
 [setup checklist](../skills/uxagent-setup/checklist.md). `/uxagent-setup` walks through them and
@@ -25,14 +25,14 @@ The tools below are the Figma path.
 ### Figma variables export
 
 Figma exports variable collections as DTCG-style JSON, one zip per collection, dropped in
-`design-system/figma/tokens/`.
+`design-system/tokens/`.
 
 - **Alpha is a separate field** from `hex`, and easy to drop. See
   ["the alpha gotcha"](../skills/design-tokens/SKILL.md#critical-the-alpha-gotcha).
 - Several collections share the filename `Baseline.tokens.json`, so unpack each zip into
   its own folder.
 - Only `color`, `number`, and `string` `$type`s come out of the export.
-- Nothing to install: the export is built into Figma's variables panel. Docs:
+- Nothing to install: the export is found in Figma's Dev Mode, not the variables panel. Docs:
   [Guide to variables in Figma](https://help.figma.com/hc/en-us/articles/15339657135383).
 - **Scopes and descriptions come along.** Each variable's `$extensions` carries
   `com.figma.scopes` (where it may be applied) and its `$description`. Most converters

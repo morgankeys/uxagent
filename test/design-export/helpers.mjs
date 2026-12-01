@@ -12,7 +12,7 @@ export function tempProject(t, { designSystem = 'design-system' } = {}) {
   write(root, 'ux/config.json', JSON.stringify({ version: 1, preset: 'greenfield', paths: { designSystem, source: 'src' } }, null, 2));
   write(root, `${designSystem}/guidelines/overview.md`, '# Overview\n\n## Summary\n\nA calm product UI for reading long articles.\n\n## Principles\n\n1. **Quiet** — chrome recedes so the text leads.\n');
   write(root, `${designSystem}/guidelines/components.md`, '# Components\n\n## Inventory\n\n| Component | Figma | Code |\n| --- | --- | --- |\n| Button | | src/Button.vue |\n');
-  write(root, `${designSystem}/figma/tokens/unpacked/Color/modes.tokens.json`, JSON.stringify({
+  write(root, `${designSystem}/tokens/unpacked/Color/modes.tokens.json`, JSON.stringify({
     color: { primary: { $type: 'color', $value: { hex: '#112233', alpha: 1, components: { red: 0.07, green: 0.13, blue: 0.2 } } } },
   }));
   write(root, 'src/Button.vue', '<button class="btn" data-kind="primary">Go</button>\n');

@@ -26,7 +26,7 @@ function walk(dir, ext) {
 export const guidelinesDir = (config) => config.abs(config.paths.guidelines);
 
 const tokenDirs = (config) => [
-  config.abs(config.paths.figmaTokensUnpacked),
+  config.abs(config.paths.tokensUnpacked),
   config.abs(config.paths.supplemental),
 ];
 
@@ -87,22 +87,29 @@ export function cleanGuideline(text) {
   return kept.join("\n\n");
 }
 
+// Every guideline in export order, as { id, path, label }: `path` is absolute, `label` is
+// the file name for the guidelines folder and the project path for the content guideline,
+// which lives in the UX folder.
 export function guidelineFiles(config) {
   const dir = guidelinesDir(config);
   const all = existsSync(dir)
     ? readdirSync(dir).filter((f) => f.endsWith(".md") && !SKIP_FILES.has(f))
+      .map((f) => ({ id: f.replace(/\.md$/, ""), path: join(dir, f), label: f }))
     : [];
-  const ordered = GUIDELINE_ORDER.map((t) => `${t}.md`).filter((f) => all.includes(f));
-  return [...ordered, ...all.filter((f) => !ordered.includes(f)).sort()];
+  const content = config.abs(config.paths.contentGuideline);
+  if (existsSync(content) && !all.some((g) => g.id === "content")) {
+    all.push({ id: "content", path: content, label: config.paths.contentGuideline });
+  }
+  const ordered = GUIDELINE_ORDER.flatMap((id) => all.filter((g) => g.id === id));
+  return [...ordered, ...all.filter((g) => !ordered.includes(g)).sort((a, b) => a.id.localeCompare(b.id))];
 }
 
 export function readGuidelines(config) {
-  return guidelineFiles(config).flatMap((file) => {
-    const content = cleanGuideline(readFileSync(join(guidelinesDir(config), file), "utf8"));
+  return guidelineFiles(config).flatMap(({ id, path }) => {
+    const content = cleanGuideline(readFileSync(path, "utf8"));
     if (!content) return [];
-    const id = file.replace(/\.md$/, "");
     const title = id.charAt(0).toUpperCase() + id.slice(1);
-    return [{ id, file, title, content }];
+    return [{ id, file: basename(path), title, content }];
   });
 }
 

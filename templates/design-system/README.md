@@ -1,10 +1,11 @@
 # Design system
 
-The design system this project is built against, and where each kind of source for it
-lives. Agents load the same facts from this folder and from `ux/architecture.md`.
+The design system this project is built against, where each kind of source for it lives,
+and how this codebase implements it ("In this codebase", below). Agents read this file
+before working in the code.
 
 The project needs a source of truth for tokens. Figma is the default: export variables
-from the library file into [`figma/tokens/`](figma/tokens/). A team can instead maintain
+from the library file into [`tokens/`](tokens/). A team can instead maintain
 tokens in this repo or a separate repository and feed both the project and Figma, or use
 another design tool, as long as the tokens are stored here.
 
@@ -29,11 +30,12 @@ variable belongs in `supplemental/` or `guidelines/`.
 
 | Folder | What goes in it |
 | --- | --- |
-| [`figma/`](figma/) | Everything that comes straight out of Figma. [`tokens/`](figma/tokens/) holds the variables exports and their unpacked JSON; [`assets/`](figma/assets/) holds exported mockups, images, icons, and the like. |
+| [`tokens/`](tokens/) | Token exports (Figma variables exports, by default) and their unpacked JSON. A mirror of the source: re-export when it changes rather than editing here. |
+| [`assets/`](assets/) | Mockups, images, icons, and the like, exported from Figma. |
 | [`supplemental/`](supplemental/) | Extended tokens and assets that are not literally Figma variables: sourced from production code, maintained by hand, or anything else. |
-| [`guidelines/`](guidelines/) | Written patterns and guidelines that tokens don't define, one file per topic (color, typography, layout, components, …). |
+| [`guidelines/`](guidelines/) | Written patterns and guidelines that tokens don't define, one file per topic (color, typography, layout, accessibility, components, …). The content guideline lives in `ux/content/`. |
 | [`platform-components/`](platform-components/) | Component ports for the platform export. |
-| [`exports/`](exports/) | Generated hand-offs: `DESIGN.md`, and the platform packages. |
+| [`export/`](export/) | Generated hand-offs: `DESIGN.md`, and the platform packages. |
 
 Also at this level:
 
@@ -43,15 +45,57 @@ Also at this level:
 - `token-usage-review.md` — findings from `/design-tokens review`; appears after
   the first finding.
 
-How the design system is implemented and validated in code is described in uxagent's
-design-in-code reference, listed in the uxagent section of `AGENTS.md`. How this project
-does it is in `ux/architecture.md`.
-
 To hand the system to another AI tool, run `/design-export` and pick the targets: a
-portable DESIGN.md (written to `design-system/exports/DESIGN.md`), or packages for Lovable,
-Replit, Bolt.new, v0, and Figma Make (written to `design-system/exports/platforms/`;
+portable DESIGN.md (written to `design-system/export/DESIGN.md`), or packages for Lovable,
+Replit, Bolt.new, v0, and Figma Make (written to `design-system/export/platforms/`;
 `npx uxagent design-export platforms` writes them without an agent). How those platforms
 ingest a system is in uxagent's design-system platforms notes, listed in the uxagent
 section of `AGENTS.md`.
 
 After a new Figma export, use the `design-tokens` skill.
+
+## In this codebase
+
+How this codebase implements the design system, and how to work with it. Written for
+agents and the project's owner. Start with the stack in one line: framework, language, and
+styling approach. Then fill in each part below for that stack, and verify every claim
+against the code before editing. In an existing codebase, record what is already there
+rather than what uxagent chose.
+
+The rules behind each part are in uxagent's design-in-code reference, listed in the
+uxagent section of `AGENTS.md`.
+
+### Styling rules
+
+<!-- How this stack scopes component styles, where the generated token CSS lives, the
+     token namespace (`--<prefix>-*`), how the global stylesheet is kept minimal, which
+     file it is, and where the allowed global classes list lives (`validate.allowedGlobalClasses`
+     in `ux/config.json`). The rule behind it is "Scoping: global or component" in uxagent's
+     design-in-code reference, listed in the uxagent section of `AGENTS.md`. -->
+
+### Validation
+
+<!-- Which validator implements the validator contract (listed in the uxagent section of
+     `AGENTS.md`) and on what engine (uxagent's Stylelint-based validator by default; where
+     its settings live in `validate` in `ux/config.json`), which linters `lint` runs (they
+     are technical only), where each one's config lives, and any stack-specific
+     exemptions. Include where `tokens` writes the token manifest, and how
+     the validator resolves a rule block's selector for the token usage rules (nesting,
+     scoped-style rewriting). -->
+
+### Component catalog
+
+<!-- Filled in by /design-catalog; the contract is uxagent's component catalog rules,
+     listed in the uxagent section of `AGENTS.md`.
+     Workbench: the tool and version (Storybook by default, or a gallery page that only
+     the dev server renders), where its config lives, how its preview loads the global stylesheet and token CSS,
+     how token modes are switched, and where its static output goes.
+     Code Connect: the parser or template setup, where figma.config.json lives, what
+     `connect` runs in CI and whether it needs a token. Write "Not used" if the project
+     doesn't use Figma. -->
+
+### Maintenance
+
+<!-- When to regenerate tokens, how to add a component (with its registry row, story,
+     and Code Connect file), how to work down the deviations backlog, and which docs to
+     update when this section changes. -->

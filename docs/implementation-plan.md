@@ -402,12 +402,13 @@ Side packages run beside the spine and own files the spine does not touch.
 | ID | Package | Depends on | Track | Suggested model |
 | --- | --- | --- | --- | --- |
 | WP1 | Rename and restructure | none | spine | Opus |
-| WP2 | Folders and templates | WP1 | spine | Opus |
+| WP2 | merged | this merge | Content folders match 3.1. Five `ARCHITECTURE.md` stubs are n/a until WP9 seeds that file |
 | WP3 | Config v2 and `.uxagent/` state | WP2 | spine | Fable |
 | WP4 | Copy model and the setup command | WP3 | spine | Fable |
 | WP5 | Upgrade through git | WP4 | spine | Fable |
 | WP6 | Token pipeline script | none (integrates after WP4) | side | Opus |
 | WP6b | Token script against a real export | WP6 | side | Opus |
+| WP6c | Connect the token script | WP3, WP6b | side | Sonnet |
 | WP7 | Export consolidation | WP2 | side | Sonnet |
 | WP8 | merged | this merge | Component checks in the validator. WP3 still adds `validate.components.allow` to the written config |
 | WP9 | Prototype mode | WP4 | after spine | Fable |
@@ -532,19 +533,13 @@ lock and status paths, config mentions across `agents/` and `templates/`.
 5. Seed `.uxagent/context/learned/` with a README that explains the folder and its
    per-subject layout (`design-system/`, `ux/`, `codebase/`). Point the "a convention
    this project has learned" route at it.
-6. Connect the token script to the config: replace the `DEFAULTS` marked `TODO(WP3)` in
-   `scripts/design-tokens/index.mjs` (options still win over config), and add a
-   `tokens.css` key for the generated stylesheet, and read the settings object WP6b
-   defines from the config's `tokens` key. Make `tokens.namespace` (default `ds`) the one
-   source of the prefix: the validator and the usage map read it from the config, the
-   `namespace` key and its `<prefix>` placeholder leave `token-usage.json`, the
-   `tokens-namespace` checklist item and its stub are updated to match (the id stays),
-   and the rename command gets its source folders from the config. Rewrite the pipeline part of the
-   `design-tokens` skill around `npx uxagent design-tokens`: the command now unpacks,
-   builds, and runs the alpha guard, so the skill no longer has an agent install a
-   converter. Document modes, `--default-mode`, the unit table, and that the review
-   starts from `npx uxagent design-tokens review --since <ref> --json`. Add a test that
-   runs the real validator on a manifest the token script wrote.
+6. Add the `tokens` key to the config and the schema: `namespace` (default `ds`), `css`
+   (the generated stylesheet), and room for the token script's own settings, passed
+   through untouched. Make `tokens.namespace` the one source of the prefix: the
+   validator and the usage map read it from the config, the `namespace` key and its
+   `<prefix>` placeholder leave `token-usage.json`, and the `tokens-namespace`
+   checklist item and its stub are updated to match (the id stays). **Do not edit
+   `scripts/design-tokens/`**: WP6b is changing it. WP6c connects it afterwards.
 7. Rewrite the docs that explain commands by role: `tokens` and `validate` are now
    literal uxagent commands; the other roles are per app.
 8. Write `validate.components.allow` into a new config (WP8 added it to the defaults and
@@ -724,6 +719,24 @@ project would still have to adapt.
 **Done when:** both checks pass; the script runs on the real zips, and the hand-back
 lists what a project would still have to adapt.
 
+### WP6c. Connect the token script
+
+**Depends on:** WP3 and WP6b.
+
+**Owns:** `scripts/design-tokens/index.mjs` (config wiring only), the `design-tokens`
+skill, `test/design-tokens/`.
+
+1. Replace the defaults marked `TODO(WP3)` with values from the config (`uxagent/config`):
+   the tokens folder, the stylesheet, the manifest, the namespace, the settings object,
+   and the source folders for the rename command. Options still win over config.
+2. Rewrite the pipeline part of the `design-tokens` skill around
+   `npx uxagent design-tokens`. The command unpacks, builds, and runs the alpha guard,
+   so the skill no longer has an agent install a converter. Cover the settings, modes,
+   the unit table, the rename command, when a project should adapt the script, and that
+   the review starts from `npx uxagent design-tokens review --since <ref> --json`.
+3. Add a test that runs the real validator on a manifest the token script wrote.
+4. Update the setup checklist's token items for a pipeline that ships with the package.
+
 ### WP7. Export consolidation
 
 **Goal:** one export script with six targets, DESIGN.md among them, writing to
@@ -822,12 +835,13 @@ the README; do not edit the README.
 | ID | State | Branch or commit | Notes |
 | --- | --- | --- | --- |
 | WP1 | merged | this merge | Skills, scripts, and commands under their final names; dev-only pages removed; `command` per skill with a docs check |
-| WP2 | not started | | |
+| WP2 | done | `worktree-agent-ae08b90cc40723b72` | Content folders match 3.1 (apart from WP3's files); `paths.ux`; architecture split; content guideline in `ux/content/guidelines.md` |
 | WP3 | not started | | |
 | WP4 | not started | | |
 | WP5 | not started | | |
 | WP6 | merged | `e717272` | Command registered. Still to do: config defaults (`TODO(WP3)`), skill text, a test against the real validator |
 | WP6b | not started | | |
+| WP6c | not started | | |
 | WP7 | not started | | |
 | WP8 | done | `worktree-agent-a44618653cd67c9e0` | `third-party-component` deviation and the unregistered-components report; `validate.components.allow` read defensively (`TODO(WP3)` in `settings.mjs`) |
 | WP9 | not started | | |
@@ -907,6 +921,38 @@ Add a line when you settle something the plan left open: date, package, decision
   cell is its name or its Code cell is its path.
 - 2026-12-01, WP8: the component checks scan `apps[].path` when the config has `apps`,
   else `paths.source`, and honour `validate.ignore`. No separate `include` setting.
+- 2026-12-01, WP2: the content guideline is `ux/content/guidelines.md`, resolved as
+  `config.paths.contentGuideline`. The exports treat it as the `content` guideline (same
+  place in the order); a `content.md` left in `design-system/guidelines/` takes its place.
+- 2026-12-01, WP2: `ux/users/` keeps the old folder's layout (`user-list.md`, `users/`,
+  `org-list.md`, `orgs/`), so the example stubs keep their markers and ids.
+- 2026-12-01, WP2: `paths.ux` moves the UX content (`users/`, `flows/`, `patterns/`,
+  `content/`, `assets/`, the README). The config, lock, status file, `context/`, and
+  `overrides/` stay in `ux/` until WP3 moves them. `projectPath(paths, rel)` in
+  `src/config/load.mjs` maps a default-layout path to the project's and knows that
+  exception; the installer and the scan both use it. `templates/ux/context/` seeds to
+  `paths.context`.
+- 2026-12-01, WP2: resolved path keys now are `tokens`, `tokensUnpacked`,
+  `designSystemAssets`, `export`, `users`, `uxAssets`, `flows`, `patterns`, `content`,
+  `contentGuideline`. Gone: `figma`, `figmaTokens`, `figmaTokensUnpacked`, `figmaAssets`,
+  `personas`, `assets`, `architecture`. The raw `paths.exports` override keeps its name;
+  WP3 decides whether version 2 keeps it.
+- 2026-12-01, WP2: the root `ARCHITECTURE.md` is written as `ARCHITECTURE.md` in the
+  checklist's Where column. No setup writes it yet, so the scan counts its stubs
+  (`stub-quick-start`, `stub-arch-tldr`, `stub-arch-stack`, `stub-arch-structure`,
+  `stub-arch-workflow`) as n/a through `NOT_SEEDED` in `src/setup/scan.mjs`, even when a
+  project has its own file of that name. WP9 replaces that with a mode check.
+  `stack-commands` and `stack-architecture` name the file "if the project has one".
+- 2026-12-01, WP2: the role table ("Commands") and "Gotchas" went to the Prototype
+  `ARCHITECTURE.md` with the stack sections. In a Production project, stack quirks are
+  learned conventions and go in `ux/context/`.
+- 2026-12-01, WP2: until WP3, the stack is recorded in "In this codebase" in
+  `design-system/README.md`: its intro asks for the stack in one line, with no new
+  placeholder or stub. `TODO(WP3)` marks the places that say so (checklist `stack-choice`,
+  the `uxagent-setup` skill, `repo-structure.md`). The `design-validator` skill got path
+  changes only, since WP8 owns its prose.
+- 2026-12-01, WP2: writing user-facing text has its own route to
+  `ux/content/guidelines.md`; "copy" left the guidelines route.
 
 ---
 

@@ -24,20 +24,21 @@ ux/                         visible, curated by people and agents
   config.json               the one config file (paths, commands, Figma links, modules, validate settings)
   uxagent.lock.json         what uxagent wrote here, and at which version
   setup-status.md           setup progress, written by /uxagent-setup
-  architecture.md           how this codebase implements the design system
-  personas/  assets/        example users and orgs, content assets
+  users/  assets/           example users and orgs, content assets (`paths.ux` moves these four)
+  flows/  patterns/         placeholders until those formats exist
+  content/                  content guidelines
   context/                  conventions this project has learned (project-owned)
   overrides/                ejected skills and context files, only if any
 design-system/              default location; `paths.designSystem` can move it
-  README.md
-  figma/tokens/  figma/assets/
+  README.md                 what the system is, and "In this codebase": how the code implements it
+  tokens/  assets/
   supplemental/
   guidelines/               one file per topic; components.md is the component registry
   token-usage.json          the token usage map
   deviations-backlog.md     written by `validate`
   token-usage-review.md     written by the token usage review
   platform-components/      component ports for the platform export
-  exports/                  DESIGN.md (tracked) and platforms/ (ignored)
+  export/                   DESIGN.md (tracked) and platforms/ (ignored)
 AGENTS.md                   gets a marked uxagent block; the rest belongs to the project
 .claude/skills/ .cursor/skills/ .cursor/rules/    generated stubs that point into the package
 node_modules/uxagent/       skills, context, reference docs, and all the code
@@ -53,7 +54,7 @@ Every file uxagent writes in a project is one of these, recorded in the lock fil
 | Kind | Owner | What `uxagent sync` does | Examples |
 | --- | --- | --- | --- |
 | **Managed** | uxagent | Rewrites it. If a person edited it, leaves it and reports. | Skill stubs, Cursor rules, the block in `AGENTS.md` |
-| **Seeded** | The project | Nothing, ever. Written once by `init` if absent. | `design-system/guidelines/*`, `ux/architecture.md`, `ux/config.json` |
+| **Seeded** | The project | Nothing, ever. Written once by `init` if absent. | `design-system/guidelines/*`, `design-system/README.md`, `ux/config.json` |
 | **Ejected** | The project | Nothing; reports when the packaged file has changed since. | `ux/overrides/skills/uxagent-pr/SKILL.md` |
 
 A file that already exists where a managed file would go, and that uxagent did not write,
@@ -65,9 +66,9 @@ token namespace, its stack, a convention it learned) goes in the project:
 | Fact | Home |
 | --- | --- |
 | Paths, command for each role, Figma links or `false`, modules, validator settings | `ux/config.json` |
-| Stack, project structure, styling rules, how checks are wired, gotchas | `ux/architecture.md` |
 | What the design system is, its token namespace and groups | `design-system/README.md`, `design-system/token-usage.json` |
-| Conventions learned while working | `ux/context/` |
+| Stack, styling rules, how checks and the catalog are wired | "In this codebase" in `design-system/README.md` (the stack moves to the config in WP3) |
+| Conventions learned while working, stack quirks | `ux/context/` |
 
 ## The package
 
@@ -117,7 +118,7 @@ test/                       node --test; fixtures are built in temp folders
   "version": 1,
   "preset": "greenfield",
   "agents": ["claude", "cursor", "copilot", "gemini"],
-  "paths": { "designSystem": "design-system", "source": "src" },
+  "paths": { "designSystem": "design-system", "ux": "ux", "source": "src" },
   "figma": { "site": null, "library": null },
   "commands": { "dev": null, "build": null, "lint": null, "check": null, "tokens": null,
                 "validate": null, "stories": null, "stories-build": null, "connect": null },
@@ -182,18 +183,18 @@ These rules exist because the docs are read from two places (this repo and
 | --- | --- |
 | `Code/` | The project's code. When a location matters: "the source folder" (`paths.source`, default `src/`). Never write `Code/`. |
 | The command table in `Code/README.md` | `commands` in `ux/config.json` |
-| `Code/ARCHITECTURE.md`, and the Quick Start and Gotchas in `Code/README.md` | `ux/architecture.md` |
+| `Code/ARCHITECTURE.md`, and the Quick Start and Gotchas in `Code/README.md` | "In this codebase" in `design-system/README.md`; quirks in `ux/context/` |
 | `Code/.env`, `Code/.env.example` | `.env`, `.env.example` at the project root |
 | `Code/ds-validate.config.json` | `validate` in `ux/config.json` |
 | `Code/scripts/ds-validate/` (a copy the prototype owned) | Gone. The validator runs from the package: `npx uxagent design-validator`. |
 | `Docs/Design system/` | `design-system/` |
-| `…/Figma/Tokens/`, `…/Figma/Assets/`, `…/Guidelines/`, `…/Supplemental/` | `design-system/figma/tokens/`, `design-system/figma/assets/`, `design-system/guidelines/`, `design-system/supplemental/` |
+| `…/Figma/Tokens/`, `…/Figma/Assets/`, `…/Guidelines/`, `…/Supplemental/` | `design-system/tokens/`, `design-system/assets/`, `design-system/guidelines/`, `design-system/supplemental/` |
 | `Docs/Design system/design-in-code architecture.md` | Package: `agents/reference/design-in-code.md` |
 | `Docs/Tooling.md`, `Docs/github.md` | Package: `agents/reference/tooling.md`, `agents/reference/github.md` |
-| `Docs/Personas/`, `Docs/Assets/` | `ux/personas/`, `ux/assets/` |
+| `Docs/Personas/`, `Docs/Assets/` | `ux/users/`, `ux/assets/` |
 | `Docs/setup-status.md` | `ux/setup-status.md` |
-| `Export/DESIGN.md` | `design-system/exports/DESIGN.md` |
-| `Export/design-system/` | `design-system/exports/platforms/` |
+| `Export/DESIGN.md` | `design-system/export/DESIGN.md` |
+| `Export/design-system/` | `design-system/export/platforms/` |
 | `Agents/skills/design-system-export/components/` | `design-system/platform-components/` |
 | `Export/` as a drop zone for built prototypes | Gone. The project's own build output is its business. |
 | `Agents/skills/`, `Agents/context/`, `Agents/prompts/` | Package: `agents/skills/`, `agents/context/`, `agents/prompts/` |
@@ -208,14 +209,14 @@ These rules exist because the docs are read from two places (this repo and
 
 ### Rules
 
-1. **Write default paths literally.** `design-system/guidelines/color.md`, `ux/personas/`.
+1. **Write default paths literally.** `design-system/guidelines/color.md`, `ux/users/`.
    The uxagent block in `AGENTS.md` tells agents to substitute the configured folder when
-   `paths.designSystem` is not the default. Don't write "the design-system folder
+   `paths.designSystem` or `paths.ux` is not the default. Don't write "the design-system folder
    (`paths.designSystem`)" every time.
 2. **Links between package files are relative Markdown links.** They resolve here and in
    `node_modules/uxagent/`.
 3. **A package file names a project file as inline code, not a link:**
-   `` `ux/architecture.md` ``. A relative link from the package into a project can't resolve.
+   `` `ux/content/guidelines.md` ``. A relative link from the package into a project can't resolve.
 4. **A seeded file (under `templates/`) never contains a package path.** It names a skill
    (`/uxagent-setup`, "the `design-tokens` skill") or a document by title ("the validator
    contract, listed in the uxagent section of `AGENTS.md`"). Links between seeded files in
