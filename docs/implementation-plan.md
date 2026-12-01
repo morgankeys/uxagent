@@ -943,7 +943,7 @@ the README; do not edit the README.
 | WP7 | merged | `e916630` | One export script, six targets; the script writes and lints DESIGN.md |
 | WP8 | merged | `f2e170e` | Component checks in the validator |
 | WP9 | in progress | | |
-| WP10 | merged | this merge | `figma-connect` (skill and script), `design-catalog` Storybook only with an inventory script, `figma-import` and `figma-styles` skills, style classes in the token build, `style-partial` rule |
+| WP10 | merged | `d4b34e2` | `figma-connect` (skill and script), `design-catalog` Storybook only with an inventory script, `figma-import` and `figma-styles` skills, style classes in the token build, `style-partial` rule |
 | WP11 | merged | `e0e8650` | `design-add-components` and the `editor-setup` script; the validator gains `--components-json` |
 | WP12 | not started | | |
 
