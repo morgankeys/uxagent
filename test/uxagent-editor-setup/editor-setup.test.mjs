@@ -169,6 +169,7 @@ test('running it twice changes nothing the second time', async () => {
   const again = await p.run();
   assert.equal(again.code, 0);
   assert.match(again.out, /Nothing to change/);
+  assert.doesNotMatch(again.out, /already set/, 'its own earlier settings are not news');
   assert.deepEqual(['.vscode/extensions.json', '.vscode/settings.json', 'stylelint.editor.config.mjs'].map((f) => p.read(f)), before);
 });
 

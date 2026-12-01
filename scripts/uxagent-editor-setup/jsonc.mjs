@@ -170,6 +170,7 @@ export function applyOps(source, ops) {
     const root = parse(text);
     const found = root.members.find((m) => m.key === op.key);
     if (op.op === 'set') {
+      if (found && JSON.stringify(valueOf(text, found.value)) === JSON.stringify(op.value)) continue;
       if (found) {
         notes.push(`\`${op.key}\` is already set (${render(valueOf(text, found.value))}); left as it is.`);
       } else {

@@ -173,7 +173,9 @@ export async function cli(argv = [], io = {}) {
       } catch {
         own = undefined; // the file is reported below
       }
-      if (own !== undefined) {
+      if (own === EDITOR_CONFIG || own === OWN_STYLELINT_CONFIG) {
+        // Ours from an earlier run.
+      } else if (own !== undefined) {
         notes.push(`\`stylelint.configFile\` is already set (${JSON.stringify(own)}); left as it is. To show the design-system rules, that file can import ${EDITOR_CONFIG}.`);
       } else {
         const rootConfig = found.tools.stylelint.configs.find((c) => !c.includes('/'));

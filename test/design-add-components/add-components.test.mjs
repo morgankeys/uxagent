@@ -55,7 +55,7 @@ test('it proposes rows and allowlist entries, and with no terminal writes nothin
   assert.doesNotMatch(r.out, /main\.tsx/, 'a file that is not named like a component is not proposed');
   assert.match(r.out, /@radix-ui\/\*  \(a family\)/);
   assert.match(r.out, /@radix-ui\/react-dialog: Dialog/);
-  assert.match(r.out, /lucide-react: ChevronDown/);
+  assert.match(r.out, /^ {2}lucide-react: ChevronDown {2}\(1 file\)$/m);
   assert.match(r.out, /Answer with: --components <all\|none\|Name,Name>/);
   assert.match(r.out, /Answer with: --packages <all\|none\|name,name>/);
   assert.deepEqual(snapshot(p), before);
@@ -116,6 +116,17 @@ test('running it twice changes nothing the second time', async () => {
   assert.equal(second.code, 0);
   assert.match(second.out, /nothing to add/);
   assert.deepEqual(snapshot(p), before);
+
+  // The same answers again, while something else is still open, are not an error.
+  const p2 = project();
+  assert.equal((await p2.add(['--components', 'Button', '--packages', 'lucide-react'])).code, 0);
+  const done = snapshot(p2);
+  const repeat = await p2.add(['--components', 'Button,Card', '--packages', 'lucide-react,@radix-ui/*']);
+  assert.equal(repeat.code, 0, repeat.err);
+  assert.deepEqual(p2.allow(), ['lucide-react', '@radix-ui/*']);
+  assert.equal(p2.read(REGISTRY).match(/^\| Button \|/gm).length, 1);
+  assert.match(p2.read(REGISTRY), /^\| Card \|/m);
+  assert.notEqual(snapshot(p2).registry, done.registry);
 });
 
 test('existing allowlist entries, rows, and notes stay; only new ones are added', async () => {

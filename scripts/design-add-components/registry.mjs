@@ -124,6 +124,12 @@ export function addRows(current, components) {
   return { added, skipped, text: out.join(eol) };
 }
 
+// The names (lowercase) and code paths a registry's text already lists.
+export function registered(current) {
+  const inventory = current === null ? null : findInventory(current.split(/\r?\n/));
+  return inventory ? listed(inventory) : { names: new Set(), code: new Set() };
+}
+
 export function readRegistry(file) {
   try {
     return fs.readFileSync(file, 'utf8');

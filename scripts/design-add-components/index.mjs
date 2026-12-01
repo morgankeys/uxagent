@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { AnswerError, EXIT_NEEDS_ANSWER, createAsker } from 'uxagent/ask';
 import { findRoot, updateConfig } from 'uxagent/config';
-import { addRows, readRegistry, writeRegistry } from './registry.mjs';
+import { addRows, readRegistry, registered, writeRegistry } from './registry.mjs';
 
 const COMMAND = 'npx uxagent design-add-components';
 
@@ -82,10 +82,15 @@ export function groupPackages(packages) {
   return [...entries.values()].sort((a, b) => a.entry.localeCompare(b.entry));
 }
 
+// True when an allowlist entry is the word, or is a family (`@scope/*`) that holds it.
+const covered = (word, allow) => allow.some((entry) => entry === word || (entry.endsWith('/*') && (word === entry || word.startsWith(entry.slice(0, -1)))));
+
 const tokens = (value) => String(value).split(/[\s,]+/).filter(Boolean);
 
 // The components a `--components` answer names, or { problem }.
-export function pickComponents(value, proposals) {
+// A name the registry already lists is not an error: running again with the same answers
+// is safe, and what is already there is left alone. `known` is { names, code } of the registry.
+export function pickComponents(value, proposals, known = { names: new Set(), code: new Set() }) {
   const words = tokens(value);
   if (words.length === 1 && words[0].toLowerCase() === 'all') return { picked: proposals };
   if (words.length === 1 && words[0].toLowerCase() === 'none') return { picked: [] };
@@ -94,7 +99,7 @@ export function pickComponents(value, proposals) {
   for (const word of words) {
     const hits = proposals.filter((c) => c.name.toLowerCase() === word.toLowerCase() || c.file === word);
     if (hits.length) hits.forEach((h) => picked.add(h));
-    else unknown.push(word);
+    else if (!known.names.has(word.toLowerCase()) && !known.code.has(word)) unknown.push(word);
   }
   if (unknown.length) {
     return { problem: `${list(unknown)} ${unknown.length === 1 ? 'is' : 'are'} not in the proposed components. They are: ${list([...new Set(proposals.map((c) => c.name))])}.` };
@@ -103,7 +108,8 @@ export function pickComponents(value, proposals) {
 }
 
 // The allowlist entries a `--packages` answer names, or { problem }.
-export function pickPackages(value, groups) {
+// `allow` is the allowlist now: a package it covers is not an error either.
+export function pickPackages(value, groups, allow = []) {
   const words = tokens(value);
   if (words.length === 1 && words[0].toLowerCase() === 'all') return { picked: groups.map((g) => g.entry) };
   if (words.length === 1 && words[0].toLowerCase() === 'none') return { picked: [] };
@@ -114,7 +120,7 @@ export function pickPackages(value, groups) {
     const member = groups.flatMap((g) => g.packages).find((p) => p.package === word);
     if (group) picked.add(group.entry);
     else if (member) picked.add(member.package);
-    else unknown.push(word);
+    else if (!covered(word, allow)) unknown.push(word);
   }
   if (unknown.length) {
     const known = [...groups.map((g) => g.entry), ...groups.filter((g) => g.entry.endsWith('/*')).flatMap((g) => g.packages.map((p) => p.package))];
@@ -137,8 +143,13 @@ function printProposals(report, groups, say) {
   if (groups.length) {
     say(`${unregistered.length ? '\n' : ''}${plural(report.packages.length, 'package')} render${report.packages.length === 1 ? 's' : ''} components and ${report.packages.length === 1 ? 'is' : 'are'} not on validate.components.allow:`);
     for (const g of groups) {
-      say(`  ${g.entry}${g.entry.endsWith('/*') ? '  (a family)' : ''}`);
-      for (const p of g.packages) say(`      ${p.package}: ${p.components.join(', ')}  (${plural(p.files.length, 'file')})`);
+      const detail = (p) => `${p.components.join(', ')}  (${plural(p.files.length, 'file')})`;
+      if (!g.entry.endsWith('/*')) {
+        say(`  ${g.entry}: ${detail(g.packages[0])}`);
+        continue;
+      }
+      say(`  ${g.entry}  (a family)`);
+      for (const p of g.packages) say(`      ${p.package}: ${detail(p)}`);
     }
   }
 }
@@ -184,6 +195,7 @@ export async function cli(argv = [], io = {}) {
   const { report } = found;
   const groups = groupPackages(report.packages);
   const registryFile = path.join(root, report.registry.path);
+  const known = registered(readRegistry(registryFile));
 
   if (!report.unregistered.length && !groups.length) {
     say(`design-add-components: nothing to add. Every component of this project has a row in ${report.registry.path}, and no package renders components that are not on validate.components.allow.`);
@@ -210,9 +222,9 @@ export async function cli(argv = [], io = {}) {
         flag: '--components',
         placeholder: '<all|none|Name,Name>',
         answer: v.components ?? (v.all ? 'all' : undefined),
-        check: (value) => pickComponents(value, report.unregistered).problem,
+        check: (value) => pickComponents(value, report.unregistered, known).problem,
       });
-      if (answer !== undefined) components = pickComponents(answer, report.unregistered).picked;
+      if (answer !== undefined) components = pickComponents(answer, report.unregistered, known).picked;
     }
     if (groups.length) {
       const answer = await asker.ask({
@@ -222,9 +234,9 @@ export async function cli(argv = [], io = {}) {
         flag: '--packages',
         placeholder: '<all|none|name,name>',
         answer: v.packages ?? (v.all ? 'all' : undefined),
-        check: (value) => pickPackages(value, groups).problem,
+        check: (value) => pickPackages(value, groups, report.allow).problem,
       });
-      if (answer !== undefined) entries = pickPackages(answer, groups).picked;
+      if (answer !== undefined) entries = pickPackages(answer, groups, report.allow).picked;
     }
   } catch (err) {
     if (!(err instanceof AnswerError)) throw err;
