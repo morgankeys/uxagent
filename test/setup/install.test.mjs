@@ -426,3 +426,20 @@ test('--help lists every option and changes nothing', async () => {
   assert.match(out, /exits with code 3/);
   assert.deepEqual(fs.readdirSync(root), []);
 });
+
+test('the deviations backlog is seeded empty, and only while the validator module is on', async () => {
+  const root = await installed();
+  assert.equal(read(root, 'design-system/deviations-backlog.md'), fs.readFileSync(path.join(PKG, 'templates/design-system/deviations-backlog.md'), 'utf8'));
+  assert.ok(readJson(root, '.uxagent/lock.json').seeded.includes('design-system/deviations-backlog.md'));
+
+  // A backlog the validator already wrote is never replaced by the empty one.
+  write(root, 'design-system/deviations-backlog.md', '# Ours\n');
+  await setup(root);
+  assert.equal(read(root, 'design-system/deviations-backlog.md'), '# Ours\n');
+
+  // With the validator off from the start, there is no backlog to seed.
+  const off = tempRepo({ 'package.json': '{ "name": "x" }', '.uxagent/config.json': JSON.stringify({ version: 2, mode: 'production', modules: { validator: false } }) });
+  await setup(off);
+  assert.ok(!exists(off, 'design-system/deviations-backlog.md'));
+  assert.ok(exists(off, 'design-system/README.md'));
+});

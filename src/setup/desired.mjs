@@ -218,6 +218,9 @@ export function desired(config, lock) {
   seedTree('templates/ux', paths.ux);
   seedTree('templates/uxagent', paths.state);
   seedTree('templates/design-system', paths.designSystem);
+  // The backlog starts as the validator writes it for no deviations, so the validator's
+  // first run in a new project changes nothing. It is the validator's file from then on.
+  if (!modules.validator) seeds.delete(paths.backlog);
   if (modules.workflow) seeds.set('.github/pull_request_template.md', path.join(PKG_ROOT, 'templates/github/pull_request_template.md'));
   if (modules.ci) seedTree('templates/github/workflows', '.github/workflows');
   // The README is for a folder that has none: an existing one, however it is spelled, is
