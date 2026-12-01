@@ -35,7 +35,7 @@ All under `design-system/`:
 - `supplemental/` — tokens and assets that aren't Figma variables (from production code,
   hand-maintained, …). Check here before concluding a value has no token.
 - `guidelines/` — written patterns and guidelines that tokens don't capture, one file per
-  topic (color, typography, layout, components, …). Load only the files your task needs;
+  topic (color, typography, layout, accessibility, components, …). Load only the files your task needs;
   `guidelines/README.md` lists each one and when to read it. Read `components.md` before
   building UI, so you reuse a component instead of recreating it.
 

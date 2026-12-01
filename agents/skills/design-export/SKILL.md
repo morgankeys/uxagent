@@ -72,8 +72,9 @@ fetched with `npx` at a pinned version.
 **What goes in, what stays out:**
 
 - **In:** brand and principles, color, typography, layout and spacing, elevation, shape,
-  motion, accessibility, and voice — whatever in `design-system/guidelines/` is actually
-  filled in — plus token values from `design-system/tokens/` and
+  motion, accessibility, and voice — whatever in `design-system/guidelines/` and the
+  content guideline (`ux/content/guidelines.md`) is actually filled in — plus token values
+  from `design-system/tokens/` and
   `design-system/supplemental/`.
 - **Out:** components, and everything specific to this project: file paths, commands, lint
   rules, validation, git workflow, the deviations backlog. The export must make sense to a
@@ -121,7 +122,7 @@ only if its source has content:
 
 | Section | From |
 | --- | --- |
-| Overview | `overview.md`, plus a short voice-and-tone paragraph from `content.md` |
+| Overview | `overview.md`, plus a short voice-and-tone paragraph from `ux/content/guidelines.md` |
 | Colors | `color.md` |
 | Typography | `typography.md` |
 | Layout | `layout.md` |

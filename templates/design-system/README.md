@@ -32,7 +32,7 @@ variable belongs in `supplemental/` or `guidelines/`.
 | [`tokens/`](tokens/) | Token exports (Figma variables exports, by default) and their unpacked JSON. A mirror of the source: re-export when it changes rather than editing here. |
 | [`assets/`](assets/) | Mockups, images, icons, and the like, exported from Figma. |
 | [`supplemental/`](supplemental/) | Extended tokens and assets that are not literally Figma variables: sourced from production code, maintained by hand, or anything else. |
-| [`guidelines/`](guidelines/) | Written patterns and guidelines that tokens don't define, one file per topic (color, typography, layout, components, …). |
+| [`guidelines/`](guidelines/) | Written patterns and guidelines that tokens don't define, one file per topic (color, typography, layout, accessibility, components, …). The content guideline lives in `ux/content/`. |
 | [`platform-components/`](platform-components/) | Component ports for the platform export. |
 | [`export/`](export/) | Generated hand-offs: `DESIGN.md`, and the platform packages. |
 

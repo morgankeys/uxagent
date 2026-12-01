@@ -106,6 +106,27 @@ test('design-md collect exits 3 when everything is a stub', (t) => {
   assert.equal(run(root, ['design-md', 'collect']).code, 3);
 });
 
+test('the content guideline is read from the UX folder', (t) => {
+  const root = tempProject(t);
+  const guide = '# Content\n\n## Voice and tone\n\nPlain words, short sentences.\n';
+  write(root, 'ux/content/guidelines.md', guide);
+  const collect = run(root, ['design-md', 'collect']);
+  assert.equal(collect.code, 0, collect.err);
+  assert.match(collect.out, /Filled guidelines: overview\.md, ux\/content\/guidelines\.md/);
+  assert.match(collect.out, /## Guideline: ux\/content\/guidelines\.md\n\n### Voice and tone\n\nPlain words/);
+  const r = run(root, ['platforms', 'replit']);
+  assert.equal(r.code, 0, r.err);
+  const files = fs.readdirSync(path.join(root, 'design-system/export/platforms/replit'), { recursive: true });
+  const text = files.filter((f) => f.endsWith('.md')).map((f) => fs.readFileSync(path.join(root, 'design-system/export/platforms/replit', f), 'utf8')).join('\n');
+  assert.match(text, /Plain words, short sentences\./);
+
+  // With paths.ux moved, it is read from there.
+  write(root, 'ux/config.json', JSON.stringify({ version: 1, paths: { ux: 'docs/ux' } }));
+  fs.mkdirSync(path.join(root, 'docs/ux'), { recursive: true });
+  fs.renameSync(path.join(root, 'ux/content'), path.join(root, 'docs/ux/content'));
+  assert.match(run(root, ['design-md', 'collect']).out, /Guideline: docs\/ux\/content\/guidelines\.md/);
+});
+
 test('a non-default paths.designSystem is honoured', (t) => {
   const root = tempProject(t, { designSystem: 'docs/ds' });
   assert.ok(!fs.existsSync(path.join(root, 'design-system')));
