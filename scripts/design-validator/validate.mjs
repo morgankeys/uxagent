@@ -87,7 +87,11 @@ export async function validate({ root, cwd = process.cwd(), strict = false, app,
   for (const [rule, n] of Object.entries(counts).sort()) log(`  ${rule}: ${n}`);
   log(`  Backlog ${changed ? 'updated' : 'unchanged'}: ${rel(settings.backlogPath)}`);
   if (settings.scope) log('  Entries for files outside that app were kept as they were.');
-  if (!settings.sourceFolders.length) log(`  No app is recorded in \`apps\` in ${CONFIG} yet, so there was no code to check.`);
+  if (!settings.sourceFolders.length) {
+    log(settings.mode === 'prototype'
+      ? '  This workspace has no prototype yet, so there was no code to check. Create one with `npx uxagent stack-setup`.'
+      : `  No app is recorded in \`apps\` in ${CONFIG} yet, so there was no code to check.`);
+  }
   if (components.deviations.length) {
     log(`  For each third-party-component, check whether a component in this codebase does the job; see "Working a deviation" in ${CONTRACT}.`);
   }
