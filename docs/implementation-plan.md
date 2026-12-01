@@ -944,7 +944,7 @@ the README; do not edit the README.
 | WP8 | merged | `f2e170e` | Component checks in the validator |
 | WP9 | not started | | |
 | WP10 | not started | | |
-| WP11 | not started | | |
+| WP11 | done | `worktree-agent-aad918160cf20aab5` | `design-add-components` (skill, script, `--components-json` in the validator) and `editor-setup` (script for the editor skill) |
 | WP12 | not started | | |
 
 ---
@@ -1303,6 +1303,47 @@ Add a line when you settle something the plan left open: date, package, decision
   `design-export` used 3 for "nothing to export yet"; it now exits 2 for that.
 - 2026-12-01, coordinator: docs outside WP7's files that still named the removed export
   subcommands were corrected in the WP3 merge.
+- 2026-12-01, WP11: the editor script lives in `scripts/uxagent-editor-setup/`, not
+  `scripts/editor-setup/`: the launcher and the docs check name a script folder after its
+  skill (`uxagent-editor-setup`); the command is `editor-setup`.
+- 2026-12-01, WP11: `design-add-components` reuses the validator's scan by running
+  `design-validator --components-json` (through the launcher, so the project's copy runs)
+  and reading its JSON. The flag runs only the component checks, writes no backlog, and
+  takes `--app`. The report: the registry path, the allowlist, the unregistered
+  components, and the packages with their components and files. The script declares no
+  `requires`; the launcher checks the validator's packages when the script runs it. The
+  script's own registry code only reads the table to find where a row goes.
+- 2026-12-01, WP11: `design-add-components` writes only what a flag or an answer names:
+  `--components <all|none|Name,Name>` (a name or a file path), `--packages <all|none|name,name>`
+  (a family such as `@radix-ui/*`, which is proposed when two packages of one scope are
+  rendered, or one package of it), `--all`, `--dry-run`, `--app`. With no terminal it
+  prints the proposals and exits 3. A name the registry already lists, or a package the
+  allowlist already covers, is not an error, so the same command can be run twice.
+- 2026-12-01, WP11: a new registry row has the component name, `` `<Figma node link>` ``
+  (the registry's own placeholder), and the code path from the project root; every other
+  column is empty. The template's `<Name>` placeholder row is removed once a real row is
+  added. Rows go after the last row of the first table with a Component and a Code column;
+  a registry with no such table is left alone (exit 2), and a missing registry is created.
+  Line endings and everything else in the file are kept. Reason: a Story id and a Code
+  Connect status can't be known from code, and the catalog rules say not to guess.
+- 2026-12-01, WP11: new checklist item `ds-components` (module `validator`, optional,
+  needs `ds-validator`) for registering the components a project already has.
+- 2026-12-01, WP11: `editor-setup` writes `.vscode/extensions.json` and
+  `.vscode/settings.json` by inserting text into the JSON-with-comments files, never by
+  rewriting them: comments, order, and spacing stay, nothing is removed, and a setting the
+  file already has is left as it is (with a note when it differs). A file that is not
+  valid JSON is left untouched with the reason, and the exit code is 1. It sets
+  `stylelint.validate` (a language id per file type found), turns off the editor's own CSS
+  checks, and sets `stylelint.configFile` to a plain root-relative path (the extension
+  does not document variables for that setting; tooling.md says to test a path). With a
+  Stylelint config file at the root it writes `stylelint.editor.config.mjs`, which imports
+  the validator's editor config and extends that file; without one it points at the
+  editor config directly. It never overwrites an existing file of that name. It sets no
+  formatter and no format-on-save: the skill asks about those. `--editor` takes `vscode`
+  or `cursor` (same files); any other editor is the skill's job.
+- 2026-12-01, WP11: `test/cli/launcher.test.mjs` lists every command; it now includes
+  `design-add-components` and `editor-setup`. Other packages that add a command change the
+  same line.
 
 ---
 
