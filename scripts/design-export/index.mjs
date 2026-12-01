@@ -146,7 +146,7 @@ export async function cli(argv) {
     if (built.unfilled.length) console.log(`  Left out, still stubs: ${built.unfilled.join(", ")}. Components are always left out.`);
     else console.log("  Components are always left out.");
     for (const warning of built.warnings) console.error(`  warning: ${warning}`);
-    next.push(`Use ${name}: attach it in Google AI Studio or Stitch, or commit it where a repo-reading agent will find it.`);
+    next.push(`Use ${name}: attach it in Google AI Studio or Stitch, or copy it into the project where another tool will read it.`);
     next.push(`Every export replaces ${name}. To change what it says, change the guidelines or tokens and export again; an edit to the file itself is not kept.`);
   }
 

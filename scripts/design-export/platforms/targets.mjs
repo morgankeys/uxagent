@@ -1,5 +1,6 @@
 // One function per platform. Each returns { files, archives }. Archives are
 // { name, format: "zip" | "tgz", files }.
+import { EXPORTED_AT } from "../stamp.mjs";
 import { tarGz, zipStore } from "./archive.mjs";
 import {
   assertPromptLimit,
@@ -203,7 +204,7 @@ export const TARGETS = {
 export function renderArchives(archives) {
   const out = {};
   for (const archive of archives) {
-    const packed = archive.format === "tgz" ? tarGz(archive.files) : zipStore(archive.files);
+    const packed = archive.format === "tgz" ? tarGz(archive.files) : zipStore(archive.files, EXPORTED_AT);
     out[archive.name] = packed;
   }
   return out;

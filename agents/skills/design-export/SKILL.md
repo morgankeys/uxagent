@@ -141,12 +141,15 @@ platform docs above have the import steps). For DESIGN.md, also say which sectio
 included and which guidelines were left out as stubs. Name any component port that was
 skipped, and why.
 
-Commit DESIGN.md, and any ports and manifest change, with the change that prompted the
-export, on a feature branch per [`git-workflow.md`](../../context/git-workflow.md) if the
-project uses uxagent's git workflow.
+The exports themselves are not committed: git ignores everything in the export folder but
+its README. Commit any ports and manifest change, which are sources, with the change that
+prompted the export, on a feature branch per
+[`git-workflow.md`](../../context/git-workflow.md) if the project uses uxagent's git
+workflow.
 
 ## Keeping the exports current
 
-The exports go stale whenever guidelines or tokens change. When a change touches
-`design-system/` or the content guideline and an export exists, run the script again in the
-same change, which needs no agent, or say that the export is now out of date.
+An export is a snapshot, and each exported file says when it was made. It goes stale
+whenever guidelines or tokens change. When a change touches `design-system/` or the content
+guideline and the user is still using an export in another tool, run the script again,
+which needs no agent, and tell them to take the new copy across.

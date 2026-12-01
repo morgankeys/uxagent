@@ -1,6 +1,6 @@
 // The DESIGN.md target: writes the portable summary of the design system in Google's DESIGN.md
 // format (https://github.com/google-labs-code/design.md), then lints it. No agent is involved.
-// Same input, same bytes out: the file has no date and no commit in it.
+// Same input, same bytes out, apart from the time of the export in the marker (stamp.mjs).
 //
 // Layout of the file, in this order:
 //   front matter   version, name, description, then colors, typography, rounded, spacing, omitted
@@ -14,6 +14,7 @@
 // and the Overview to Do's and Don'ts sections up to Shapes. It ignores a `motion` key, so
 // motion tokens are written as a table only. Sections it does not know are allowed.
 
+import { STAMP } from "../stamp.mjs";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, relative, sep } from "node:path";
@@ -162,7 +163,7 @@ export function buildDesignMd(config) {
   }
   if (uniqueDos.length) body.push(`## Do's and Don'ts\n\n${uniqueDos.map((line) => `- ${line}`).join("\n")}`);
 
-  const marker = `<!-- ${MARKER} from ${config.paths.designSystem}/. Do not edit: every export replaces this file. Change the sources and export again. -->`;
+  const marker = `<!-- ${MARKER} from ${config.paths.designSystem}/ on ${STAMP}. Do not edit: every export replaces this file. Change the sources and export again. -->`;
   const draft = `${[
     frontMatter({ name, description: firstSentence(overview), tokens, omitted }),
     marker,

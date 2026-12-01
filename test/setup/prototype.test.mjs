@@ -59,8 +59,9 @@ test('a bare folder with the Prototype answer becomes a prototype workspace', as
   // A new repo must not commit installed packages or secrets.
   assert.equal(read(root, '.gitignore'), [
     '# uxagent:start',
-    '# Generated platform packages. Regenerate with `npx uxagent design-export`.',
-    'design-system/export/platforms/',
+    '# Exports of the design system. Regenerate with `npx uxagent design-export`.',
+    'design-system/export/*',
+    '!design-system/export/README.md',
     '# Installed packages (`npm install` puts them back), secrets, and system files.',
     'node_modules/',
     '.env',

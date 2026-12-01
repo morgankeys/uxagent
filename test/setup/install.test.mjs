@@ -63,7 +63,8 @@ test('a bare folder with --mode production gets the whole layout', async () => {
   }
   assert.match(read(root, 'CLAUDE.md'), /^@AGENTS\.md$/m);
   assert.match(read(root, 'GEMINI.md'), /^@\.\/AGENTS\.md$/m);
-  assert.match(read(root, '.gitignore'), /design-system\/export\/platforms\//);
+  // Everything exported is ignored; the export folder's own README is not.
+  assert.match(read(root, '.gitignore'), /^design-system\/export\/\*\n!design-system\/export\/README\.md$/m);
 
   // The lock: the version, and for every copied file the id of its reference copy.
   const lock = readJson(root, '.uxagent/lock.json');
@@ -313,7 +314,7 @@ test('a design-system folder that is in use is never seeded into: setup asks whe
   const block = read(root, 'AGENTS.md');
   assert.match(block, /`docs\/ds\/guidelines\/components\.md`/);
   assert.match(block, /In this repo it is\s+`docs\/ds\/`/);
-  assert.match(read(root, '.gitignore'), /docs\/ds\/export\/platforms\//);
+  assert.match(read(root, '.gitignore'), /^docs\/ds\/export\/\*\n!docs\/ds\/export\/README\.md$/m);
 });
 
 test('a custom ux folder holds the UX content; uxagent state stays in .uxagent/', async () => {

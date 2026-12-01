@@ -27,7 +27,8 @@ export function write(root, rel, content) {
 
 // Runs `uxagent design-export <args>` from `cwd`. `env` adds to or replaces the environment.
 export function run(cwd, args, { env = {} } = {}) {
-  const r = spawnSync(process.execPath, [BIN, 'design-export', ...args], { cwd, encoding: 'utf8', env: { ...process.env, ...env } });
+  // A fixed export time, so that two runs can be compared byte for byte.
+  const r = spawnSync(process.execPath, [BIN, 'design-export', ...args], { cwd, encoding: 'utf8', env: { ...process.env, SOURCE_DATE_EPOCH: '1796169000', ...env } });
   return { code: r.status, out: r.stdout, err: r.stderr };
 }
 

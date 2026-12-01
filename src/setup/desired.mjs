@@ -204,7 +204,9 @@ export function desired(config, lock) {
 
   // .gitignore. A prototype workspace is uxagent's to set up, so it also ignores what a
   // new repo must never commit. In Production mode the repo's own rules stay in charge.
-  const ignored = [`# Generated platform packages. Regenerate with \`npx uxagent design-export\`.`, `${paths.platformExports}/`];
+  // Exports are the end of the pipeline: rebuilt on demand, taken to other tools, never
+  // a source. The folder's own README is the one file in it that is the project's.
+  const ignored = [`# Exports of the design system. Regenerate with \`npx uxagent design-export\`.`, `${paths.export}/*`, `!${paths.export}/README.md`];
   if (config.mode === 'prototype') {
     ignored.push('# Installed packages (`npm install` puts them back), secrets, and system files.', 'node_modules/', '.env', '.DS_Store');
   }

@@ -529,7 +529,9 @@ six targets: `design-md` (a portable `design-system/export/DESIGN.md`; `--lint` 
 request with Google's linter, `@google/design.md` pinned in `design-md/design-md.mjs`) and five platform packages
 in `design-system/export/platforms/` (`lovable`, `replit`, `bolt`, `v0`, `figma-make`). No
 target means all six. An export is the end of the pipeline: every run replaces what is in
-the export folder, and an edit to an exported file is not kept. Packages hold a component
+the export folder, an edit to an exported file is not kept, each exported file says when
+it was exported (`stamp.mjs`; `SOURCE_DATE_EPOCH` fixes the time), and git ignores the
+folder apart from its README. Packages hold a component
 library only when ports exist in `design-system/platform-components/`; writing those is the skill's job. Exit codes: 0, 1 a
 package failed or the lint found errors, 2 could not do what was asked or nothing to
 export yet.

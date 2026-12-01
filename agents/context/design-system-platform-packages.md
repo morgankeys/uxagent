@@ -34,7 +34,8 @@ target is a README that points at that file. It does not write another one.
 - AI Studio: attach `DESIGN.md` to the prompt in Build mode, or paste it into System
   instructions, and ask it to follow the file.
 - Stitch: import `DESIGN.md` as the project's design system.
-- Any repo-reading agent: commit `DESIGN.md` at the repository root.
+- Any repo-reading agent: copy `DESIGN.md` to the root of the repository that agent works
+  in. In this project it is an export, and git ignores it.
 - To check it with Google's linter, at the version `/design-export` pins:
   `npx uxagent design-export --lint`.
 
