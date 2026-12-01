@@ -91,8 +91,12 @@ test('a copied file that was edited is left alone and reported, with what the us
   const later = await setup(root);
   assert.match(later.out, /SKILL\.md {2}\(edited; uxagent's version has changed since\)/);
   assert.equal(read(root, SKILL), mine);
+  // The reference copy it started from cannot be found, so nothing can be merged into it.
+  assert.match(later.out, /Not merged: the uxagent version this file started from could not be found/);
   const result = plan(loadConfig({ root }));
-  assert.deepEqual(result.changed, [{ path: SKILL, kind: 'copy', state: 'edited', behind: true }]);
+  assert.equal(result.changed.length, 1);
+  const { path: rel, kind, state, why, behind } = result.changed[0];
+  assert.deepEqual({ rel, kind, state, why, behind }, { rel: SKILL, kind: 'copy', state: 'adapted', why: 'no-base', behind: true });
   assert.deepEqual(result.writes, []);
 });
 

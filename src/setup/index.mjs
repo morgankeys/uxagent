@@ -5,6 +5,10 @@
 // it copies the package's skills, docs, and scripts into `.uxagent/`, writes the stubs,
 // rules, and sections that point agents at them, seeds the starter files, and records all
 // of it in the lock. Everything is asked and planned before anything is written.
+//
+// An update goes through git. It replaces the copied files nobody touched, merges uxagent's
+// changes into the ones the project edited, and shows what changed for the ones the project
+// rewrote. The user reviews the result as an ordinary diff, and git can undo it.
 import fs from 'node:fs';
 import path from 'node:path';
 import { AnswerError, EXIT_NEEDS_ANSWER, createAsker } from '../cli/ask.mjs';
@@ -12,26 +16,38 @@ import { AGENT_TOOLS, CONFIG_REL, MODES, initialApp, initialConfig } from '../co
 import { ConfigError, findRoot, loadConfig, resolveConfig } from '../config/load.mjs';
 import { detect } from './detect.mjs';
 import { addCommand, addPackages, findPackage, missingPackages, versionNotes } from './packages.mjs';
-import { apply, describe, describeLeftAlone, pending, plan, planAdapted, planReset } from './plan.mjs';
+import { apply, conflicted, describe, describeLeftAlone, describeMerges, pending, plan, planAdapted, planMerged, planReset, uncommitted } from './plan.mjs';
 import { PKG_NAME, VERSION, posix, sentence } from './reference.mjs';
 import { ChecklistError, status } from './status.mjs';
 
 const HELP = `Usage: npx uxagent setup [options]
 
 Sets uxagent up in this folder, or updates a project that already has it. Run it again
-at any time: it only changes what is out of date, and never a file you changed.
+at any time: it only changes what is out of date, and never replaces a file you changed.
 
   (no options)          Install here, or update. Copies uxagent's skills, scripts, and docs
                         into .uxagent/, and points your agent tools at them.
   --check               Report what a run would change. Changes nothing. Exits 1 if
-                        anything would change, 0 if the project is up to date.
+                        anything would change or a file has conflict markers to settle,
+                        0 if the project is up to date.
   --status              Show setup progress against the checklist. Changes nothing.
   --reset <file>...     Put a copied file, or a folder of them, back as uxagent ships it.
   --reset               Put every skill, script, doc, and stub back. Your config, setup
                         status, learned context, ux/, and design-system/ are not touched.
                         Lists what it will overwrite and asks first.
   --adapted <file>...   Record that you rewrote a copied file for this project, so setup
-                        never replaces it.
+                        never writes to it.
+  --merged <file>...    Record that you brought uxagent's latest changes into a file by
+                        hand, so setup stops showing them.
+
+An update, file by file:
+  A file you did not touch is replaced with uxagent's new version.
+  A file you edited gets uxagent's changes merged in, and your edits stay. Where both
+  changed the same lines, the file gets ordinary conflict markers for you to settle.
+  A file you rewrote (marked with --adapted, or mostly different) is never written.
+  Setup shows what changed in uxagent's version, for you to bring across by hand.
+An update merges only into files that are committed in git, so that git diff shows what
+it did and git can undo it. If one is not, setup stops and names it, having changed nothing.
 
 Answers, for when setup has a question and cannot ask (it then exits with code 3):
   --mode <prototype|production>   What a new folder is for.
@@ -51,7 +67,7 @@ const TOOL_NAMES = { claude: 'Claude Code', cursor: 'Cursor', copilot: 'Copilot'
 function parse(argv) {
   const opts = { action: null, targets: [], answers: [] };
   const setAction = (name) => {
-    if (opts.action && opts.action !== name) throw new UsageError(`Use one of --check, --status, --reset, and --adapted at a time.`);
+    if (opts.action && opts.action !== name) throw new UsageError(`Use one of --check, --status, --reset, --adapted, and --merged at a time.`);
     opts.action = name;
   };
   for (let i = 0; i < argv.length; i++) {
@@ -70,6 +86,7 @@ function parse(argv) {
     else if (arg === '--status') setAction('status');
     else if (arg === '--reset') { setAction('reset'); files(); }
     else if (arg === '--adapted') { setAction('adapted'); files(); }
+    else if (arg === '--merged') { setAction('merged'); files(); }
     else if (arg === '--mode') opts.mode = value();
     else if (arg === '--packages') opts.packages = value();
     else if (arg === '--design-system') opts.designSystem = value();
@@ -78,6 +95,7 @@ function parse(argv) {
     else throw new UsageError(`Unknown option \`${argv[i]}\`.`);
   }
   if (opts.action === 'adapted' && !opts.targets.length) throw new UsageError('--adapted needs the file you adapted, for example `--adapted .uxagent/scripts/design-tokens/units.mjs`.');
+  if (opts.action === 'merged' && !opts.targets.length) throw new UsageError('--merged needs the file you brought uxagent\'s changes into, for example `--merged .uxagent/scripts/design-tokens/units.mjs`.');
   return opts;
 }
 
@@ -187,6 +205,45 @@ async function firstRun(root, opts, asker, log) {
 }
 
 // ---------------------------------------------------------------------------------------
+// An update needs the files it changes to be committed.
+//
+// What "clean" means here, exactly. Setup looks only at the files this run would change in
+// place (replace, merge into, delete, or rewrite its section of), never at the rest of the
+// working tree: work in progress elsewhere is no reason to stop, and a config that was
+// just edited is how most runs start.
+// - A file about to be merged must be in git exactly as it is: tracked, and with nothing
+//   modified or staged. A merge writes uxagent's changes into a person's own, and the last
+//   commit is the only copy of the file as they had it.
+// - When the run moves the project to another uxagent version, every tracked file it
+//   changes must be unmodified too, so that `git diff` afterwards shows the upgrade and
+//   nothing else.
+// A first install is not checked, and neither is a folder that is not a git repository:
+// there, no file is ever merged (see `reconcile` in plan.mjs). `--check` never stops.
+
+const GIT_STATE = {
+  merge: { modified: 'edited here, and the edits are not committed', new: 'edited here, and never committed', unknown: 'edited here, and git could not say whether it is committed' },
+  other: { modified: 'has changes that are not committed' },
+};
+
+function reportUncommitted(dirty, log, { stopped }) {
+  const merges = dirty.some((d) => d.action === 'merge');
+  const name = (d) => `    ${d.path}  (${(d.action === 'merge' ? GIT_STATE.merge : GIT_STATE.other)[d.git]})`;
+  if (stopped) {
+    log('uxagent setup: stopped before changing anything.');
+    log(`  This update would change ${dirty.length === 1 ? 'a file' : `${dirty.length} files`} that git has no committed copy of as ${dirty.length === 1 ? 'it is' : 'they are'} now:`);
+  } else {
+    log(`Note: \`npx uxagent setup\` will stop until ${dirty.length === 1 ? 'this file is' : `these ${dirty.length} files are`} committed:`);
+  }
+  for (const d of dirty) log(name(d));
+  if (!stopped) return;
+  log(`  Commit ${dirty.length === 1 ? 'it' : 'them'} (or stash ${dirty.length === 1 ? 'it' : 'them'}), then run \`npx uxagent setup\` again.`);
+  log(`  Why: ${merges ? 'the update merges uxagent\'s changes into files that were edited here. ' : ''}With your own changes committed first, \`git diff\` shows exactly what the update did, and git can put every file back as it was.`);
+  if (dirty.some((d) => d.action === 'merge' && d.git === 'new')) {
+    log('  If a file is kept out of git on purpose, setup cannot merge into it. `npx uxagent setup --adapted <file>` tells setup to leave it alone and show what changed instead.');
+  }
+}
+
+// ---------------------------------------------------------------------------------------
 // The bare run, and `--reset` with no file.
 
 async function run(opts, { cwd, log, input, output, interactive, spawn }) {
@@ -198,8 +255,6 @@ async function run(opts, { cwd, log, input, output, interactive, spawn }) {
     let config;
     let first = null;
     if (found) {
-      // TODO(WP5): an update needs a clean working tree (a first install does not). Check
-      // it here, before the plan, and say why when it is not clean.
       config = loadConfig({ root });
     } else {
       if (resetAll) throw new ConfigError(`No ${CONFIG_REL} found here or in a parent folder, so there is nothing to reset. Run \`npx uxagent setup\` first.`);
@@ -210,6 +265,14 @@ async function run(opts, { cwd, log, input, output, interactive, spawn }) {
 
     const result = plan(config, { reset: resetAll ? 'all' : null });
     if (first) result.writes.unshift(first.configWrite);
+
+    // An update stops here, before any question, when a file it would change is not
+    // committed. A reset replaces files on purpose and asks first, so it is not held up.
+    const dirty = first || resetAll ? [] : uncommitted(result);
+    if (dirty.length) {
+      reportUncommitted(dirty, log, { stopped: true });
+      return 2;
+    }
 
     // A full reset says what it will overwrite, and asks.
     const overwrite = result.writes.filter((w) => w.action === 'restore');
@@ -275,10 +338,21 @@ async function run(opts, { cwd, log, input, output, interactive, spawn }) {
     const did = describe(result, { applied: true });
     if (did.length) log(first ? '\nWhat it did:' : 'What it did:');
     for (const line of did) log(line);
+    for (const line of describeMerges(result, { applied: true })) log(line);
     for (const line of describeLeftAlone(result)) log(line);
     for (const note of [...result.notes, ...versionNotes(root, result.scripts)]) log(`Note: ${note}`);
+    // After an update that merged, or that has something left for a person: how to review
+    // it, how to back out, and the one command that says what is still open.
+    const merged = result.writes.some((w) => w.action === 'merge');
+    const open = conflicted(result).length > 0 || result.changed.some((c) => c.behind && c.kind === 'copy');
+    if (merged) {
+      log('Nothing is committed yet. Review the update with `git status` and `git diff`, then commit it.');
+      log(`  To back out, discard all of its changes together with git, ${config.paths.lock} included. Putting back one file on its own leaves the lock wrong about it.`);
+    }
+    if (merged || open) log('When you are done, run `npx uxagent setup --check`. It lists what is still open: files with conflict markers, and changes in uxagent\'s version that were not brought across.');
 
-    let code = 0;
+    // Conflict markers are unfinished work: the run says so in its exit code too.
+    let code = conflicted(result).length ? 1 : 0;
     if (packages === 'add') {
       log(`Adding ${missing.length === 1 ? 'a package' : `${missing.length} packages`}: ${addCommand(root, missing).join(' ')}`);
       const added = addPackages(root, missing, { ...(spawn ? { run: spawn } : {}), stdio: asker.interactive ? 'inherit' : 'pipe' });
@@ -323,19 +397,23 @@ function check({ cwd, log }) {
   log(changes ? 'uxagent setup --check: out of date. `npx uxagent setup` would make these changes:' : `uxagent setup --check: up to date (uxagent ${VERSION}).`);
   const would = describe(result, { applied: false });
   for (const line of would) log(line);
-  if (changes && !would.length) log(`  Would update ${config.paths.lock}`);
-  for (const line of describeLeftAlone(result)) log(line);
+  if (changes && !would.length && !result.writes.length) log(`  Would update ${config.paths.lock}`);
+  for (const line of describeMerges(result, { applied: false })) log(line);
+  for (const line of describeLeftAlone(result, { applied: false })) log(line);
+  const dirty = uncommitted(result);
+  if (dirty.length) reportUncommitted(dirty, log, { stopped: false });
   const missing = missingPackages(config.root, result.scripts);
   if (missing.length) log(`Not installed: ${sentence(missing.map((p) => `${p.name}@${p.version}`))}. \`npx uxagent setup --packages add\` adds them.`);
   for (const note of [...result.notes, ...versionNotes(config.root, result.scripts)]) log(`Note: ${note}`);
-  return changes ? 1 : 0;
+  // Conflict markers that are still in a file are an update that is not finished.
+  return changes || conflicted(result).length ? 1 : 0;
 }
 
 function scoped(opts, { cwd, log }) {
   const config = loadConfig({ cwd });
   const targets = opts.targets.map((t) => projectRelative(config.root, cwd, t));
   const name = `uxagent setup --${opts.action}`;
-  const result = opts.action === 'reset' ? planReset(config, targets) : planAdapted(config, targets);
+  const result = { reset: planReset, adapted: planAdapted, merged: planMerged }[opts.action](config, targets);
   if (result.problems.length) {
     log(`${name}: nothing was changed.`);
     for (const problem of result.problems) log(`  ${problem}`);
@@ -347,6 +425,11 @@ function scoped(opts, { cwd, log }) {
     for (const w of result.writes) log(`  ${w.action === 'restore' ? 'Restored' : 'Created'} ${w.path}`);
     for (const rel of result.unchanged) log(`  Already uxagent's version: ${rel}`);
     for (const rel of result.skipped) log(`  Left alone: ${rel} was not written by uxagent.`);
+  } else if (opts.action === 'merged') {
+    log(`${name}: ${result.recorded.length ? `recorded. Now based on uxagent ${VERSION}'s version:` : 'nothing to record.'}`);
+    for (const rel of result.recorded) log(`  ${rel}`);
+    for (const rel of result.unchanged) log(`  Already up to date with uxagent ${VERSION}'s version, or not changed here: ${rel}`);
+    if (result.recorded.length) log('  Setup took your word for it and did not read the file. From now on it merges or shows only what changes in uxagent after this version.');
   } else {
     log(`${name}: marked as adapted:`);
     for (const rel of result.marked) log(`  ${rel}`);
