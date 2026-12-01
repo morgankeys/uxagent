@@ -6,7 +6,7 @@ component, a story, or a Code Connect file, or before turning these tools on for
 
 uxagent installs none of the tools by itself. The registry is plain docs and works from day one; the
 workbench and Code Connect are turned on with `/design-catalog` once their inputs exist. How
-they are set up here is recorded in `ux/architecture.md`.
+they are set up here is recorded under "Component catalog" in `design-system/README.md`.
 
 This file holds the rules, and is the only place they are stated. The steps for turning
 the tools on are in
@@ -83,8 +83,8 @@ from.
 
 The workbench is a role; Storybook is its default. A stack where Storybook doesn't fit can
 use a single gallery page that only the local dev server renders instead: one section
-per registry component, every variant shown. Record the choice in
-`ux/architecture.md` and point `stories` at the dev server route. The rules above still
+per registry component, every variant shown. Record the choice under "Component catalog"
+in `design-system/README.md` and point `stories` at the dev server route. The rules above still
 apply.
 
 ## Not using Figma?
@@ -99,7 +99,7 @@ To also remove the Code Connect leftovers from the project, delete:
 | Place | What to remove |
 | --- | --- |
 | `commands` in `ux/config.json` | Set `connect` to `"n/a"` |
-| `ux/architecture.md` | The Code Connect notes under "Component catalog" |
+| `design-system/README.md` | The Code Connect notes under "Component catalog" |
 | The project's CI workflow | The `connect` step |
 | `.env.example` | The `FIGMA_ACCESS_TOKEN` block |
 | `design-system/guidelines/components.md` | The Figma and Code Connect columns, and the Figma columns of the property mappings |

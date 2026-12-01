@@ -28,10 +28,12 @@ test('init in a bare repo sets up everything', () => {
     assert.ok(exists(root, `.cursor/skills/${skill}/SKILL.md`), `cursor stub for ${skill}`);
   }
   for (const file of ['AGENTS.md', 'CLAUDE.md', 'GEMINI.md', '.github/copilot-instructions.md', '.gitignore', 'package.json',
-    'ux/architecture.md', 'ux/README.md', 'design-system/README.md', 'design-system/token-usage.json',
-    'design-system/guidelines/components.md', '.github/workflows/ci.yml', '.cursor/rules/ux-design-system.mdc']) {
+    'ux/content/guidelines.md', 'ux/README.md', 'ux/flows/README.md', 'ux/patterns/README.md', 'design-system/README.md', 'design-system/token-usage.json',
+    'design-system/guidelines/components.md', 'design-system/tokens/README.md', 'design-system/assets/README.md',
+    'design-system/export/README.md', 'ux/users/user-list.md', '.github/workflows/ci.yml', '.cursor/rules/ux-design-system.mdc']) {
     assert.ok(exists(root, file), file);
   }
+  assert.ok(!exists(root, 'ARCHITECTURE.md') && !exists(root, 'ux/architecture.md'), 'no architecture file is seeded');
   assert.match(read(root, 'CLAUDE.md'), /^@AGENTS\.md$/m);
   assert.match(read(root, '.gitignore'), /design-system\/export\/platforms\//);
   assert.equal(readJson(root, 'ux/uxagent.lock.json').uxagent, VERSION);

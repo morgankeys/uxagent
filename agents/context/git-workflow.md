@@ -86,7 +86,7 @@ cd ../<repo>-<slug>
 # install dependencies, then run `dev` on the next free port
 ```
 
-Dependency folders are not shared between worktrees; install them in each one. The main checkout owns `<dev port>`; the next worktree uses `<dev port> + 1`, then `+ 2`. `ux/architecture.md` says how to pass a port to `dev`.
+Dependency folders are not shared between worktrees; install them in each one. The main checkout owns `<dev port>`; the next worktree uses `<dev port> + 1`, then `+ 2`. How to pass a port to `dev` is in Quick Start in the root `ARCHITECTURE.md`, when the project has one, or in the stack's own docs.
 
 After the branch is merged:
 

@@ -3,7 +3,7 @@
 A menu, not a manifest. uxagent installs none of these except the validator; each is a tool
 a project has found worth adding. Pick what fits your stack, wire it to a command role under
 `commands` in `ux/config.json`, and record stack-specific quirks in the project's
-`ux/architecture.md` (under "Gotchas"), not here.
+`ux/context/`, not here.
 
 Which of these a project needs, which are optional, and what each waits on is in the
 [setup checklist](../skills/uxagent-setup/checklist.md). `/uxagent-setup` walks through them and

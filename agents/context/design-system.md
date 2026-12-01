@@ -2,7 +2,7 @@
 
 Durable styling and component conventions for the project's UI. Load this before editing
 components, styles, or anything that renders UI. Stack-specific detail, including how this
-project scopes styles, is in `ux/architecture.md`.
+project scopes styles, is in "In this codebase" in `design-system/README.md`.
 
 For the token pipeline — how token CSS is generated, and the alpha transform — see
 [`design-tokens`](../skills/design-tokens/SKILL.md). Figma is the default source. The same
@@ -49,7 +49,7 @@ why to use a token; they don't restate its value.
 ## Styling rules
 
 **Scoped styles only.** Component styling lives in the component's own scoped styles, the
-way this project scopes them (`ux/architecture.md`). No inline styles, and no global CSS
+way this project scopes them ("Styling rules" in `design-system/README.md`). No inline styles, and no global CSS
 outside the minimal global stylesheet and the generated token files.
 
 **Global or component, never both.** Before writing a style, decide which it is. Global
@@ -121,4 +121,4 @@ styling hooks, they cannot drift from what is rendered. In DevTools,
   agent review of whether tokens are used for their intended purpose
 - [`design-in-code.md`](../reference/design-in-code.md) — principles, validator contract,
   token usage checks, deviations backlog
-- `ux/architecture.md` — how this project's stack implements it
+- "In this codebase" in `design-system/README.md` — how this project's stack implements it

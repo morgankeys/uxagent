@@ -9,7 +9,7 @@ read:
 
 - Styling rules, token discovery, deviation handling, component variants:
   `{{doc:context/design-system.md}}`
-- How this project implements them: `ux/architecture.md`
+- How this project implements them: "In this codebase" in `{{designSystem}}/README.md`
 <!-- if:tokens -->
 - Token pipeline and the alpha regression guard: `{{doc:skills/design-tokens/SKILL.md}}`
 <!-- endif -->

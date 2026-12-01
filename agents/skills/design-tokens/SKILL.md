@@ -26,7 +26,7 @@ result. Figma variables are the default source. Tokens maintained in this projec
 repository, or another design tool follow the same pipeline once they are stored under
 `design-system/`. Commands are named by role; `commands` in `ux/config.json` maps each
 role to the project's real command. uxagent ships no token converter yet, so the pipeline
-is built per project and described in `ux/architecture.md`.
+is built per project and described in "In this codebase" in `design-system/README.md`.
 
 The steps below are the Figma variables export.
 
@@ -65,7 +65,7 @@ same names.
 
 The unpacked JSON is **tracked in git** on purpose, so a token change shows up as a
 readable diff in the pull request. The generated CSS can be ignored or tracked; the
-project's `ux/architecture.md` says where it lives; `validate.tokenFiles` in `ux/config.json`
+project's `design-system/README.md` ("Styling rules") says where it lives; `validate.tokenFiles` in `ux/config.json`
 lists it.
 
 ### 4. Review the diff

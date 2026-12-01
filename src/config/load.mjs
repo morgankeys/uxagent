@@ -36,7 +36,6 @@ export function resolvePaths(rawPaths = {}) {
     config: CONFIG_REL,
     lock: LOCK_REL,
     setupStatus: 'ux/setup-status.md',
-    architecture: 'ux/architecture.md',
     users: `${ux}/users`,
     uxAssets: `${ux}/assets`,
     flows: `${ux}/flows`,

@@ -1,6 +1,6 @@
 ---
 name: design-validator
-description: Set up the design-system validator in the project and wire the validate role. The validator ships in uxagent and runs as `npx uxagent design-validator`; this skill checks what it needs, fills in the `validate` settings in ux/config.json (global stylesheet, token files, manifest, component file types), runs it, settles the first findings, wires the command and CI, and records the setup in ux/architecture.md. Use when the user invokes /design-validator, when /uxagent-setup reaches the ds-validator item, when validate has no real command yet, or when the validator needs settings for a new framework or file type.
+description: Set up the design-system validator in the project and wire the validate role. The validator ships in uxagent and runs as `npx uxagent design-validator`; this skill checks what it needs, fills in the `validate` settings in ux/config.json (global stylesheet, token files, manifest, component file types), runs it, settles the first findings, wires the command and CI, and records the setup in design-system/README.md. Use when the user invokes /design-validator, when /uxagent-setup reaches the ds-validator item, when validate has no real command yet, or when the validator needs settings for a new framework or file type.
 ---
 
 # /design-validator
@@ -34,7 +34,7 @@ scope with `@scope`. It runs on Node 22.22 or later as a dev tool, whatever the 
 ### 1. Check what it needs
 
 - **The source folder** (`paths.source` in `ux/config.json`, default `src/`) holds the
-  styles and components. If `ux/architecture.md` doesn't record the stack yet, finish the
+  styles and components. If `design-system/README.md` doesn't record the stack yet, finish the
   `stack-choice` item in the [setup checklist](../uxagent-setup/checklist.md) first.
 - **The token namespace** recorded as `namespace` in `design-system/token-usage.json`.
   The validator refuses to run while it is still `<prefix>`.
@@ -95,7 +95,7 @@ Run `npx uxagent design-validator`.
 
 ### 5. Record it
 
-In `ux/architecture.md`:
+In `design-system/README.md`:
 
 - **Validation:** that the validator runs from uxagent and is configured by `validate` in
   `ux/config.json`; which component file types it reads; where the manifest is; any
@@ -125,8 +125,8 @@ Pointing the editor at this file is covered by [`/uxagent-editor-setup`](../uxag
 - **Other frameworks.** A component file type that is not Svelte, Vue, or Astro is read
   only if its `<style>` blocks follow one of those three frameworks' scoping rules; map it
   with `componentExtensions`. A framework with different rules is not supported yet; open
-  an issue on uxagent and note it in `ux/architecture.md`.
+  an issue on uxagent and note it in `design-system/README.md`.
 - **CSS-in-JS** is not CSS Stylelint can read without a custom syntax, and the validator
   does not check it.
 - **Utility classes written in markup** (Tailwind and the like) are not CSS the validator
-  sees. Say so in `ux/architecture.md` rather than implying they are checked.
+  sees. Say so in `design-system/README.md` rather than implying they are checked.

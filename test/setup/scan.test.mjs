@@ -8,7 +8,7 @@ import path from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { initialConfig } from '../../src/config/defaults.mjs';
-import { KNOWN_MODULES, parseChecklist } from '../../src/setup/scan.mjs';
+import { KNOWN_MODULES, NOT_SEEDED, parseChecklist } from '../../src/setup/scan.mjs';
 
 const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const BIN = path.join(PKG, 'bin/uxagent.mjs');
@@ -51,6 +51,7 @@ const statusRows = (root) => {
 // Where a checklist stub's file lives in templates/.
 const templateFile = (where) => {
   if (where.startsWith('.github/')) return path.join(PKG, 'templates/github', where.slice('.github/'.length));
+  if (NOT_SEEDED.has(where)) return path.join(PKG, 'templates/prototype', where);
   return path.join(PKG, 'templates', where);
 };
 
@@ -209,6 +210,20 @@ describe('npx uxagent setup', () => {
     assert.doesNotMatch(out, /open  stub-guideline-motion /);
     assert.match(out, /stub-guideline-motion  design-system\/guidelines\/motion\.md/);
     assert.match(out, /open  stub-guideline-layout /);
+  });
+
+  test('the design-system README holds the UI stubs; ARCHITECTURE.md stubs are never open', () => {
+    const root = makeProject();
+    // A root ARCHITECTURE.md the project wrote itself, even one with the markers, is not ours.
+    fs.copyFileSync(path.join(PKG, 'templates/prototype/ARCHITECTURE.md'), path.join(root, 'ARCHITECTURE.md'));
+    const { out } = run(root);
+    for (const id of ['stub-arch-styling', 'stub-arch-validation', 'stub-arch-catalog', 'stub-arch-maintenance']) {
+      assert.match(out, new RegExp(`open  ${id}  design-system/README\\.md:\\d+`), id);
+    }
+    for (const id of ['stub-quick-start', 'stub-arch-tldr', 'stub-arch-stack', 'stub-arch-structure', 'stub-arch-workflow']) {
+      assert.doesNotMatch(out, new RegExp(`\\b${id}\\b`), id);
+    }
+    assert.match(out, /, 0 file gone,/);
   });
 
   test('a non-default paths.designSystem is honoured', () => {

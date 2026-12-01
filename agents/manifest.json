@@ -17,7 +17,7 @@
   "routes": [
     { "when": "`/uxagent-setup`, setting uxagent up, what is left to install or fill in, or skipping a tool", "read": "skills/uxagent-setup/SKILL.md", "module": "core", "skill": "uxagent-setup" },
     { "when": "What a fully set-up project needs", "read": "skills/uxagent-setup/checklist.md", "module": "core" },
-    { "when": "Any work in the code (editing, adding, or debugging)", "read": "project:ux/architecture.md", "module": "core" },
+    { "when": "Any work in the code (editing, adding, or debugging)", "read": "project:design-system/README.md", "note": "\"In this codebase\"", "module": "core" },
     { "when": "Which real command a role (`dev`, `build`, `validate`, …) maps to", "read": "project:ux/config.json", "note": "`commands`", "module": "core" },
     { "when": "A convention this project has learned", "read": "project:ux/context/", "module": "core" },
     { "when": "Styling components, writing CSS, or implementing a page from a design", "read": "context/design-system.md", "module": "core" },

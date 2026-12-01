@@ -25,8 +25,8 @@ Which extension or setting does what, per editor, is in "Editor" in
 
 - **File types.** List the file extensions in the source folder (`paths.source` in
   `ux/config.json`, default `src/`) outside dependency and build folders (`.svelte`,
-  `.vue`, `.astro`, `.tsx`, `.mdx`, `.css`, and so on). Read "Stack" in
-  `ux/architecture.md` and the project manifest for the framework and for anything that changes how files read, such as
+  `.vue`, `.astro`, `.tsx`, `.mdx`, `.css`, and so on). Read "In this codebase" in
+  `design-system/README.md` and the project manifest for the framework and for anything that changes how files read, such as
   Tailwind or CSS modules.
 - **No stack yet.** If the project has no manifest, say that the editor setup depends
   on the stack, and offer [`/uxagent-setup`](../uxagent-setup/SKILL.md) to choose one first. The
@@ -36,7 +36,7 @@ Which extension or setting does what, per editor, is in "Editor" in
   Only those can be shown in the editor. Also note whether `validate` runs on Stylelint
   with a design-system config of its own (see
   ["Design-system validator"](../../reference/tooling.md#design-system-validator), and
-  "Validation" in `ux/architecture.md`).
+  "Validation" in `design-system/README.md`).
 - **What is already set up.** Read the editor's committed project files (for VS Code and
   Cursor: `.vscode/extensions.json` and `.vscode/settings.json` at the project root).
 
