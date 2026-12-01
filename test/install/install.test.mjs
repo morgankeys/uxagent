@@ -126,11 +126,11 @@ test('an existing codebase keeps its own conventions and files', () => {
   assert.equal(read(root, '.github/workflows/ci.yml'), 'name: ours\n');
   assert.ok(read(root, '.gitignore').startsWith('node_modules\n'));
 
-  // The repo module is off: no git rules, no /pr or /editor-setup, no other tools' files.
+  // The repo module is off: no git rules, no /pr or /uxagent-editor-setup, no other tools' files.
   const block = read(root, 'AGENTS.md');
-  assert.doesNotMatch(block, /Keep tracks of work organized|git-workflow|skills\/pr\/|editor-setup/);
+  assert.doesNotMatch(block, /Keep tracks of work organized|git-workflow|skills\/pr\/|uxagent-editor-setup/);
   assert.match(block, /under `app\/`/);
-  assert.ok(!exists(root, '.claude/skills/editor-setup'));
+  assert.ok(!exists(root, '.claude/skills/uxagent-editor-setup'));
   assert.ok(!exists(root, '.cursor'));
   assert.ok(!exists(root, 'GEMINI.md'));
   assert.ok(!exists(root, '.github/pull_request_template.md'));

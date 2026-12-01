@@ -154,7 +154,7 @@ test/                       node --test; fixtures are built in temp folders
 | `figma` | Figma MCP, capture button, Code Connect |
 | `catalog` | The component workbench (Storybook) |
 | `export` | DESIGN.md and the platform packages |
-| `repo` | Git workflow, `/pr`, GitHub settings, the CI skeleton, lint requirements, `/editor-setup` |
+| `repo` | Git workflow, `/pr`, GitHub settings, the CI skeleton, lint requirements, `/uxagent-editor-setup` |
 
 ## Commands
 

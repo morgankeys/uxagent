@@ -213,7 +213,7 @@ settings and checks that it runs.
   `ux/config.json`.
 - **Editor hints, optional.** Point the editor's Stylelint extension at the validator's
   config to see CSS errors and the validator's findings while editing. Nothing in `lint`
-  changes. [`/editor-setup`](../skills/editor-setup/SKILL.md) offers this when it applies.
+  changes. [`/uxagent-editor-setup`](../skills/uxagent-editor-setup/SKILL.md) offers this when it applies.
 - **Needs Node.** Node 22.22 or later. A project on a stack without Node can write a
   validator in the stack's language against the same contract and point the `validate`
   role at it.
@@ -244,7 +244,7 @@ against other open work.
 
 What each editor needs so the project's files look right: highlighting for every file type,
 and the project's linters shown as underlines. The
-[`/editor-setup` skill](../skills/editor-setup/SKILL.md) applies it. Every extension
+[`/uxagent-editor-setup` skill](../skills/uxagent-editor-setup/SKILL.md) applies it. Every extension
 id below was confirmed on both the Visual Studio Marketplace and Open VSX on 2026-11-19;
 ids can change, so confirm again before adding one.
 

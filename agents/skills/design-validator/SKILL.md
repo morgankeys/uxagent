@@ -117,7 +117,7 @@ export default designSystemConfig({ extends: ['./stylelint.config.mjs'] });
 
 Set `extends` to the project's own Stylelint config so the editor keeps showing `lint`'s
 errors too. The project root is found from the current folder; pass `root` to name it.
-Pointing the editor at this file is covered by [`/editor-setup`](../editor-setup/SKILL.md).
+Pointing the editor at this file is covered by [`/uxagent-editor-setup`](../uxagent-editor-setup/SKILL.md).
 `lint` never loads it.
 
 ## Limits

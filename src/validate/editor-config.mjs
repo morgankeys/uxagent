@@ -8,7 +8,7 @@
 // `extends` keeps the editor showing `lint`'s CSS errors too: set it to lint's config
 // file. The project root is found from the current folder (the nearest `ux/config.json`);
 // pass `root` to name it. `lint` never uses this, and `validate` builds the same config
-// itself. See /editor-setup.
+// itself. See /uxagent-editor-setup.
 import { findRoot } from '../config/load.mjs';
 import { designSystemConfig } from './stylelint-config.mjs';
 

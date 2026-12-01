@@ -72,7 +72,7 @@
         "figma": { "type": "boolean", "description": "Figma MCP, the capture button, and Code Connect." },
         "catalog": { "type": "boolean", "description": "The component workbench (Storybook)." },
         "export": { "type": "boolean", "description": "DESIGN.md and the platform packages." },
-        "repo": { "type": "boolean", "description": "Git workflow, /pr, GitHub settings, the CI skeleton, lint requirements, and /editor-setup." }
+        "repo": { "type": "boolean", "description": "Git workflow, /pr, GitHub settings, the CI skeleton, lint requirements, and /uxagent-editor-setup." }
       }
     },
     "skills": {

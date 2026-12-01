@@ -12,7 +12,7 @@
     { "name": "component-catalog", "module": "catalog" },
     { "name": "export-design-md", "module": "export" },
     { "name": "design-system-export", "module": "export" },
-    { "name": "editor-setup", "module": "repo" },
+    { "name": "uxagent-editor-setup", "module": "repo" },
     { "name": "pr", "module": "repo" }
   ],
   "routes": [
@@ -47,7 +47,7 @@
     { "when": "Creating a branch, committing, or separating tracks of work", "read": "context/git-workflow.md", "module": "repo" },
     { "when": "`/pr`: commit, push, and open a pull request", "read": "skills/pr/SKILL.md", "module": "repo", "skill": "pr" },
     { "when": "Repo settings, promoting to production, or branch cleanup", "read": "reference/github.md", "module": "repo" },
-    { "when": "`/editor-setup`, files showing as plain text or without lint underlines in the editor", "read": "skills/editor-setup/SKILL.md", "module": "repo", "skill": "editor-setup" }
+    { "when": "`/uxagent-editor-setup`, files showing as plain text or without lint underlines in the editor", "read": "skills/uxagent-editor-setup/SKILL.md", "module": "repo", "skill": "uxagent-editor-setup" }
   ],
   "cursorRules": [
     { "name": "design-system", "module": "core" },

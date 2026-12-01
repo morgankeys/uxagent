@@ -1,9 +1,9 @@
 ---
-name: editor-setup
-description: Make the user's code editor show the project's files properly. Looks at the repo, the project's stack, and the editor in use, then sets up what is missing so every file type gets syntax highlighting and lint problems show as underlines while editing. Asks when anything is unclear. From a session with no editor (a cloud session), explains what it is for and asks which editor and file types to set up. Use when the user invokes /editor-setup, after a stack is chosen, when files show as plain text or with the wrong colors, or when the user opens the repo in a new editor.
+name: uxagent-editor-setup
+description: Make the user's code editor show the project's files properly. Looks at the repo, the project's stack, and the editor in use, then sets up what is missing so every file type gets syntax highlighting and lint problems show as underlines while editing. Asks when anything is unclear. From a session with no editor (a cloud session), explains what it is for and asks which editor and file types to set up. Use when the user invokes /uxagent-editor-setup, after a stack is chosen, when files show as plain text or with the wrong colors, or when the user opens the repo in a new editor.
 ---
 
-# /editor-setup
+# /uxagent-editor-setup
 
 Makes the files in this project look right in the user's editor: syntax highlighting for every
 file type in the source folder, and the project's linters shown as underlines while they edit, so a
