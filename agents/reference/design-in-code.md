@@ -185,8 +185,8 @@ scope can express the rule.
 
 `design-system/token-usage.json` records intent that scopes can't: which selectors a
 token belongs in, which tokens pair with which, and which tokens are not for direct use. It
-is authored by the design-system owner. `init` seeds an example for a Material-style
-system; replace it with the project's own groups.
+is authored by the design-system owner. `npx uxagent setup` seeds an example for a
+Material-style system; replace it with the project's own groups.
 
 - **The token prefix is not in the map.** It is `tokens.namespace` in
   `.uxagent/config.json`, the one place it is set. Patterns below are written after
