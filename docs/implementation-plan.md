@@ -210,21 +210,32 @@ deferred (section 8).
   "figma": { "site": null, "library": null },
   "modules": {},
   "skills": {},
-  "tokens": {},
+  "tokens": { "namespace": null },
   "validate": {
-    "include": null, "tokenFiles": [], "globalStylesheets": [], "manifest": null,
+    "include": null, "globalStylesheets": [],
     "allowedGlobalClasses": [], "allowedVariables": [], "exemptions": [],
     "components": { "allow": [] }
   }
 }
 ```
 
-- `mode` is `"prototype"` or `"production"`. It replaces `preset`.
+This is what a new config holds. A `null` is a question setup still has to answer; a key
+that equals its default is left out. The loader refuses a key it does not know, an older
+`version` (one error; nothing converts it), and a file with no `version`.
+
+- `mode` is `"prototype"` or `"production"`. It replaces `preset`. Left out, it is
+  `production`.
+- `paths` has `designSystem` and `ux` only.
 - `apps` replaces `paths.source` and the top-level `commands`. Production mode has one
-  app. Prototype mode has one per folder under `Code/`, and none until a stack is set up.
+  app. Prototype mode has one per folder under `Code/`, and none until a stack is set up
+  (`"apps": []`). Left out, there is one app, `app`, in `src`. An app's `name` is what
+  `--app` takes; its `path` is its folder (`"."` is the project root).
   `loadConfig()` always returns `config.apps` as a normalized array; nothing else reads
   the raw key. A script that works on one app takes `--app <name>` and needs it only
-  when there is more than one.
+  when there is more than one. The loaded config has the helpers for this:
+  `config.app(name)` (the one named, or the only one, or an error that lists the names),
+  `config.selectApps(name)` (the one named, or all), `config.sourceFolders(name)`, and
+  `config.sourceGlobs(pattern, name)`.
 - `stack` is where the project's framework, language, and styling approach are recorded.
   Skills that need "the stack recorded at setup" read it here.
 - The `tokens` and `validate` command roles are gone. They are uxagent commands now:
@@ -233,25 +244,35 @@ deferred (section 8).
 - `commands` values keep their meaning: `null` is not wired yet, `"n/a"` is never.
 - `figma: false` still means the project does not use Figma.
 - `tokens.namespace` is the prefix every design token variable gets. It defaults to
-  `ds` (`--ds-color-primary`) and is the only place the prefix is set: the token script,
-  the validator, and the usage map all read it from here. The `namespace` key in
-  `design-system/token-usage.json` goes away. A prefix that an export declares for
-  itself never overrides it. Changing it later is done with the token script's rename
-  command, which rewrites the variable names in the project's source.
+  `ds` (`--ds-color-primary`) and is the only place the prefix is set: the token script
+  and the validator both read it from here. The `namespace` key in
+  `design-system/token-usage.json` is gone. A new config has it as `null`, which means
+  "not chosen yet": `ds` is in effect, and the `tokens-namespace` setup item is open
+  until a prefix is written down. A prefix that an export declares for itself never
+  overrides it. Changing it later is done with the token script's rename command, which
+  rewrites the variable names in the project's source.
+- `tokens.css` is the generated stylesheet (default: `tokens.css` in the tokens folder).
+  The validator never checks it. Every other key under `tokens` is one of the token
+  script's own settings (`webNames`, `webNamePrefix`, `collections`). The loader does
+  not check those; it hands them over as `config.tokens.settings`, with the namespace in
+  effect, next to `config.tokens.namespace` and `config.tokens.css`.
+- `validate.manifest` is the token manifest the token script writes and the validator
+  reads (default: `manifest.json` in the tokens folder). `validate.tokenFiles` lists
+  generated token CSS other than `tokens.css`. `validate.namespace` is gone.
 
 Modules, each on or off:
 
 | Module | Carries | Prototype default | Production default |
 | --- | --- | --- | --- |
-| `core` | setup, conventions, guiding users, troubleshooting, editor setup | always on | always on |
+| `core` | setup, conventions, guiding users, troubleshooting, editor setup (the skill and its setup item) | always on | always on |
 | `tokens` | the token pipeline | on | on |
 | `validator` | the validator, the backlog, component checks | on | on |
 | `figma` | Figma MCP, capture button, the three `figma-` skills | on | on |
 | `catalog` | Storybook | on | on |
 | `export` | DESIGN.md and platform packages | on | on |
-| `workflow` | git workflow, `uxagent-pr`, GitHub settings | on | off |
-| `lint` | lint setup items | on | off |
-| `ci` | the CI skeleton | on | off |
+| `workflow` | git workflow, `uxagent-pr`, the PR template, GitHub settings, the `.gitignore` item | on | off |
+| `lint` | lint setup items (nothing is written for it) | on | off |
+| `ci` | the CI skeleton and its setup item | on | off |
 
 The `repo` module is split into `workflow`, `lint`, and `ci`. The `dev-pages` module is
 removed. In Production mode the setup skill offers the three that are off; nothing
@@ -836,7 +857,7 @@ the README; do not edit the README.
 | --- | --- | --- | --- |
 | WP1 | merged | this merge | Skills, scripts, and commands under their final names; dev-only pages removed; `command` per skill with a docs check |
 | WP2 | done | `worktree-agent-ae08b90cc40723b72` | Content folders match 3.1 (apart from WP3's files); `paths.ux`; architecture split; content guideline in `ux/content/guidelines.md` |
-| WP3 | not started | | |
+| WP3 | done | `worktree-agent-af603292e0e61ad88` | Config v2 in `.uxagent/`; `uxagent/config` export; `apps` with `--app` on the validator; `tokens.namespace` is the prefix. `init` and `sync` still install (WP4) |
 | WP4 | not started | | |
 | WP5 | not started | | |
 | WP6 | merged | `e717272` | Command registered. Still to do: config defaults (`TODO(WP3)`), skill text, a test against the real validator |
@@ -951,6 +972,53 @@ Add a line when you settle something the plan left open: date, package, decision
   placeholder or stub. `TODO(WP3)` marks the places that say so (checklist `stack-choice`,
   the `uxagent-setup` skill, `repo-structure.md`). The `design-validator` skill got path
   changes only, since WP8 owns its prose.
+- 2026-12-01, WP3: `ux/overrides/` moved to `.uxagent/overrides/`. It was the smaller
+  change: with nothing of uxagent's left in `ux/`, `paths.ux` needs no list of exceptions.
+  Eject and restore work as before until WP4 removes them. The starter file for
+  `.uxagent/` is in `templates/uxagent/`.
+- 2026-12-01, WP3: the loader is strict where a typo would otherwise be silently ignored.
+  An unknown key at the top level, in `paths`, in an app, or in `validate` is an error
+  that lists the keys; so is an unknown stack fact or command role. Keys that start with
+  `$` are allowed. `version` is required. `paths.exports` is removed: nothing used it, and
+  `design-export --out` covers the case.
+- 2026-12-01, WP3: a missing `mode` is `production`, the mode that does less. `init`
+  starts a bare folder in `prototype` mode and an existing codebase in `production`
+  (3.8's mapping), and takes `--mode`. It writes one app at `src` (or the folder it
+  finds) in both modes; WP9 changes what Prototype mode writes.
+- 2026-12-01, WP3: a config with no `apps` key has one app, `app`, in `src`, so a minimal
+  hand-written config works. `"apps": []` means no app yet: the validator then has
+  nothing to check and says so, and the design-system Cursor rule is not written.
+- 2026-12-01, WP3: `tokens` and `validate.manifest`. The loader returns
+  `config.tokens = { namespace, css, settings }`: `css` is the config's own key, and
+  `settings` is every other key as written, with the namespace in effect, ready for the
+  token script. A `null` namespace means "not chosen": `ds` applies and the namespace stub
+  stays open, so setup records a prefix even when it is the default. The manifest stays
+  at `validate.manifest`, and a missing value now means `manifest.json` in the tokens
+  folder, so the token script and the validator agree with no settings. `tokens.css` is
+  always one of the validator's token files. The schema lists the token script's settings
+  and allows no others; the loader does not check them.
+- 2026-12-01, WP3: `design-validator` checks every app; `--app <name>` checks one. A run on
+  one app rewrites the backlog entries for files in that app's folder and keeps the
+  rest, so the backlog stays whole and the stale-backlog check in CI still holds. With an
+  explicit `validate.include`, `--app` filters the findings by folder. `--strict` then
+  counts that app only. The default globs (`**/*.{css,svelte,vue,astro}` under each app)
+  live in the validator, not the loader.
+- 2026-12-01, WP3: checklist stubs. A config stub is open while the value in the file is
+  `null` or missing. `config:apps[].commands.dev` is read in every app; the stub is open
+  while any app lacks it, and the scan names those apps (`config apps[web, docs].commands.dev`).
+  `stub-cmd-tokens` and `stub-cmd-validate` are deleted with the roles they pointed at
+  (stub ids are not recorded in projects). New: `stub-stack-framework`,
+  `stub-stack-language`, `stub-stack-styling`. `stub-namespace-map` now points at
+  `config:tokens.namespace`. `tokens-namespace` no longer needs `tokens-pipeline`; the
+  pipeline needs the namespace instead.
+- 2026-12-01, WP3: the module split. `workflow`: git workflow and its Cursor rule,
+  `uxagent-pr`, `github.md`, the PR template, `project-github`, `stack-gitignore`.
+  `lint`: the four `lint-*` items. `ci`: the CI workflow seed and `stack-ci`. `core`:
+  `uxagent-editor-setup` and `stack-editor`. `repo-suggestions` keeps its id and offers
+  the three modules.
+- 2026-12-01, WP3: with the `validate` role gone, the seeded CI step is named
+  `design-validator`, the validator's messages start with `design-validator:`, and the
+  backlog header names `npx uxagent design-validator`. Docs call it "the validator".
 - 2026-12-01, WP2: writing user-facing text has its own route to
   `ux/content/guidelines.md`; "copy" left the guidelines route.
 
