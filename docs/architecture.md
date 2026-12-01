@@ -109,6 +109,7 @@ Installed around a codebase that is already there. The code stays where it is.
   config.json               the one config file
   lock.json                 what setup wrote, at which version, from which reference copy
   base/<blob id>            the reference copy each changed copied file started from
+  token-review-log.json     which files' token uses were reviewed; written by design-tokens review --mark
   setup-status.md           setup progress: rows added by setup, filled in by /uxagent-setup
   skills/<name>/            every skill that is on
   scripts/<name>/           the script of every skill that is on and has one
@@ -440,8 +441,19 @@ reads for Figma scopes. The namespace is `tokens.namespace` (default `ds`); a pr
 export declares never overrides it. Each collection's default mode goes under `:root`, and
 other modes under `[data-<namespace>-<collection>="<mode>"]` or where the settings put
 them. The alpha guard (`guard.mjs`) fails the build when a translucent colour lost its
-alpha. `design-tokens review` lists the token uses to re-check after a change, and
-`design-tokens rename-namespace` rewrites a prefix through the apps' code.
+alpha. `design-tokens rename-namespace` rewrites a prefix through the apps' code.
+
+`design-tokens review` (`review.mjs`) lists the token uses for the agent's review to
+judge, and judges nothing. Its default scope is the uncommitted changes, or the last
+commit when there are none; `--since <ref>`, `--full`, `--unchecked`, and file or folder
+names pick another. `--mark` records the files a run covered in
+`.uxagent/token-review-log.json`: one line per file with the git blob id of the content
+that was checked, the day, and a fingerprint of what each token it used meant (its
+export entry and its usage-map group). A file is owed a check when it has no entry, its
+content changed, or a fingerprint no longer matches; `--status` shows that. For a file
+the log knows, a run lists what changed since its last check, so recording the run stays
+true. A file listed only in part and never checked in full is not recorded. The script
+never writes the log except with `--mark`.
 
 ### Compound styles
 

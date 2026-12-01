@@ -289,6 +289,12 @@ Its findings are advisory and never gate CI. They live in
 generated). Each entry is keyed by file, token, and property, with a `Rationale:` line in
 the same form as the backlog.
 
+What has been reviewed is recorded apart from the findings, in
+`.uxagent/token-review-log.json`, which `npx uxagent design-tokens review --mark` writes.
+A file is owed a review when it has never had one, when it changed since its last one, or
+when a token it uses has another value, scope, description, alias, or usage-map group
+now. `npx uxagent design-tokens review --status` shows where each file stands.
+
 ## Component checks
 
 The rules above read styles. The component checks read **imports**: which components a

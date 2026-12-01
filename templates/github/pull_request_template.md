@@ -14,7 +14,7 @@ CI runs `lint`, `check`, `build`, the design-system validator, and the component
 checks. Deviations the validator lists don't fail it; a scoping error or a stale backlog
 does. These are the ones it can't:
 
-- [ ] `/design-tokens review` (changed tokens; `full` before a promotion to `main`)
+- [ ] `/design-tokens review since <base branch>` (`full` before a promotion to `main`)
 - [ ] Checked the affected pages in the dev server
 
 ## Design system deviations

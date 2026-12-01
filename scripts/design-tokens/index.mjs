@@ -9,12 +9,13 @@
 //   1  the build failed: the export has problems, or the alpha guard caught a token
 //   2  the command could not run: bad options or settings, missing inputs, a file it
 //      will not overwrite
+import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { ConfigError, findRoot, loadConfig } from 'uxagent/config';
 import { run } from './build.mjs';
 import { PipelineError } from './errors.mjs';
-import { review } from './review.mjs';
+import { LARGE, mark, readLog, review, serializeLog } from './review.mjs';
 import { renameNamespace } from './rename.mjs';
 import { checkNamespace, normalizeSettings, readSettings } from './settings.mjs';
 import { DEFAULT_NAMESPACE } from './tokens.mjs';
@@ -31,11 +32,12 @@ export const DEFAULTS = {
   styles: 'design-system/tokens/styles.json',
   usageMap: 'design-system/token-usage.json',
   guidelines: 'design-system/guidelines',
-  since: 'main',
+  reviewLog: '.uxagent/token-review-log.json',
 };
 
 const HELP = `Usage: npx uxagent design-tokens [options]
-           npx uxagent design-tokens review [--since <ref>] [--json] [options]
+           npx uxagent design-tokens review [files or folders...] [--since <ref> | --full | --unchecked]
+                                            [--mark] [--status] [--json]
            npx uxagent design-tokens rename-namespace --from <old> --to <new> [--dry-run] <folder>...
 
 Turns the Figma variable exports in the tokens folder into CSS custom properties and a
@@ -74,12 +76,26 @@ is used without a config.
                         alphabetically.
   -h, --help            Show this help.
 
-review lists the token references to re-check after a change: references in rule
-blocks the change touched, and every reference to a token whose value, scopes,
-description, alias, usage-map group, or guideline changed.
-  --since <ref>         Compare with this branch, tag, or commit (default: ${DEFAULTS.since}).
-                        Uncommitted changes are included.
+review lists the token references to check, for the token usage review to judge, and
+keeps the log of what has been checked. With no options it covers the uncommitted
+changes, or the last commit when there are none: references in the rule blocks the
+change touched, and every reference to a token whose value, scopes, description, alias,
+usage-map group, or guideline changed. For a file the log knows, it lists what changed
+since that file's last check.
+  <files or folders>    Keep to these. With --full, every reference in them.
+  --since <ref>         Changes since this branch, tag, or commit, uncommitted changes
+                        included.
+  --full                Every token reference, changed or not.
+  --unchecked           What the log says is owed: files never checked, files changed
+                        since their last check, and files that use a token whose
+                        meaning changed since.
+  --mark                Record the files this run covers as checked, as they stand now.
+                        Run it with the same options, after the review. A file listed
+                        only in part and never checked in full is not recorded.
+  --status              Show the log and list nothing: which files are checked, changed
+                        since, or never checked.
   --json                Print the result as JSON.
+The log is ${DEFAULTS.reviewLog}. Commit it, so everyone shares it.
 
 rename-namespace rewrites --<old>- to --<new>- in every text file under the folders
 given (default: each app's folder in the config), for use after changing the namespace.
@@ -101,6 +117,10 @@ function parse(argv) {
       settings: { type: 'string' },
       'default-mode': { type: 'string', multiple: true },
       since: { type: 'string' },
+      full: { type: 'boolean' },
+      unchecked: { type: 'boolean' },
+      mark: { type: 'boolean' },
+      status: { type: 'boolean' },
       json: { type: 'boolean' },
       from: { type: 'string' },
       to: { type: 'string' },
@@ -129,7 +149,7 @@ export async function cli(argv = [], io = {}) {
   }
   const [sub, ...rest] = positionals;
   const known = ['review', 'rename-namespace'];
-  if ((sub && !known.includes(sub)) || (sub === 'review' && rest.length)) {
+  if (sub && !known.includes(sub)) {
     warn(`design-tokens: unknown argument \`${positionals.join(' ')}\`. The subcommands are ${known.join(' and ')}.`);
     return 2;
   }
@@ -171,7 +191,7 @@ export async function cli(argv = [], io = {}) {
     opts.namespace = v.namespace !== undefined
       ? checkNamespace(v.namespace)
       : settings.namespace ?? config?.tokens.namespace ?? DEFAULT_NAMESPACE;
-    if (sub === 'review') return doReview(opts, v, { say, config });
+    if (sub === 'review') return doReview(opts, v, rest, { say, abs, rel, config });
 
     const defaultModes = {};
     for (const pair of v['default-mode'] ?? []) {
@@ -283,26 +303,120 @@ function doRename(opts, v, named, { say, abs, config }) {
   return 0;
 }
 
-function doReview(opts, v, { say, config }) {
+const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const OWED = {
+  changed: (n) => `${n} changed since ${n === 1 ? 'its' : 'their'} last check`,
+  'tokens-changed': (n) => `${n} ${n === 1 ? 'uses' : 'use'} a token whose meaning changed since`,
+  unchecked: (n) => `${n} never checked`,
+};
+const owedLine = (owed) => Object.keys(OWED)
+  .map((state) => [state, owed.filter((o) => o.state === state).length])
+  .filter(([, n]) => n)
+  .map(([state, n]) => OWED[state](n))
+  .join(', ');
+
+function doReview(opts, v, paths, { say, abs, rel, config }) {
+  const picked = ['since', 'full', 'unchecked'].filter((name) => v[name] !== undefined && v[name] !== false);
+  if (picked.length > 1) throw new PipelineError(`Use one of --since, --full, and --unchecked, not ${picked.map((name) => `--${name}`).join(' with ')}.`, 2);
+  const files = paths.map((p) => abs(p));
+  for (const file of files) {
+    if (!fs.existsSync(file)) throw new PipelineError(`${rel(file)} does not exist. Name files or folders in this project.`, 2);
+    if (path.relative(opts.root, file).startsWith('..')) throw new PipelineError(`${file} is outside this project.`, 2);
+  }
+  const logFile = config ? path.join(path.dirname(config.configPath), path.basename(DEFAULTS.reviewLog)) : path.resolve(opts.root, DEFAULTS.reviewLog);
+  const log = readLog(logFile);
   const r = review({
     root: opts.root,
     tokens: opts.tokens,
     namespace: opts.namespace,
     settings: opts.settings,
-    since: v.since ?? DEFAULTS.since,
+    since: v.since,
+    full: Boolean(v.full),
+    unchecked: Boolean(v.unchecked),
+    files,
+    log,
+    logFile,
     usageMap: config ? config.abs(config.paths.usageMap) : path.resolve(opts.root, DEFAULTS.usageMap),
     guidelines: config ? config.abs(config.paths.guidelines) : path.resolve(opts.root, DEFAULTS.guidelines),
     exclude: [opts.out, opts.manifest],
   });
-  if (v.json) {
-    say(JSON.stringify(r, null, 2));
+  const { meaningOf, prefix, ...data } = r;
+  const logRel = rel(logFile);
+  const same = [...paths, ...(v.since !== undefined ? ['--since', v.since] : []), ...(v.full ? ['--full'] : []), ...(v.unchecked ? ['--unchecked'] : [])].join(' ');
+  const again = `npx uxagent design-tokens review${same ? ` ${same}` : ''}`;
+
+  if (v.status) {
+    const all = Object.entries(r.files).map(([file, i]) => ({ file, state: i.state, checked: i.checked }));
+    if (v.json) {
+      say(JSON.stringify({ log: logRel, files: all }, null, 2));
+      return 0;
+    }
+    say(`Token review log (${logRel}): ${count(all.length, 'source file')} with token references.`);
+    say(`  Checked, and unchanged since: ${all.filter((f) => f.state === 'checked').length}`);
+    const group = (state, title) => {
+      const list = all.filter((f) => f.state === state);
+      if (!list.length) return;
+      say(`  ${title} (${list.length}):`);
+      for (const f of list) say(`    ${f.file}${f.checked ? `  (checked ${f.checked})` : ''}`);
+    };
+    group('changed', 'Changed since their last check');
+    group('tokens-changed', 'Use a token whose meaning changed since their last check');
+    group('unchecked', 'Never checked');
+    if (all.some((f) => f.state !== 'checked')) say('\nList what to check in them: npx uxagent design-tokens review --unchecked');
     return 0;
   }
-  const changed = Object.entries(r.changes);
-  say(`Token review scope: changes since ${r.since} (${r.base.slice(0, 7)}), uncommitted changes included.`);
+
+  if (v.mark) {
+    const m = mark(r, log, { root: opts.root });
+    const text = serializeLog(m.log);
+    const before = fs.existsSync(logFile) ? fs.readFileSync(logFile, 'utf8') : null;
+    if (text !== before && (m.recorded.length || before !== null)) {
+      fs.mkdirSync(path.dirname(logFile), { recursive: true });
+      fs.writeFileSync(logFile, text);
+    }
+    const owed = r.owed.filter((o) => !m.recorded.includes(o.file));
+    if (v.json) {
+      say(JSON.stringify({ log: logRel, recorded: m.recorded, skipped: m.skipped, owed }, null, 2));
+      return 0;
+    }
+    if (m.recorded.length) {
+      say(`Recorded ${count(m.recorded.length, 'file')} as checked in ${logRel}:`);
+      for (const f of m.recorded) say(`  ${f}`);
+    } else say('Nothing to record: no file in this scope is owed a check.');
+    if (m.skipped.length) {
+      say(`\nNot recorded (${m.skipped.length}): only the changed parts of these were listed, and they have never been checked in full.`);
+      for (const f of m.skipped) say(`  ${f}`);
+      say(`  To check one in full: npx uxagent design-tokens review --full <file>`);
+    }
+    if (owed.length) say(`\nStill owed a check: ${count(owed.length, 'file')} (${owedLine(owed)}). List them: npx uxagent design-tokens review --unchecked`);
+    if (m.recorded.length) say(`\nCommit ${logRel} with the work it covers.`);
+    return 0;
+  }
+
+  if (v.json) {
+    say(JSON.stringify(data, null, 2));
+    return 0;
+  }
+  const sha = (id) => id.slice(0, 7);
+  const where = paths.length ? `, in ${paths.join(', ')}` : '';
+  const scopeLine = {
+    since: () => `changes since ${r.scope.since} (${sha(r.scope.base)}), uncommitted changes included`,
+    uncommitted: () => `uncommitted changes${r.scope.base.startsWith('4b825dc') ? '' : ` (compared with the last commit, ${sha(r.scope.base)})`}`,
+    'last-commit': () => (r.scope.commit ? `the last commit (${sha(r.scope.commit)}); there are no uncommitted changes` : 'nothing is committed yet'),
+    full: () => 'every token reference',
+    unchecked: () => 'what the review log says is owed a check',
+  }[r.scope.kind]();
+  say(`Token review scope: ${scopeLine}${where}.`);
   say(`Scanned ${r.filesScanned} source files with ${r.totalReferences} token references.`);
-  if (!changed.length && !r.changedUses.length) {
-    say('\nNo token, usage-map, guideline, or token-use changes in scope. Nothing to review.');
+  const changed = Object.entries(r.changes);
+  const owedNote = () => {
+    if (r.owed.length) say(`\nNot in this run: ${count(r.owed.length, 'file is', 'files are')} owed a check (${owedLine(r.owed)}).\n  List them: npx uxagent design-tokens review --unchecked`);
+  };
+  if (!r.toCheck.length) {
+    say(r.scope.kind === 'unchecked' || r.scope.kind === 'full'
+      ? '\nNothing to review: every file that uses tokens is checked and unchanged.'
+      : '\nNo token, usage-map, guideline, or token-use changes in scope. Nothing to review.');
+    owedNote();
     return 0;
   }
   if (changed.length) {
@@ -312,15 +426,18 @@ function doReview(opts, v, { say, config }) {
   if (r.removedButUsed.length) {
     say(`\nRemoved tokens still in use (these break): ${r.removedButUsed.join(', ')}`);
   }
-  if (r.changedTokenUses.length) {
-    say(`\nUses of those tokens (${r.changedTokenUses.length}):`);
-    for (const u of r.changedTokenUses) say(`  ${u.file}:${u.line}  ${u.token}`);
+  say(`\nTo check: ${count(r.size.references, 'reference')} in ${count(r.size.files, 'file')}.`);
+  let file = null;
+  for (const u of r.toCheck) {
+    if (u.file !== file) say(`  ${(file = u.file)}${r.files[file].covered ? '' : '  (in part: never checked in full)'}`);
+    say(`    ${String(u.line).padStart(4)}  ${u.token}  ${u.why.map((w) => (r.changes[u.token]?.includes(w) ? 'its token changed' : w)).filter((w, i, a) => a.indexOf(w) === i).join('; ')}`);
   }
-  if (r.changedUses.length) {
-    say(`\nToken uses in changed rule blocks and markup (${r.changedUses.length}):`);
-    for (const u of r.changedUses) say(`  ${u.file}:${u.line}  ${u.token}`);
+  if (r.size.large) {
+    say(`\nThis is a large review (over ${LARGE.references} references or ${LARGE.files} files). An agent should tell the user its size before starting, and offer a smaller one: name files or folders, or use the default scope.`);
   }
+  owedNote();
   say('\nNext: check each use against what the token is for (the token usage review skill does this),');
   say('fix clear misuse, and record the rest in design-system/token-usage-review.md.');
+  say(`Then record the check: ${again} --mark`);
   return 0;
 }

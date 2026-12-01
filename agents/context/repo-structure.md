@@ -25,6 +25,9 @@ uses the design system, and an app's `path` says where its styles and components
     file.
   - `base/`: for each copied file that was changed here, the uxagent version it started
     from. Setup merges updates against these. Commit the folder; never edit it.
+  - `token-review-log.json`: which source files have had their token uses reviewed, and
+    as of which content. `npx uxagent design-tokens review --mark` writes it. Commit it;
+    never edit it.
 - `ux/`: users, flows, patterns, and content. Curated by people and agents. `paths.ux`
   can move it.
   - `users/`, `assets/`: example users and organizations, and content assets.

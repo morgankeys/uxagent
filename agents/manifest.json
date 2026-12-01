@@ -18,7 +18,7 @@
     },
     {
       "name": "design-tokens", "module": "tokens", "command": "design-tokens",
-      "summary": "Turn Figma token exports into CSS variables and the token manifest. `design-tokens review` lists changed token uses; `design-tokens rename-namespace` changes the prefix."
+      "summary": "Turn Figma token exports into CSS variables and the token manifest. `design-tokens review` lists the token uses to check and logs what was checked; `design-tokens rename-namespace` changes the prefix."
     },
     {
       "name": "design-validator", "module": "validator", "command": "design-validator",

@@ -1659,6 +1659,19 @@ Add a line when you settle something the plan left open: date, package, decision
   `design-catalog` Cursor rule in the manifest. The export's internal "nothing to export"
   marker is the code `"NOTHING_TO_EXPORT"`, not 3.
 
+- 2026-12-01, owner: `design-tokens review` no longer compares with `main` by default. Its
+  default scope is the uncommitted changes, or the last commit when the tree is clean;
+  `--since <ref>`, `--full`, `--unchecked`, and file or folder names pick another. A
+  review log, `.uxagent/token-review-log.json`, records per file the content that was
+  checked, the day, and a fingerprint of what each token it used meant; `--mark` writes it
+  and `--status` reads it. Reason: a spot check during a session is the common case, and
+  the log keeps what was skipped from being lost.
+- 2026-12-01, coordinator: for a file the log knows, a run lists what changed since that
+  file's last check, not only what the scope's commits changed, so that `--mark` never
+  records a file whose earlier changes went unreviewed. A file listed only in part and
+  never checked in full is not recorded. A token's fingerprint covers its export entry and
+  its usage-map group, not the guidelines: a guideline edit would otherwise put every file
+  that uses a token it names back on the owed list.
 ---
 
 ## 8. Deferred work

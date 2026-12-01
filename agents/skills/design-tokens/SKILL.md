@@ -15,9 +15,11 @@ The one skill for the project's tokens, in two parts:
 | Invocation | Does |
 | --- | --- |
 | `/design-tokens` | Regenerate tokens from a new export. |
-| `/design-tokens review` | Review token use in changes since `main`, plus uncommitted changes. |
+| `/design-tokens review` | Review token use in the uncommitted changes, or in the last commit when there are none. |
+| `/design-tokens review <files>` | The same, kept to those files or folders. |
 | `/design-tokens review since <ref>` | Review token use in changes since `<ref>`. |
-| `/design-tokens review full` | Review every token reference in the project. |
+| `/design-tokens review unchecked` | Review what the review log says is owed a check. |
+| `/design-tokens review full` | Review every token reference in the project, or in the files named. |
 
 ## Regenerate tokens
 
@@ -306,48 +308,90 @@ except to write `Rationale:` lines.
 
 ### Scope
 
-By default the review looks only at **recently changed tokens**: token uses that changed,
-and tokens whose meaning changed. Extra words after `/design-tokens review` pick another
-scope:
+Reviewing a token use costs model time, so a review covers what could have gone wrong,
+not everything. A log records what has been checked, so nothing is lost by starting
+small. Extra words after `/design-tokens review` pick the scope:
 
-| Invocation | Reviews |
-| --- | --- |
-| `/design-tokens review` | Changes since `main`, plus uncommitted changes. Use another base when this branch was cut from one, as named in [`git-workflow.md`](../../context/git-workflow.md). |
-| `/design-tokens review since <ref>` | Changes since `<ref>`, such as a tag or the last full review's commit. |
-| `/design-tokens review full` | Every token reference in the project's source and every entry in the review file. |
+| Invocation | Reviews | Command |
+| --- | --- | --- |
+| `/design-tokens review` | The uncommitted changes, or the last commit when there are none. | `npx uxagent design-tokens review` |
+| `/design-tokens review <files or folders>` | The same, kept to those files. | `npx uxagent design-tokens review <files or folders>` |
+| `/design-tokens review since <ref>` | Changes since a branch, tag, or commit, plus uncommitted changes. | `npx uxagent design-tokens review --since <ref>` |
+| `/design-tokens review unchecked` | What the log says is owed a check. | `npx uxagent design-tokens review --unchecked` |
+| `/design-tokens review full` | Every token reference, in the files named or in the project. | `npx uxagent design-tokens review --full [files or folders]` |
 
-A change scope (the default or `since`) is two sets of references, from `git diff
-<base>...HEAD` plus the working tree. Start from the list the command gives:
+Choose the scope from what the work was. After editing in this session, the default is
+right. When the session was about particular files, name them, with `--full` if their
+token uses as a whole were in question. Before a pull request, use
+`--since <the branch this one was cut from>`, as named in
+[`git-workflow.md`](../../context/git-workflow.md).
 
-```bash
-npx uxagent design-tokens review --since <ref> --json
-```
+The command lists what to check and judges nothing. Add `--json` to read the list as
+data. If you already know which references to check, because you just wrote them, check
+them without running the listing, and record the check afterwards (step 7).
 
-Without `--since` it uses `main`. It prints the changed tokens with the reason each
-changed, the removed tokens that are still in use, and the references in each set below.
-It reads the unpacked token JSON, the usage map, and the guidelines. It does not read
-`design-system/supplemental/`, so check that folder by hand.
+A run that compares (the default and `--since`) lists two sets of references:
 
-- **Changed uses.** Every token reference inside a rule block the diff touches, not only on
-  changed lines, because pairing depends on the whole block. Add the token references in
-  components whose markup changed, since a moved element can land on a different
+- **Changed uses.** Every token reference inside a rule block the change touches, not only
+  on changed lines, because pairing depends on the whole block. Also the token references
+  in components whose markup changed, since a moved element can land on a different
   background.
-- **Changed tokens.** Every reference anywhere in the project's source, changed or not, to a token whose
-  intent changed:
-  - its value, scopes, description, or alias changed in `design-system/tokens/unpacked/`
-    or `design-system/supplemental/`;
+- **Changed tokens.** Every reference anywhere in the project's source, changed or not, to
+  a token whose intent changed:
+  - its value, scopes, description, or alias changed in `design-system/tokens/unpacked/`;
   - the usage-map group it matches changed in `design-system/token-usage.json`;
   - a changed file in `design-system/guidelines/` names it or its group.
+
+It also prints the changed tokens with the reason each changed, and the removed tokens
+that are still in use. It does not read `design-system/supplemental/`, so check that
+folder by hand.
 
 Also re-check the review file's entries for files in scope, and drop the ones that are
 fixed. Leave the other entries alone.
 
-If the diff has no style, component, token, usage-map, or guideline changes, say so and
-stop.
+If a run says there is nothing to review, say so and stop.
+
+#### The review log
+
+`.uxagent/token-review-log.json` has one line per source file that uses tokens: the
+content the file had when it was last checked, the day, and a fingerprint of what each
+token it used meant then. The command writes it; never edit it by hand. Commit it with
+the work it covers, so everyone shares it.
+
+```bash
+npx uxagent design-tokens review --status
+```
+
+shows where every file stands:
+
+| State | Means |
+| --- | --- |
+| Checked | Checked, and neither the file nor the meaning of a token it uses has changed since. |
+| Changed since its last check | The file was edited after its last check. |
+| Uses a token whose meaning changed | The file is the same, but a token it uses has another value, scope, description, alias, or usage-map group now. |
+| Never checked | The file has no entry. |
+
+The log changes what a run lists. For a file the log knows, a run lists everything that
+changed since that file's last check, not only what the scope's commits changed. So one
+spot check catches up on commits nobody reviewed. A file the log does not know is listed
+only where the scope's change touched it, and is marked "in part".
+
+A changed guideline is not in the fingerprint. Run `full` on the files that use the
+tokens a guideline is about after that guideline changes what they mean.
+
+#### Before a large review
+
+The command prints how many references and files a run covers, and says when a run is
+large (over 200 references or 25 files). Before a large one, tell the user its size and
+that it will take a while and use a lot of model time, and offer a smaller scope: the
+default, or the files that matter most. Start only when they agree.
 
 Run `full` when the project first adopts this review, after a guidelines or usage-map
-overhaul, and before a promotion to production. In the reply, name the scope used and
-how many references it covered.
+overhaul, and before a promotion to production. A project can also take its current code
+as the starting point without reviewing it: that is the owner's decision, and it is
+recorded with `npx uxagent design-tokens review --full --mark`.
+
+In the reply, name the scope used and how many references it covered.
 
 ### Steps
 
@@ -433,6 +477,29 @@ decision the owner reviews. Never widen a group to clear a finding.
 Reply with what you fixed, what you recorded, and any usage-map or scope changes you made or
 suggest. If this runs before a pull request, list recorded findings under the PR's design
 system deviations section.
+
+#### 7. Record the check
+
+Run the same command again with `--mark`, after the fixes:
+
+```bash
+npx uxagent design-tokens review <the same options> --mark
+```
+
+It records the files the run covered as checked, as they stand now. If you checked files
+without the listing, name them: `npx uxagent design-tokens review --full <files> --mark`.
+Record a file only when you looked at every token reference the run listed for it, or
+every reference in it when you used `--full`.
+
+A file the run listed only in part, and that was never checked in full, is not recorded.
+The command names those.
+
+#### 8. Offer what is still owed
+
+After `--mark` the command says how many files are still owed a check, and why. If there
+are any, tell the user how many, and offer to check them now
+(`npx uxagent design-tokens review --unchecked`). Say how large that run is first when it
+is large. Offer once; if they say no, leave it.
 
 ### The review file
 
