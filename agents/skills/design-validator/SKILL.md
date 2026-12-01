@@ -1,6 +1,6 @@
 ---
 name: design-validator
-description: Set up the design-system validator in the project and wire the validate role. The validator ships in uxagent and runs as `npx uxagent validate`; this skill checks what it needs, fills in the `validate` settings in ux/config.json (global stylesheet, token files, manifest, component file types), runs it, settles the first findings, wires the command and CI, and records the setup in ux/architecture.md. Use when the user invokes /design-validator, when /ux-setup reaches the ds-validator item, when validate has no real command yet, or when the validator needs settings for a new framework or file type.
+description: Set up the design-system validator in the project and wire the validate role. The validator ships in uxagent and runs as `npx uxagent design-validator`; this skill checks what it needs, fills in the `validate` settings in ux/config.json (global stylesheet, token files, manifest, component file types), runs it, settles the first findings, wires the command and CI, and records the setup in ux/architecture.md. Use when the user invokes /design-validator, when /uxagent-setup reaches the ds-validator item, when validate has no real command yet, or when the validator needs settings for a new framework or file type.
 ---
 
 # /design-validator
@@ -11,7 +11,7 @@ backlog and fails on scoping errors. The rules it implements are the contract in
 holds the setup steps only.
 
 The validator is part of uxagent. Nothing is copied into the project and no dependencies
-are added to it: it runs with `npx uxagent validate` and is configured by the `validate`
+are added to it: it runs with `npx uxagent design-validator` and is configured by the `validate`
 key of `ux/config.json`. Safe to rerun.
 
 **Read [`guiding-users.md`](../../context/guiding-users.md) before you start.** All of
@@ -35,7 +35,7 @@ scope with `@scope`. It runs on Node 22.22 or later as a dev tool, whatever the 
 
 - **The source folder** (`paths.source` in `ux/config.json`, default `src/`) holds the
   styles and components. If `ux/architecture.md` doesn't record the stack yet, finish the
-  `stack-choice` item in the [setup checklist](../ux-setup/checklist.md) first.
+  `stack-choice` item in the [setup checklist](../uxagent-setup/checklist.md) first.
 - **The token namespace** recorded as `namespace` in `design-system/token-usage.json`.
   The validator refuses to run while it is still `<prefix>`.
 - **The token pipeline** (`tokens-pipeline`), so the generated token CSS and the token
@@ -63,7 +63,7 @@ them.
 
 ### 3. Run it and settle the first findings
 
-Run `npx uxagent validate`.
+Run `npx uxagent design-validator`.
 
 - **Scoping errors** fail the run. Fix each by moving the style to its home ("Fixing a
   scoping error" in
@@ -85,7 +85,7 @@ Run `npx uxagent validate`.
 ### 4. Wire the role
 
 - Set `commands.validate` in `ux/config.json` to the command that runs it, normally
-  `npx uxagent validate`.
+  `npx uxagent design-validator`.
 - If the project has a manifest with scripts (`package.json` or the stack's equivalent),
   add a `validate` script that runs the same command; `--strict` passes through.
 - CI: if the project uses uxagent's CI skeleton, its `validate` step runs the `validate`
@@ -103,7 +103,7 @@ In `ux/architecture.md`:
 - **Styling Rules:** which file is the global stylesheet, and that the allowed global
   classes list is `allowedGlobalClasses` in `validate`.
 
-Done when the `ds-validator` item in the [setup checklist](../ux-setup/checklist.md) says so.
+Done when the `ds-validator` item in the [setup checklist](../uxagent-setup/checklist.md) says so.
 
 ## Editor hints (optional)
 
@@ -117,7 +117,7 @@ export default designSystemConfig({ extends: ['./stylelint.config.mjs'] });
 
 Set `extends` to the project's own Stylelint config so the editor keeps showing `lint`'s
 errors too. The project root is found from the current folder; pass `root` to name it.
-Pointing the editor at this file is covered by [`/editor-setup`](../editor-setup/SKILL.md).
+Pointing the editor at this file is covered by [`/uxagent-editor-setup`](../uxagent-editor-setup/SKILL.md).
 `lint` never loads it.
 
 ## Limits

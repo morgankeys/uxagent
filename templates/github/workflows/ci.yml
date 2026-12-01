@@ -41,7 +41,7 @@ jobs:
         run: echo "TODO - <check>"
 
       # `build` regenerates tokens first, so this also catches a token pipeline that no
-      # longer builds, a token that lost its alpha, and a dev-only page that leaked.
+      # longer builds, and a token that lost its alpha.
       - name: build
         run: echo "TODO - <build>"
 
@@ -49,10 +49,10 @@ jobs:
       # a summary and exits 0 when any exist. A scoping error (a style outside its global
       # or component home) fails it. `--strict` is a local-only flag and is not used here.
       - name: validate
-        run: npx uxagent validate
+        run: npx uxagent design-validator
 
       # Component catalog (uxagent's component catalog rules). Placeholders until
-      # /component-catalog turns them on. Delete `connect` if the project doesn't use Figma.
+      # /design-catalog turns them on. Delete `connect` if the project doesn't use Figma.
       - name: stories-build
         run: echo "TODO - <stories-build>"
 

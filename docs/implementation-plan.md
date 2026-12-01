@@ -30,8 +30,11 @@ Contents:
 2. **Stay inside your package's scope.** Each package lists what it owns. If you find a
    problem outside it, write it in your hand-back instead of fixing it. Other agents are
    editing the rest of the repo at the same time.
-3. **Work in the worktree you were started in, commit there, and do not push.** The
-   coordinator merges your branch. Make small commits with imperative subjects under 72
+3. **Work in the worktree you were started in, commit there, and do not push.** A new
+   worktree can start from an older commit, so first bring it up to date with
+   `git merge --ff-only claude/magical-euler-objw0k`, and check that the status table in
+   section 6 shows the packages you depend on as merged. The coordinator merges your
+   branch. Make small commits with imperative subjects under 72
    characters. End every commit message with these two lines, exactly:
 
    ```
@@ -398,7 +401,7 @@ Side packages run beside the spine and own files the spine does not touch.
 | WP4 | Copy model and the setup command | WP3 | spine | Fable |
 | WP5 | Upgrade through git | WP4 | spine | Fable |
 | WP6 | Token pipeline script | none (integrates after WP4) | side | Opus |
-| WP7 | Export consolidation | WP1 | side | Sonnet |
+| WP7 | Export consolidation | WP2 | side | Sonnet |
 | WP8 | Component checks | WP1 | side | Opus |
 | WP9 | Prototype mode | WP4 | after spine | Fable |
 | WP10 | Figma skills | WP4 | after spine | Opus |
@@ -489,7 +492,11 @@ new paths.
 6. Update every path in `agents/`, `templates/`, the schema descriptions, and the tests.
 
 **Do not:** move `ux/config.json`, the lock file, the status file, or `ux/context/`
-(WP3). Do not change `paths.source` or `commands` (WP3).
+(WP3). Do not change `paths.source` or `commands` (WP3). WP8 is working in
+`scripts/design-validator/`, its tests, the `design-validator` skill, and
+`agents/reference/design-in-code.md` at the same time: in those files change only the
+path strings this package moves, and no code. Leave `scripts/design-export/` reading
+its paths from the config; WP7 follows this package and handles anything else there.
 
 **Done when:** both checks pass; a project set up from a temp folder has the 3.1 layout
 for `design-system/` and `ux/`; no packaged doc names an old path.
@@ -518,9 +525,17 @@ lock and status paths, config mentions across `agents/` and `templates/`.
 5. Seed `.uxagent/context/learned/` with a README that explains the folder and its
    per-subject layout (`design-system/`, `ux/`, `codebase/`). Point the "a convention
    this project has learned" route at it.
-6. Rewrite the docs that explain commands by role: `tokens` and `validate` are now
+6. Connect the token script to the config: replace the `DEFAULTS` marked `TODO(WP3)` in
+   `scripts/design-tokens/index.mjs` (options still win over config), and add a
+   `tokens.css` key for the generated stylesheet. Rewrite the pipeline part of the
+   `design-tokens` skill around `npx uxagent design-tokens`: the command now unpacks,
+   builds, and runs the alpha guard, so the skill no longer has an agent install a
+   converter. Document modes, `--default-mode`, the unit table, and that the review
+   starts from `npx uxagent design-tokens review --since <ref> --json`. Add a test that
+   runs the real validator on a manifest the token script wrote.
+7. Rewrite the docs that explain commands by role: `tokens` and `validate` are now
    literal uxagent commands; the other roles are per app.
-7. Update the schema, the setup checklist (config stubs now point into
+8. Update the schema, the setup checklist (config stubs now point into
    `apps[0].commands` and so on), the scan, and the tests.
 
 **Do not:** change how files get into the project (WP4). `init` and `sync` keep working,
@@ -743,12 +758,12 @@ the README; do not edit the README.
 
 | ID | State | Branch or commit | Notes |
 | --- | --- | --- | --- |
-| WP1 | not started | | |
+| WP1 | merged | this merge | Skills, scripts, and commands under their final names; dev-only pages removed; `command` per skill with a docs check |
 | WP2 | not started | | |
 | WP3 | not started | | |
 | WP4 | not started | | |
 | WP5 | not started | | |
-| WP6 | done | `worktree-agent-a864097f59a93add3` | Needs wiring: command, `files`, config defaults (`TODO(WP3)`) |
+| WP6 | merged | `e717272` | Command registered. Still to do: config defaults (`TODO(WP3)`), skill text, a test against the real validator |
 | WP7 | not started | | |
 | WP8 | not started | | |
 | WP9 | not started | | |
@@ -785,6 +800,27 @@ Add a line when you settle something the plan left open: date, package, decision
   header, or a JSON file that is not a manifest.
 - 2026-12-01, WP6: exit codes are 0 done, 1 the export or the alpha guard failed, 2 the
   command could not run (options, missing inputs, a file it will not overwrite).
+- 2026-12-01, WP1: the context doc and the Cursor rule that went with `component-catalog`
+  are renamed `design-catalog` too, so a skill, its rules, and its rule file share a name.
+  The tooling section "Component catalog" keeps its heading, so links to
+  `tooling.md#component-catalog` stay.
+- 2026-12-01, WP1: `design-export` with a target or an option where the subcommand would be
+  runs `platforms`, so `design-export --list` and `design-export v0` work as the plan's
+  "done when" asks. The subcommands still work. A bare `design-export` still prints usage;
+  WP7 makes it mean every target.
+- 2026-12-01, WP1: the token use review moves to the `tokens` module with `design-tokens`
+  (it was in `validator`). It is invoked as `/design-tokens review [since <ref> | full]`.
+  Its findings file in projects is still `design-system/token-usage-review.md`; moving it
+  is a path change, not a rename.
+- 2026-12-01, WP1: a skill's `command` is `null` until its script exists, even when 3.3
+  names a future command. Today: `uxagent-setup` is `setup` (the scan command),
+  `design-validator` and `design-export` are their own names, and `design-tokens` (WP6),
+  `design-catalog` and `uxagent-editor-setup` (WP11), and `uxagent-pr` are `null`. The
+  package that adds a script sets the field and registers the command in `src/cli/`.
+- 2026-12-01, WP1: `scripts/design-validator/index.mjs` re-exports `cli` and `validate`
+  from `validate.mjs`; `scripts/design-export/index.mjs` is the old `cli.mjs`. Tests moved
+  to `test/design-validator/` and `test/design-export/`. The DESIGN.md marker reads
+  `GENERATED by /design-export`.
 
 ---
 

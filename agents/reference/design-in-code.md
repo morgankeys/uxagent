@@ -45,8 +45,8 @@ an exit code: `lint`'s config never loads the design-system rules, and
 `validate` decides its own exit code.
 
 Both always run. The hard failures that protect the design system are the alpha
-regression guard and the dev-only pages guard, both in `build`; scoping errors, in
-`validate`; and the stale-backlog check in CI.
+regression guard, in `build`; scoping errors, in `validate`; and the stale-backlog check
+in CI.
 
 Which linters a project can use, and why the token-only Stylelint plugin is not one of them:
 [`tooling.md`](tooling.md#stylelint).
@@ -54,7 +54,7 @@ Which linters a project can use, and why the token-only Stylelint plugin is not 
 ## Validator contract
 
 Any validator, in any language or on any engine, implements these rules. uxagent ships a
-tested implementation, custom Stylelint rules behind `npx uxagent validate`, so a project
+tested implementation, custom Stylelint rules behind `npx uxagent design-validator`, so a project
 does not copy or adapt it
 ([`/design-validator`](../skills/design-validator/SKILL.md) wires it to the project; tool
 notes: [`tooling.md`](tooling.md#design-system-validator)). A project that cannot use it
@@ -134,7 +134,7 @@ what the one before it cannot.
 | --- | --- | --- | --- |
 | 1. Token source | Figma variable scopes (`$extensions` → `com.figma.scopes`) and `$description` | `validate` | The deviations backlog |
 | 2. Usage map | `design-system/token-usage.json`, hand-maintained | `validate` | The deviations backlog |
-| 3. Semantic review | Token names, descriptions, the usage map's `intent` lines, and `design-system/guidelines/` | An agent, with the [`token-usage-review`](../skills/token-usage-review/SKILL.md) skill | `design-system/token-usage-review.md` |
+| 3. Semantic review | Token names, descriptions, the usage map's `intent` lines, and `design-system/guidelines/` | An agent, with the token use review in the [`design-tokens`](../skills/design-tokens/SKILL.md#review-token-use) skill | `design-system/token-usage-review.md` |
 
 When the agent review keeps finding the same kind of misuse, the fix is to encode it in
 layer 1 or 2 so `validate` catches it from then on. The review exists for what can't be
@@ -232,7 +232,7 @@ Some misuse depends on meaning no pattern captures: the primary color on a decor
 element, a `display` type role on body copy, `on-surface` text inside a child of a
 `primary` container, a spacing token named for one relationship used for another. An agent
 reviews this with the
-[`token-usage-review`](../skills/token-usage-review/SKILL.md) skill.
+token use review in the [`design-tokens`](../skills/design-tokens/SKILL.md#review-token-use) skill.
 
 By default the review covers only **recently changed tokens**. That means token uses in
 rule blocks or markup the change touches, and every use of a token whose value, scopes,
@@ -256,7 +256,7 @@ not a place to hide violations.
 
 ### The backlog and its rationale contract
 
-- **Regenerated on every run.** The `validate` command (`npx uxagent validate`) rewrites the
+- **Regenerated on every run.** The `validate` role (`npx uxagent design-validator`) rewrites the
   backlog from scratch: grouped by file (paths relative to the project root), one entry per deviation giving its line, rule, and detail, with a
   `Rationale:` line under it. A short header says it is generated and gives counts by
   rule.
@@ -287,11 +287,11 @@ Example entry:
 
 ### Exit codes and CI
 
-- `validate` (`npx uxagent validate`) prints a summary and **exits 0 with deviations present**. Deviations are a
+- `validate` (`npx uxagent design-validator`) prints a summary and **exits 0 with deviations present**. Deviations are a
   warning, not a failure.
 - `validate` **exits 1 when any scoping error exists**, with or without `--strict`, and
   lists each one with its file, line, and rule.
-- `validate --strict` (`npx uxagent validate --strict`) also exits 1 when any deviation exists, on count alone. It is a
+- `validate --strict` (`npx uxagent design-validator --strict`) also exits 1 when any deviation exists, on count alone. It is a
   local-only flag; CI does not use it.
 - **Rationale never gates.** A deviation with no rationale is reported the same way as one
   with a full explanation, in both modes.

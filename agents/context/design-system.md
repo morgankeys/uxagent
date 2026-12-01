@@ -23,8 +23,8 @@ are in `design-system/README.md`. If tokens come from this repo, another reposit
 another design tool, `design-system/README.md` says so and points at where they are
 maintained.
 
-When `figma` is `false`, agents and `/component-catalog` skip Figma-only steps, such as
-Code Connect, for good (see [`component-catalog.md`](component-catalog.md#not-using-figma)).
+When `figma` is `false`, agents and `/design-catalog` skip Figma-only steps, such as
+Code Connect, for good (see [`design-catalog.md`](design-catalog.md#not-using-figma)).
 
 ## Where design-system sources live
 
@@ -40,7 +40,7 @@ All under `design-system/`:
   building UI, so you reuse a component instead of recreating it.
 
 `design-system/exports/DESIGN.md` is a generated, portable summary of all this for other AI tools. Don't
-read it as a source or edit it; regenerate it with `/export-design-md` after changing
+read it as a source or edit it; regenerate it with `/design-export` after changing
 guidelines or tokens.
 
 When a guideline and a token disagree on a value, the token wins. Guidelines say when and
@@ -82,9 +82,10 @@ run `tokens` first on a fresh clone.
 one. Before picking a token, read its intent: the `description` in the token manifest, its
 group's `intent` in `design-system/token-usage.json`, and the matching `design-system/guidelines/`
 file. `validate` flags a token in the wrong property, selector, or pairing; the
-[`token-usage-review`](../skills/token-usage-review/SKILL.md) skill covers meaning that no
-rule can check. Run it before opening a pull request that changes styles. The contract is
-under "Token usage" in
+token use review in the
+[`design-tokens`](../skills/design-tokens/SKILL.md#review-token-use) skill covers meaning
+that no rule can check. Run it before opening a pull request that changes styles. The
+contract is under "Token usage" in
 [`design-in-code.md`](../reference/design-in-code.md#token-usage).
 
 ## Handling deviations
@@ -116,7 +117,7 @@ styling hooks, they cannot drift from what is rendered. In DevTools,
   regeneration workflow and the alpha gotcha
 - [`troubleshooting/rounded-clipping.md`](troubleshooting/rounded-clipping.md) — clipping
   and layering rounded surfaces without edge fringes
-- [`token-usage-review`](../skills/token-usage-review/SKILL.md) —
+- ["Review token use"](../skills/design-tokens/SKILL.md#review-token-use) in `design-tokens` —
   agent review of whether tokens are used for their intended purpose
 - [`design-in-code.md`](../reference/design-in-code.md) — principles, validator contract,
   token usage checks, deviations backlog

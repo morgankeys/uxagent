@@ -50,12 +50,12 @@
       "additionalProperties": false,
       "description": "The project's real command for each role. null: not wired yet. \"n/a\": the project will never have it.",
       "properties": {
-        "dev": { "type": ["string", "null"], "description": "Start the local dev server. The only place dev-only pages render." },
-        "build": { "type": ["string", "null"], "description": "Produce the production build. Runs `tokens` first, the alpha regression guard, and the dev-only pages guard." },
+        "dev": { "type": ["string", "null"], "description": "Start the local dev server." },
+        "build": { "type": ["string", "null"], "description": "Produce the production build. Runs `tokens` first, then the alpha regression guard." },
         "lint": { "type": ["string", "null"], "description": "Formatting check, code lint, and CSS validity. Technical only." },
         "check": { "type": ["string", "null"], "description": "Type or template check, if the stack has one." },
         "tokens": { "type": ["string", "null"], "description": "Unpack the token source and regenerate the token CSS." },
-        "validate": { "type": ["string", "null"], "description": "Design-system validation. Usually `npx uxagent validate`." },
+        "validate": { "type": ["string", "null"], "description": "Design-system validation. Usually `npx uxagent design-validator`." },
         "stories": { "type": ["string", "null"], "description": "Start the component workbench locally." },
         "stories-build": { "type": ["string", "null"], "description": "Build the workbench and check every story renders." },
         "connect": { "type": ["string", "null"], "description": "Validate the Figma Code Connect files without publishing." }
@@ -66,13 +66,12 @@
       "additionalProperties": false,
       "description": "Turn a part of uxagent on or off. Each is on unless the preset or this key says otherwise.",
       "properties": {
-        "tokens": { "type": "boolean", "description": "The token pipeline skill and the alpha guard." },
-        "validator": { "type": "boolean", "description": "validate, the deviations backlog, and the token usage review." },
-        "dev-pages": { "type": "boolean", "description": "The dev-only pages guard." },
+        "tokens": { "type": "boolean", "description": "The token pipeline skill, its token usage review, and the alpha guard." },
+        "validator": { "type": "boolean", "description": "validate and the deviations backlog." },
         "figma": { "type": "boolean", "description": "Figma MCP, the capture button, and Code Connect." },
         "catalog": { "type": "boolean", "description": "The component workbench (Storybook)." },
         "export": { "type": "boolean", "description": "DESIGN.md and the platform packages." },
-        "repo": { "type": "boolean", "description": "Git workflow, /pr, GitHub settings, the CI skeleton, lint requirements, and /editor-setup." }
+        "repo": { "type": "boolean", "description": "Git workflow, /uxagent-pr, GitHub settings, the CI skeleton, lint requirements, and /uxagent-editor-setup." }
       }
     },
     "skills": {
@@ -83,7 +82,7 @@
     "validate": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Settings for `npx uxagent validate`. Paths and globs are relative to the project root.",
+      "description": "Settings for `npx uxagent design-validator`. Paths and globs are relative to the project root.",
       "properties": {
         "include": {
           "type": ["array", "null"], "items": { "type": "string" },

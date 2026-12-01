@@ -11,7 +11,7 @@ import { sync } from './sync.mjs';
 const AGENTS = path.join(PKG_ROOT, 'agents');
 const posix = (p) => p.split(path.sep).join('/');
 
-// Accepts `pr`, `skills/pr`, `skills/pr/SKILL.md`, or `context/git-workflow.md`.
+// Accepts `uxagent-pr`, `skills/uxagent-pr`, `skills/uxagent-pr/SKILL.md`, or `context/git-workflow.md`.
 export function resolveTarget(name) {
   const clean = posix(name).replace(/^(\.\/)?(agents\/)?/, '').replace(/\/$/, '');
   const candidates = [clean, `${clean}/SKILL.md`, `skills/${clean}/SKILL.md`, `${clean}.md`, `context/${clean}.md`];

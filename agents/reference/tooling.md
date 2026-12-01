@@ -6,7 +6,7 @@ a project has found worth adding. Pick what fits your stack, wire it to a comman
 `ux/architecture.md` (under "Gotchas"), not here.
 
 Which of these a project needs, which are optional, and what each waits on is in the
-[setup checklist](../skills/ux-setup/checklist.md). `/ux-setup` walks through them and
+[setup checklist](../skills/uxagent-setup/checklist.md). `/uxagent-setup` walks through them and
 records any the project skips.
 
 Worked examples below come from one site, the package owner's portfolio site
@@ -95,8 +95,8 @@ Get it: [developer docs](https://developers.figma.com/docs/figma-mcp-server/) ·
 ## Component catalog
 
 Facts about the tools themselves. The rules they must follow are in
-[`component-catalog.md`](../context/component-catalog.md), and
-`/component-catalog` installs them once a stack exists.
+[`design-catalog.md`](../context/design-catalog.md), and
+`/design-catalog` installs them once a stack exists.
 
 ### Storybook
 
@@ -181,7 +181,7 @@ A tool that implements the validator contract in
 check that reports design-system findings.
 
 **uxagent ships it in the package, tested, and the project runs it as
-`npx uxagent validate`.** Nothing is copied into the project: it updates with
+`npx uxagent design-validator`.** Nothing is copied into the project: it updates with
 `npm update uxagent`, and the `validate` role in `ux/config.json` defaults to that
 command. It is the contract's rules as a custom Stylelint plugin, run by a small wrapper.
 Stylelint already finds the files, parses CSS and the style blocks inside component files,
@@ -213,7 +213,7 @@ settings and checks that it runs.
   `ux/config.json`.
 - **Editor hints, optional.** Point the editor's Stylelint extension at the validator's
   config to see CSS errors and the validator's findings while editing. Nothing in `lint`
-  changes. [`/editor-setup`](../skills/editor-setup/SKILL.md) offers this when it applies.
+  changes. [`/uxagent-editor-setup`](../skills/uxagent-editor-setup/SKILL.md) offers this when it applies.
 - **Needs Node.** Node 22.22 or later. A project on a stack without Node can write a
   validator in the stack's language against the same contract and point the `validate`
   role at it.
@@ -237,14 +237,14 @@ token JSON, the deviations backlog) is stale, without failing on deviations them
 ### `git merge-tree --write-tree`
 
 Tests whether two branches merge cleanly without touching the working tree. The
-[`/pr` skill](../skills/pr/SKILL.md) uses it to check a branch against its base and
+[`/uxagent-pr` skill](../skills/uxagent-pr/SKILL.md) uses it to check a branch against its base and
 against other open work.
 
 ## Editor
 
 What each editor needs so the project's files look right: highlighting for every file type,
 and the project's linters shown as underlines. The
-[`/editor-setup` skill](../skills/editor-setup/SKILL.md) applies it. Every extension
+[`/uxagent-editor-setup` skill](../skills/uxagent-editor-setup/SKILL.md) applies it. Every extension
 id below was confirmed on both the Visual Studio Marketplace and Open VSX on 2026-11-19;
 ids can change, so confirm again before adding one.
 

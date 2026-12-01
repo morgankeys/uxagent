@@ -23,7 +23,7 @@ the kit's folders, the package adds two folders and some wiring to the project.
 ux/                         visible, curated by people and agents
   config.json               the one config file (paths, commands, Figma links, modules, validate settings)
   uxagent.lock.json         what uxagent wrote here, and at which version
-  setup-status.md           setup progress, written by /ux-setup
+  setup-status.md           setup progress, written by /uxagent-setup
   architecture.md           how this codebase implements the design system
   personas/  assets/        example users and orgs, content assets
   context/                  conventions this project has learned (project-owned)
@@ -54,10 +54,10 @@ Every file uxagent writes in a project is one of these, recorded in the lock fil
 | --- | --- | --- | --- |
 | **Managed** | uxagent | Rewrites it. If a person edited it, leaves it and reports. | Skill stubs, Cursor rules, the block in `AGENTS.md` |
 | **Seeded** | The project | Nothing, ever. Written once by `init` if absent. | `design-system/guidelines/*`, `ux/architecture.md`, `ux/config.json` |
-| **Ejected** | The project | Nothing; reports when the packaged file has changed since. | `ux/overrides/skills/pr/SKILL.md` |
+| **Ejected** | The project | Nothing; reports when the packaged file has changed since. | `ux/overrides/skills/uxagent-pr/SKILL.md` |
 
 A file that already exists where a managed file would go, and that uxagent did not write,
-is left alone. That is how a project's own `/pr` skill wins over ours.
+is left alone. That is how a project's own skill of the same name wins over ours.
 
 **Package files never hold project facts.** A fact about one project (its Figma links, its
 token namespace, its stack, a convention it learned) goes in the project:
@@ -76,9 +76,10 @@ bin/uxagent.mjs             entry
 src/cli/index.mjs           command dispatch
 src/config/                 defaults.mjs (presets, roles, modules), load.mjs (the only reader of ux/config.json)
 src/install/                init, sync, doctor, eject/restore, the lock file, managed blocks, stubs
-src/validate/               the design-system validator (Stylelint plugin)
-src/export/                 design-md/ and platforms/, behind cli.mjs
 src/setup/scan.mjs          reads the setup checklist and the project, writes ux/setup-status.md
+scripts/<name>/             one script per skill, with an index.mjs that exports cli
+  design-validator/         the design-system validator (Stylelint plugin)
+  design-export/            design-md/ and platforms/
 agents/                     read in place by agents, from node_modules/uxagent/agents/
   manifest.json             every skill, routing row, rule, and Cursor rule, with its module
   skills/<name>/SKILL.md
@@ -132,14 +133,14 @@ test/                       node --test; fixtures are built in temp folders
 - `figma`: `false` means the project doesn't use Figma. A `null` link is undecided.
 - `commands`: `null` means the role isn't wired yet. `"n/a"` means the project will never
   have it.
-- `modules`: `core` is always on. The rest are `tokens`, `validator`, `dev-pages`, `figma`,
+- `modules`: `core` is always on. The rest are `tokens`, `validator`, `figma`,
   `catalog`, `export`, `repo`; each is on unless the preset or this key turns it off.
-- `skills`: `{ "pr": false }` opts out of one skill.
+- `skills`: `{ "uxagent-pr": false }` opts out of one skill.
 - `agentFiles`: where agents read the skills from. Only `"package"` (from `node_modules`)
   exists today. A `"vendor"` mode that copies them into the project is planned for
   package managers without a `node_modules` folder.
 - `schema/config.schema.json` describes every key. Keep it in step with
-  `src/config/defaults.mjs` and `src/validate/settings.mjs`.
+  `src/config/defaults.mjs` and `scripts/design-validator/settings.mjs`.
 - Presets: `greenfield` (a new repo; everything on) and `existing` (an existing codebase;
   `repo` off, so its own git, CI, lint, and PR conventions stay in charge).
 
@@ -147,14 +148,13 @@ test/                       node --test; fixtures are built in temp folders
 
 | Module | What it carries |
 | --- | --- |
-| `core` | `/ux-setup`, design-system conventions, guiding users, troubleshooting |
-| `tokens` | The token pipeline skill, the alpha guard |
-| `validator` | `validate`, the deviations backlog, the token usage review |
-| `dev-pages` | The dev-only pages guard |
+| `core` | `/uxagent-setup`, design-system conventions, guiding users, troubleshooting |
+| `tokens` | The token pipeline skill and its token use review, the alpha guard |
+| `validator` | `validate`, the deviations backlog |
 | `figma` | Figma MCP, capture button, Code Connect |
 | `catalog` | The component workbench (Storybook) |
 | `export` | DESIGN.md and the platform packages |
-| `repo` | Git workflow, `/pr`, GitHub settings, the CI skeleton, lint requirements, `/editor-setup` |
+| `repo` | Git workflow, `/uxagent-pr`, GitHub settings, the CI skeleton, lint requirements, `/uxagent-editor-setup` |
 
 ## Commands
 
@@ -164,12 +164,12 @@ test/                       node --test; fixtures are built in temp folders
 | `npx uxagent sync` | Re-applies managed files after an update or config change. `--check` reports only. |
 | `npx uxagent doctor` | Checks the install. |
 | `npx uxagent eject <file>` / `restore <file>` | Overrides a packaged skill or context file, or drops the override. |
-| `npx uxagent validate [--strict]` | The validator. The default command for the `validate` role. |
+| `npx uxagent design-validator [--strict]` | The validator. The default command for the `validate` role. |
 | `npx uxagent setup` | Scans setup progress. `--sync` creates or updates `ux/setup-status.md`. |
-| `npx uxagent export design-md collect` / `lint [file]` | Helpers for `/export-design-md`. |
-| `npx uxagent export platforms [targets…] [--list] [--self-test] [--out <dir>]` | The platform packages. |
-| `npx uxagent export port-report <component file>` | The port report for one component. |
-| `npx uxagent export inventory` | The registry's components and whether each one's source file exists. |
+| `npx uxagent design-export design-md collect` / `lint [file]` | Helpers for `/design-export`. |
+| `npx uxagent design-export platforms [targets…] [--list] [--self-test] [--out <dir>]` | The platform packages. |
+| `npx uxagent design-export port-report <component file>` | The port report for one component. |
+| `npx uxagent design-export inventory` | The registry's components and whether each one's source file exists. |
 
 ## Writing the docs in `agents/` and `templates/`
 
@@ -185,7 +185,7 @@ These rules exist because the docs are read from two places (this repo and
 | `Code/ARCHITECTURE.md`, and the Quick Start and Gotchas in `Code/README.md` | `ux/architecture.md` |
 | `Code/.env`, `Code/.env.example` | `.env`, `.env.example` at the project root |
 | `Code/ds-validate.config.json` | `validate` in `ux/config.json` |
-| `Code/scripts/ds-validate/` (a copy the prototype owned) | Gone. The validator runs from the package: `npx uxagent validate`. |
+| `Code/scripts/ds-validate/` (a copy the prototype owned) | Gone. The validator runs from the package: `npx uxagent design-validator`. |
 | `Docs/Design system/` | `design-system/` |
 | `…/Figma/Tokens/`, `…/Figma/Assets/`, `…/Guidelines/`, `…/Supplemental/` | `design-system/figma/tokens/`, `design-system/figma/assets/`, `design-system/guidelines/`, `design-system/supplemental/` |
 | `Docs/Design system/design-in-code architecture.md` | Package: `agents/reference/design-in-code.md` |
@@ -200,7 +200,7 @@ These rules exist because the docs are read from two places (this repo and
 | "Record it in `Agents/context/`" (a learned convention) | `ux/context/` |
 | The root `AGENTS.md` (rules, routing table) | The uxagent block in the project's `AGENTS.md` |
 | Figma links written in two Markdown files | `figma` in `ux/config.json` |
-| `/setup` | `/ux-setup` |
+| `/setup` | `/uxagent-setup` |
 | `node Agents/skills/…/scripts/….mjs` | The matching `npx uxagent …` command above |
 | `new-prototype.sh`, `template-only` blocks, the provenance line, the `template` remote | Gone. Installing is `npx uxagent init`; the lock file records the version. |
 | "the template", "the kit" | uxagent, the package |
@@ -217,13 +217,13 @@ These rules exist because the docs are read from two places (this repo and
 3. **A package file names a project file as inline code, not a link:**
    `` `ux/architecture.md` ``. A relative link from the package into a project can't resolve.
 4. **A seeded file (under `templates/`) never contains a package path.** It names a skill
-   (`/ux-setup`, "the `design-tokens` skill") or a document by title ("the validator
+   (`/uxagent-setup`, "the `design-tokens` skill") or a document by title ("the validator
    contract, listed in the uxagent section of `AGENTS.md`"). Links between seeded files in
    the same tree (`design-system/` to `design-system/`, `ux/` to `ux/`) stay relative;
    across trees, use inline code.
 5. **No project facts in the package** (see the table above). Where the old text said
    "record the namespace here", say where in the project it goes.
-6. **Name commands by role**, and CLI commands in full (`npx uxagent validate`).
+6. **Name commands by role**, and CLI commands in full (`npx uxagent design-validator`).
 7. **Don't assume uxagent set the repo up.** In an existing codebase the stack, linters,
    CI, and git conventions were there first. Text that belongs only to a repo uxagent
    set up from scratch is part of the `repo` module; say "if the project uses uxagent's git
@@ -257,7 +257,7 @@ reported instead of applied.
 ## Changing the validator
 
 The validator and its contract, `agents/reference/design-in-code.md`, change together. A
-change to a contract rule changes `src/validate/` and `test/validate/` in the same pull
+change to a contract rule changes `scripts/design-validator/` and `test/design-validator/` in the same pull
 request, with a fixture that fails without it. Rule ids (`ds/<id>`) are matched by the
 backlog's rationale carry-forward, so never rename one. `npm run test:docs` fails when the
 contract and the code list different rules.

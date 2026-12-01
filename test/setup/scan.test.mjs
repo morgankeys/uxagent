@@ -62,7 +62,7 @@ describe('the checklist', () => {
 
   test('every item has a known module, and the module is one the config knows', () => {
     for (const item of items) assert.ok(KNOWN_MODULES.includes(item.module), `${item.id}: ${item.module}`);
-    assert.deepEqual(new Set(KNOWN_MODULES), new Set(['core', 'tokens', 'validator', 'dev-pages', 'figma', 'catalog', 'export', 'repo']));
+    assert.deepEqual(new Set(KNOWN_MODULES), new Set(['core', 'tokens', 'validator', 'figma', 'catalog', 'export', 'repo']));
   });
 
   test('every need names a known item', () => {
@@ -84,7 +84,7 @@ describe('the checklist', () => {
   });
 
   test('uses no pre-package paths or words', () => {
-    const text = fs.readFileSync(path.join(PKG, 'agents/skills/ux-setup/checklist.md'), 'utf8');
+    const text = fs.readFileSync(path.join(PKG, 'agents/skills/uxagent-setup/checklist.md'), 'utf8');
     for (const old of ['Code/', 'Docs/', 'Agents/', 'prototype', 'template-only', 'new-prototype']) {
       assert.ok(!text.includes(old), `checklist still mentions ${old}`);
     }

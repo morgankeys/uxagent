@@ -3,6 +3,7 @@
 //   node test/docs/docs-agree.mjs
 import fs from 'node:fs';
 import path from 'node:path';
+import { COMMANDS } from '../../src/cli/index.mjs';
 import { MODULES, ROLES } from '../../src/config/defaults.mjs';
 import { ROOT, codeIn, exists, read, report, tableRows, trackedFiles } from './lib.mjs';
 
@@ -60,6 +61,24 @@ for (const rule of manifest.cursorRules) {
   if (!exists(`templates/cursor/rules/${rule.name}.mdc`)) problems.push(`templates/cursor/rules/${rule.name}.mdc is missing.`);
 }
 
+// 2b. Every skill names its command, or null when it has no script. Every non-null command
+//     is one the launcher knows, and every command the launcher knows belongs to a skill.
+// TODO(WP4): drop these exemptions when `setup` replaces the installer commands.
+const INSTALLER_COMMANDS = ['init', 'sync', 'doctor', 'eject', 'restore'];
+const launcher = Object.keys(COMMANDS);
+for (const skill of manifest.skills) {
+  if (!('command' in skill)) problems.push(`agents/manifest.json: the skill \`${skill.name}\` has no \`command\` (use null when it has no script).`);
+  else if (skill.command !== null && !launcher.includes(skill.command)) problems.push(`agents/manifest.json: the skill \`${skill.name}\` names the command \`${skill.command}\`, which src/cli/index.mjs doesn't know.`);
+}
+const claimed = manifest.skills.map((s) => s.command).filter(Boolean);
+for (const name of launcher) {
+  if (INSTALLER_COMMANDS.includes(name)) continue;
+  if (!claimed.includes(name)) problems.push(`src/cli/index.mjs has the command \`${name}\`, which no skill in agents/manifest.json names as its \`command\`.`);
+}
+for (const name of new Set(claimed)) {
+  if (claimed.filter((c) => c === name).length > 1) problems.push(`agents/manifest.json: more than one skill names the command \`${name}\`.`);
+}
+
 // 3. Every `{{doc:…}}` in a template names a packaged file.
 for (const file of ['templates/agents-block.md', ...trackedFiles('templates/cursor/rules/*.mdc')]) {
   for (const m of read(file).matchAll(/\{\{doc:([^}]+)\}\}/g)) {
@@ -73,11 +92,11 @@ const contract = read('agents/reference/design-in-code.md');
 const contractRules = [...tableRows(contract, '## Validator contract'), ...tableRows(contract, '### Usage rules')]
   .map(([rule, flags]) => ({ id: codeIn(rule), gate: /\*\*Scoping error\.\*\*/.test(flags ?? '') }))
   .filter((r) => r.id);
-const settings = read('src/validate/settings.mjs');
+const settings = read('scripts/design-validator/settings.mjs');
 const listOf = (name) => [...(new RegExp(`export const ${name} = \\[([\\s\\S]*?)\\];`).exec(settings)?.[1] ?? '').matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
 const built = new Set([...listOf('DEVIATION_RULES'), ...listOf('GATE_RULES')]);
 const builtGates = new Set(listOf('GATE_RULES'));
-if (!contractRules.length || !built.size) problems.push('Could not read the rules from the contract or from src/validate/settings.mjs.');
+if (!contractRules.length || !built.size) problems.push('Could not read the rules from the contract or from scripts/design-validator/settings.mjs.');
 for (const r of contractRules) {
   if (!built.has(r.id)) problems.push(`Rule \`${r.id}\` is in the contract but not in the validator.`);
   if (r.gate !== builtGates.has(r.id)) problems.push(`Rule \`${r.id}\`: the contract and the validator disagree on whether it is a scoping error.`);
@@ -88,7 +107,7 @@ for (const id of built) {
 
 // 5. The setup checklist is self-consistent. (test/setup/ checks it against the scan and
 //    the templates.) Columns: Item, What, Who, Level, Module, Needs, Done when.
-const checklist = read('agents/skills/ux-setup/checklist.md');
+const checklist = read('agents/skills/uxagent-setup/checklist.md');
 const sections = checklist.split('\n').filter((l) => /^## \d+\. /.test(l));
 const items = sections.flatMap((h) => tableRows(checklist, h)).map((row) => ({ id: codeIn(row[0]), module: codeIn(row[4]) ?? row[4], needs: row[5] ?? '' }));
 const ids = new Set();

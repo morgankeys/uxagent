@@ -1,17 +1,18 @@
 // Command dispatch. Each command module exports `cli(argv)` and returns an exit code;
-// modules are loaded on demand so `uxagent validate` doesn't pay for the installer.
+// modules are loaded on demand so `uxagent design-validator` doesn't pay for the installer.
 import fs from 'node:fs';
 import { ConfigError } from '../config/load.mjs';
 
-const COMMANDS = {
+export const COMMANDS = {
   init: { load: () => import('../install/init.mjs'), help: 'Set uxagent up in this repo (creates ux/ and design-system/, wires agent files).' },
   sync: { load: () => import('../install/sync.mjs'), help: 'Re-apply uxagent\'s managed files after an update or a config change. --check only reports.' },
   doctor: { load: () => import('../install/doctor.mjs'), help: 'Check the install: missing or edited managed files, overrides with upstream changes.' },
   eject: { load: () => import('../install/eject.mjs'), help: 'Copy a skill or context file into ux/overrides/ so the project can change it.' },
   restore: { load: () => import('../install/eject.mjs'), help: 'Drop an override and go back to the packaged file.', entry: 'restoreCli' },
-  validate: { load: () => import('../validate/validate.mjs'), help: 'Design-system validation. Writes the deviations backlog; fails on scoping errors. --strict fails on any deviation.' },
+  'design-tokens': { load: () => import('../../scripts/design-tokens/index.mjs'), help: 'Turn Figma token exports into CSS variables and the token manifest. `design-tokens review` lists changed token uses.' },
+  'design-validator': { load: () => import('../../scripts/design-validator/index.mjs'), help: 'Design-system validation. Writes the deviations backlog; fails on scoping errors. --strict fails on any deviation.' },
   setup: { load: () => import('../setup/scan.mjs'), help: 'Report setup progress against the checklist. --sync creates or updates ux/setup-status.md.' },
-  export: { load: () => import('../export/cli.mjs'), help: 'Export the design system: `export design-md collect|lint`, `export platforms [targets]`, `export port-report <file>`.' },
+  'design-export': { load: () => import('../../scripts/design-export/index.mjs'), help: 'Export the design system: `design-export design-md collect|lint`, `design-export platforms [targets]`, `design-export port-report <file>`.' },
 };
 
 function usage() {

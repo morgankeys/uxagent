@@ -12,7 +12,8 @@ file (managed, seeded, ejected), the config, and the rules for writing the docs 
 
 | Folder | What |
 | --- | --- |
-| `src/` | The CLI: config loader, installer (`init`, `sync`, `doctor`, `eject`), validator, exports, setup scan. |
+| `src/` | The CLI: config loader, installer (`init`, `sync`, `doctor`, `eject`), setup scan. |
+| `scripts/` | One script per skill (`design-validator`, `design-export`), each with an `index.mjs` that exports `cli`. |
 | `agents/` | What agents in a project read: skills, context, prompts, reference. Listed in `agents/manifest.json`. |
 | `templates/` | What `init` seeds into a project, and the templates `sync` renders. |
 | `schema/` | The JSON schema for `ux/config.json`. |
@@ -27,7 +28,7 @@ file (managed, seeded, ejected), the config, and the rules for writing the docs 
 3. **Adding, renaming, or removing a file under `agents/`** means updating
    `agents/manifest.json` in the same change.
 4. **A new placeholder in a seeded file** gets a stub row in
-   `agents/skills/ux-setup/checklist.md` in the same change.
+   `agents/skills/uxagent-setup/checklist.md` in the same change.
 5. **The validator and its contract change together** (see "Changing the validator" in
    `docs/architecture.md`).
 6. **Never make `sync` overwrite a file it did not write**, and never make it rewrite a

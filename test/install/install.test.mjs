@@ -35,7 +35,7 @@ test('init in a bare repo sets up everything', () => {
   assert.match(read(root, 'CLAUDE.md'), /^@AGENTS\.md$/m);
   assert.match(read(root, '.gitignore'), /design-system\/exports\/platforms\//);
   assert.equal(readJson(root, 'ux/uxagent.lock.json').uxagent, VERSION);
-  assert.match(log.text(), /\/ux-setup/);
+  assert.match(log.text(), /\/uxagent-setup/);
 });
 
 test('every path the AGENTS.md block and the stubs point at exists', () => {
@@ -77,7 +77,7 @@ test('sync is idempotent, and --check reports drift without writing', () => {
   assert.deepEqual(snapshot(root), before);
   assert.equal(sync({ root, check: true, log: logger() }).code, 0);
 
-  fs.rmSync(path.join(root, '.claude/skills/ux-setup/SKILL.md'));
+  fs.rmSync(path.join(root, '.claude/skills/uxagent-setup/SKILL.md'));
   const afterDelete = snapshot(root);
   assert.equal(sync({ root, check: true, log: logger() }).code, 1);
   assert.deepEqual(snapshot(root), afterDelete, '--check writes nothing');
@@ -98,13 +98,13 @@ test('init again only syncs', () => {
 
 test('an existing codebase keeps its own conventions and files', () => {
   const agents = '# Our agents file\n\nHouse rules.\n';
-  const ownPr = '---\nname: pr\ndescription: Ours.\n---\n\nOur PR process.\n';
+  const ownPr = '---\nname: uxagent-pr\ndescription: Ours.\n---\n\nOur PR process.\n';
   const root = tempRepo({
     'package.json': JSON.stringify({ name: 'app', dependencies: { react: '^19.0.0' } }),
     'app/page.tsx': 'export default () => null;\n',
     'AGENTS.md': agents,
     'CLAUDE.md': '# Claude\n\nUse pnpm.\n',
-    '.claude/skills/pr/SKILL.md': ownPr,
+    '.claude/skills/uxagent-pr/SKILL.md': ownPr,
     '.gitignore': 'node_modules\n',
     '.github/workflows/ci.yml': 'name: ours\n',
   });
@@ -122,28 +122,28 @@ test('an existing codebase keeps its own conventions and files', () => {
   assert.ok(read(root, 'AGENTS.md').startsWith(agents));
   assert.match(read(root, 'AGENTS.md'), /<!-- uxagent:start -->[\s\S]*<!-- uxagent:end -->/);
   assert.match(read(root, 'CLAUDE.md'), /Use pnpm\.[\s\S]*<!-- uxagent:start -->\n@AGENTS\.md/);
-  assert.equal(read(root, '.claude/skills/pr/SKILL.md'), ownPr);
+  assert.equal(read(root, '.claude/skills/uxagent-pr/SKILL.md'), ownPr);
   assert.equal(read(root, '.github/workflows/ci.yml'), 'name: ours\n');
   assert.ok(read(root, '.gitignore').startsWith('node_modules\n'));
 
-  // The repo module is off: no git rules, no /pr or /editor-setup, no other tools' files.
+  // The repo module is off: no git rules, no /uxagent-pr or /uxagent-editor-setup, no other tools' files.
   const block = read(root, 'AGENTS.md');
-  assert.doesNotMatch(block, /Keep tracks of work organized|git-workflow|skills\/pr\/|editor-setup/);
+  assert.doesNotMatch(block, /Keep tracks of work organized|git-workflow|skills\/uxagent-pr\/|uxagent-editor-setup/);
   assert.match(block, /under `app\/`/);
-  assert.ok(!exists(root, '.claude/skills/editor-setup'));
+  assert.ok(!exists(root, '.claude/skills/uxagent-editor-setup'));
   assert.ok(!exists(root, '.cursor'));
   assert.ok(!exists(root, 'GEMINI.md'));
   assert.ok(!exists(root, '.github/pull_request_template.md'));
-  assert.ok(exists(root, '.claude/skills/ux-setup/SKILL.md'));
+  assert.ok(exists(root, '.claude/skills/uxagent-setup/SKILL.md'));
 });
 
 test('a project skill with the same name wins, and its routing row is dropped', () => {
-  const root = tempRepo({ '.claude/skills/pr/SKILL.md': '---\nname: pr\n---\nOurs.\n' });
+  const root = tempRepo({ '.claude/skills/uxagent-pr/SKILL.md': '---\nname: uxagent-pr\n---\nOurs.\n' });
   const log = logger();
   init({ root, install: false, preset: 'greenfield', log });
-  assert.equal(read(root, '.claude/skills/pr/SKILL.md'), '---\nname: pr\n---\nOurs.\n');
-  assert.match(log.text(), /has its own `pr` skill/);
-  assert.doesNotMatch(read(root, 'AGENTS.md'), /skills\/pr\/SKILL\.md/);
+  assert.equal(read(root, '.claude/skills/uxagent-pr/SKILL.md'), '---\nname: uxagent-pr\n---\nOurs.\n');
+  assert.match(log.text(), /has its own `uxagent-pr` skill/);
+  assert.doesNotMatch(read(root, 'AGENTS.md'), /skills\/uxagent-pr\/SKILL\.md/);
   assert.match(read(root, 'AGENTS.md'), /git-workflow\.md/, 'the rest of the repo module stays');
 });
 
@@ -157,17 +157,17 @@ test('an existing CLAUDE.md that already points at AGENTS.md is left alone', () 
 test('opting out of a skill or a module removes what it added', () => {
   const root = tempRepo();
   setUp(root);
-  setConfig(root, (c) => { c.skills.pr = false; c.modules.export = false; });
+  setConfig(root, (c) => { c.skills['uxagent-pr'] = false; c.modules.export = false; });
   sync({ root, log: logger() });
-  assert.ok(!exists(root, '.claude/skills/pr'));
-  assert.ok(!exists(root, '.cursor/skills/pr'));
-  assert.ok(!exists(root, '.claude/skills/export-design-md'));
-  assert.doesNotMatch(read(root, 'AGENTS.md'), /skills\/pr\/|export-design-md/);
-  assert.ok(exists(root, '.claude/skills/ux-setup/SKILL.md'));
+  assert.ok(!exists(root, '.claude/skills/uxagent-pr'));
+  assert.ok(!exists(root, '.cursor/skills/uxagent-pr'));
+  assert.ok(!exists(root, '.claude/skills/design-export'));
+  assert.doesNotMatch(read(root, 'AGENTS.md'), /skills\/uxagent-pr\/|skills\/design-export\//);
+  assert.ok(exists(root, '.claude/skills/uxagent-setup/SKILL.md'));
 
-  setConfig(root, (c) => { delete c.skills.pr; c.agents = ['claude']; });
+  setConfig(root, (c) => { delete c.skills['uxagent-pr']; c.agents = ['claude']; });
   sync({ root, log: logger() });
-  assert.ok(exists(root, '.claude/skills/pr/SKILL.md'));
+  assert.ok(exists(root, '.claude/skills/uxagent-pr/SKILL.md'));
   assert.ok(!exists(root, '.cursor'));
   assert.ok(!exists(root, 'GEMINI.md'));
 });
@@ -207,7 +207,7 @@ test('content outside the uxagent block survives a sync', () => {
   const text = read(root, 'AGENTS.md');
   assert.match(text, /^# Ours\n\nBefore\.\n/);
   assert.match(text, /<!-- uxagent:end -->\n\n## After\n\nKept\.\n$/);
-  assert.doesNotMatch(text, /component-catalog/);
+  assert.doesNotMatch(text, /design-catalog/);
   assert.equal((text.match(/<!-- uxagent:start -->/g) ?? []).length, 1);
 });
 
@@ -242,11 +242,11 @@ test('eject copies a skill for the project to change; restore drops it', () => {
   const root = tempRepo();
   setUp(root);
   const log = logger();
-  assert.equal(eject('pr', { root, log }).code, 0);
-  const override = 'ux/overrides/skills/pr/SKILL.md';
+  assert.equal(eject('uxagent-pr', { root, log }).code, 0);
+  const override = 'ux/overrides/skills/uxagent-pr/SKILL.md';
   assert.ok(exists(root, override));
-  assert.match(read(root, '.claude/skills/pr/SKILL.md'), /Read and follow `ux\/overrides\/skills\/pr\/SKILL\.md`/);
-  assert.match(read(root, 'AGENTS.md'), /`ux\/overrides\/skills\/pr\/SKILL\.md`/);
+  assert.match(read(root, '.claude/skills/uxagent-pr/SKILL.md'), /Read and follow `ux\/overrides\/skills\/uxagent-pr\/SKILL\.md`/);
+  assert.match(read(root, 'AGENTS.md'), /`ux\/overrides\/skills\/uxagent-pr\/SKILL\.md`/);
   // Relative links in the copy point back at the packaged files.
   for (const m of read(root, override).matchAll(/\]\(([^)#\s]+)(#[^)]*)?\)/g)) {
     if (/^[a-z]+:/.test(m[1])) continue;
@@ -257,24 +257,24 @@ test('eject copies a skill for the project to change; restore drops it', () => {
   write(root, override, `${read(root, override)}\nOur step.\n`);
   sync({ root, force: true, log: logger() });
   assert.match(read(root, override), /Our step\./);
-  assert.equal(eject('skills/pr', { root, log: logger() }).code, 0);
+  assert.equal(eject('skills/uxagent-pr', { root, log: logger() }).code, 0);
   assert.match(read(root, override), /Our step\./, 'ejecting again does not overwrite');
 
   // When the packaged file changes, sync says so until the project acknowledges it.
   const lock = readJson(root, 'ux/uxagent.lock.json');
-  lock.ejected['skills/pr/SKILL.md'] = 'stale';
+  lock.ejected['skills/uxagent-pr/SKILL.md'] = 'stale';
   write(root, 'ux/uxagent.lock.json', JSON.stringify(lock));
   const report = logger();
   sync({ root, log: report });
   assert.match(report.text(), /has changed in uxagent since/);
-  eject('pr', { root, ack: true, log: logger() });
+  eject('uxagent-pr', { root, ack: true, log: logger() });
   const quiet = logger();
   sync({ root, log: quiet });
   assert.doesNotMatch(quiet.text(), /has changed in uxagent since/);
 
-  assert.equal(restore('pr', { root, log: logger() }).code, 0);
+  assert.equal(restore('uxagent-pr', { root, log: logger() }).code, 0);
   assert.ok(!exists(root, 'ux/overrides'));
-  assert.match(read(root, '.claude/skills/pr/SKILL.md'), /node_modules\/uxagent\/agents\/skills\/pr\/SKILL\.md/);
+  assert.match(read(root, '.claude/skills/uxagent-pr/SKILL.md'), /node_modules\/uxagent\/agents\/skills\/uxagent-pr\/SKILL\.md/);
   assert.deepEqual(readJson(root, 'ux/uxagent.lock.json').ejected, {});
 });
 

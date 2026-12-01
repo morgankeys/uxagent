@@ -190,7 +190,7 @@ function desired(config, lock, pkg) {
   blocks.push({
     path: '.gitignore',
     markers: HASH_MARKERS,
-    content: `# Generated platform packages. Regenerate with \`npx uxagent export platforms\`.\n${paths.platformExports}/`,
+    content: `# Generated platform packages. Regenerate with \`npx uxagent design-export platforms\`.\n${paths.platformExports}/`,
   });
 
   // Seeds: starter files the project owns from the moment they are written.
