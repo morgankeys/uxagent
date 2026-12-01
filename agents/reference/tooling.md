@@ -32,7 +32,7 @@ Figma exports variable collections as DTCG-style JSON, one zip per collection, d
 - Several collections share the filename `Baseline.tokens.json`, so unpack each zip into
   its own folder.
 - Only `color`, `number`, and `string` `$type`s come out of the export.
-- Nothing to install: the export is built into Figma's variables panel. Docs:
+- Nothing to install: the export is found in Figma's Dev Mode, not the variables panel. Docs:
   [Guide to variables in Figma](https://help.figma.com/hc/en-us/articles/15339657135383).
 - **Scopes and descriptions come along.** Each variable's `$extensions` carries
   `com.figma.scopes` (where it may be applied) and its `$description`. Most converters

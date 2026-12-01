@@ -110,7 +110,7 @@ Guided:
 > Next I need the colors, type sizes, and spacing from your Figma library, so the
 > project uses exactly what's in your design file. Figma calls these *variables*.
 >
-> In your library file, open the variables panel and export each collection; you'll get
+> In your library file, switch to Dev Mode and export each variable collection; you'll get
 > one `.zip` per collection. Then drag those zips into this chat, or into the folder
 > `design-system/tokens/`.
 >
