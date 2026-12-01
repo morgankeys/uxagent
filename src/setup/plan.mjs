@@ -281,12 +281,7 @@ export const pending = (result) => result.writes.length + result.deletes.length 
 // A short, plain account of a plan, for people and agents.
 
 const LIST_MAX = 6;
-// The folders a list of files is in, `depth` levels down. A file nearer the root than
-// that (`ARCHITECTURE.md`) is named itself.
-const folders = (list, depth) => [...new Set(list.map((w) => {
-  const parts = w.path.split('/');
-  return parts.length > depth ? `${parts.slice(0, depth).join('/')}/` : w.path;
-}))].join(', ');
+const folders = (list, depth) => [...new Set(list.map((w) => `${w.path.split('/').slice(0, depth).join('/')}/`))].join(', ');
 
 const GROUPS = [
   { test: (w) => w.kind === 'config', done: 'Created', would: 'Would create' },
@@ -295,7 +290,7 @@ const GROUPS = [
   { test: (w) => w.action === 'restore', done: 'Restored', would: 'Would restore', many: (l) => `files in ${folders(l, 2)}` },
   { test: (w) => w.kind === 'stub' && w.action === 'create', done: 'Created', would: 'Would create', many: (l) => `skill stubs in ${folders(l, 2)}` },
   { test: (w) => w.kind === 'stub', done: 'Updated', would: 'Would update', many: (l) => `skill stubs in ${folders(l, 2)}` },
-  { test: (w) => w.kind === 'seed', done: 'Added', would: 'Would add', many: (l) => `starter files in ${folders(l, 1)}` },
+  { test: (w) => w.kind === 'seed', done: 'Added', would: 'Would add', many: (l) => `starter files in ${[...new Set(l.map((w) => (w.path.includes('/') ? `${w.path.split('/')[0]}/` : w.path)))].join(', ')}` },
 ];
 
 // Everything else is listed file by file: rules, entry files, sections, the status file.

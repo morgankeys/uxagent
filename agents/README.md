@@ -16,7 +16,10 @@ itself goes in its own `.uxagent/context/learned/`.
 - **[`skills/`](skills/)**: a repeatable capability with clear trigger conditions, one
   folder per skill with a `SKILL.md`. Load a skill when the user invokes it or the
   task matches its description. They are `uxagent-setup` (checks the project against the
-  setup checklist and walks through what is left), `design-tokens` (regenerate tokens
+  setup checklist and walks through what is left), `uxagent-create-prototype` (make a
+  new prototype workspace in a new folder), `uxagent-stack-setup` (create a prototype in
+  a workspace: choose what to build it with, scaffold its code, and record it),
+  `design-tokens` (regenerate tokens
   from an export and validate, and check that tokens are used for their intended
   purpose), `design-validator` (wire and tune the validator),
   `design-catalog` (turn on the workbench and Figma Code Connect), `design-export`
@@ -24,9 +27,6 @@ itself goes in its own `.uxagent/context/learned/`.
   Replit, Bolt.new, v0, and Figma Make), `uxagent-editor-setup` (make the editor
   highlight every file type and show lint problems), and `uxagent-pr` (commit, push, and
   open a pull request).
-  For prototype workspaces there are also `uxagent-create-prototype` (make a new workspace
-  in a new folder) and `uxagent-stack-setup` (create a prototype in a workspace: choose
-  what to build it with, scaffold its code, and record it).
 - **[`context/`](context/)**: durable conventions and background. Load the files that
   match your task before changing anything.
   - [`repo-structure.md`](context/repo-structure.md): how uxagent is laid out in a project

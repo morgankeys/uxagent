@@ -11,9 +11,9 @@ import { AnswerError, EXIT_NEEDS_ANSWER, createAsker } from '../cli/ask.mjs';
 import { AGENT_TOOLS, CONFIG_REL, MODES, initialApp, initialConfig } from '../config/defaults.mjs';
 import { ConfigError, findRoot, loadConfig, resolveConfig } from '../config/load.mjs';
 import { detect } from './detect.mjs';
+import { KIT_STEPS, firstPrototypeRun } from './prototype.mjs';
 import { addCommand, addPackages, findPackage, missingPackages, versionNotes } from './packages.mjs';
 import { apply, describe, describeLeftAlone, pending, plan, planAdapted, planReset } from './plan.mjs';
-import { KIT_STEPS, firstPrototypeRun } from './prototype.mjs';
 import { PKG_NAME, VERSION, posix, sentence } from './reference.mjs';
 import { ChecklistError, status } from './status.mjs';
 
