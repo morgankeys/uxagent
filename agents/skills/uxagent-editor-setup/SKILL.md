@@ -24,7 +24,7 @@ Which extension or setting does what, per editor, is in "Editor" in
 ### 1. Find out what the repo needs
 
 - **File types.** List the file extensions in the source folder (`paths.source` in
-  `ux/config.json`, default `src/`) outside dependency and build folders (`.svelte`,
+  `.uxagent/config.json`, default `src/`) outside dependency and build folders (`.svelte`,
   `.vue`, `.astro`, `.tsx`, `.mdx`, `.css`, and so on). Read "In this codebase" in
   `design-system/README.md` and the project manifest for the framework and for anything that changes how files read, such as
   Tailwind or CSS modules.
@@ -127,5 +127,5 @@ Check these in order, and ask the user to check only what you can't see yourself
    the editor window.
 
 When a fix took real digging, record it in
-`ux/context/`. Known problems and fixes are in
+`.uxagent/context/learned/`. Known problems and fixes are in
 [`troubleshooting/`](../../context/troubleshooting/README.md).

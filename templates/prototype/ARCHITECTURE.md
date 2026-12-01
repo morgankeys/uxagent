@@ -34,7 +34,7 @@ catalog, token maintenance) is in "In this codebase" in `design-system/README.md
 ## Commands
 
 Docs, skills, and CI name commands by **role**, never by tool. `commands` in
-`ux/config.json` maps each role to this project's real command; keep it current when the
+`.uxagent/config.json` maps each role to this project's real command; keep it current when the
 stack changes. `null` means the role isn't wired yet, and `"n/a"` means the project will
 never have it.
 

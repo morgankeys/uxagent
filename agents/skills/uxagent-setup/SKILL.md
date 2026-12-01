@@ -1,6 +1,6 @@
 ---
 name: uxagent-setup
-description: Review how far this project is set up for uxagent and walk the user through what's left, in a new repo or an existing codebase. Checks the project against the canonical setup checklist (stack, token pipeline, validator, linters, Figma tools, component catalog, unfilled stubs), records progress in ux/setup-status.md, and respects opt-outs. Use when the user invokes /uxagent-setup, has just installed uxagent, asks what still needs setting up or installing, wants to skip or re-enable a tool, or has updated uxagent.
+description: Review how far this project is set up for uxagent and walk the user through what's left, in a new repo or an existing codebase. Checks the project against the canonical setup checklist (stack, token pipeline, validator, linters, Figma tools, component catalog, unfilled stubs), records progress in .uxagent/setup-status.md, and respects opt-outs. Use when the user invokes /uxagent-setup, has just installed uxagent, asks what still needs setting up or installing, wants to skip or re-enable a tool, or has updated uxagent.
 ---
 
 # /uxagent-setup
@@ -13,7 +13,7 @@ Two files, kept apart on purpose:
 - **[`checklist.md`](checklist.md)**: the canonical definitions: every item, who does it,
   which module it belongs to, what it needs first, and how to tell it is done. It ships
   with uxagent. Never record progress in it.
-- **`ux/setup-status.md`**: this project's progress, one row per item id. This skill
+- **`.uxagent/setup-status.md`**: this project's progress, one row per item id. This skill
   creates and maintains it; people may edit it by hand.
 
 This file holds the steps only. What each item means is in the checklist; how to do an
@@ -41,13 +41,13 @@ Safe to rerun at any point in a project. A run with nothing to do just reports t
 npx uxagent setup
 ```
 
-It reads the checklist and the project's `ux/config.json` and prints the facts that need
+It reads the checklist and the project's `.uxagent/config.json` and prints the facts that need
 no judgment: which modules are off, the Figma decision, which commands are wired, how the
 status file compares with the checklist, which items do not apply and why, and every open
 stub (a placeholder file with its line numbers, or a config value still `null`). Then read
 [`checklist.md`](checklist.md) in full.
 
-If the command says there is no `ux/config.json`, uxagent is not installed here yet: run
+If the command says there is no `.uxagent/config.json`, uxagent is not installed here yet: run
 `npx uxagent init` first (it is safe to rerun), then scan again.
 
 ### 2. Sync the status file
@@ -56,7 +56,7 @@ If the command says there is no `ux/config.json`, uxagent is not installed here 
 npx uxagent setup --sync
 ```
 
-Creates `ux/setup-status.md` on the first run, and afterwards adds a row for any item
+Creates `.uxagent/setup-status.md` on the first run, and afterwards adds a row for any item
 the checklist has gained. Items of a module that is off start as `n/a`. It never changes
 an existing row. If the scan listed rows whose item is no longer in the checklist, tell
 the user and delete those rows. If it listed rows that should be `n/a` (the module was
@@ -73,7 +73,7 @@ what the row said last time:
 | `waiting` | Something it needs isn't `done`. Name what in Notes: the item id, and the person if it is a `user` item. A need that is `n/a` or `opted out` doesn't count. |
 | `todo` | Everything it needs is `done`, and it isn't. |
 | `opted out` | The user said to skip it. Only this skill's step 5, or the user's own edit, sets this. |
-| `n/a` | It can never apply: its module is off in `ux/config.json`, a `figma` item when `figma` is `false`, an item that needs one that is `n/a`, or a tool the stack can't use. Say why in Notes. |
+| `n/a` | It can never apply: its module is off in `.uxagent/config.json`, a `figma` item when `figma` is `false`, an item that needs one that is `n/a`, or a tool the stack can't use. Say why in Notes. |
 
 Rules for the pass:
 
@@ -95,7 +95,7 @@ Rules for the pass:
   scoping errors. That is expected. Deviations go to the backlog and are never dropped;
   say plainly that working them down is gradual and not part of setup.
 
-Write the result to `ux/setup-status.md`: Status, today's date under Checked for every
+Write the result to `.uxagent/setup-status.md`: Status, today's date under Checked for every
 row you verified, and Notes kept to one line (what is missing, what it waits on, or why it
 was skipped). Keep Notes a person wrote unless they are now wrong.
 
@@ -133,10 +133,10 @@ tool by name ("skip Storybook") at any point, including in answer to the report.
   links to it) and what breaks without it. The choice of tool is still open: any
   converter, validator language, or workbench that meets the contract counts.
 - Skipping Figma altogether is not a row edit: set `figma` to `false` in
-  `ux/config.json`. Every `figma` item becomes `n/a`, and
+  `.uxagent/config.json`. Every `figma` item becomes `n/a`, and
   [`design-catalog.md`](../../context/design-catalog.md#not-using-figma) lists the
   placeholders that can then be deleted.
-- Turning off a whole module (`modules` in `ux/config.json`) is the user's call; run
+- Turning off a whole module (`modules` in `.uxagent/config.json`) is the user's call; run
   `npx uxagent sync` afterwards so its managed files are removed, then `/uxagent-setup` again
   to mark its items `n/a`.
 - After an opt-out, offer to delete the placeholders that piece left behind (the scan
@@ -165,7 +165,7 @@ one, say in a sentence what it is for; after it, say what changed.
   - *The project already has a stack.* Don't choose one. Read the manifest, the config
     files, and the source folder, then record what is there in "In this codebase" in
     `design-system/README.md` (framework, language, styling approach) and set
-    `paths.source` in `ux/config.json` if the code is not under `src/`. Wire the roles in
+    `paths.source` in `.uxagent/config.json` if the code is not under `src/`. Wire the roles in
     `commands` to the project's own scripts. Don't change the stack to suit uxagent.
     <!-- TODO(WP3): the stack is recorded in `apps[].stack` in the config. -->
   - *A bare repo.* This is a choice and a scaffold. Never open with a list of frameworks:
@@ -189,7 +189,7 @@ one, say in a sentence what it is for; after it, say what changed.
   [`git-workflow.md`](../../context/git-workflow.md). Use the branch the linked skill
   names (`tokens/<slug>` for the token pipeline, `chore/design-catalog` for the
   catalog), otherwise a `chore/setup-<slug>` branch per piece of work, and commit
-  `ux/setup-status.md` with the change that moved its rows. Mention once that work is saved
+  `.uxagent/setup-status.md` with the change that moved its rows. Mention once that work is saved
   in steps and can be undone; don't narrate git after that. If `repo` is off, use the
   project's own branch and commit habits.
 - **When a check finds problems** while you work: fix technical ones yourself; raise

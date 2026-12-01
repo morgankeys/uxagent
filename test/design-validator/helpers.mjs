@@ -1,4 +1,4 @@
-// Builds a throwaway project (ux/config.json, design-system/, src/) in a temp folder and
+// Builds a throwaway project (.uxagent/config.json, design-system/, src/) in a temp folder and
 // runs `validate` on it.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -41,7 +41,7 @@ export const MANIFEST = {
   '--ds-misc-thing': { type: 'number' },
 };
 
-// The `validate` key of ux/config.json.
+// The `validate` key of .uxagent/config.json.
 export const CONFIG = {
   include: ['src/**/*.{css,svelte,vue,astro}'],
   tokenFiles: ['src/styles/tokens/**/*.css'],
@@ -60,7 +60,7 @@ export function makeProject(files = {}, { config = {}, usageMap = USAGE_MAP, man
     fs.writeFileSync(p, text);
   };
   write('design-system/token-usage.json', JSON.stringify(usageMap, null, 2));
-  write('ux/config.json', JSON.stringify({ version: 1, validate: { ...CONFIG, ...config } }, null, 2));
+  write('.uxagent/config.json', JSON.stringify({ version: 1, validate: { ...CONFIG, ...config } }, null, 2));
   if (manifest) write('src/styles/tokens/manifest.json', JSON.stringify(manifest, null, 2));
   write('src/styles/tokens/tokens.css', ':root { --ds-color-primary: #6750a4; padding: 3px; }\n');
   for (const [rel, text] of Object.entries(files)) write(rel, text);

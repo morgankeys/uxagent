@@ -1,4 +1,4 @@
-// `uxagent eject <file>` copies a packaged skill or context file into ux/overrides/ so the
+// `uxagent eject <file>` copies a packaged skill or context file into .uxagent/overrides/ so the
 // project can change it; `uxagent restore <file>` drops the copy. Stubs and the AGENTS.md
 // block follow automatically, because `sync` points them at whichever file is in effect.
 import fs from 'node:fs';
@@ -23,7 +23,7 @@ export function resolveTarget(name) {
   return rel;
 }
 
-// Relative links in the copy would point nowhere from ux/overrides/, so re-aim each one
+// Relative links in the copy would point nowhere from .uxagent/overrides/, so re-aim each one
 // at the packaged file (or at another override, when that file is ejected too).
 function relink(markdown, rel, { root, overridesDir, pkgPath, ejected }) {
   const fromDir = path.join(root, overridesDir, path.dirname(rel));

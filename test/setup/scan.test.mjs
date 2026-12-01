@@ -25,8 +25,8 @@ function makeProject({ preset = 'greenfield', paths = {}, modules, figma, comman
   if (modules) config.modules = modules;
   if (figma !== undefined) config.figma = figma;
   if (commands) Object.assign(config.commands, commands);
-  fs.mkdirSync(path.join(root, 'ux'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'ux/config.json'), JSON.stringify(config, null, 2));
+  fs.mkdirSync(path.join(root, '.uxagent'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.uxagent/config.json'), JSON.stringify(config, null, 2));
   fs.cpSync(path.join(PKG, 'templates/ux'), path.join(root, config.paths.ux), { recursive: true });
   fs.cpSync(path.join(PKG, 'templates/design-system'), path.join(root, config.paths.designSystem), { recursive: true });
   fs.mkdirSync(path.join(root, '.github/workflows'), { recursive: true });
@@ -41,7 +41,7 @@ const run = (root, ...args) => {
 
 const statusRows = (root) => {
   const rows = new Map();
-  for (const line of fs.readFileSync(path.join(root, 'ux/setup-status.md'), 'utf8').split('\n')) {
+  for (const line of fs.readFileSync(path.join(root, '.uxagent/setup-status.md'), 'utf8').split('\n')) {
     const m = /^\| `([a-z0-9-]+)` \| ([^|]*) \|([^|]*)\|([^|]*)\|/.exec(line);
     if (m) rows.set(m[1], { status: m[2].trim(), notes: m[4].trim() });
   }
@@ -122,7 +122,7 @@ describe('npx uxagent setup', () => {
   test('scan is read-only', () => {
     const root = makeProject();
     run(root);
-    assert.ok(!fs.existsSync(path.join(root, 'ux/setup-status.md')));
+    assert.ok(!fs.existsSync(path.join(root, '.uxagent/setup-status.md')));
   });
 
   test('--sync writes one row per item, and rerunning changes nothing', () => {
@@ -131,15 +131,15 @@ describe('npx uxagent setup', () => {
     const rows = statusRows(root);
     assert.deepEqual([...rows.keys()], items.map((item) => item.id));
     for (const row of rows.values()) assert.equal(row.status, 'todo');
-    const before = fs.readFileSync(path.join(root, 'ux/setup-status.md'), 'utf8');
+    const before = fs.readFileSync(path.join(root, '.uxagent/setup-status.md'), 'utf8');
     assert.match(run(root, '--sync').out, /already has a row for every checklist item/);
-    assert.equal(fs.readFileSync(path.join(root, 'ux/setup-status.md'), 'utf8'), before);
+    assert.equal(fs.readFileSync(path.join(root, '.uxagent/setup-status.md'), 'utf8'), before);
   });
 
   test('--sync adds only missing rows and keeps edits', () => {
     const root = makeProject();
     run(root, '--sync');
-    const file = path.join(root, 'ux/setup-status.md');
+    const file = path.join(root, '.uxagent/setup-status.md');
     let text = fs.readFileSync(file, 'utf8');
     text = text.replace('| `stack-ci` | todo | | |\n', '').replace('| `project-install` | todo | | |', '| `project-install` | done | 2026-01-01 | ok |');
     fs.writeFileSync(file, text + '\nA note below the table.\n');
@@ -237,20 +237,20 @@ describe('npx uxagent setup', () => {
     assert.equal(statusRows(root).size, items.length);
   });
 
-  test('a non-default paths.ux is honoured, and the status file stays in ux/', () => {
+  test('a non-default paths.ux is honoured, and the status file stays in .uxagent/', () => {
     const root = makeProject({ paths: { ux: 'docs/ux' } });
     const { out } = run(root);
     assert.match(out, /open  stub-persona-user  docs\/ux\/users\/users\/example-user\/example-user\.md:/);
     assert.match(out, /, 0 file gone,/);
     run(root, '--sync');
-    assert.ok(fs.existsSync(path.join(root, 'ux/setup-status.md')));
+    assert.ok(fs.existsSync(path.join(root, '.uxagent/setup-status.md')));
     assert.ok(!fs.existsSync(path.join(root, 'docs/ux/setup-status.md')));
   });
 
   test('rows that should be n/a are reported', () => {
     const root = makeProject({ preset: 'existing' });
     run(root, '--sync');
-    const file = path.join(root, 'ux/setup-status.md');
+    const file = path.join(root, '.uxagent/setup-status.md');
     fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/\| `stack-ci` \| n\/a \|[^\n]*/, '| `stack-ci` | todo | | |'));
     assert.match(run(root).out, /Rows that should be n\/a: stack-ci \(module `repo` is off\)/);
   });

@@ -73,10 +73,10 @@ const port = `export default function Button() {
 
 const DS = "design-system";
 
-// A minimal uxagent project: ux/config.json and nothing else yet.
+// A minimal uxagent project: .uxagent/config.json and nothing else yet.
 function project(dir, paths = {}) {
   const raw = { version: 1, preset: "greenfield", paths: { designSystem: DS, source: "src", ...paths } };
-  write(join(dir, "ux/config.json"), `${JSON.stringify(raw, null, 2)}\n`);
+  write(join(dir, ".uxagent/config.json"), `${JSON.stringify(raw, null, 2)}\n`);
   return resolveConfig(raw, dir);
 }
 

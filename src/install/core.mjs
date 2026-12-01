@@ -135,7 +135,7 @@ function desired(config, lock, pkg) {
     const target = doc(`skills/${skill.name}/SKILL.md`);
     const stub = `${frontmatter(source)}\nRead and follow \`${target}\`.\n\n`
       + 'If that file is missing, install the project\'s dependencies first, then read it.\n\n'
-      + `Managed by uxagent. To change this skill, run \`npx uxagent eject skills/${skill.name}\`; to drop it, set \`"${skill.name}": false\` under \`skills\` in \`ux/config.json\`.\n`;
+      + `Managed by uxagent. To change this skill, run \`npx uxagent eject skills/${skill.name}\`; to drop it, set \`"${skill.name}": false\` under \`skills\` in \`.uxagent/config.json\`.\n`;
     for (const [tool, dir] of Object.entries(SKILL_DIRS)) {
       if (!config.agents.includes(tool)) continue;
       const rel = `${dir}/${skill.name}/SKILL.md`;
@@ -201,11 +201,8 @@ function desired(config, lock, pkg) {
   const seedTree = (from, to) => {
     for (const rel of listFiles(path.join(PKG_ROOT, from))) seeds.set(`${to}/${rel}`, path.join(PKG_ROOT, from, rel));
   };
-  // The context folder stays in `ux/` when `paths.ux` moves the UX folder. TODO(WP3): it
-  // moves to `.uxagent/context/learned/`.
   seedTree('templates/ux', paths.ux);
-  for (const rel of [...seeds.keys()]) if (rel.startsWith(`${paths.ux}/context/`)) seeds.delete(rel);
-  seedTree('templates/ux/context', paths.context);
+  seedTree('templates/uxagent', paths.state);
   seedTree('templates/design-system', paths.designSystem);
   if (modules.repo) seedTree('templates/github', '.github');
 

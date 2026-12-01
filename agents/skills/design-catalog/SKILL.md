@@ -20,7 +20,7 @@ Safe to rerun. Each run only fills gaps: a workbench that is already set up is l
 a component that already has a story or mapping is skipped, and a piece whose inputs are
 missing is skipped and reported, not treated as an error.
 
-Commands are named by role; `commands` in `ux/config.json` maps each to the real command.
+Commands are named by role; `commands` in `.uxagent/config.json` maps each to the real command.
 Run them from the project root, or from where the project's code lives.
 
 ## Steps
@@ -30,10 +30,10 @@ Run them from the project root, or from where the project's code lives.
 Work out which pieces can turn on, and tell the user before changing anything:
 
 - **Stack:** the project has a package manifest (or equivalent) and `commands` in
-  `ux/config.json` has real commands for `dev` and `build`. Without one, stop: there is nothing to turn
+  `.uxagent/config.json` has real commands for `dev` and `build`. Without one, stop: there is nothing to turn
   on yet.
 - **Components:** at least one component exists in the source folder (`paths.source`). Without one, stop.
-- **Figma library:** `figma.library` in `ux/config.json` (see "Figma sources" in
+- **Figma library:** `figma.library` in `.uxagent/config.json` (see "Figma sources" in
   [`design-system.md`](../../context/design-system.md#figma-sources)). If `figma` is
   `false`, or the library is still `null`, skip the Code Connect step.
 
@@ -83,7 +83,7 @@ one story that shows every combination. Fill in the row's Story column with the 
 ### 5. Set up Code Connect
 
 Skip when no Figma library is recorded; mark the Code Connect column `n/a` when
-`figma` is `false` in `ux/config.json`.
+`figma` is `false` in `.uxagent/config.json`.
 
 1. Add `@figma/code-connect` as a dev dependency, pinned.
 2. Create `figma.config.json` at the project root (or wherever the project's code lives),
@@ -107,7 +107,7 @@ Mark the Code Connect column `✓` for each component whose file passes `connect
 
 ### 6. Fill in the docs and CI
 
-- `ux/config.json`: real commands for `stories`, `stories-build`, and `connect` under
+- `.uxagent/config.json`: real commands for `stories`, `stories-build`, and `connect` under
   `commands`.
 - `design-system/README.md`: the "Component catalog" part of "In this codebase": how the workbench and Code Connect
   are set up here.

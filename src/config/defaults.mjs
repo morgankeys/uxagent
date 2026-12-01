@@ -1,8 +1,11 @@
 // Defaults, presets, and the fixed vocabulary of the config file. Everything else that
-// reads `ux/config.json` goes through load.mjs, so a default lives in exactly one place.
+// reads `.uxagent/config.json` goes through load.mjs, so a default lives in exactly one place.
 
-export const CONFIG_REL = 'ux/config.json';
-export const LOCK_REL = 'ux/uxagent.lock.json';
+// Everything uxagent runs, and everything that changes as it runs, is in this folder. It
+// does not move.
+export const STATE_DIR = '.uxagent';
+export const CONFIG_REL = `${STATE_DIR}/config.json`;
+export const LOCK_REL = `${STATE_DIR}/lock.json`;
 export const CONFIG_VERSION = 1;
 
 // Agent tools uxagent can write entry files and skill stubs for.
@@ -45,7 +48,7 @@ export const DEFAULT_VALIDATE = {
 // left out, so a later change to a default reaches existing projects.
 export function initialConfig({ preset = 'greenfield', agents = AGENT_TOOLS, paths = {} } = {}) {
   const config = {
-    $schema: './config.schema.json',
+    $schema: '../node_modules/uxagent/schema/config.schema.json',
     version: CONFIG_VERSION,
     preset,
     agents,

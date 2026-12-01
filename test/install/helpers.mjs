@@ -19,9 +19,9 @@ export const exists = (root, rel) => fs.existsSync(path.join(root, rel));
 export const readJson = (root, rel) => JSON.parse(read(root, rel));
 
 export function setConfig(root, mutate) {
-  const config = readJson(root, 'ux/config.json');
+  const config = readJson(root, '.uxagent/config.json');
   mutate(config);
-  write(root, 'ux/config.json', `${JSON.stringify(config, null, 2)}\n`);
+  write(root, '.uxagent/config.json', `${JSON.stringify(config, null, 2)}\n`);
 }
 
 // Collects log lines instead of printing them.

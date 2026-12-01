@@ -6,9 +6,9 @@ right file. The list of everything shipped, with the module each item belongs to
 [`manifest.json`](manifest.json).
 
 The files here are owned by the package. A project changes one with `npx uxagent eject
-<file>`, which copies it into `ux/overrides/`; see
+<file>`, which copies it into `.uxagent/overrides/`; see
 [`context/repo-structure.md`](context/repo-structure.md). What a project learns for
-itself goes in its own `ux/context/`.
+itself goes in its own `.uxagent/context/learned/`.
 
 ## What is here
 

@@ -1,4 +1,4 @@
-// Builds the validator's settings from the project's `ux/config.json` (through
+// Builds the validator's settings from the project's `.uxagent/config.json` (through
 // `loadConfig()`) and the files it points to. Cached per project root, so every rule in a
 // run shares one copy.
 import fs from 'node:fs';
@@ -41,7 +41,7 @@ const DEFAULT_ALLOWED_VALUES = [
 export const FRAMEWORKS = ['svelte', 'vue', 'astro'];
 
 // Component file types it knows out of the box, each with the framework it behaves like.
-// `validate.componentExtensions` in ux/config.json adds to or overrides these.
+// `validate.componentExtensions` in .uxagent/config.json adds to or overrides these.
 export const COMPONENT_EXTENSIONS = {
   '.svelte': 'svelte',
   '.vue': 'vue',
@@ -54,12 +54,12 @@ export function resolveComponentExtensions(validate = {}) {
   const out = { ...COMPONENT_EXTENSIONS };
   const extra = validate.componentExtensions ?? {};
   if (typeof extra !== 'object' || Array.isArray(extra)) {
-    throw new ConfigError('`validate.componentExtensions` in ux/config.json must map a file extension to a framework, e.g. { ".mdx": "astro" }.');
+    throw new ConfigError('`validate.componentExtensions` in .uxagent/config.json must map a file extension to a framework, e.g. { ".mdx": "astro" }.');
   }
   for (const [ext, framework] of Object.entries(extra)) {
     if (!FRAMEWORKS.includes(framework)) {
       throw new ConfigError(
-        `\`validate.componentExtensions\` in ux/config.json maps ${ext} to \`${framework}\`. Use one of: ${FRAMEWORKS.join(', ')}.`,
+        `\`validate.componentExtensions\` in .uxagent/config.json maps ${ext} to \`${framework}\`. Use one of: ${FRAMEWORKS.join(', ')}.`,
       );
     }
     out[`.${ext.replace(/^\./, '')}`.toLowerCase()] = framework;
@@ -149,13 +149,13 @@ export function loadSettings(root) {
 export function componentSettings(config, raw = {}) {
   const components = raw.components ?? {};
   if (typeof components !== 'object' || Array.isArray(components)) {
-    throw new ConfigError('`validate.components` in ux/config.json must be an object, e.g. { "allow": ["@radix-ui/*"] }.');
+    throw new ConfigError('`validate.components` in .uxagent/config.json must be an object, e.g. { "allow": ["@radix-ui/*"] }.');
   }
   const allow = asList(components.allow);
   for (const entry of allow) {
     if (typeof entry !== 'string' || !entry || entry.slice(0, -2).includes('*') || (entry.includes('*') && !entry.endsWith('/*'))) {
       throw new ConfigError(
-        `\`validate.components.allow\` in ux/config.json has \`${entry}\`. Each entry is a package name, or a family ending in \`/*\` such as \`@radix-ui/*\`.`,
+        `\`validate.components.allow\` in .uxagent/config.json has \`${entry}\`. Each entry is a package name, or a family ending in \`/*\` such as \`@radix-ui/*\`.`,
       );
     }
   }

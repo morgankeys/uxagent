@@ -1,7 +1,7 @@
 name: CI
 
 # Skeleton. Each step below is a placeholder named by role; replace its `run:` with the
-# real command for that role from `commands` in ux/config.json. Until then the
+# real command for that role from `commands` in .uxagent/config.json. Until then the
 # placeholders only echo. `validate` already runs the uxagent validator.
 
 on:

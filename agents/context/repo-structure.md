@@ -5,23 +5,23 @@ and before editing any file you did not create.
 
 ## What uxagent adds
 
-uxagent adds two visible folders, a block in `AGENTS.md`, and some generated stubs. The
-project's code stays where it was; `paths.source` in `ux/config.json` says where its
+uxagent adds three folders, a block in `AGENTS.md`, and some generated stubs. The
+project's code stays where it was; `paths.source` in `.uxagent/config.json` says where its
 styles and components live.
 
-- `ux/`: users, flows, patterns, and content, plus how this project uses uxagent.
-  Curated by people and agents. `paths.ux` can move the content folders; the config,
-  setup status, context, overrides, and lock file stay in `ux/`.
+- `.uxagent/`: how this project uses uxagent. It does not move.
   - `config.json`: paths, the command for each role, Figma links, modules, and validator
     settings.
   - `setup-status.md`: setup progress, written by `/uxagent-setup`.
+  - `context/learned/`: conventions this project has learned, in a folder per subject
+    (`design-system/`, `ux/`, `codebase/`). Read these along with the packaged context.
+  - `overrides/`: ejected skills and context files, if any.
+  - `lock.json`: what uxagent wrote here, and at which version.
+- `ux/`: users, flows, patterns, and content. Curated by people and agents. `paths.ux`
+  can move it.
   - `users/`, `assets/`: example users and organizations, and content assets.
   - `flows/`, `patterns/`: placeholders until those formats are defined.
   - `content/`: the content guidelines (`content/guidelines.md`): voice, tone, and UI copy.
-  - `context/`: conventions this project has learned. Read these along with the packaged
-    context.
-  - `overrides/`: ejected skills and context files, if any.
-  - `uxagent.lock.json`: what uxagent wrote here, and at which version.
 - `design-system/`: the design system's sources and records (`paths.designSystem` can
   move it): `README.md` (including "In this codebase", how this codebase implements the
   system), `tokens/`, `assets/`, `supplemental/`,
@@ -44,9 +44,9 @@ package, `node_modules/uxagent/agents/`. They are not copied into the project.
 
 - **Managed:** the skill and rule stubs, and the uxagent block in `AGENTS.md`. Never
   hand-edit them. Change the cause (a config value, a module) and run `npx uxagent sync`.
-- **Seeded:** `ux/config.json`, `design-system/README.md`, the files under
-  `design-system/guidelines/`, and the starter files in `ux/`. Edit these freely; they are
-  the project's.
+- **Seeded:** `.uxagent/config.json`, `design-system/README.md`, the files under
+  `design-system/guidelines/`, the starter files in `ux/`, and the README in
+  `.uxagent/context/learned/`. Edit these freely; they are the project's.
 - **Ejected:** a packaged skill or context file the project took over.
 
 ## Where facts go
@@ -56,20 +56,21 @@ project.
 
 | Fact | Home |
 | --- | --- |
-| Paths, the command for each role, Figma links or `false`, modules, validator settings | `ux/config.json` |
+| Paths, the command for each role, Figma links or `false`, modules, validator settings | `.uxagent/config.json` |
 | What the design system is, its token namespace and groups | `design-system/README.md`, `design-system/token-usage.json` |
 | The stack, styling rules, how checks and the component catalog are wired | "In this codebase" in `design-system/README.md` <!-- TODO(WP3): the stack moves to `apps[].stack` in the config. --> |
-| Conventions learned while working, including stack quirks that cost someone time | `ux/context/` |
+| Conventions learned while working, including stack quirks that cost someone time | `.uxagent/context/learned/` |
 
-When you learn something the next agent should know, add a file to `ux/context/`.
+When you learn something the next agent should know, add a file to
+`.uxagent/context/learned/`, in the folder for its subject (its `README.md` lists them).
 
 ## Changing what the package provides
 
 - **Override a skill or context file:** `npx uxagent eject <file>` copies it to
-  `ux/overrides/`, where it takes over. `npx uxagent restore <file>` drops the override.
+  `.uxagent/overrides/`, where it takes over. `npx uxagent restore <file>` drops the override.
   When the packaged file changes later, `sync` reports it so the override can be
   reconciled.
-- **Opt out of a skill:** set it to `false` under `skills` in `ux/config.json`, for
+- **Opt out of a skill:** set it to `false` under `skills` in `.uxagent/config.json`, for
   example `{ "uxagent-pr": false }`, then run `npx uxagent sync`.
 - **Add a skill of the project's own:** put it in the agent tool's own folder
   (`.claude/skills/<name>/`, `.cursor/skills/<name>/`) as usual. uxagent never touches a

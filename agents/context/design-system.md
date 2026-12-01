@@ -12,7 +12,7 @@ components use.
 
 ## Figma sources
 
-Where the project's Figma files are recorded is `figma` in `ux/config.json`:
+Where the project's Figma files are recorded is `figma` in `.uxagent/config.json`:
 
 - `site`: the Figma file with the pages and features to implement.
 - `library`: the Figma file with the core styles; tokens are exported from here.

@@ -36,7 +36,7 @@ test('init in a bare repo sets up everything', () => {
   assert.ok(!exists(root, 'ARCHITECTURE.md') && !exists(root, 'ux/architecture.md'), 'no architecture file is seeded');
   assert.match(read(root, 'CLAUDE.md'), /^@AGENTS\.md$/m);
   assert.match(read(root, '.gitignore'), /design-system\/export\/platforms\//);
-  assert.equal(readJson(root, 'ux/uxagent.lock.json').uxagent, VERSION);
+  assert.equal(readJson(root, '.uxagent/lock.json').uxagent, VERSION);
   assert.match(log.text(), /\/uxagent-setup/);
 });
 
@@ -225,27 +225,34 @@ test('a custom design-system folder is used everywhere', () => {
   assert.match(read(root, '.cursor/rules/ux-design-system.mdc'), /globs: web\/src\/\*\*/);
 });
 
-test('a custom ux folder holds the UX content; uxagent state stays in ux/', () => {
+test('a custom ux folder holds the UX content; uxagent state stays in .uxagent/', () => {
   const root = tempRepo();
   setUp(root);
   setConfig(root, (c) => { c.paths.ux = 'docs/ux'; });
   sync({ root, log: logger() });
   assert.ok(exists(root, 'docs/ux/users/user-list.md'));
   assert.ok(exists(root, 'docs/ux/README.md'));
-  assert.ok(!exists(root, 'docs/ux/context'));
-  assert.ok(exists(root, 'ux/context/README.md'));
+  assert.ok(exists(root, '.uxagent/context/learned/README.md'));
   const block = read(root, 'AGENTS.md');
   assert.match(block, /`docs\/ux\/users\/`/);
   assert.match(block, /In this\s+repo it is `docs\/ux\/`/);
-  assert.match(block, /`ux\/context\/`/);
-  assert.match(block, /`ux\/config\.json`/);
-  assert.equal(loadConfig({ root }).paths.setupStatus, 'ux/setup-status.md');
+  assert.match(block, /`\.uxagent\/context\/learned\/`/);
+  assert.match(block, /`\.uxagent\/config\.json`/);
+  assert.equal(loadConfig({ root }).paths.setupStatus, '.uxagent/setup-status.md');
+});
+
+test('nothing uxagent-owned is written to ux/', () => {
+  const root = tempRepo();
+  setUp(root);
+  for (const rel of ['.uxagent/config.json', '.uxagent/lock.json', '.uxagent/context/learned/README.md']) assert.ok(exists(root, rel), rel);
+  for (const rel of ['ux/config.json', 'ux/uxagent.lock.json', 'ux/setup-status.md', 'ux/context', 'ux/overrides']) assert.ok(!exists(root, rel), rel);
+  assert.deepEqual(fs.readdirSync(path.join(root, 'ux')).sort(), ['README.md', 'assets', 'content', 'flows', 'patterns', 'users']);
 });
 
 test('init refuses to seed into a design-system folder that already has files', () => {
   const root = tempRepo({ 'design-system/package.json': '{}' });
   assert.throws(() => setUp(root), /--design-system/);
-  assert.ok(!exists(root, 'ux/config.json'));
+  assert.ok(!exists(root, '.uxagent/config.json'));
 });
 
 test('init stops in a prototyping-kit prototype unless forced', () => {
@@ -253,7 +260,7 @@ test('init stops in a prototyping-kit prototype unless forced', () => {
   const log = logger();
   assert.equal(init({ root, install: false, log }).code, 1);
   assert.match(log.text(), /prototyping-kit/);
-  assert.ok(!exists(root, 'ux'));
+  assert.ok(!exists(root, 'ux') && !exists(root, '.uxagent'));
   assert.equal(init({ root, install: false, force: true, log: logger() }).code, 0);
 });
 
@@ -262,10 +269,10 @@ test('eject copies a skill for the project to change; restore drops it', () => {
   setUp(root);
   const log = logger();
   assert.equal(eject('uxagent-pr', { root, log }).code, 0);
-  const override = 'ux/overrides/skills/uxagent-pr/SKILL.md';
+  const override = '.uxagent/overrides/skills/uxagent-pr/SKILL.md';
   assert.ok(exists(root, override));
-  assert.match(read(root, '.claude/skills/uxagent-pr/SKILL.md'), /Read and follow `ux\/overrides\/skills\/uxagent-pr\/SKILL\.md`/);
-  assert.match(read(root, 'AGENTS.md'), /`ux\/overrides\/skills\/uxagent-pr\/SKILL\.md`/);
+  assert.match(read(root, '.claude/skills/uxagent-pr/SKILL.md'), /Read and follow `\.uxagent\/overrides\/skills\/uxagent-pr\/SKILL\.md`/);
+  assert.match(read(root, 'AGENTS.md'), /`\.uxagent\/overrides\/skills\/uxagent-pr\/SKILL\.md`/);
   // Relative links in the copy point back at the packaged files.
   for (const m of read(root, override).matchAll(/\]\(([^)#\s]+)(#[^)]*)?\)/g)) {
     if (/^[a-z]+:/.test(m[1])) continue;
@@ -280,9 +287,9 @@ test('eject copies a skill for the project to change; restore drops it', () => {
   assert.match(read(root, override), /Our step\./, 'ejecting again does not overwrite');
 
   // When the packaged file changes, sync says so until the project acknowledges it.
-  const lock = readJson(root, 'ux/uxagent.lock.json');
+  const lock = readJson(root, '.uxagent/lock.json');
   lock.ejected['skills/uxagent-pr/SKILL.md'] = 'stale';
-  write(root, 'ux/uxagent.lock.json', JSON.stringify(lock));
+  write(root, '.uxagent/lock.json', JSON.stringify(lock));
   const report = logger();
   sync({ root, log: report });
   assert.match(report.text(), /has changed in uxagent since/);
@@ -292,18 +299,18 @@ test('eject copies a skill for the project to change; restore drops it', () => {
   assert.doesNotMatch(quiet.text(), /has changed in uxagent since/);
 
   assert.equal(restore('uxagent-pr', { root, log: logger() }).code, 0);
-  assert.ok(!exists(root, 'ux/overrides'));
+  assert.ok(!exists(root, '.uxagent/overrides'));
   assert.match(read(root, '.claude/skills/uxagent-pr/SKILL.md'), /node_modules\/uxagent\/agents\/skills\/uxagent-pr\/SKILL\.md/);
-  assert.deepEqual(readJson(root, 'ux/uxagent.lock.json').ejected, {});
+  assert.deepEqual(readJson(root, '.uxagent/lock.json').ejected, {});
 });
 
 test('eject accepts context files and rejects unknown names', () => {
   const root = tempRepo();
   setUp(root);
   eject('context/git-workflow.md', { root, log: logger() });
-  assert.ok(exists(root, 'ux/overrides/context/git-workflow.md'));
-  assert.match(read(root, 'AGENTS.md'), /`ux\/overrides\/context\/git-workflow\.md`/);
-  assert.match(read(root, '.cursor/rules/ux-git-workflow.mdc'), /ux\/overrides\/context\/git-workflow\.md/);
+  assert.ok(exists(root, '.uxagent/overrides/context/git-workflow.md'));
+  assert.match(read(root, 'AGENTS.md'), /`\.uxagent\/overrides\/context\/git-workflow\.md`/);
+  assert.match(read(root, '.cursor/rules/ux-git-workflow.mdc'), /\.uxagent\/overrides\/context\/git-workflow\.md/);
   assert.throws(() => eject('nope', { root, log: logger() }), /No packaged file matches/);
   assert.throws(() => eject('../package.json', { root, log: logger() }), /No packaged file matches/);
 });
@@ -319,9 +326,9 @@ test('doctor reports a missing install and a version change', () => {
   fs.symlinkSync(PKG_ROOT, path.join(root, 'node_modules/uxagent'), 'dir');
   assert.equal(doctor({ root, log: logger() }).code, 0);
 
-  const lock = readJson(root, 'ux/uxagent.lock.json');
+  const lock = readJson(root, '.uxagent/lock.json');
   lock.uxagent = '0.0.1';
-  write(root, 'ux/uxagent.lock.json', JSON.stringify(lock));
+  write(root, '.uxagent/lock.json', JSON.stringify(lock));
   const stale = logger();
   assert.equal(doctor({ root, log: stale }).code, 1);
   assert.match(stale.text(), /last synced with uxagent 0\.0\.1/);
@@ -335,9 +342,9 @@ test('a seed added by a later version arrives on sync', () => {
   const root = tempRepo();
   setUp(root);
   // As if this repo was set up before uxagent shipped the motion guideline.
-  const lock = readJson(root, 'ux/uxagent.lock.json');
+  const lock = readJson(root, '.uxagent/lock.json');
   lock.seeded = lock.seeded.filter((p) => p !== 'design-system/guidelines/motion.md');
-  write(root, 'ux/uxagent.lock.json', JSON.stringify(lock));
+  write(root, '.uxagent/lock.json', JSON.stringify(lock));
   fs.rmSync(path.join(root, 'design-system/guidelines/motion.md'));
   sync({ root, log: logger() });
   assert.ok(exists(root, 'design-system/guidelines/motion.md'));

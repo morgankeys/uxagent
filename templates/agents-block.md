@@ -2,11 +2,12 @@
 
 This repo uses [uxagent](https://github.com/morgankeys/uxagent): design-system guardrails
 and skills for building UI with AI agents. This section is written by `npx uxagent sync`;
-don't edit it by hand. Settings are in `ux/config.json`.
+don't edit it by hand. Settings are in `.uxagent/config.json`.
 
+- `.uxagent/` holds the config, setup progress, and the conventions this project has
+  learned (`.uxagent/context/learned/`).
 - `{{ux}}/` holds example users and organizations, flows, patterns, and the content
-  guidelines. The config, setup progress, and conventions this project has learned
-  (`ux/context/`) live in `ux/`.
+  guidelines.
 - `{{designSystem}}/` holds the design system: token sources, guidelines, the component
   registry, the token usage map, and the deviations backlog. "In this codebase" in its
   `README.md` says how this codebase implements it.
@@ -23,7 +24,7 @@ don't edit it by hand. Settings are in `ux/config.json`.
 <!-- endif -->
 
 Commands are named by role (`dev`, `build`, `lint`, `check`, `tokens`, `validate`, …).
-`commands` in `ux/config.json` maps each role to this project's real command.
+`commands` in `.uxagent/config.json` maps each role to this project's real command.
 
 ### Read before acting
 
@@ -42,7 +43,7 @@ These apply to every task.
   generated file reserves fields for human and agent notes, those fields are meant to be
   edited and are read back on the next run (for example, the `Rationale:` lines in the
   deviations backlog). Files uxagent manages (this section, its skill stubs, its Cursor
-  rules) change through `ux/config.json` and `npx uxagent sync`.
+  rules) change through `.uxagent/config.json` and `npx uxagent sync`.
 <!-- if:validator -->
 - **Never weaken lint or validation rules to suppress design-system deviations.**
   `validate` reports them. Fix the root cause or log the deviation in the backlog. Do not
@@ -93,5 +94,5 @@ These apply to every task.
     when it is unclear whether a style should apply everywhere.
 <!-- endif -->
 - Keep the code, `ux/`, and `{{designSystem}}/` in sync when a change spans them.
-- When you learn a durable convention, record it in `ux/context/` and add a row for it to
-  this file, outside this section.
+- When you learn a durable convention, record it in `.uxagent/context/learned/`, in the
+  folder for its subject, and add a row for it to this file, outside this section.

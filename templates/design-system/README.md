@@ -15,7 +15,7 @@ Figma, and anything unusual about it. -->
 
 ## Figma files
 
-The links to the two Figma files live in `figma` in `ux/config.json`, not here:
+The links to the two Figma files live in `figma` in `.uxagent/config.json`, not here:
 
 - `site`: the site file, with the pages and features to implement.
 - `library`: the library file, with the core styles. Tokens are exported from here.
@@ -70,14 +70,14 @@ uxagent section of `AGENTS.md`.
 <!-- How this stack scopes component styles, where the generated token CSS lives, the
      token namespace (`--<prefix>-*`), how the global stylesheet is kept minimal, which
      file it is, and where the allowed global classes list lives (`validate.allowedGlobalClasses`
-     in `ux/config.json`). The rule behind it is "Scoping: global or component" in uxagent's
+     in `.uxagent/config.json`). The rule behind it is "Scoping: global or component" in uxagent's
      design-in-code reference, listed in the uxagent section of `AGENTS.md`. -->
 
 ### Validation
 
 <!-- Which validator implements the validator contract (listed in the uxagent section of
      `AGENTS.md`) and on what engine (uxagent's Stylelint-based validator by default; where
-     its settings live in `validate` in `ux/config.json`), which linters `lint` runs (they
+     its settings live in `validate` in `.uxagent/config.json`), which linters `lint` runs (they
      are technical only), where each one's config lives, and any stack-specific
      exemptions. Include where `tokens` writes the token manifest, and how
      the validator resolves a rule block's selector for the token usage rules (nesting,

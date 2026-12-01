@@ -1,16 +1,16 @@
-// Reads `ux/config.json` and resolves every path uxagent uses in a project. All code that
+// Reads `.uxagent/config.json` and resolves every path uxagent uses in a project. All code that
 // needs a project path asks here; nothing else hardcodes `design-system/` or `ux/`.
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  AGENT_TOOLS, CONFIG_REL, CONFIG_VERSION, DEFAULT_PATHS, DEFAULT_VALIDATE, LOCK_REL, MODULES, PRESETS, ROLES,
+  AGENT_TOOLS, CONFIG_REL, CONFIG_VERSION, DEFAULT_PATHS, DEFAULT_VALIDATE, LOCK_REL, MODULES, PRESETS, ROLES, STATE_DIR,
 } from './defaults.mjs';
 
 export class ConfigError extends Error {}
 
 const posix = (p) => p.split(path.sep).join('/').replace(/\/+$/, '');
 
-// The nearest folder at or above `start` that holds ux/config.json, or null.
+// The nearest folder at or above `start` that holds .uxagent/config.json, or null.
 export function findRoot(start = process.cwd()) {
   let dir = path.resolve(start);
   for (;;) {
@@ -21,29 +21,27 @@ export function findRoot(start = process.cwd()) {
   }
 }
 
-// Every project path, relative to the project root, with forward slashes.
-// The config, lock, status file, learned context, and overrides stay in `ux/` whatever
-// `paths.ux` says. TODO(WP3): they move to `.uxagent/`, and this list goes.
-const UXAGENT_STATE = ['ux/config.json', 'ux/uxagent.lock.json', 'ux/setup-status.md', 'ux/context', 'ux/overrides'];
-
+// Every project path, relative to the project root, with forward slashes. The config can
+// move the two content folders; `.uxagent/` stays where it is.
 export function resolvePaths(rawPaths = {}) {
   const designSystem = posix(rawPaths.designSystem ?? DEFAULT_PATHS.designSystem);
   const ux = posix(rawPaths.ux ?? DEFAULT_PATHS.ux);
   const source = posix(rawPaths.source ?? DEFAULT_PATHS.source);
   const exportDir = posix(rawPaths.exports ?? `${designSystem}/export`);
   return {
-    ux,
+    state: STATE_DIR,
     config: CONFIG_REL,
     lock: LOCK_REL,
-    setupStatus: 'ux/setup-status.md',
+    setupStatus: `${STATE_DIR}/setup-status.md`,
+    learned: `${STATE_DIR}/context/learned`,
+    overrides: `${STATE_DIR}/overrides`,
+    ux,
     users: `${ux}/users`,
     uxAssets: `${ux}/assets`,
     flows: `${ux}/flows`,
     patterns: `${ux}/patterns`,
     content: `${ux}/content`,
     contentGuideline: `${ux}/content/guidelines.md`,
-    context: 'ux/context',
-    overrides: 'ux/overrides',
     source,
     designSystem,
     designSystemReadme: `${designSystem}/README.md`,
@@ -68,7 +66,7 @@ export function resolvePaths(rawPaths = {}) {
 export function projectPath(paths, rel) {
   const under = (folder) => rel === folder || rel.startsWith(`${folder}/`);
   if (under('design-system')) return paths.designSystem + rel.slice('design-system'.length);
-  if (under('ux') && !UXAGENT_STATE.some(under)) return paths.ux + rel.slice('ux'.length);
+  if (under('ux')) return paths.ux + rel.slice('ux'.length);
   return rel;
 }
 

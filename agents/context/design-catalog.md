@@ -29,7 +29,7 @@ rather than restating a rule.
 | --- | --- | --- |
 | Registry | Nothing | Already on: `design-system/guidelines/components.md` |
 | Workbench | At least one component in the project's code | `/design-catalog` |
-| Code Connect | At least one component, and a Figma library recorded as `figma.library` in `ux/config.json` (see [`design-system.md`](design-system.md#figma-sources)) | `/design-catalog` |
+| Code Connect | At least one component, and a Figma library recorded as `figma.library` in `.uxagent/config.json` (see [`design-system.md`](design-system.md#figma-sources)) | `/design-catalog` |
 
 The pieces turn on independently and in any order. A missing input is not an error: skip
 that piece, leave its registry column empty, and let a later run of `/design-catalog`
@@ -89,7 +89,7 @@ apply.
 
 ## Not using Figma?
 
-Set `figma` to `false` in `ux/config.json` (see
+Set `figma` to `false` in `.uxagent/config.json` (see
 [`design-system.md`](design-system.md#figma-sources)). Agents and `/design-catalog` then
 skip Code Connect for good and mark its registry column `n/a`, and `/uxagent-setup` marks every
 `figma-*` item `n/a`. That is enough on its own.
@@ -98,7 +98,7 @@ To also remove the Code Connect leftovers from the project, delete:
 
 | Place | What to remove |
 | --- | --- |
-| `commands` in `ux/config.json` | Set `connect` to `"n/a"` |
+| `commands` in `.uxagent/config.json` | Set `connect` to `"n/a"` |
 | `design-system/README.md` | The Code Connect notes under "Component catalog" |
 | The project's CI workflow | The `connect` step |
 | `.env.example` | The `FIGMA_ACCESS_TOKEN` block |

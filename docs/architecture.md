@@ -6,7 +6,7 @@ anything under `src/`, `agents/`, or `templates/`.
 uxagent started as a template repo (`prototyping-kit`) that was copied to start each
 prototype. It is now an npm package installed into any repo: a new one or an existing
 codebase. The same material ships, turned inside out: instead of the code living inside
-the kit's folders, the package adds two folders and some wiring to the project.
+the kit's folders, the package adds three folders and some wiring to the project.
 
 ## Words
 
@@ -14,21 +14,22 @@ the kit's folders, the package adds two folders and some wiring to the project.
 - **The project:** a repo that has uxagent installed. Never "the prototype" or "the kit";
   a project may be a long-lived production codebase.
 - **Role:** a command named by what it does (`dev`, `build`, `lint`, `check`, `tokens`,
-  `validate`, `stories`, `stories-build`, `connect`). `commands` in `ux/config.json` maps
+  `validate`, `stories`, `stories-build`, `connect`). `commands` in `.uxagent/config.json` maps
   each role to the project's real command.
 
 ## What a project looks like
 
 ```
-ux/                         visible, curated by people and agents
+.uxagent/                   uxagent's settings and state; does not move
   config.json               the one config file (paths, commands, Figma links, modules, validate settings)
-  uxagent.lock.json         what uxagent wrote here, and at which version
+  lock.json                 what uxagent wrote here, and at which version
   setup-status.md           setup progress, written by /uxagent-setup
-  users/  assets/           example users and orgs, content assets (`paths.ux` moves these four)
+  context/learned/          conventions this project has learned (project-owned)
+  overrides/                ejected skills and context files, only if any
+ux/                         visible, curated by people and agents; `paths.ux` can move it
+  users/  assets/           example users and orgs, content assets
   flows/  patterns/         placeholders until those formats exist
   content/                  content guidelines
-  context/                  conventions this project has learned (project-owned)
-  overrides/                ejected skills and context files, only if any
 design-system/              default location; `paths.designSystem` can move it
   README.md                 what the system is, and "In this codebase": how the code implements it
   tokens/  assets/
@@ -54,8 +55,8 @@ Every file uxagent writes in a project is one of these, recorded in the lock fil
 | Kind | Owner | What `uxagent sync` does | Examples |
 | --- | --- | --- | --- |
 | **Managed** | uxagent | Rewrites it. If a person edited it, leaves it and reports. | Skill stubs, Cursor rules, the block in `AGENTS.md` |
-| **Seeded** | The project | Nothing, ever. Written once by `init` if absent. | `design-system/guidelines/*`, `design-system/README.md`, `ux/config.json` |
-| **Ejected** | The project | Nothing; reports when the packaged file has changed since. | `ux/overrides/skills/uxagent-pr/SKILL.md` |
+| **Seeded** | The project | Nothing, ever. Written once by `init` if absent. | `design-system/guidelines/*`, `design-system/README.md`, `.uxagent/config.json` |
+| **Ejected** | The project | Nothing; reports when the packaged file has changed since. | `.uxagent/overrides/skills/uxagent-pr/SKILL.md` |
 
 A file that already exists where a managed file would go, and that uxagent did not write,
 is left alone. That is how a project's own skill of the same name wins over ours.
@@ -65,19 +66,19 @@ token namespace, its stack, a convention it learned) goes in the project:
 
 | Fact | Home |
 | --- | --- |
-| Paths, command for each role, Figma links or `false`, modules, validator settings | `ux/config.json` |
+| Paths, command for each role, Figma links or `false`, modules, validator settings | `.uxagent/config.json` |
 | What the design system is, its token namespace and groups | `design-system/README.md`, `design-system/token-usage.json` |
 | Stack, styling rules, how checks and the catalog are wired | "In this codebase" in `design-system/README.md` (the stack moves to the config in WP3) |
-| Conventions learned while working, stack quirks | `ux/context/` |
+| Conventions learned while working, stack quirks | `.uxagent/context/learned/` |
 
 ## The package
 
 ```
 bin/uxagent.mjs             entry
 src/cli/index.mjs           command dispatch
-src/config/                 defaults.mjs (presets, roles, modules), load.mjs (the only reader of ux/config.json)
+src/config/                 defaults.mjs (presets, roles, modules), load.mjs (the only reader of .uxagent/config.json)
 src/install/                init, sync, doctor, eject/restore, the lock file, managed blocks, stubs
-src/setup/scan.mjs          reads the setup checklist and the project, writes ux/setup-status.md
+src/setup/scan.mjs          reads the setup checklist and the project, writes .uxagent/setup-status.md
 scripts/<name>/             one script per skill, with an index.mjs that exports cli
   design-validator/         the design-system validator (Stylelint plugin)
   design-export/            design-md/ and platforms/
@@ -87,6 +88,7 @@ agents/                     read in place by agents, from node_modules/uxagent/a
   context/  prompts/  reference/
 templates/                  what `init` seeds or renders
   ux/  design-system/       seeded into the project once
+  uxagent/                  seeded into `.uxagent/` once (the learned-context README)
   github/                   CI workflow and PR template, seeded with the `repo` module
   agents-block.md           the uxagent block for AGENTS.md
   cursor/rules/             Cursor rule templates
@@ -100,18 +102,18 @@ test/                       node --test; fixtures are built in temp folders
   `package.json`.
 - A command module exports `async function cli(argv)` and returns an exit code. It finds
   the project with `loadConfig()` from `src/config/load.mjs`, which searches upward from the
-  current folder for `ux/config.json`.
+  current folder for `.uxagent/config.json`.
 - **No hardcoded project paths.** Use `config.paths.*` (relative to the project root,
   forward slashes) and `config.abs(rel)`. If a path is missing from `resolvePaths()`, add
   it there.
-- Paths in `ux/config.json` are relative to the project root, including everything under
+- Paths in `.uxagent/config.json` are relative to the project root, including everything under
   `validate`.
 - Tests use `node --test`, live under `test/<area>/*.test.mjs`, and build their projects in
   temp folders. `npm test` runs them all.
 
 ## Config
 
-`ux/config.json`, read only through `loadConfig()`:
+`.uxagent/config.json`, read only through `loadConfig()`:
 
 ```json
 {
@@ -166,7 +168,7 @@ test/                       node --test; fixtures are built in temp folders
 | `npx uxagent doctor` | Checks the install. |
 | `npx uxagent eject <file>` / `restore <file>` | Overrides a packaged skill or context file, or drops the override. |
 | `npx uxagent design-validator [--strict]` | The validator. The default command for the `validate` role. |
-| `npx uxagent setup` | Scans setup progress. `--sync` creates or updates `ux/setup-status.md`. |
+| `npx uxagent setup` | Scans setup progress. `--sync` creates or updates `.uxagent/setup-status.md`. |
 | `npx uxagent design-export design-md collect` / `lint [file]` | Helpers for `/design-export`. |
 | `npx uxagent design-export platforms [targets…] [--list] [--self-test] [--out <dir>]` | The platform packages. |
 | `npx uxagent design-export port-report <component file>` | The port report for one component. |
@@ -182,25 +184,25 @@ These rules exist because the docs are read from two places (this repo and
 | In prototyping-kit | In a uxagent project |
 | --- | --- |
 | `Code/` | The project's code. When a location matters: "the source folder" (`paths.source`, default `src/`). Never write `Code/`. |
-| The command table in `Code/README.md` | `commands` in `ux/config.json` |
-| `Code/ARCHITECTURE.md`, and the Quick Start and Gotchas in `Code/README.md` | "In this codebase" in `design-system/README.md`; quirks in `ux/context/` |
+| The command table in `Code/README.md` | `commands` in `.uxagent/config.json` |
+| `Code/ARCHITECTURE.md`, and the Quick Start and Gotchas in `Code/README.md` | "In this codebase" in `design-system/README.md`; quirks in `.uxagent/context/learned/` |
 | `Code/.env`, `Code/.env.example` | `.env`, `.env.example` at the project root |
-| `Code/ds-validate.config.json` | `validate` in `ux/config.json` |
+| `Code/ds-validate.config.json` | `validate` in `.uxagent/config.json` |
 | `Code/scripts/ds-validate/` (a copy the prototype owned) | Gone. The validator runs from the package: `npx uxagent design-validator`. |
 | `Docs/Design system/` | `design-system/` |
 | `…/Figma/Tokens/`, `…/Figma/Assets/`, `…/Guidelines/`, `…/Supplemental/` | `design-system/tokens/`, `design-system/assets/`, `design-system/guidelines/`, `design-system/supplemental/` |
 | `Docs/Design system/design-in-code architecture.md` | Package: `agents/reference/design-in-code.md` |
 | `Docs/Tooling.md`, `Docs/github.md` | Package: `agents/reference/tooling.md`, `agents/reference/github.md` |
 | `Docs/Personas/`, `Docs/Assets/` | `ux/users/`, `ux/assets/` |
-| `Docs/setup-status.md` | `ux/setup-status.md` |
+| `Docs/setup-status.md` | `.uxagent/setup-status.md` |
 | `Export/DESIGN.md` | `design-system/export/DESIGN.md` |
 | `Export/design-system/` | `design-system/export/platforms/` |
 | `Agents/skills/design-system-export/components/` | `design-system/platform-components/` |
 | `Export/` as a drop zone for built prototypes | Gone. The project's own build output is its business. |
 | `Agents/skills/`, `Agents/context/`, `Agents/prompts/` | Package: `agents/skills/`, `agents/context/`, `agents/prompts/` |
-| "Record it in `Agents/context/`" (a learned convention) | `ux/context/` |
+| "Record it in `Agents/context/`" (a learned convention) | `.uxagent/context/learned/` |
 | The root `AGENTS.md` (rules, routing table) | The uxagent block in the project's `AGENTS.md` |
-| Figma links written in two Markdown files | `figma` in `ux/config.json` |
+| Figma links written in two Markdown files | `figma` in `.uxagent/config.json` |
 | `/setup` | `/uxagent-setup` |
 | `node Agents/skills/…/scripts/….mjs` | The matching `npx uxagent …` command above |
 | `new-prototype.sh`, `template-only` blocks, the provenance line, the `template` remote | Gone. Installing is `npx uxagent init`; the lock file records the version. |
@@ -238,7 +240,7 @@ These rules exist because the docs are read from two places (this repo and
 
 `src/install/core.mjs` builds the list of files uxagent wants in the project (`desired`),
 compares it with the project and the lock file (`plan`), and writes the difference
-(`apply`). `init` writes `ux/config.json` and then syncs; `doctor` is a plan that is
+(`apply`). `init` writes `.uxagent/config.json` and then syncs; `doctor` is a plan that is
 reported instead of applied.
 
 - A managed file is rewritten only when its content still matches the hash in the lock.

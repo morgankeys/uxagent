@@ -121,7 +121,7 @@ test('the content guideline is read from the UX folder', (t) => {
   assert.match(text, /Plain words, short sentences\./);
 
   // With paths.ux moved, it is read from there.
-  write(root, 'ux/config.json', JSON.stringify({ version: 1, paths: { ux: 'docs/ux' } }));
+  write(root, '.uxagent/config.json', JSON.stringify({ version: 1, paths: { ux: 'docs/ux' } }));
   fs.mkdirSync(path.join(root, 'docs/ux'), { recursive: true });
   fs.renameSync(path.join(root, 'ux/content'), path.join(root, 'docs/ux/content'));
   assert.match(run(root, ['design-md', 'collect']).out, /Guideline: docs\/ux\/content\/guidelines\.md/);
@@ -153,7 +153,7 @@ test('commands outside a project fail with a clear message', (t) => {
   t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
   const r = run(cwd, ['design-md', 'collect']);
   assert.equal(r.code, 2);
-  assert.match(r.err, /ux\/config\.json/);
+  assert.match(r.err, /\.uxagent\/config\.json/);
 });
 
 test('port-report prints class names and data attributes', (t) => {

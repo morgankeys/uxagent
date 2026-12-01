@@ -81,7 +81,7 @@ Allowed values the rules ignore (`0`, `inherit`, `auto`, `transparent`, `current
 so on), explicit exemptions (a file that defines primitives the export lacks), how the
 validator finds component style blocks, which file is the global stylesheet, and where the
 allowed global classes list lives are project decisions. They are set under `validate` in
-`ux/config.json` (`exemptions`, `globalStylesheets`, `allowedGlobalClasses`, and so on) and
+`.uxagent/config.json` (`exemptions`, `globalStylesheets`, `allowedGlobalClasses`, and so on) and
 explained in `design-system/README.md`.
 
 The two rules marked **scoping error** are not deviations. `validate` reports them
@@ -162,7 +162,7 @@ variable:
 
 `scopes` and `description` come straight from the export; omit what the source lacks.
 `aliasOf` is set when the token's value references another token. Tokens from outside
-Figma can supply the same fields. Where the manifest lives is set by `validate.manifest` in `ux/config.json`. It is generated: never hand-edit it.
+Figma can supply the same fields. Where the manifest lives is set by `validate.manifest` in `.uxagent/config.json`. It is generated: never hand-edit it.
 
 The usage map's `figmaScopes` table translates each scope into CSS properties. A token
 whose scopes are `ALL_SCOPES`, or empty, has no restriction from this layer.
@@ -254,7 +254,7 @@ The rules above read styles. The component checks read **imports**: which compon
 file renders and where they come from. They never read styles, and the style rules do not
 change because of them.
 
-They read the project's source folder (`paths.source` in `ux/config.json`): JavaScript and
+They read the project's source folder (`paths.source` in `.uxagent/config.json`): JavaScript and
 TypeScript files (`.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx`, `.mts`, `.cts`; not
 `.d.ts`) and component files (`.svelte`, `.vue`, `.astro`, and any `componentExtensions`),
 skipping `validate.ignore`. There are two checks.
@@ -282,7 +282,7 @@ three of these hold.
    Frameworks treat a lowercase tag as an HTML element, so this is what tells rendered UI
    apart from a function, a hook, a class, or a constant. Type-only imports never count,
    and neither does a name ending in `Provider`, which supplies context and renders no UI.
-3. **The package is not on `validate.components.allow`** in `ux/config.json`.
+3. **The package is not on `validate.components.allow`** in `.uxagent/config.json`.
 
 | Import and use | Flagged? |
 | --- | --- |

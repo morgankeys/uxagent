@@ -1,9 +1,9 @@
 // `npx uxagent setup`: what can be told about setup progress without judgment.
 //
 //   npx uxagent setup          Read-only. Prints the project's modules and Figma decision, how
-//                              ux/setup-status.md compares with the checklist (new items, leftover
+//                              .uxagent/setup-status.md compares with the checklist (new items, leftover
 //                              rows, rows that should be n/a), and every stub that is still open.
-//   npx uxagent setup --sync   Creates ux/setup-status.md with one row per checklist item, or adds
+//   npx uxagent setup --sync   Creates .uxagent/setup-status.md with one row per checklist item, or adds
 //                              rows for items the file doesn't have yet. Items of a module that is
 //                              off (or Figma items when Figma is not used) start as `n/a`. Never
 //                              changes or removes an existing row.
@@ -104,7 +104,7 @@ function figmaSummary(figma) {
   if (figma === false) return 'not used';
   if (figma.site === null || figma.library === null) {
     const missing = ['site', 'library'].filter((key) => figma[key] === null);
-    return `undecided (no ${missing.join(' or ')} link in \`ux/config.json\`)`;
+    return `undecided (no ${missing.join(' or ')} link in \`.uxagent/config.json\`)`;
   }
   return 'used (links recorded)';
 }

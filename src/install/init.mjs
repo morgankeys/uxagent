@@ -1,4 +1,4 @@
-// `uxagent init`: set uxagent up in a repo. Writes ux/config.json, then hands over to
+// `uxagent init`: set uxagent up in a repo. Writes .uxagent/config.json, then hands over to
 // `sync`, which seeds the starter files and writes the managed ones. Safe to rerun.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -90,7 +90,7 @@ export function init(opts = {}) {
   // The config.
   const config = initialConfig({ preset, agents, paths: { designSystem, source: opts.source ?? found.source } });
   config.$schema = `../${packageLocation(root).path}/schema/config.schema.json`;
-  fs.mkdirSync(path.join(root, 'ux'), { recursive: true });
+  fs.mkdirSync(path.dirname(path.join(root, CONFIG_REL)), { recursive: true });
   fs.writeFileSync(path.join(root, CONFIG_REL), `${JSON.stringify(config, null, 2)}\n`);
 
   log(`uxagent init: setting up as ${preset === 'existing' ? 'an existing codebase' : 'a new repo'} (preset \`${preset}\`), for ${agents.join(', ')}.`);

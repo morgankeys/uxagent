@@ -2,8 +2,8 @@
 
 A menu, not a manifest. uxagent installs none of these except the validator; each is a tool
 a project has found worth adding. Pick what fits your stack, wire it to a command role under
-`commands` in `ux/config.json`, and record stack-specific quirks in the project's
-`ux/context/`, not here.
+`commands` in `.uxagent/config.json`, and record stack-specific quirks in the project's
+`.uxagent/context/learned/`, not here.
 
 Which of these a project needs, which are optional, and what each waits on is in the
 [setup checklist](../skills/uxagent-setup/checklist.md). `/uxagent-setup` walks through them and
@@ -182,7 +182,7 @@ check that reports design-system findings.
 
 **uxagent ships it in the package, tested, and the project runs it as
 `npx uxagent design-validator`.** Nothing is copied into the project: it updates with
-`npm update uxagent`, and the `validate` role in `ux/config.json` defaults to that
+`npm update uxagent`, and the `validate` role in `.uxagent/config.json` defaults to that
 command. It is the contract's rules as a custom Stylelint plugin, run by a small wrapper.
 Stylelint already finds the files, parses CSS and the style blocks inside component files,
 and splits values (`calc()`, gradients, `var()` fallbacks). A hand-written parser repeats
@@ -190,7 +190,7 @@ that work, and it is where missed findings hide. The
 [`design-validator`](../skills/design-validator/SKILL.md) skill fills in the project's
 settings and checks that it runs.
 
-- **Configured under `validate` in `ux/config.json`.** Paths to the token files, the global
+- **Configured under `validate` in `.uxagent/config.json`.** Paths to the token files, the global
   stylesheets, the token manifest, the files to check, the allowed global classes and
   variables, and exemptions are all project settings, relative to the project root.
   The token usage map is `design-system/token-usage.json`.
@@ -210,7 +210,7 @@ settings and checks that it runs.
   on the framework (a `scoped` attribute, CSS modules, a compiler default), and the parser
   for component files may not expose it. Where a rule can't see it, the wrapper does that
   check. `global-component-leak` reads the allowed global classes list from `validate` in
-  `ux/config.json`.
+  `.uxagent/config.json`.
 - **Editor hints, optional.** Point the editor's Stylelint extension at the validator's
   config to see CSS errors and the validator's findings while editing. Nothing in `lint`
   changes. [`/uxagent-editor-setup`](../skills/uxagent-editor-setup/SKILL.md) offers this when it applies.

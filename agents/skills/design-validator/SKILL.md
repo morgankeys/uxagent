@@ -1,6 +1,6 @@
 ---
 name: design-validator
-description: Set up the design-system validator in the project and wire the validate role. The validator ships in uxagent and runs as `npx uxagent design-validator`; this skill checks what it needs, fills in the `validate` settings in ux/config.json (global stylesheet, token files, manifest, component file types), runs it, settles the first findings, wires the command and CI, and records the setup in design-system/README.md. Use when the user invokes /design-validator, when /uxagent-setup reaches the ds-validator item, when validate has no real command yet, when the validator needs settings for a new framework or file type, or when validate reports components from packages or components missing from the registry.
+description: Set up the design-system validator in the project and wire the validate role. The validator ships in uxagent and runs as `npx uxagent design-validator`; this skill checks what it needs, fills in the `validate` settings in .uxagent/config.json (global stylesheet, token files, manifest, component file types), runs it, settles the first findings, wires the command and CI, and records the setup in design-system/README.md. Use when the user invokes /design-validator, when /uxagent-setup reaches the ds-validator item, when validate has no real command yet, when the validator needs settings for a new framework or file type, or when validate reports components from packages or components missing from the registry.
 ---
 
 # /design-validator
@@ -12,7 +12,7 @@ holds the setup steps only.
 
 The validator is part of uxagent. Nothing is copied into the project and no dependencies
 are added to it: it runs with `npx uxagent design-validator` and is configured by the `validate`
-key of `ux/config.json`. Safe to rerun.
+key of `.uxagent/config.json`. Safe to rerun.
 
 **Read [`guiding-users.md`](../../context/guiding-users.md) before you start.** All of
 this is agent work. The user's part is two decisions at most, both in step 3: which styles
@@ -20,7 +20,7 @@ are meant to be global, and any exemption. Ask them in design terms.
 
 ## What it reads
 
-- **Settings:** `validate` in `ux/config.json`. Every path is relative to the project root.
+- **Settings:** `validate` in `.uxagent/config.json`. Every path is relative to the project root.
 - **The token usage map:** `design-system/token-usage.json`. Its `namespace` is the token
   prefix (`--<namespace>-`); `validate.namespace` overrides it if ever needed.
 - **The token manifest** that `tokens` writes, named by `validate.manifest`. Optional.
@@ -35,7 +35,7 @@ scope with `@scope`. It runs on Node 22.22 or later as a dev tool, whatever the 
 
 ### 1. Check what it needs
 
-- **The source folder** (`paths.source` in `ux/config.json`, default `src/`) holds the
+- **The source folder** (`paths.source` in `.uxagent/config.json`, default `src/`) holds the
   styles and components. If `design-system/README.md` doesn't record the stack yet, finish the
   `stack-choice` item in the [setup checklist](../uxagent-setup/checklist.md) first.
 - **The token namespace** recorded as `namespace` in `design-system/token-usage.json`.
@@ -43,12 +43,12 @@ scope with `@scope`. It runs on Node 22.22 or later as a dev tool, whatever the 
 - **The token pipeline** (`tokens-pipeline`), so the generated token CSS and the token
   manifest exist. Without the manifest the validator still runs, with Figma scope checks
   off, and says so.
-- **Existing settings.** If `validate` in `ux/config.json` already has values, keep them
+- **Existing settings.** If `validate` in `.uxagent/config.json` already has values, keep them
   and fill in only what is missing.
 
 ### 2. Fill in `validate`
 
-Edit the `validate` key in `ux/config.json`:
+Edit the `validate` key in `.uxagent/config.json`:
 
 | Key | Set it to |
 | --- | --- |
@@ -91,7 +91,7 @@ Run `npx uxagent design-validator`.
 
 ### 4. Wire the role
 
-- Set `commands.validate` in `ux/config.json` to the command that runs it, normally
+- Set `commands.validate` in `.uxagent/config.json` to the command that runs it, normally
   `npx uxagent design-validator`.
 - If the project has a manifest with scripts (`package.json` or the stack's equivalent),
   add a `validate` script that runs the same command; `--strict` passes through.
@@ -105,7 +105,7 @@ Run `npx uxagent design-validator`.
 In `design-system/README.md`:
 
 - **Validation:** that the validator runs from uxagent and is configured by `validate` in
-  `ux/config.json`; which component file types it reads; where the manifest is; any
+  `.uxagent/config.json`; which component file types it reads; where the manifest is; any
   exemptions and why.
 - **Styling Rules:** which file is the global stylesheet, and that the allowed global
   classes list is `allowedGlobalClasses` in `validate`.

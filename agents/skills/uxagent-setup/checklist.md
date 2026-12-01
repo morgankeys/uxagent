@@ -9,7 +9,7 @@ It is written for agents. Ids, levels, and role names are working notes; when ta
 the user, follow [`guiding-users.md`](../../context/guiding-users.md).
 
 **This file holds definitions only. Never tick anything off here.** Each project's progress
-lives in `ux/setup-status.md`, one row per item id below, written by `/uxagent-setup`. Keeping
+lives in `.uxagent/setup-status.md`, one row per item id below, written by `/uxagent-setup`. Keeping
 the two apart means this file is replaced by a newer version with `npm update uxagent`
 without losing a project's progress: a new item simply shows up as a new row.
 
@@ -24,14 +24,14 @@ them) in [`tooling.md`](../../reference/tooling.md).
 | **Item** | Stable id. Never rename one; status rows are matched on it. |
 | **Who** | `user`: only a person can do it (a decision, an account, a file from Figma). `agent`: an agent does it once its inputs exist. `both`: the user decides or supplies something, then the agent does the work. |
 | **Level** | `required`: a rule or check depends on it, so it can't be opted out of. The tool that does the job can still be swapped for an equivalent. `default`: set up unless the user opts out. `optional`: offered once, set up only if the user opts in. `anytime`: content that fills in as the project goes; reported, never a blocker. |
-| **Module** | The uxagent module the item belongs to (`core`, `tokens`, `validator`, `figma`, `catalog`, `export`, `repo`). When that module is off in `ux/config.json`, the item is `n/a`, and the scan says why. |
+| **Module** | The uxagent module the item belongs to (`core`, `tokens`, `validator`, `figma`, `catalog`, `export`, `repo`). When that module is off in `.uxagent/config.json`, the item is `n/a`, and the scan says why. |
 | **Needs** | Items that must be `done` first. An item whose needs aren't met is `waiting`, not `todo`. A need that is `n/a` or `opted out` doesn't block. |
 | **Done when** | What to check in the project. *Ask* means it can't be seen from the project: take the user's word and record the date. |
 
-Every `figma` item is `n/a` when `figma` is `false` in `ux/config.json` (the project does
+Every `figma` item is `n/a` when `figma` is `false` in `.uxagent/config.json` (the project does
 not use Figma). A `null` link there means the decision is still open (see `project-figma`).
 
-Commands are named by role; `commands` in `ux/config.json` maps each role to the real
+Commands are named by role; `commands` in `.uxagent/config.json` maps each role to the real
 command. A role is wired when its value is a command string, and `"n/a"` means the project
 will never have it.
 
@@ -43,8 +43,8 @@ workflow, PR process, CI, linters, and editor config stay in charge, so the `rep
 
 | Item | What | Who | Level | Module | Needs | Done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| `project-install` | uxagent is installed in the project. | agent | required | core | | `ux/config.json` and `ux/uxagent.lock.json` exist, and `npx uxagent doctor` passes. |
-| `project-figma` | Decide whether the project uses Figma, and record the site and library file links, or `figma: false`. | user | required | core | | `figma` in `ux/config.json` is `false`, or both `figma.site` and `figma.library` are links. |
+| `project-install` | uxagent is installed in the project. | agent | required | core | | `.uxagent/config.json` and `.uxagent/lock.json` exist, and `npx uxagent doctor` passes. |
+| `project-figma` | Decide whether the project uses Figma, and record the site and library file links, or `figma: false`. | user | required | core | | `figma` in `.uxagent/config.json` is `false`, or both `figma.site` and `figma.library` are links. |
 | `project-github` | Create `staging`, and apply the repo settings and rulesets in [`github.md`](../../reference/github.md). | user | default | repo | | A `staging` branch exists on the remote. Settings and rulesets: *ask*; agents can't see them. |
 | `repo-suggestions` | When the `repo` module is off: compare the project's own git workflow, PR process, CI, and linters with uxagent's reference ([`git-workflow.md`](../../context/git-workflow.md), [`github.md`](../../reference/github.md), [`/uxagent-pr`](../uxagent-pr/SKILL.md)) and offer improvements one at a time, including adding the `validate` step to the project's CI. Nothing changes without a yes. | both | optional | core | `project-install` | The user has answered each suggestion (accepted or declined), or the `repo` module is on, so uxagent's own workflow is already in use. |
 
@@ -82,7 +82,7 @@ working them down is gradual, not a setup blocker.
 
 | Item | What | Who | Level | Module | Needs | Done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| `ds-validator` | Wire the design-system validator ([`/design-validator`](../design-validator/SKILL.md)): fill in `validate` in `ux/config.json` for the stack, and set the `validate` role (`npx uxagent design-validator` by default; [tool notes](../../reference/tooling.md#design-system-validator), [contract](../../reference/design-in-code.md#validator-contract)). | agent | required | validator | `stack-choice`, `tokens-pipeline`, `tokens-namespace` | `validate` has a real command, exits 0 with deviations present, exits 1 on a scoping error (with an allowed global classes list in place, even if empty), `validate --strict` exits 1 on any deviation, `design-system/deviations-backlog.md` exists, and the project's `lint` config does not load the validator's rules. |
+| `ds-validator` | Wire the design-system validator ([`/design-validator`](../design-validator/SKILL.md)): fill in `validate` in `.uxagent/config.json` for the stack, and set the `validate` role (`npx uxagent design-validator` by default; [tool notes](../../reference/tooling.md#design-system-validator), [contract](../../reference/design-in-code.md#validator-contract)). | agent | required | validator | `stack-choice`, `tokens-pipeline`, `tokens-namespace` | `validate` has a real command, exits 0 with deviations present, exits 1 on a scoping error (with an allowed global classes list in place, even if empty), `validate --strict` exits 1 on any deviation, `design-system/deviations-backlog.md` exists, and the project's `lint` config does not load the validator's rules. |
 | `lint-stylelint` | [Stylelint](../../reference/tooling.md#stylelint) with the standard config, for CSS validity (syntax, unknown properties, invalid values). Token use is not its job: `validate` owns that. | agent | required | repo | `stack-choice` | `stylelint` and `stylelint-config-standard` are dev dependencies with a config, `lint` runs it, and no rule in the config fails `lint` over a hardcoded value. |
 | `lint-prettier` | [Prettier](../../reference/tooling.md#prettier--eslint) for formatting. | agent | required | repo | `stack-choice` | It is a dev dependency with a config, and `lint` runs its check. |
 | `lint-eslint` | [ESLint](../../reference/tooling.md#prettier--eslint) for code lint. | agent | required | repo | `stack-choice` | It is a dev dependency with a config, and `lint` runs it. |
@@ -137,7 +137,7 @@ told apart by the **Where** column:
   (`design-system/…` is mapped to `paths.designSystem` when that is not the default). It is
   **open** while the file contains the marker text. A file that does not exist is not open:
   it was deleted on purpose or never seeded.
-- **Config stub:** Where is `config:` and a key path in `ux/config.json`, such as
+- **Config stub:** Where is `config:` and a key path in `.uxagent/config.json`, such as
   `config:commands.dev`. The marker column says `null`. It is **open** while the value is
   `null`; a command string, `"n/a"`, or `figma: false` all close it.
 

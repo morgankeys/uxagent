@@ -24,7 +24,7 @@ The one skill for the project's tokens, in two parts:
 Workflow for turning a token export into the project's token CSS, and checking the
 result. Figma variables are the default source. Tokens maintained in this project, another
 repository, or another design tool follow the same pipeline once they are stored under
-`design-system/`. Commands are named by role; `commands` in `ux/config.json` maps each
+`design-system/`. Commands are named by role; `commands` in `.uxagent/config.json` maps each
 role to the project's real command. uxagent ships no token converter yet, so the pipeline
 is built per project and described in "In this codebase" in `design-system/README.md`.
 
@@ -58,14 +58,14 @@ same names.
    would overwrite each other.
 2. **Build.** The converter reads the unpacked JSON and writes the generated token CSS,
    whose header marks it as generated, plus the token manifest (`validate.manifest` in
-   `ux/config.json`): each variable's type,
+   `.uxagent/config.json`): each variable's type,
    collection, Figma scopes, description, and alias target. `validate` reads the manifest
    to check intended use (see "Token usage" in
    [`design-in-code.md`](../../reference/design-in-code.md#token-usage)).
 
 The unpacked JSON is **tracked in git** on purpose, so a token change shows up as a
 readable diff in the pull request. The generated CSS can be ignored or tracked; the
-project's `design-system/README.md` ("Styling rules") says where it lives; `validate.tokenFiles` in `ux/config.json`
+project's `design-system/README.md` ("Styling rules") says where it lives; `validate.tokenFiles` in `.uxagent/config.json`
 lists it.
 
 ### 4. Review the diff
@@ -239,7 +239,7 @@ codebase whatever this review's scope is; it is cheap and rewrites the full back
 
 #### 2. Load the intent
 
-- The token manifest (`validate.manifest` in `ux/config.json`): each token's `description`,
+- The token manifest (`validate.manifest` in `.uxagent/config.json`): each token's `description`,
   `collection`, and `aliasOf`.
 - `design-system/token-usage.json`: the `intent` line of each group a token in scope
   matches.

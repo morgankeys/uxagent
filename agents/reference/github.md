@@ -54,7 +54,7 @@ as a warning and exits 0. What fails the job is a scoping error, or a stale comm
 backlog. `--strict` is
 local-only. Which check owns what:
 ["Validation and linting"](design-in-code.md#validation-and-linting). The real commands are
-under `commands` in `ux/config.json`.
+under `commands` in `.uxagent/config.json`.
 
 ## Recommended settings
 

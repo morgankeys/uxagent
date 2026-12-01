@@ -36,8 +36,8 @@ for (const skill of listed) {
 // 2. Every manifest entry names a known module and a file that exists; every skill has a
 //    routing row and a line in the index.
 const seededPath = (rel) => {
-  if (rel === 'ux/config.json') return 'src/config/defaults.mjs'; // written by init, not seeded
-  for (const [prefix, dir] of [['ux/', 'templates/ux/'], ['design-system/', 'templates/design-system/']]) {
+  if (rel === '.uxagent/config.json') return 'src/config/defaults.mjs'; // written by init, not seeded
+  for (const [prefix, dir] of [['.uxagent/', 'templates/uxagent/'], ['ux/', 'templates/ux/'], ['design-system/', 'templates/design-system/']]) {
     if (rel.startsWith(prefix)) return dir + rel.slice(prefix.length);
   }
   return null;

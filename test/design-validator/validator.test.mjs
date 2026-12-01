@@ -328,12 +328,12 @@ test('unparseable CSS stops validate and points to lint', async () => {
 
 // ---- Project layout and entry points -------------------------------------------------------
 
-test('a missing ux/config.json stops validate with exit code 2', async () => {
+test('a missing .uxagent/config.json stops validate with exit code 2', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-validate-none-'));
   const lines = [];
   const { code } = await (await import('../../scripts/design-validator/validate.mjs')).validate({ root: dir, log: (l) => lines.push(l) });
   assert.equal(code, 2);
-  assert.match(lines.join('\n'), /No ux\/config\.json/);
+  assert.match(lines.join('\n'), /No \.uxagent\/config\.json/);
 });
 
 test('a missing token usage map stops validate', async () => {
@@ -386,7 +386,7 @@ test('the manifest path comes from validate.manifest; a manifest that is not val
 
 test('the backlog is written where paths.designSystem says', async () => {
   const proj = makeProject({ 'src/lib/A.svelte': svelte('.a { padding: 20px; }') });
-  const cfgFile = path.join(proj.root, 'ux/config.json');
+  const cfgFile = path.join(proj.root, '.uxagent/config.json');
   const cfg = JSON.parse(fs.readFileSync(cfgFile, 'utf8'));
   cfg.paths = { designSystem: 'ds-docs' };
   fs.writeFileSync(cfgFile, JSON.stringify(cfg));
@@ -425,5 +425,5 @@ test('designSystemConfig carries the project root and the custom component exten
   assert.equal(c.rules['ds/raw-spacing'][1].root, proj.root);
   assert.equal(c.rules['ds/unscoped-style'][1].severity, 'error');
   assert.match(c.overrides[0].files[0], /mdx/);
-  assert.throws(() => designSystemConfig({ root: fs.mkdtempSync(path.join(os.tmpdir(), 'ds-validate-none-')) }), /ux\/config\.json/);
+  assert.throws(() => designSystemConfig({ root: fs.mkdtempSync(path.join(os.tmpdir(), 'ds-validate-none-')) }), /\.uxagent\/config\.json/);
 });

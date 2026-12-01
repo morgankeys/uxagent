@@ -16,7 +16,7 @@ file (managed, seeded, ejected), the config, and the rules for writing the docs 
 | `scripts/` | One script per skill (`design-validator`, `design-export`), each with an `index.mjs` that exports `cli`. |
 | `agents/` | What agents in a project read: skills, context, prompts, reference. Listed in `agents/manifest.json`. |
 | `templates/` | What `init` seeds into a project, and the templates `sync` renders. |
-| `schema/` | The JSON schema for `ux/config.json`. |
+| `schema/` | The JSON schema for `.uxagent/config.json`. |
 | `test/` | `node --test` suites, and the doc checks in `test/docs/`. |
 
 ## Rules

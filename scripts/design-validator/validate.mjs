@@ -21,7 +21,7 @@ export async function validate({ root, cwd = process.cwd(), strict = false, log 
   let config;
   try {
     const projectRoot = root ?? findRoot(cwd);
-    if (!projectRoot) throw new ConfigError('No ux/config.json found here or in a parent folder. Run `npx uxagent init` first.');
+    if (!projectRoot) throw new ConfigError('No .uxagent/config.json found here or in a parent folder. Run `npx uxagent init` first.');
     settings = loadSettings(projectRoot);
     config = designSystemConfig({ root: settings.root });
   } catch (err) {
@@ -111,7 +111,7 @@ function logUnregistered(settings, { unregistered, registryFound }, log, rel) {
 
 export function usageMapWarnings(settings) {
   if (!settings.manifest) {
-    return ['No token manifest found, so Figma scope checks are off. Set `validate.manifest` in ux/config.json once `tokens` writes one.'];
+    return ['No token manifest found, so Figma scope checks are off. Set `validate.manifest` in .uxagent/config.json once `tokens` writes one.'];
   }
   const names = Object.keys(settings.manifest).filter((n) => n.startsWith(settings.prefix));
   const out = [];
