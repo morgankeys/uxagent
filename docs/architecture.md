@@ -6,7 +6,8 @@ anything under `src/`, `agents/`, or `templates/`.
 uxagent started as a template repo (`prototyping-kit`) that was copied to start each
 prototype. It is now an npm package installed into any repo: a new one or an existing
 codebase. The same material ships, turned inside out: instead of the code living inside
-the kit's folders, the package adds three folders and some wiring to the project.
+the kit's folders, `npx uxagent setup` adds three folders and some wiring to the project,
+and copies everything the project uses into one of them, `.uxagent/`.
 
 ## Words
 
@@ -23,12 +24,14 @@ the kit's folders, the package adds three folders and some wiring to the project
 ## What a project looks like
 
 ```
-.uxagent/                   uxagent's settings and state; does not move
+.uxagent/                   everything uxagent runs and reads here; does not move
   config.json               the one config file (mode, paths, apps, Figma links, modules, token and validate settings)
-  lock.json                 what uxagent wrote here, and at which version
-  setup-status.md           setup progress, written by /uxagent-setup
+  lock.json                 what setup wrote here, at which version, and from which reference copy
+  setup-status.md           setup progress: rows added by setup, filled in by /uxagent-setup
+  skills/<name>/            every skill that is on (copied from agents/skills/)
+  scripts/<name>/           the script of every skill that has one (copied from scripts/)
+  context/  reference/  prompts/    the docs (copied from agents/)
   context/learned/          conventions this project has learned (project-owned)
-  overrides/                ejected skills and context files, only if any
 ux/                         visible, curated by people and agents; `paths.ux` can move it
   users/  assets/           example users and orgs, content assets
   flows/  patterns/         placeholders until those formats exist
@@ -44,8 +47,8 @@ design-system/              default location; `paths.designSystem` can move it
   platform-components/      component ports for the platform export
   export/                   DESIGN.md (tracked) and platforms/ (ignored)
 AGENTS.md                   gets a marked uxagent block; the rest belongs to the project
-.claude/skills/ .cursor/skills/ .cursor/rules/    generated stubs that point into the package
-node_modules/uxagent/       skills, context, reference docs, and all the code
+.claude/skills/ .cursor/skills/ .agents/skills/ .cursor/rules/    generated stubs that point into .uxagent/
+node_modules/uxagent/       the setup command, the launcher, and the reference copy of every copied file
 ```
 
 The project's code is wherever it already is. Each app under `apps` in the config has a
@@ -55,14 +58,17 @@ The project's code is wherever it already is. Each app under `apps` in the confi
 
 Every file uxagent writes in a project is one of these, recorded in the lock file.
 
-| Kind | Owner | What `uxagent sync` does | Examples |
+| Kind | Owner | What `npx uxagent setup` does on a later run | Examples |
 | --- | --- | --- | --- |
-| **Managed** | uxagent | Rewrites it. If a person edited it, leaves it and reports. | Skill stubs, Cursor rules, the block in `AGENTS.md` |
-| **Seeded** | The project | Nothing, ever. Written once by `init` if absent. | `design-system/guidelines/*`, `design-system/README.md`, `.uxagent/config.json` |
-| **Ejected** | The project | Nothing; reports when the packaged file has changed since. | `.uxagent/overrides/skills/uxagent-pr/SKILL.md` |
+| **Copied** | uxagent, until the project changes it | Replaces it while it is untouched. Once changed in the project, leaves it and reports. | `.uxagent/skills/design-tokens/SKILL.md`, `.uxagent/scripts/design-validator/plugin.mjs` |
+| **Generated** | uxagent | Rewrites it from the config while it is untouched. If a person edited it, leaves it and reports. | Skill stubs, Cursor rules, the block in `AGENTS.md` |
+| **Seeded** | The project | Nothing, ever. Written once if absent. | `design-system/guidelines/*`, `design-system/README.md`, `.uxagent/config.json` |
 
-A file that already exists where a managed file would go, and that uxagent did not write,
-is left alone. That is how a project's own skill of the same name wins over ours.
+A file that already exists where a copied or generated file would go, and that uxagent
+did not write, is left alone. That is how a project's own skill of the same name wins
+over ours. There is no eject and no override folder: editing a copy is how a project
+takes it over, `setup --reset <file>` gives it back, and `setup --adapted <file>` records
+that a file was rewritten for the project's stack.
 
 **Package files never hold project facts.** A fact about one project (its Figma links, its
 token namespace, its stack, a convention it learned) goes in the project:
@@ -80,18 +86,26 @@ token namespace, its stack, a convention it learned) goes in the project:
 
 ```
 bin/uxagent.mjs             entry
-src/cli/index.mjs           command dispatch
+src/cli/index.mjs           the launcher: runs a project's copy of a script, or the package's when there is none
+src/cli/ask.mjs             how a command asks for a decision (exported as uxagent/ask)
 src/config/                 defaults.mjs (modes, roles, modules), load.mjs (the only reader of .uxagent/config.json; exported as uxagent/config)
-src/install/                init, sync, doctor, eject/restore, the lock file, managed blocks, stubs
-src/setup/scan.mjs          reads the setup checklist and the project, writes .uxagent/setup-status.md
-scripts/<name>/             one script per skill, with an index.mjs that exports cli
+src/setup/                  the setup command; it always runs from the package
+  index.mjs                 the options, the questions, and what a run prints
+  detect.mjs                what a first run finds: a bare folder, a codebase, an old kit
+  desired.mjs               what setup wants in a project: copies, stubs, rules, blocks, seeds
+  plan.mjs                  plan() works out every change, apply() writes it; --reset and --adapted
+  lock.mjs                  the lock file, and the state of a recorded file
+  packages.mjs              the packages scripts need, and adding them
+  status.mjs                reads the setup checklist and the project; the status file's rows
+  reference.mjs             where the package is, and which reference copy a project file comes from
+scripts/<name>/             one script per skill, with an index.mjs that exports cli; copied to .uxagent/scripts/<name>/
   design-validator/         the design-system validator (Stylelint plugin)
   design-export/            design-md/ and platforms/
-agents/                     read in place by agents, from node_modules/uxagent/agents/
-  manifest.json             every skill, routing row, rule, and Cursor rule, with its module
+agents/                     the reference copies; skills/, context/, reference/, and prompts/ are copied to .uxagent/
+  manifest.json             every skill (with its command and the packages its script needs), routing row, and Cursor rule, with its module
   skills/<name>/SKILL.md
   context/  prompts/  reference/
-templates/                  what `init` seeds or renders
+templates/                  what setup seeds or renders
   ux/  design-system/       seeded into the project once
   uxagent/                  seeded into `.uxagent/` once (the learned-context README)
   github/                   the PR template (seeded with the `workflow` module) and the CI workflow (with `ci`)
@@ -103,8 +117,10 @@ test/                       node --test; fixtures are built in temp folders
 
 ### Code conventions
 
-- ES modules, Node 22.22 or later, no build step, no dependencies beyond those in
-  `package.json`.
+- ES modules, Node 22.22 or later, no build step, and no runtime dependencies. Stylelint
+  and the PostCSS packages are dev dependencies here, for the tests. A project owns its
+  own: a skill lists what its script imports under `requires` in `agents/manifest.json`,
+  setup offers to add them, and the launcher names any that are missing.
   the project with `loadConfig()` (`src/config/load.mjs`; scripts import it as `uxagent/config`), which searches upward from the
   the project with `loadConfig()` from `src/config/load.mjs`, which searches upward from the
   current folder for `.uxagent/config.json`.
@@ -186,20 +202,16 @@ test/                       node --test; fixtures are built in temp folders
 
 | Command | Does |
 | --- | --- |
-| `npx uxagent init` | Sets a repo up. Safe to rerun. |
-| `npx uxagent sync` | Re-applies managed files after an update or config change. `--check` reports only. |
-| `npx uxagent doctor` | Checks the install. |
-| `npx uxagent eject <file>` / `restore <file>` | Overrides a packaged skill or context file, or drops the override. |
+| `npx uxagent setup` | Installs here, or updates. Safe to rerun. `--check` reports only; `--status` shows setup progress; `--reset [<file>]` puts files back as shipped; `--adapted <file>` records a rewritten file. `setup --help` lists the rest. |
 | `npx uxagent design-validator [--strict] [--app <name>]` | The validator. Checks every app, or the one named. |
-| `npx uxagent setup` | Scans setup progress. `--sync` creates or updates `.uxagent/setup-status.md`. |
 | `npx uxagent design-export [targets…] [--list] [--lint] [--out <dir>]` | DESIGN.md and the platform packages. No targets means all six. |
 | `npx uxagent design-export port-report <component file>` | The port report for one component. |
 | `npx uxagent design-tokens` / `design-tokens review` / `design-tokens rename-namespace` | The token pipeline, the list of changed token uses, and a prefix change. |
 
 ## Writing the docs in `agents/` and `templates/`
 
-These rules exist because the docs are read from two places (this repo and
-`node_modules/uxagent/`) and describe a project whose layout is configurable.
+These rules exist because the docs are read from two places (this repo and a project's
+`.uxagent/` folder) and describe a project whose layout is configurable.
 
 ### Where things moved
 
@@ -210,7 +222,7 @@ These rules exist because the docs are read from two places (this repo and
 | `Code/ARCHITECTURE.md`, and the Quick Start and Gotchas in `Code/README.md` | "In this codebase" in `design-system/README.md`; quirks in `.uxagent/context/learned/` |
 | `Code/.env`, `Code/.env.example` | `.env`, `.env.example` at the project root |
 | `Code/ds-validate.config.json` | `validate` in `.uxagent/config.json` |
-| `Code/scripts/ds-validate/` (a copy the prototype owned) | Gone. The validator runs from the package: `npx uxagent design-validator`. |
+| `Code/scripts/ds-validate/` (a copy the prototype owned) | `.uxagent/scripts/design-validator/`, copied by setup and run with `npx uxagent design-validator`. |
 | `Docs/Design system/` | `design-system/` |
 | `…/Figma/Tokens/`, `…/Figma/Assets/`, `…/Guidelines/`, `…/Supplemental/` | `design-system/tokens/`, `design-system/assets/`, `design-system/guidelines/`, `design-system/supplemental/` |
 | `Docs/Design system/design-in-code architecture.md` | Package: `agents/reference/design-in-code.md` |
@@ -221,13 +233,13 @@ These rules exist because the docs are read from two places (this repo and
 | `Export/design-system/` | `design-system/export/platforms/` |
 | `Agents/skills/design-system-export/components/` | `design-system/platform-components/` |
 | `Export/` as a drop zone for built prototypes | Gone. The project's own build output is its business. |
-| `Agents/skills/`, `Agents/context/`, `Agents/prompts/` | Package: `agents/skills/`, `agents/context/`, `agents/prompts/` |
+| `Agents/skills/`, `Agents/context/`, `Agents/prompts/` | Package: `agents/skills/`, `agents/context/`, `agents/prompts/`; in a project, `.uxagent/skills/`, `.uxagent/context/`, `.uxagent/prompts/` |
 | "Record it in `Agents/context/`" (a learned convention) | `.uxagent/context/learned/` |
 | The root `AGENTS.md` (rules, routing table) | The uxagent block in the project's `AGENTS.md` |
 | Figma links written in two Markdown files | `figma` in `.uxagent/config.json` |
 | `/setup` | `/uxagent-setup` |
 | `node Agents/skills/…/scripts/….mjs` | The matching `npx uxagent …` command above |
-| `new-prototype.sh`, `template-only` blocks, the provenance line, the `template` remote | Gone. Installing is `npx uxagent init`; the lock file records the version. |
+| `new-prototype.sh`, `template-only` blocks, the provenance line, the `template` remote | Gone. Installing is `npx uxagent setup`; the lock file records the version. |
 | "the template", "the kit" | uxagent, the package |
 | "the prototype", "this prototype" | the project |
 
@@ -238,7 +250,9 @@ These rules exist because the docs are read from two places (this repo and
    `paths.designSystem` or `paths.ux` is not the default. Don't write "the design-system folder
    (`paths.designSystem`)" every time.
 2. **Links between package files are relative Markdown links.** They resolve here and in
-   `node_modules/uxagent/`.
+   a project's `.uxagent/`, because setup mirrors the folders. A link must stay inside
+   what is copied together: among `agents/skills/`, `context/`, `reference/`, and
+   `prompts/`, or inside `scripts/`. `npm run test:docs` fails on one that does not.
 3. **A package file names a project file as inline code, not a link:**
    `` `ux/content/guidelines.md` ``. A relative link from the package into a project can't resolve.
 4. **A seeded file (under `templates/`) never contains a package path.** It names a skill
@@ -260,26 +274,32 @@ These rules exist because the docs are read from two places (this repo and
 9. **Don't rename, add, or delete files under `agents/`** without updating
    `agents/manifest.json` and the checks in `test/docs/`.
 
-## How `sync` decides
+## How `setup` decides
 
-`src/install/core.mjs` builds the list of files uxagent wants in the project (`desired`),
-compares it with the project and the lock file (`plan`), and writes the difference
-(`apply`). `init` writes `.uxagent/config.json` and then syncs; `doctor` is a plan that is
-reported instead of applied.
+`src/setup/desired.mjs` builds the list of files uxagent wants in the project,
+`plan()` in `src/setup/plan.mjs` compares it with the project and the lock file, and
+`apply()` writes the difference. A first run asks what it must, builds the config in
+memory, and plans from it; nothing is written until every question is answered.
+`setup --check` is a plan that is reported instead of applied.
 
-- A managed file is rewritten only when its content still matches the hash in the lock.
-  If a person edited it, it stays, and `sync` and `doctor` say so (`--force` replaces it).
-- A file at a managed path that uxagent did not write is never touched. A skill shadowed
-  this way also loses its row in the `AGENTS.md` block.
-- A managed file that is no longer wanted (a skill opted out, a module or agent tool
-  turned off) is deleted, if unedited.
+- The lock records, for each copied file, the git blob id of the reference copy it was
+  written from, and for each generated file the id of the text setup wrote. A file is
+  replaced only while its content still has that id. If it was changed in the project, it
+  stays, and every run says so (`--reset <file>` replaces it).
+- A file at a copied or generated path that uxagent did not write is never touched. A
+  skill shadowed this way also loses its row in the `AGENTS.md` block.
+- A recorded file that is no longer wanted (a skill opted out, a module or agent tool
+  turned off) is deleted, if untouched.
+- A skill that is off is not copied, and neither is its script. The docs (`context/`,
+  `reference/`, `prompts/`) are copied whole, whatever the modules.
+- When a decision is needed, setup asks on a terminal; anywhere else it prints each
+  question with the flag that answers it and exits with code 3 (`src/cli/ask.mjs`).
+  Every script that needs a decision uses the same helper.
 - Blocks in files the project owns (`AGENTS.md`, `.gitignore`, an existing `CLAUDE.md`)
   sit between `uxagent:start` and `uxagent:end` markers. Only the text between them
   changes.
 - A seed is written when it is absent and not yet listed under `seeded` in the lock. So a
   file the project deleted stays deleted, and a seed added by a later version arrives.
-- Stub and routing paths go through one function, so an ejected file is picked up
-  everywhere at once.
 
 ## Changing the validator
 
@@ -291,6 +311,6 @@ contract and the code list different rules.
 
 ## Checks
 
-- `npm test`: validator, export, setup-scan, and installer tests.
+- `npm test`: validator, export, token, config, launcher, and setup tests.
 - `npm run test:docs`: every relative link and anchor resolves; the manifest, the skills,
   the checklist, and the validator contract agree with each other.
