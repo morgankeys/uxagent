@@ -748,7 +748,7 @@ the README; do not edit the README.
 | WP3 | not started | | |
 | WP4 | not started | | |
 | WP5 | not started | | |
-| WP6 | not started | | |
+| WP6 | done | `worktree-agent-a864097f59a93add3` | Needs wiring: command, `files`, config defaults (`TODO(WP3)`) |
 | WP7 | not started | | |
 | WP8 | not started | | |
 | WP9 | not started | | |
@@ -768,6 +768,23 @@ Add a line when you settle something the plan left open: date, package, decision
   learned notes sit in `learned/` so a reset never touches them.
 - 2026-12-01, plan: the `repo` module is split into `workflow`, `lint`, and `ci` so the
   CI skeleton can default differently per mode.
+- 2026-12-01, WP6: each `<Mode>.tokens.json` in a collection zip is one mode. The
+  default mode goes under `:root` (`--default-mode <collection>=<mode>`, else the first of
+  Default, Mode 1, Light, Baseline, Base, else alphabetical); other modes go under
+  `[data-<namespace>-<collection>="<mode>"]`, so collections switch independently.
+- 2026-12-01, WP6: the collection name is the zip's file name. Variable names do not
+  include it; two collections that produce the same name fail the build.
+- 2026-12-01, WP6: an alias whose target is in no exported collection, or a name clash,
+  stops the build before anything is written, rather than dropping the token silently.
+- 2026-12-01, WP6: defaults until the config lands are `design-system/tokens/` for the
+  zips, `tokens.css` and `manifest.json` in that folder, and the namespace from
+  `design-system/token-usage.json`. Strings are written as quoted CSS strings; boolean
+  variables are skipped and reported. A line height of 4 or less stays unitless.
+- 2026-12-01, WP6: the manifest stays the flat object `design-in-code.md` documents, with
+  no metadata key. The script refuses to overwrite a CSS file without its generated
+  header, or a JSON file that is not a manifest.
+- 2026-12-01, WP6: exit codes are 0 done, 1 the export or the alpha guard failed, 2 the
+  command could not run (options, missing inputs, a file it will not overwrite).
 
 ---
 
