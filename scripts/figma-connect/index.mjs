@@ -157,7 +157,9 @@ export async function cli(argv = [], io = {}) {
     return 0;
   }
   if (!config.apps.length) {
-    warn('figma-connect: no app is recorded yet (`apps` in .uxagent/config.json is empty), so there are no components to connect.');
+    warn(config.mode === 'prototype'
+      ? 'figma-connect: this workspace has no prototype yet, so there are no components to connect. Create one with `npx uxagent stack-setup`.'
+      : 'figma-connect: no app is recorded yet (`apps` in .uxagent/config.json is empty), so there are no components to connect.');
     return 2;
   }
 

@@ -134,7 +134,9 @@ export async function cli(argv = [], io = {}) {
   const dry = Boolean(v['dry-run']);
 
   if (!config.apps.length) {
-    say('editor-setup: no app is recorded in `apps` in .uxagent/config.json yet, and the editor setup depends on the stack. Choose one first (`/uxagent-setup`), then run this again. Nothing was written.');
+    say(config.mode === 'prototype'
+      ? 'editor-setup: this workspace has no prototype yet, and the editor setup depends on the stack. Create one with `npx uxagent stack-setup`, then run this again. Nothing was written.'
+      : 'editor-setup: no app is recorded in `apps` in .uxagent/config.json yet, and the editor setup depends on the stack. Choose one first (`/uxagent-setup`), then run this again. Nothing was written.');
     return 0;
   }
 

@@ -464,3 +464,16 @@ test('a link that stays inside the project is written through as before', async 
   assert.equal(result.code, 0);
   assert.ok(exists(root, path.join('shared-skills', path.relative(stubs, STUB))));
 });
+
+test('a name under `skills` that is no skill stops setup, with the names that exist', async () => {
+  const root = await installed();
+  setConfig(root, (config) => { config.skills = { 'design-tokns': false }; });
+  const before = snapshot(root);
+  await assert.rejects(setup(root), (err) => {
+    assert.ok(err instanceof ConfigError);
+    assert.match(err.message, /Unknown skill `design-tokns` under `skills` in \.uxagent\/config\.json/);
+    assert.match(err.message, /design-tokens/);
+    return true;
+  });
+  assert.deepEqual(snapshot(root), before);
+});

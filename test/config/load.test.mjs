@@ -294,3 +294,13 @@ test('the schema states the loader\'s defaults, and allows `$` keys wherever the
   const levels = { top: schema, paths: props.paths, app: props.apps.items, tokens: props.tokens, validate: props.validate };
   for (const [where, node] of Object.entries(levels)) assert.ok(takesNote(node), `the schema refuses $comment at ${where}`);
 });
+
+test('a typo under `figma` or a non-boolean under `skills` is an error, not a setting that does nothing', () => {
+  fails({ figma: { libary: 'https://figma.com/design/abc' } }, /`figma` in \.uxagent\/config\.json has an unknown key `libary`\. The keys are: site, library\./);
+  fails({ figma: 'https://figma.com/design/abc' }, /`figma` in \.uxagent\/config\.json must be false, or an object/);
+  fails({ skills: ['uxagent-pr'] }, /`skills` in \.uxagent\/config\.json must be an object/);
+  fails({ skills: { 'uxagent-pr': 'off' } }, /`skills\.uxagent-pr` in \.uxagent\/config\.json must be true or false/);
+  assert.equal(resolve({ figma: false }).figma, false);
+  assert.deepEqual(resolve({ figma: { $comment: 'no site file yet', library: 'x' } }).figma, { site: null, library: 'x' });
+  assert.deepEqual(resolve({ skills: { $comment: 'we use our own', 'uxagent-pr': false } }).skills['uxagent-pr'], false);
+});

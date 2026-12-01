@@ -140,7 +140,9 @@ export async function cli(argv = [], io = {}) {
     return 2;
   }
   if (!apps.length) {
-    say('No app is recorded yet (`apps` in .uxagent/config.json is empty), so there is no code to inventory.');
+    say(config.mode === 'prototype'
+      ? 'This workspace has no prototype yet, so there is no code to inventory. Create one with `npx uxagent stack-setup`.'
+      : 'No app is recorded yet (`apps` in .uxagent/config.json is empty), so there is no code to inventory.');
     return 0;
   }
 

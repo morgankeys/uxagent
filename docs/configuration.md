@@ -126,7 +126,8 @@ a yes.
 Leaves out one skill. Set the skill's name to `false`, for example
 `{ "uxagent-pr": false }`, and run `npx uxagent setup`: its copy, its script, its stubs,
 and its routing row are removed. `true` or a missing key keeps the skill while its module
-is on.
+is on. A name that is not a skill stops setup with the list of skills, so a typo is not an
+opt-out that does nothing.
 
 | Option | Type | Default | What it does | Read by |
 | --- | --- | --- | --- | --- |

@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { DEFAULT_PATHS, PROTOTYPES_DIR, STATE_DIR } from '../config/defaults.mjs';
-import { projectPath as mapPath } from '../config/load.mjs';
+import { ConfigError, projectPath as mapPath } from '../config/load.mjs';
 import { DOC_FOLDERS, PKG_ROOT, hasScript, isLearned, listFiles, posix, readManifest, sentence } from './reference.mjs';
 
 export const MD_MARKERS = ['<!-- uxagent:start -->', '<!-- uxagent:end -->'];
@@ -68,9 +68,20 @@ const ownReadme = (root) => fs.readdirSync(root).some((name) => name !== PROTOTY
 export const liveSkills = (config, manifest = readManifest()) => manifest.skills
   .filter((skill) => config.modules[skill.module] && config.skills[skill.name] !== false);
 
+// A name under `skills` that is no skill would be an opt-out that does nothing, so it is an
+// error. Only setup can check it: the skills are listed in the package's manifest.
+function checkSkillNames(config, manifest) {
+  const names = manifest.skills.map((skill) => skill.name);
+  const unknown = Object.keys(config.skills).find((name) => !names.includes(name) && !name.startsWith('$'));
+  if (unknown !== undefined) {
+    throw new ConfigError(`Unknown skill \`${unknown}\` under \`skills\` in ${STATE_DIR}/config.json. The skills are: ${names.join(', ')}.`);
+  }
+}
+
 export function desired(config, lock) {
   const { root, paths, modules } = config;
   const manifest = readManifest();
+  checkSkillNames(config, manifest);
   const exists = (rel) => fs.existsSync(path.join(root, rel));
   const read = (rel) => (exists(rel) ? fs.readFileSync(path.join(root, rel), 'utf8') : null);
   const ours = (rel) => rel in lock.generated;

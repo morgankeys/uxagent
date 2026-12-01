@@ -237,7 +237,17 @@ export function resolveConfig(raw, root) {
     }
   }
   const apps = resolveApps(raw.apps);
+  if (raw.figma !== undefined && raw.figma !== false && !isObject(raw.figma)) {
+    throw new ConfigError(`\`figma\` in ${CONFIG_REL} must be false, or an object with \`site\` and \`library\`.`);
+  }
+  checkKeys(raw.figma || {}, ['site', 'library'], '`figma`');
   const figma = raw.figma === false ? false : { site: raw.figma?.site ?? null, library: raw.figma?.library ?? null };
+  if (raw.skills !== undefined && !isObject(raw.skills)) throw new ConfigError(`\`skills\` in ${CONFIG_REL} must be an object, for example { "uxagent-pr": false }.`);
+  for (const [name, on] of Object.entries(raw.skills ?? {})) {
+    if (!name.startsWith('$') && typeof on !== 'boolean') {
+      throw new ConfigError(`\`skills.${name}\` in ${CONFIG_REL} must be true or false.`);
+    }
+  }
   const tokens = resolveTokens(raw.tokens, paths);
   if (raw.validate !== undefined && !isObject(raw.validate)) throw new ConfigError(`\`validate\` in ${CONFIG_REL} must be an object.`);
   checkKeys(raw.validate ?? {}, VALIDATE_KEYS, '`validate`');

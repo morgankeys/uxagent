@@ -76,6 +76,7 @@
         {
           "type": "object",
           "additionalProperties": false,
+          "patternProperties": { "^\\$": {} },
           "properties": {
             "site": { "type": ["string", "null"], "description": "Link to the file with the pages and features to build." },
             "library": { "type": ["string", "null"], "description": "Link to the library file: core styles and components. Tokens are exported from here." }
@@ -101,6 +102,7 @@
     "skills": {
       "type": "object",
       "additionalProperties": { "type": "boolean" },
+      "patternProperties": { "^\\$": {} },
       "description": "Set a skill to false to leave it out, for example { \"uxagent-pr\": false }."
     },
     "tokens": {
