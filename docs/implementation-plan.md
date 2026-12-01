@@ -887,12 +887,12 @@ the README; do not edit the README.
 | --- | --- | --- | --- |
 | WP1 | merged | `ff2a7ca` | Skills, scripts, and commands under their final names; dev-only pages removed; `command` per skill with a docs check |
 | WP2 | merged | `4f079d3` | Content folders match 3.1. Five `ARCHITECTURE.md` stubs are n/a until WP9 seeds that file |
-| WP3 | merged | this merge | Config v2 in `.uxagent/`; `uxagent/config` export; apps, modes, split modules, `tokens.namespace` |
-| WP4 | not started | | |
+| WP3 | merged | `638726c` | Config v2 in `.uxagent/`; `uxagent/config` export; apps, modes, split modules, `tokens.namespace` |
+| WP4 | in progress | | |
 | WP5 | not started | | |
-| WP6 | merged | `e717272` | Command registered. Still to do: config defaults (`TODO(WP3)`), skill text, a test against the real validator |
+| WP6 | merged | `e717272` | The token pipeline script |
 | WP6b | merged | `d15c736` | Real export shapes, settings, `ds` default, `rename-namespace` |
-| WP6c | not started | | |
+| WP6c | merged | this merge | Token script reads the config; skill, checklist rows, and docs rewritten |
 | WP7 | merged | `e916630` | One export script, six targets; the script writes and lints DESIGN.md |
 | WP8 | merged | `f2e170e` | Component checks in the validator |
 | WP9 | not started | | |
@@ -1085,6 +1085,34 @@ Add a line when you settle something the plan left open: date, package, decision
   build uses another one, it says so and names `design-tokens rename-namespace --from
   <old> --to <new> [--dry-run] <folder>...`, which rewrites whole `--<old>-` names only and
   skips generated token files, `node_modules`, and dot folders.
+- 2026-12-01, WP6c: the token script finds its project the way the validator does, from the
+  nearest `.uxagent/config.json` at or above the folder it runs in, and takes the project
+  root from it. Option paths are relative to the folder it runs in; config paths to the
+  project root. A config the loader refuses stops the run with exit 2 and the loader's
+  message. With no config the script still builds, reviews, and renames from options and
+  the old stock paths (`design-system/tokens/`), and a build says that no config was found
+  and that the validator needs one. `rename-namespace` outside a project needs its folders
+  named, since there is no list of source folders.
+- 2026-12-01, WP6c: `--settings <file>` replaces the settings under `tokens` as a whole (it
+  does not merge), but a file with no `namespace` keeps the config's. `--namespace` wins
+  over both. When a run's namespace differs from `tokens.namespace`, the build says the
+  validator reads the config and will not find the tokens. A build with `tokens.namespace`
+  still `null` prints one line saying the default was used and where to write it down.
+- 2026-12-01, WP6c: with no `tokens` settings, the script and the validator agree on both
+  files: the stylesheet is `tokens.css` and the manifest is `manifest.json`, each in the
+  tokens folder (`paths.tokens`), and each moves with `tokens.css` and `validate.manifest`.
+  A test builds with the script and runs the validator on the result, for the stock layout
+  and for moved files.
+- 2026-12-01, WP6c: `rename-namespace` with no folders named covers each app's folder
+  (`config.sourceFolders()`), not `design-system/`; the skill says to add the guideline
+  folders by hand. Its next steps are: set `tokens.namespace`, rebuild, run the validator.
+- 2026-12-01, WP6c: the skill keeps the heading "Critical: the alpha gotcha" so links to it
+  (the checklist, `tooling.md`, the `AGENTS.md` block) keep working; the section now says
+  the script does the conversion and the guard, and where in the script they are. The
+  checklist item `tokens-alpha-guard` stays, and means "confirm the script's check ran and
+  was not replaced".
+- 2026-12-01, WP6c: `"hidden": true` is documented in the manifest contract as a record
+  only. The validator does not treat a hidden token differently.
 - 2026-12-01, WP7: `design-export [targets...]` takes six targets (`design-md`, `lovable`,
   `replit`, `bolt`, `v0`, `figma-make`); none means all six. Options: `--list`, `--out`,
   `--repo`, `--components`, `--lint`, `--no-lint`, `--force`, `--self-test`, `--help`. The one

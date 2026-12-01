@@ -51,7 +51,9 @@ test('rename-namespace rewrites the files, and skips dependencies, dot folders, 
   const r = await p.run(['rename-namespace', '--from', 'acme', '--to', 'ds', 'src', 'design-system']);
   assert.equal(r.code, 0, r.err);
   assert.match(r.out, /Changed 5 names from --acme- to --ds- in 2 files/);
-  assert.match(r.out, /Rebuild the tokens with the namespace ds/);
+  assert.match(r.out, /Set `tokens.namespace` in \.uxagent\/config\.json to ds/);
+  assert.match(r.out, /Rebuild the tokens: npx uxagent design-tokens --namespace ds/);
+  assert.doesNotMatch(r.out, /usage map|token-usage/);
   assert.equal(p.read('src/card.css'), renameIn(STYLE, 'acme', 'ds').text);
   assert.match(p.read('src/Button.svelte'), /var\(--ds-color-primary\)/);
   assert.match(p.read('src/node_modules/lib/x.css'), /--acme-/);

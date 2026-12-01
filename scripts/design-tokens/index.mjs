@@ -4,13 +4,14 @@
 // change of namespace through the code.
 //
 // Script contract: exports `cli(argv)` and returns an exit code. Imports only `node:`
-// built-ins and files in this folder.
+// built-ins, files in this folder, and `uxagent/config`.
 //   0  done
 //   1  the build failed: the export has problems, or the alpha guard caught a token
 //   2  the command could not run: bad options or settings, missing inputs, a file it
 //      will not overwrite
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { ConfigError, findRoot, loadConfig } from 'uxagent/config';
 import { run } from './build.mjs';
 import { PipelineError } from './errors.mjs';
 import { review } from './review.mjs';
@@ -19,9 +20,10 @@ import { checkNamespace, normalizeSettings, readSettings } from './settings.mjs'
 import { DEFAULT_NAMESPACE } from './tokens.mjs';
 import { ZipError } from './zip.mjs';
 
-// TODO(WP3): take these from loadConfig() (`uxagent/config`) once config v2 lands:
-// paths.designSystem for the folders, validate.manifest for the manifest,
-// validate.tokenFiles for the CSS. Options still win.
+// What the script uses outside a project (no `.uxagent/config.json`), so it still works
+// from options alone. In a project every one of these comes from the config instead:
+// `paths.tokens`, `tokens.css`, `validate.manifest`, `paths.usageMap`, `paths.guidelines`.
+// Options win over both.
 export const DEFAULTS = {
   tokens: 'design-system/tokens',
   out: 'design-system/tokens/tokens.css',
@@ -48,14 +50,20 @@ token manifest.
   4. Checks that every translucent colour kept its alpha, and fails if one did not.
 
 Options:
+Every default below comes from .uxagent/config.json when the project has one (the
+folder from \`paths\`, \`tokens.css\`, \`validate.manifest\`, \`tokens.namespace\`, and the
+other keys under \`tokens\`). An option wins over the config. The values shown are what
+is used without a config.
+
   --tokens <dir>        Folder with the export zips (default: ${DEFAULTS.tokens})
   --out <file>          Generated CSS (default: ${DEFAULTS.out})
   --manifest <file>     Token manifest (default: ${DEFAULTS.manifest})
-  --namespace <name>    Token prefix, without dashes (default: \`namespace\` in the
-                        settings, else ${DEFAULT_NAMESPACE})
-  --settings <file>     JSON settings: namespace, web names, and per collection a
-                        prefix, groups to drop, variables to exclude, the default mode,
-                        and where each mode goes (a selector or a media query).
+  --namespace <name>    Token prefix, without dashes (default: \`tokens.namespace\`,
+                        else ${DEFAULT_NAMESPACE}). Set it in the config so the validator agrees.
+  --settings <file>     JSON settings in place of the ones under \`tokens\` in the
+                        config: namespace, web names, and per collection a prefix,
+                        groups to drop, variables to exclude, the default mode, and
+                        where each mode goes (a selector or a media query).
   --default-mode <collection>=<mode>
                         Which mode goes under :root for a collection with several
                         modes. Repeatable; wins over the settings. Without either:
@@ -71,7 +79,7 @@ description, alias, usage-map group, or guideline changed.
   --json                Print the result as JSON.
 
 rename-namespace rewrites --<old>- to --<new>- in every text file under the folders
-given, for use after changing the namespace. Only whole custom-property names with
+given (default: each app's folder in the config), for use after changing the namespace. Only whole custom-property names with
 exactly that prefix change. Generated token files are skipped: rerun the build for those.
   --from <old>  --to <new>
   --dry-run             List what would change, and change nothing.
@@ -100,10 +108,8 @@ function parse(argv) {
 
 // `io` is for tests: { cwd, out(line), err(line), formatColorFn }.
 export async function cli(argv = [], io = {}) {
-  const root = path.resolve(io.cwd ?? process.cwd());
   const say = io.out ?? ((s) => console.log(s));
   const warn = io.err ?? ((s) => console.error(s));
-  const rel = (p) => path.relative(root, p).split(path.sep).join('/') || '.';
 
   let args;
   try {
@@ -124,23 +130,43 @@ export async function cli(argv = [], io = {}) {
     return 2;
   }
 
-  const abs = (p) => path.resolve(root, p);
+  // The project is the nearest folder with .uxagent/config.json. Without one the script
+  // works from options and the DEFAULTS alone.
+  const cwd = path.resolve(io.cwd ?? process.cwd());
+  let config = null;
+  try {
+    const found = findRoot(cwd);
+    if (found) config = loadConfig({ root: found });
+  } catch (err) {
+    if (!(err instanceof ConfigError)) throw err;
+    warn(`design-tokens: ${err.message}`);
+    return 2;
+  }
+  const root = config?.root ?? cwd;
+  const rel = (p) => path.relative(root, p).split(path.sep).join('/') || '.';
+  // Option paths are relative to where the command runs; config paths to the project root.
+  const abs = (p) => path.resolve(cwd, p);
+  const fromConfig = (configured, fallback) => (config ? config.abs(configured) : path.resolve(root, fallback));
   const opts = {
     root,
-    tokens: abs(v.tokens ?? DEFAULTS.tokens),
-    out: abs(v.out ?? DEFAULTS.out),
-    manifest: abs(v.manifest ?? DEFAULTS.manifest),
+    tokens: v.tokens ? abs(v.tokens) : fromConfig(config?.paths.tokens, DEFAULTS.tokens),
+    out: v.out ? abs(v.out) : fromConfig(config?.tokens.css, DEFAULTS.out),
+    manifest: v.manifest ? abs(v.manifest) : fromConfig(config?.validate.manifest, DEFAULTS.manifest),
   };
 
   try {
-    if (sub === 'rename-namespace') return doRename(opts, v, rest, { say, abs });
+    if (sub === 'rename-namespace') return doRename(opts, v, rest, { say, abs, config });
 
-    // TODO(WP3): the settings come from the config's `tokens` key; --settings stays as
-    // the way to try other settings by hand.
-    const settings = v.settings ? readSettings(abs(v.settings), rel) : normalizeSettings({});
+    // Settings: `--settings <file>` replaces the ones under `tokens` in the config. The
+    // namespace is the config's unless the settings file or --namespace names one.
+    const settings = v.settings
+      ? readSettings(abs(v.settings), rel)
+      : normalizeSettings(config?.tokens.settings ?? {}, '`tokens` in .uxagent/config.json');
     opts.settings = settings;
-    opts.namespace = v.namespace !== undefined ? checkNamespace(v.namespace) : settings.namespace ?? DEFAULT_NAMESPACE;
-    if (sub === 'review') return doReview(opts, v, { say, abs });
+    opts.namespace = v.namespace !== undefined
+      ? checkNamespace(v.namespace)
+      : settings.namespace ?? config?.tokens.namespace ?? DEFAULT_NAMESPACE;
+    if (sub === 'review') return doReview(opts, v, { say, config });
 
     const defaultModes = {};
     for (const pair of v['default-mode'] ?? []) {
@@ -149,7 +175,7 @@ export async function cli(argv = [], io = {}) {
       defaultModes[pair.slice(0, i)] = pair.slice(i + 1);
     }
     const report = run({ ...opts, defaultModes, formatColorFn: io.formatColorFn });
-    return printBuild(report, { say, warn });
+    return printBuild(report, { say, warn, config });
   } catch (err) {
     if (err instanceof PipelineError || err instanceof ZipError) {
       warn(`design-tokens: ${err.message}`);
@@ -164,7 +190,7 @@ export async function cli(argv = [], io = {}) {
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-function printBuild(r, { say, warn }) {
+function printBuild(r, { say, warn, config }) {
   for (const u of r.unpacked) say(`Unpacked ${u.zip} into ${u.folder}/ (${plural(u.files.length, 'mode file')}).`);
   if (!r.unpacked.length) say(`No zips in ${r.tokensDir}/; building from ${r.tokensDir}/unpacked/ as it is.`);
   for (const c of r.collections) {
@@ -194,16 +220,24 @@ function printBuild(r, { say, warn }) {
   if (r.alphaFailures.length) {
     warn(`\nAlpha check FAILED: ${plural(r.alphaFailures.length, 'translucent colour')} lost the alpha channel in ${r.out}:`);
     for (const f of r.alphaFailures) warn(`  - ${f.name} (${f.collection}, ${f.mode}) under ${f.where}: alpha ${f.expected} in the export, written as ${f.found}`);
-    warn('\nThe colour transform is dropping alpha (see "the alpha gotcha" in the design-tokens skill).');
-    warn(`Do not commit ${r.out}. Fix the transform so these come out as rgb(r g b / a), then run this again.`);
+    warn('\nThe colour conversion dropped alpha. This script writes translucent colours as rgb(r g b / a);');
+    warn('if it was adapted for this project, a change to `formatColor` in tokens.mjs broke that (see "the alpha gotcha" in the design-tokens skill).');
+    warn(`Do not commit ${r.out}. Restore the alpha handling, then run this again.`);
     return 1;
   }
   say(`Alpha check passed: all ${r.translucent} translucent colours keep their alpha.`);
   if (r.previousNamespace) {
     warn(`\nThe namespace changed: ${r.out} was written with --${r.previousNamespace}-, and is now written with --${r.namespace}-.`);
     warn(`Code that uses var(--${r.previousNamespace}-...) is now broken. To carry the change through, run:`);
-    warn(`  npx uxagent design-tokens rename-namespace --from ${r.previousNamespace} --to ${r.namespace} --dry-run <source folders>`);
-    warn(`then again without --dry-run, and set \`namespace\` in ${DEFAULTS.usageMap} to ${r.namespace}.`);
+    warn(`  npx uxagent design-tokens rename-namespace --from ${r.previousNamespace} --to ${r.namespace} --dry-run${config ? '' : ' <source folders>'}`);
+    warn('then again without --dry-run.');
+  }
+  if (!config) {
+    say(`\nNote: no .uxagent/config.json was found here or above, so the defaults were used (${r.tokensDir}/, ${r.out}, ${r.manifest}) and the namespace is ${r.namespace}. The validator needs the project's config: run \`npx uxagent init\`, and put \`tokens.namespace\` there.`);
+  } else if (r.namespace !== config.tokens.namespace) {
+    warn(`\nNote: this run used the namespace ${r.namespace}, but \`tokens.namespace\` in .uxagent/config.json is ${config.tokens.namespace}. The validator reads the config, so it will not find these tokens. Set \`tokens.namespace\` to ${r.namespace}.`);
+  } else if (config.raw.tokens?.namespace == null) {
+    say(`\nNote: \`tokens.namespace\` in .uxagent/config.json is not set, so the default ${r.namespace} was used. Write it down there to settle the prefix.`);
   }
   say('');
   say('Next:');
@@ -215,12 +249,16 @@ function printBuild(r, { say, warn }) {
   return 0;
 }
 
-function doRename(opts, v, folders, { say, abs }) {
+function doRename(opts, v, named, { say, abs, config }) {
   if (!v.from || !v.to) throw new PipelineError('rename-namespace needs --from <old> and --to <new>.', 2);
   const from = checkNamespace(v.from, '--from');
   const to = checkNamespace(v.to, '--to');
-  // TODO(WP3): default the folders to the source folders loadConfig() lists.
-  const r = renameNamespace({ root: opts.root, from, to, folders: folders.map(abs), skip: [opts.out, opts.manifest], dryRun: Boolean(v['dry-run']) });
+  // No folders named: each app's folder in the config.
+  const folders = named.length ? named.map(abs) : (config?.sourceFolders() ?? []).map((f) => config.abs(f));
+  if (!folders.length && config) {
+    throw new PipelineError('Name the folders to rewrite: `apps` in .uxagent/config.json lists no app yet, so there are none to default to.', 2);
+  }
+  const r = renameNamespace({ root: opts.root, from, to, folders, skip: [opts.out, opts.manifest], dryRun: Boolean(v['dry-run']) });
   const verb = v['dry-run'] ? 'Would change' : 'Changed';
   for (const c of r.changed) say(`  ${c.file}: ${c.count}`);
   say(`${verb} ${plural(r.total, 'name')} from --${from}- to --${to}- in ${plural(r.changed.length, 'file')} (${r.scanned} scanned).`);
@@ -228,22 +266,23 @@ function doRename(opts, v, folders, { say, abs }) {
   else if (r.total) {
     say('');
     say('Next:');
-    say(`  1. Rebuild the tokens with the namespace ${to}: npx uxagent design-tokens --namespace ${to}`);
-    say(`  2. Set \`namespace\` in ${DEFAULTS.usageMap} to ${to}, then run npx uxagent design-validator.`);
-    say('  3. Review the diff and commit it with the regeneration.');
+    if (config && config.tokens.namespace === to) say(`  1. \`tokens.namespace\` in .uxagent/config.json is already ${to}.`);
+    else say(`  1. Set \`tokens.namespace\` in .uxagent/config.json to ${to}${config ? '' : ' (this folder has no config yet: run `npx uxagent init`)'}.`);
+    say(`  2. Rebuild the tokens: npx uxagent design-tokens${config ? '' : ` --namespace ${to}`}`);
+    say('  3. Run npx uxagent design-validator, review the diff, and commit it with the regeneration.');
   }
   return 0;
 }
 
-function doReview(opts, v, { say, abs }) {
+function doReview(opts, v, { say, config }) {
   const r = review({
     root: opts.root,
     tokens: opts.tokens,
     namespace: opts.namespace,
     settings: opts.settings,
     since: v.since ?? DEFAULTS.since,
-    usageMap: abs(DEFAULTS.usageMap),
-    guidelines: abs(DEFAULTS.guidelines),
+    usageMap: config ? config.abs(config.paths.usageMap) : path.resolve(opts.root, DEFAULTS.usageMap),
+    guidelines: config ? config.abs(config.paths.guidelines) : path.resolve(opts.root, DEFAULTS.guidelines),
     exclude: [opts.out, opts.manifest],
   });
   if (v.json) {
