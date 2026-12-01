@@ -16,6 +16,10 @@ don't edit it by hand. Settings are in `ux/config.json`.
 - uxagent's docs write `design-system/` for the design-system folder. In this repo it is
   `{{designSystem}}/`.
 <!-- endif -->
+<!-- if:customUx -->
+- uxagent's docs write `ux/` for the UX folder (users, flows, patterns, content). In this
+  repo it is `{{ux}}/`. The config, setup progress, and `ux/context/` stay in `ux/`.
+<!-- endif -->
 
 Commands are named by role (`dev`, `build`, `lint`, `check`, `tokens`, `validate`, …).
 `commands` in `ux/config.json` maps each role to this project's real command.

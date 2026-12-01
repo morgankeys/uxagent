@@ -24,6 +24,7 @@ export const PRESETS = {
 
 export const DEFAULT_PATHS = {
   designSystem: 'design-system',
+  ux: 'ux',
   source: 'src',
 };
 

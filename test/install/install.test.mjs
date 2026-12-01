@@ -223,6 +223,23 @@ test('a custom design-system folder is used everywhere', () => {
   assert.match(read(root, '.cursor/rules/ux-design-system.mdc'), /globs: web\/src\/\*\*/);
 });
 
+test('a custom ux folder holds the UX content; uxagent state stays in ux/', () => {
+  const root = tempRepo();
+  setUp(root);
+  setConfig(root, (c) => { c.paths.ux = 'docs/ux'; });
+  sync({ root, log: logger() });
+  assert.ok(exists(root, 'docs/ux/personas/user-list.md'));
+  assert.ok(exists(root, 'docs/ux/README.md'));
+  assert.ok(!exists(root, 'docs/ux/context'));
+  assert.ok(exists(root, 'ux/context/README.md'));
+  const block = read(root, 'AGENTS.md');
+  assert.match(block, /`docs\/ux\/personas\/`/);
+  assert.match(block, /In this\s+repo it is `docs\/ux\/`/);
+  assert.match(block, /`ux\/context\/`/);
+  assert.match(block, /`ux\/config\.json`/);
+  assert.equal(loadConfig({ root }).paths.setupStatus, 'ux/setup-status.md');
+});
+
 test('init refuses to seed into a design-system folder that already has files', () => {
   const root = tempRepo({ 'design-system/package.json': '{}' });
   assert.throws(() => setUp(root), /--design-system/);
