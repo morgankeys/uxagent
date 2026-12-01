@@ -41,6 +41,11 @@ export const DEFAULT_PATHS = {
 // The app a config has when it lists none.
 export const DEFAULT_APP = { name: 'app', path: 'src' };
 
+// In Prototype mode all code is under this folder, one folder per prototype, so it can be
+// thrown away and rebuilt without touching the design system or the UX content. Each
+// prototype is an app: `apps` has none until the first one is created.
+export const PROTOTYPES_DIR = 'Code';
+
 // The prefix of every design token variable (`--ds-color-primary`) when `tokens.namespace`
 // is not set.
 export const DEFAULT_NAMESPACE = 'ds';

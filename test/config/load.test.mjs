@@ -179,6 +179,16 @@ test('app(name): the named app, or the only app, or an error that lists the name
   const none = resolve({ apps: [] });
   assert.throws(() => none.app(), /No app is recorded yet: `apps` in \.uxagent\/config\.json is empty\. Add one/);
   assert.throws(() => none.app('web'), /No app is named `web`: `apps` in \.uxagent\/config\.json is empty\./);
+
+  // In Prototype mode an app is a prototype, and a command creates it.
+  const workspace = resolve({ mode: 'prototype', apps: [] });
+  assert.throws(() => workspace.app(), (err) => err instanceof ConfigError
+    && err.message === 'This workspace has no prototype yet. Create one with `npx uxagent stack-setup`.');
+  assert.throws(() => workspace.app('web'), /No app is named `web`\. This workspace has no prototype yet\. Create one with `npx uxagent stack-setup`\./);
+  assert.deepEqual(workspace.selectApps(), []);
+  assert.deepEqual(workspace.sourceFolders(), []);
+  assert.deepEqual(workspace.sourceGlobs('**/*.css'), []);
+  assert.equal(workspace.paths.prototypes, 'Code');
 });
 
 test('selectApps, sourceFolders, and sourceGlobs cover every app, or the one named', () => {

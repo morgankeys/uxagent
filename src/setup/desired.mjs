@@ -7,7 +7,7 @@
 //   seeds      starter files, written once and then the project's
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_PATHS, STATE_DIR } from '../config/defaults.mjs';
+import { DEFAULT_PATHS, PROTOTYPES_DIR, STATE_DIR } from '../config/defaults.mjs';
 import { projectPath as mapPath } from '../config/load.mjs';
 import { DOC_FOLDERS, PKG_ROOT, hasScript, isLearned, listFiles, posix, readManifest, sentence } from './reference.mjs';
 
@@ -27,7 +27,7 @@ export const SKILL_DIRS = {
 };
 
 // Files for tools that need to be pointed at AGENTS.md. Cursor reads it on its own.
-const ENTRY_FILES = { claude: 'CLAUDE.md', gemini: 'GEMINI.md', copilot: '.github/copilot-instructions.md' };
+export const ENTRY_FILES = { claude: 'CLAUDE.md', gemini: 'GEMINI.md', copilot: '.github/copilot-instructions.md' };
 // How a tool's own instruction file pulls another file in, where it can.
 const IMPORTS = { claude: '@AGENTS.md', gemini: '@./AGENTS.md' };
 
@@ -48,6 +48,22 @@ export function render(text, { flags, vars, doc }) {
 // The frontmatter block of a skill, verbatim, so a stub carries every key the skill sets.
 const frontmatter = (markdown) => /^---\n[\s\S]*?\n---\n/.exec(markdown)?.[0] ?? '';
 
+// What only a prototype workspace is seeded with: the root `ARCHITECTURE.md`, a README for
+// its owner, and the folder its prototypes go in. templates/prototype/ mirrors the
+// workspace root. Returns project path -> absolute source.
+const PROTOTYPE_TEMPLATES = path.join(PKG_ROOT, 'templates/prototype');
+export const PROTOTYPE_README = 'README.md';
+export function prototypeSeeds(paths) {
+  const from = `${PROTOTYPES_DIR}/`;
+  return new Map(listFiles(PROTOTYPE_TEMPLATES).map((rel) => [
+    rel.startsWith(from) ? `${paths.prototypes}/${rel.slice(from.length)}` : rel,
+    path.join(PROTOTYPE_TEMPLATES, rel),
+  ]));
+}
+
+// A README the folder already has, under any spelling: `readme.md`, `README`, `Readme.txt`.
+const ownReadme = (root) => fs.readdirSync(root).some((name) => name !== PROTOTYPE_README && /^readme(\.[a-z0-9]+)?$/i.test(name));
+
 // The skills that are on: their module is on and the project has not opted out.
 export const liveSkills = (config, manifest = readManifest()) => manifest.skills
   .filter((skill) => config.modules[skill.module] && config.skills[skill.name] !== false);
@@ -67,10 +83,13 @@ export function desired(config, lock) {
       customDesignSystem: paths.designSystem !== DEFAULT_PATHS.designSystem,
       customUx: paths.ux !== DEFAULT_PATHS.ux,
       hasApps: config.apps.length > 0,
+      prototype: config.mode === 'prototype',
+      noPrototype: config.mode === 'prototype' && config.apps.length === 0,
     },
     vars: {
       designSystem: paths.designSystem,
       ux: paths.ux,
+      prototypes: paths.prototypes,
       sourceFolders: sentence(config.sourceFolders().map((folder) => `\`${folder === '.' ? './' : `${folder}/`}\``)),
       sourceGlobs: config.sourceGlobs('**').join(', '),
     },
@@ -172,12 +191,13 @@ export function desired(config, lock) {
     }
   }
 
-  // .gitignore
-  blocks.push({
-    path: '.gitignore',
-    markers: HASH_MARKERS,
-    content: `# Generated platform packages. Regenerate with \`npx uxagent design-export\`.\n${paths.platformExports}/`,
-  });
+  // .gitignore. A prototype workspace is uxagent's to set up, so it also ignores what a
+  // new repo must never commit. In Production mode the repo's own rules stay in charge.
+  const ignored = [`# Generated platform packages. Regenerate with \`npx uxagent design-export\`.`, `${paths.platformExports}/`];
+  if (config.mode === 'prototype') {
+    ignored.push('# Installed packages (`npm install` puts them back), secrets, and system files.', 'node_modules/', '.env', '.DS_Store');
+  }
+  blocks.push({ path: '.gitignore', markers: HASH_MARKERS, content: ignored.join('\n') });
 
   // Seeds: starter files the project owns from the moment they are written.
   const seeds = new Map(); // project path -> absolute source
@@ -189,8 +209,13 @@ export function desired(config, lock) {
   seedTree('templates/design-system', paths.designSystem);
   if (modules.workflow) seeds.set('.github/pull_request_template.md', path.join(PKG_ROOT, 'templates/github/pull_request_template.md'));
   if (modules.ci) seedTree('templates/github/workflows', '.github/workflows');
-  // TODO(WP9): in Prototype mode, also seed `templates/prototype/` (the root
-  // ARCHITECTURE.md, the README, and an empty `Code/`).
+  // The README is for a folder that has none: an existing one, however it is spelled, is
+  // the project's.
+  if (config.mode === 'prototype') {
+    for (const [rel, source] of prototypeSeeds(paths)) {
+      if (rel !== PROTOTYPE_README || !ownReadme(root)) seeds.set(rel, source);
+    }
+  }
 
   return { copies, generated, blocks, seeds, kept, skills, scripts };
 }

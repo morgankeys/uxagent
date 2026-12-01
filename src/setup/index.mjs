@@ -15,6 +15,7 @@ import { AnswerError, EXIT_NEEDS_ANSWER, createAsker } from '../cli/ask.mjs';
 import { AGENT_TOOLS, CONFIG_REL, MODES, initialApp, initialConfig } from '../config/defaults.mjs';
 import { ConfigError, findRoot, loadConfig, resolveConfig } from '../config/load.mjs';
 import { detect } from './detect.mjs';
+import { KIT_STEPS, firstPrototypeRun } from './prototype.mjs';
 import { addCommand, addPackages, findPackage, missingPackages, versionNotes } from './packages.mjs';
 import { apply, conflicted, describe, describeLeftAlone, describeMerges, pending, plan, planAdapted, planMerged, planReset, uncommitted } from './plan.mjs';
 import { PKG_NAME, VERSION, posix, sentence } from './reference.mjs';
@@ -58,7 +59,10 @@ Answers, for when setup has a question and cannot ask (it then exits with code 3
   --kit <migrate|keep>            What to do in an old prototyping-kit workspace.
   --yes                           Go ahead with --reset.
 
-Paths are relative to the project root.`;
+Paths are relative to the project root.
+
+To try a version of uxagent that is not on npm, set UXAGENT_PACKAGE to where it is (a
+tarball, a folder, or a git URL). Setup then installs uxagent itself from there.`;
 
 class UsageError extends Error {}
 
@@ -127,15 +131,13 @@ async function firstRun(root, opts, asker, log) {
       question: 'This looks like a workspace made from the old prototyping-kit template (it has Agents/ and Docs/Design system/). uxagent replaces that template. What should setup do?',
       flag: '--kit',
       choices: [
-        { value: 'migrate', label: 'Move the kit\'s design system, docs, and code into uxagent\'s layout.' },
+        { value: 'migrate', label: 'Start a new prototype workspace and move the kit\'s content into it by hand. Setup prints the steps and changes nothing here.' },
         { value: 'keep', label: 'Leave the kit\'s files alone and set uxagent up beside them, as in any existing codebase.' },
       ],
       answer: opts.kit,
     });
     if (kit === 'migrate') {
-      // TODO(WP9): migrate an old kit workspace here, then carry on as a Prototype install.
-      log('uxagent setup: moving an old prototyping-kit workspace across is not built yet. It arrives with a later version of uxagent.');
-      log('  Nothing was changed. To set uxagent up beside the kit\'s files now, run `npx uxagent setup --kit keep`.');
+      for (const line of KIT_STEPS) log(line);
       return { code: 1 };
     }
     situation = 'codebase';
@@ -158,14 +160,7 @@ async function firstRun(root, opts, asker, log) {
   } else if (mode !== undefined && !Object.hasOwn(MODES, mode)) {
     throw new AnswerError(`\`--mode\` takes \`prototype\` or \`production\`, not \`${mode}\`.`);
   }
-  if (mode === 'prototype') {
-    // TODO(WP9): Prototype mode plugs in here. Build the prototype workspace
-    // (`create-prototype`: the skeleton from templates/prototype/, an empty Code/, no app
-    // until a stack is set up), then return its config like the Production branch below.
-    log('uxagent setup: Prototype mode is not built yet. It arrives with a later version of uxagent.');
-    log('  Nothing was changed. To set uxagent up for a codebase now, run `npx uxagent setup --mode production`.');
-    return { code: 1 };
-  }
+  if (mode === 'prototype') return firstPrototypeRun(root, opts, { bare: situation === 'bare', schema: schemaPath(root), tools: TOOL_NAMES, log });
   mode ??= 'production'; // Also what the rest of the plan assumes while the mode question is open.
 
   // The design-system folder. Its starter files never go into a folder that is in use.
@@ -370,6 +365,11 @@ async function run(opts, { cwd, log, input, output, interactive, spawn }) {
       log(`  ${sentence([...new Set(missing.flatMap((p) => p.for))].map((name) => `\`npx uxagent ${result.scripts.find((s) => s.name === name)?.command ?? name}\``))} will not run until they are added: \`npx uxagent setup --packages add\`, or \`${addCommand(root, missing).join(' ')}\`.`);
     }
 
+    // A prototype workspace ends its own first run: the first commit, and its next steps.
+    if (first?.finish) {
+      for (const line of first.finish(result, spawn)) log(line);
+      return code;
+    }
     if (first) {
       if (config.mode === 'production') {
         log('\nIn Production mode this repo\'s own git workflow, linters, and CI stay in charge, so uxagent\'s `workflow`, `lint`, and `ci` modules are off.');

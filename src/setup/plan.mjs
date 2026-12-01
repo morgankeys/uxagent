@@ -448,7 +448,7 @@ const GROUPS = [
   { test: (w) => w.action === 'restore', done: 'Restored', would: 'Would restore', many: (l) => `files in ${folders(l, 2)}` },
   { test: (w) => w.kind === 'stub' && w.action === 'create', done: 'Created', would: 'Would create', many: (l) => `skill stubs in ${folders(l, 2)}` },
   { test: (w) => w.kind === 'stub', done: 'Updated', would: 'Would update', many: (l) => `skill stubs in ${folders(l, 2)}` },
-  { test: (w) => w.kind === 'seed', done: 'Added', would: 'Would add', many: (l) => `starter files in ${folders(l, 1)}` },
+  { test: (w) => w.kind === 'seed', done: 'Added', would: 'Would add', many: (l) => `starter files in ${[...new Set(l.map((w) => (w.path.includes('/') ? `${w.path.split('/')[0]}/` : w.path)))].join(', ')}` },
 ];
 
 // Everything else is listed file by file: rules, entry files, sections, the status file.

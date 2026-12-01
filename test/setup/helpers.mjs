@@ -1,4 +1,5 @@
 // Throwaway projects in temp folders, and `npx uxagent setup` run in them in-process.
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -96,4 +97,28 @@ export function linkPackages(root, names = ['uxagent', ...manifest.skills.flatMa
     const target = name === 'uxagent' ? PKG : path.join(PKG, 'node_modules', name);
     if (!fs.existsSync(path.join(root, 'node_modules', name))) fs.symlinkSync(target, path.join(root, 'node_modules', name), 'dir');
   }
+}
+
+// The environment for running git as a person with a name and email set, or (`identity:
+// false`) as one who has never told git who they are. Neither reads this machine's own
+// git settings.
+export function gitEnv({ identity = true } = {}) {
+  const empty = path.join(os.tmpdir(), 'uxagent-test-empty-gitconfig');
+  if (!fs.existsSync(empty)) fs.writeFileSync(empty, '');
+  const who = identity
+    ? { GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.com', GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.com' }
+    : { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'user.useConfigOnly', GIT_CONFIG_VALUE_0: 'true' };
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
+  return { ...env, GIT_CONFIG_GLOBAL: empty, GIT_CONFIG_NOSYSTEM: '1', ...who };
+}
+
+// A `spawn` for setup that runs git for real and nothing else (no package is installed).
+export const realGit = (options = {}) => (command, args, spawnOptions) => (command === 'git'
+  ? spawnSync('git', args, { ...spawnOptions, env: gitEnv(options) })
+  : { status: 1 });
+
+// git in a temp project, for looking at what a run left: { ok, out }.
+export function git(root, ...args) {
+  const result = spawnSync('git', args, { cwd: root, encoding: 'utf8', env: gitEnv() });
+  return { ok: result.status === 0, out: result.stdout.trim() };
 }

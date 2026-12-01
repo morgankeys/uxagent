@@ -36,12 +36,40 @@ uses the design system, and an app's `path` says where its styles and components
   `guidelines/`, `token-usage.json`, the backlog and review files that the validator and
   the token usage review write, `platform-components/`, and `export/`.
 - `AGENTS.md`: has a marked uxagent block. The rest of the file belongs to the project.
+- A prototype workspace (Prototype mode, `mode: "prototype"` in the config) also has
+  `Code/`, which holds one folder per prototype, and a root `ARCHITECTURE.md` and
+  `README.md` that describe the workspace. See "Prototype mode" below.
 - `.claude/skills/`, `.cursor/skills/`, `.agents/skills/`, `.cursor/rules/`: generated
   stubs, one set for each agent tool listed under `agents` in the config. Each points at
   a file in `.uxagent/`.
 - `node_modules/uxagent/`: the installed package: the setup command, the launcher behind
   `npx uxagent`, and a reference copy of every copied file. Never edit it, and do not read
   skills or run scripts from there when the project has its own copy.
+
+## Prototype mode
+
+A project is set up in one of two modes. In Production mode uxagent is installed around a
+codebase that was already there, and that codebase's own git workflow, linters, and CI
+stay in charge. In Prototype mode the project is a workspace made for prototyping, which
+starts with no code:
+
+- `design-system/` and `ux/` are at the root, where they are easy to find, and never move.
+- All code is under `Code/` in a prototype workspace, one folder per prototype. Each
+  prototype is an app: an entry under `apps` in `.uxagent/config.json` with its `path`
+  (`Code/<name>`), its `stack`, and its `commands`. `apps` is empty until the first
+  prototype is created.
+- Nothing under `Code/` in a prototype workspace is a source of truth. A prototype can be
+  deleted and built again from the design system and the UX content, and several
+  prototypes share them.
+- `ARCHITECTURE.md` at the root is prose about the workspace: what is being prototyped, a
+  line per prototype, and what is inside one. It never repeats a prototype's stack or
+  commands, which are in the config.
+- Every module is on, including uxagent's git workflow, lint items, and CI skeleton.
+
+`npx uxagent create-prototype <name>` makes a workspace in a new folder, and
+`npx uxagent stack-setup` creates a prototype in one. Their skills are
+[`/uxagent-create-prototype`](../skills/uxagent-create-prototype/SKILL.md) and
+[`/uxagent-stack-setup`](../skills/uxagent-stack-setup/SKILL.md).
 
 ## Three kinds of file
 
@@ -58,7 +86,9 @@ uses the design system, and an app's `path` says where its styles and components
   them. Change the cause (a config value, a module) and run `npx uxagent setup`.
 - **Seeded:** `.uxagent/config.json`, `design-system/README.md`, the files under
   `design-system/guidelines/`, the starter files in `ux/`, and the README in
-  `.uxagent/context/learned/`. Edit these freely; they are the project's.
+  `.uxagent/context/learned/`. Edit these freely; they are the project's. In Prototype
+  mode the root `ARCHITECTURE.md`, the root `README.md` (when the folder had none), and
+  the README in `Code/` are seeded too.
 
 A file that was already in the project where uxagent would write one is never
 overwritten.
@@ -76,6 +106,7 @@ project.
 | What the design system is, and its token groups | `design-system/README.md`, `design-system/token-usage.json` |
 | Styling rules, how checks and the component catalog are wired | "In this codebase" in `design-system/README.md` |
 | Conventions learned while working, including stack quirks that cost someone time | `.uxagent/context/learned/` |
+| In Prototype mode: what is being prototyped, a line per prototype, and what is inside one | The root `ARCHITECTURE.md` |
 
 When you learn something the next agent should know, add a file to
 `.uxagent/context/learned/`, in the folder for its subject (its `README.md` lists them).

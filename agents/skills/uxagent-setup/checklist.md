@@ -44,6 +44,11 @@ linters, and CI stay in charge: the `workflow`, `lint`, and `ci` modules are off
 the project turns them on, and their items are `n/a`. The stack was there first:
 `stack-choice` records it.
 
+In Prototype mode (`mode: "prototype"`) the project is a workspace that starts with no
+code. Each prototype is an app in its own folder under `Code/`, and `apps` is empty until
+the first one is created with [`/uxagent-stack-setup`](../uxagent-stack-setup/SKILL.md).
+Every module is on.
+
 ## 1. Project
 
 | Item | What | Who | Level | Module | Needs | Done when |
@@ -57,10 +62,10 @@ the project turns them on, and their items are `n/a`. The stack was there first:
 
 | Item | What | Who | Level | Module | Needs | Done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| `stack-choice` | In an existing codebase, record its stack. In a bare repo, pick a stack and scaffold it, keeping `ux/` and `design-system/`. Either way the result is an entry for each app under `apps` in `.uxagent/config.json`. | both | required | core | `project-install` | `apps` has at least one app. Each app's `path` is the folder its code is in, that code has a project manifest, and its `stack` names the `framework`, `language`, and `styling` approach (none is `null`). |
-| `stack-commands` | Wire the `dev`, `build`, and `check` roles in each app's `commands`, and fill in Quick Start in the root `ARCHITECTURE.md` if the project has one. | agent | required | core | `stack-choice` | In every app, `dev` and `build` have real commands and `check` has one or `"n/a"`. Quick Start, where there is one, has real commands and the dev URL. |
+| `stack-choice` | In an existing codebase, record its stack. In a bare repo, pick a stack and scaffold it, keeping `ux/` and `design-system/`. In Prototype mode, create the first prototype with [`/uxagent-stack-setup`](../uxagent-stack-setup/SKILL.md), which scaffolds it and records it. Either way the result is an entry for each app under `apps` in `.uxagent/config.json`. | both | required | core | `project-install` | `apps` has at least one app. Each app's `path` is the folder its code is in, that code has a project manifest, and its `stack` names the `framework`, `language`, and `styling` approach (none is `null`). |
+| `stack-commands` | Wire the `dev`, `build`, and `check` roles in each app's `commands`. | agent | required | core | `stack-choice` | In every app, `dev` and `build` have real commands and `check` has one or `"n/a"`. |
 | `stack-gitignore` | Ignore the stack's dependency folders, build output, and caches in `.gitignore`. | agent | required | workflow | `stack-choice` | After an install and a `build`, `git status` shows no dependency or build files. |
-| `stack-architecture` | Fill in "In this codebase" in `design-system/README.md`, and the root `ARCHITECTURE.md` if the project has one. | agent | required | core | `stack-choice` | No section is still only its template comment, apart from sections for pieces that are opted out or `waiting`. |
+| `stack-architecture` | Fill in "In this codebase" in `design-system/README.md`. In Prototype mode, also fill in the root `ARCHITECTURE.md`: prose only, since each prototype's stack and commands are in the config. | agent | required | core | `stack-choice` | No section is still only its template comment, apart from sections for pieces that are opted out or `waiting`. |
 | `stack-ci` | Replace the placeholders in `.github/workflows/ci.yml` with real commands. | agent | default | ci | `stack-commands` | No step whose role has a real command still echoes `TODO`. Steps for roles the project will never use (opted out or `"n/a"`) are deleted, not left as placeholders. |
 | `stack-editor` | Set up the user's editor so every file type in the apps' folders is highlighted and the project's linters show as underlines ([`/uxagent-editor-setup`](../uxagent-editor-setup/SKILL.md)). | both | default | core | `stack-choice`, `lint-role` | The user says their files look right. For VS Code or Cursor, `.vscode/extensions.json` also recommends an extension for each file type and linter that needs one. |
 
@@ -157,9 +162,9 @@ told apart by the **Where** column:
   example `config apps[web, docs].commands.dev`. While the config has no app at all, these
   stubs are open.
 
-A stub in `ARCHITECTURE.md` at the project root is not open either: no setup writes that
-file yet, so the status report counts its stubs as `n/a` even when the project has a file of that
-name.
+`ARCHITECTURE.md` at the project root is written in Prototype mode only, so its stubs
+apply in that mode. In Production mode the status report counts them as `n/a`, even when
+the project has a file of that name.
 
 A stub whose item is `n/a` (its module is off, or Figma is not used) is not open. The
 status report, `npx uxagent setup --status`, reads this table, so a marker must be copied exactly from the
@@ -187,14 +192,12 @@ When a seeded file gains a placeholder, add its row here in the same change.
 | `stub-cmd-stories` | `config:apps[].commands.stories` | `null` | `catalog-workbench` |
 | `stub-cmd-stories-build` | `config:apps[].commands.stories-build` | `null` | `catalog-workbench` |
 | `stub-cmd-connect` | `config:apps[].commands.connect` | `null` | `figma-connect-setup` |
-| `stub-quick-start` | `ARCHITECTURE.md` | `<!-- Fill in: install dependencies` | `stack-commands` |
-| `stub-arch-tldr` | `ARCHITECTURE.md` | `<!-- Stack in one line` | `stack-architecture` |
-| `stub-arch-stack` | `ARCHITECTURE.md` | `<!-- Framework, language` | `stack-choice` |
-| `stub-arch-structure` | `ARCHITECTURE.md` | `<!-- The folders under the source folder` | `stack-architecture` |
+| `stub-arch-tldr` | `ARCHITECTURE.md` | `<!-- In a few sentences: what is being prototyped` | `stack-architecture` |
+| `stub-arch-stack` | `ARCHITECTURE.md` | `<!-- One line per prototype` | `stack-choice` |
+| `stub-arch-structure` | `ARCHITECTURE.md` | `<!-- The folders inside a prototype` | `stack-architecture` |
 | `stub-arch-styling` | `design-system/README.md` | `<!-- How this stack scopes` | `stack-architecture` |
 | `stub-arch-validation` | `design-system/README.md` | `<!-- Which validator implements` | `ds-validator` |
 | `stub-arch-catalog` | `design-system/README.md` | `<!-- Filled in by /design-catalog` | `catalog-workbench` |
-| `stub-arch-workflow` | `ARCHITECTURE.md` | `<!-- Commands reference` | `stack-architecture` |
 | `stub-arch-maintenance` | `design-system/README.md` | `<!-- When to regenerate tokens` | `stack-architecture` |
 | `stub-ci` | `.github/workflows/ci.yml` | `echo "TODO` | `stack-ci` |
 | `stub-namespace-map` | `config:tokens.namespace` | `null` | `tokens-namespace` |

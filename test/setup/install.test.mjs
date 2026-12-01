@@ -174,21 +174,6 @@ test('on a terminal the same questions are asked, and the answers typed are used
   assert.match(out, /Not installed: uxagent@/);
 });
 
-test('the Prototype answer says it is not built yet and changes nothing', async () => {
-  for (const args of [['--mode', 'prototype'], []]) {
-    const root = tempRepo();
-    const { code, out } = await setup(root, args, args.length ? {} : { typed: ['prototype'] });
-    assert.equal(code, 1);
-    assert.match(out, /Prototype mode is not built yet/);
-    assert.match(out, /npx uxagent setup --mode production/);
-    assert.deepEqual(fs.readdirSync(root), []);
-  }
-  // In a codebase too: --mode is an answer, whatever the folder holds.
-  const root = tempRepo(CODEBASE);
-  assert.equal((await setup(root, ['--mode', 'prototype'])).code, 1);
-  assert.ok(!exists(root, '.uxagent'));
-});
-
 test('an answer the question does not accept is a usage error', async () => {
   for (const args of [['--mode', 'greenfield'], ['--mode', 'production', '--packages', 'maybe'], ['--bogus'], ['--mode'], ['--check', '--status']]) {
     const root = tempRepo();
@@ -279,10 +264,24 @@ test('an old prototyping-kit workspace: setup asks whether to migrate', async ()
   assert.match(asked.out, /^ {2}Answer with: --kit <migrate\|keep>$/m);
   assert.ok(!exists(root, '.uxagent'));
 
+  assert.match(asked.out, /^ {2}migrate {2}Start a new prototype workspace and move the kit's content into it by hand\. Setup prints the steps and changes nothing here\.$/m);
+
+  // Migrating is done by hand: setup says what goes where, and changes nothing.
+  const before = snapshot(root);
   const migrate = await setup(root, ['--kit', 'migrate']);
   assert.equal(migrate.code, 1);
-  assert.match(migrate.out, /not built yet/);
-  assert.ok(!exists(root, '.uxagent') && !exists(root, 'ux'));
+  assert.match(migrate.out, /an old prototyping-kit workspace is moved across by hand\. Setup changed nothing here\./);
+  assert.match(migrate.out, /npx uxagent create-prototype <name>/);
+  assert.match(migrate.out, /"Docs\/Design system\/" here: the Figma export zips go in design-system\/tokens\//);
+  assert.match(migrate.out, /everything in Code\/ here goes into Code\/<name>\/ in the new workspace/);
+  assert.match(migrate.out, /npx uxagent setup --kit keep/);
+  assert.doesNotMatch(migrate.out, /not built yet/);
+  assert.deepEqual(snapshot(root), before);
+  // A kit workspace has code in it, so it is never turned into a prototype workspace in place.
+  const inPlace = await setup(root, ['--kit', 'keep', '--mode', 'prototype']);
+  assert.equal(inPlace.code, 1);
+  assert.match(inPlace.out, /Prototype mode needs a folder with no code in it/);
+  assert.deepEqual(snapshot(root), before);
 
   // Not migrating: an existing codebase. The kit's files are left alone.
   const keep = await setup(root, ['--kit', 'keep']);

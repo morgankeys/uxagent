@@ -61,9 +61,11 @@ Read everything it prints, then act on it before going further:
 | "stopped before changing anything", "Merged ...", "conflicts for you to settle", or "What changed in uxagent's version" | The project is being updated. See "Updating uxagent" below. |
 | "Left alone: … the project has its own … skill" | Nothing. The project's skill of that name wins; uxagent's is not offered to that tool. Mention it once if the user may not know. |
 | "Not installed: …" | Some packages the scripts need are missing. The commands it names will not run until they are added; see the packages question below. |
-| "… is not built yet" | That path is not available in this version. Tell the user plainly, and offer what the message offers instead. |
+| "a prototype workspace needs these places to itself", or "Prototype mode needs a folder with no code in it" | A prototype workspace was asked for in a folder that cannot be one. Nothing was written. Read the user what it listed, and offer what it offers: a new folder ([`/uxagent-create-prototype`](../uxagent-create-prototype/SKILL.md)), or Production mode here. Never move or delete their files to make room unless they ask. |
+| "is moved across by hand" | The user chose to migrate an old prototyping-kit workspace. Nothing was changed; the numbered steps say what goes where. Offer to do them with the user. |
+| "Not saved in git" | A new prototype workspace is set up, but its first commit was not made. The lines after it say why and give the commands to run. |
 | An error about `.uxagent/config.json` | Fix the config as the message says, and run it again. |
-| "Next: …" after a first install | The project is installed. Carry on with step 2. |
+| "Next: …" after a first install | The project is installed. Carry on with step 2. In a prototype workspace the first thing left is creating a prototype (`stack-choice`, in step 6). |
 
 **When setup asks.** Each `Question:` block ends with an `Answer with:` line naming the
 flag that answers it. Ask the user every open question, in plain words, in one message
@@ -72,15 +74,19 @@ again with their answers, as the last lines of the output show. How to put each 
 
 - *What a new folder is for.* Ask what they are making and whether developers will build
   on it: a place to try ideas, or a product codebase with its own conventions.
-  Recommend one with a one-line reason.
+  Recommend one with a one-line reason. A place to try ideas is a prototype workspace
+  (Prototype mode): the design system and the UX content sit at the top, and all code goes
+  under `Code/`, one folder per prototype.
 - *Adding packages.* Say what they are for: the design-system check runs on a small set
   of standard CSS tools, added as development-only dependencies, which never ship with
   their product. Recommend adding them. If they decline, carry on; the check stays
   unavailable until they change their mind.
 - *Where the design-system files go.* Their repo already has a `design-system/` folder in
   use. Suggest a folder beside their docs, and say it can be moved later.
-- *A workspace made from the older template.* Say what you see, and what each answer
-  would do.
+- *An old prototyping-kit workspace.* Say what you see, and what each answer does.
+  Keeping sets uxagent up beside the kit's files and leaves them alone. Migrating changes
+  nothing here: setup prints the steps for moving the kit's content into a new prototype
+  workspace by hand.
 - *Replacing files with a reset.* Read them the list. Those files hold changes made in
   this project; make sure the user wants them gone before you answer yes.
 
@@ -214,8 +220,9 @@ after each. Before each one, say in a sentence what it is for; after it, say wha
   do it by following the skill or doc the checklist row links to. Don't restate or
   improvise its procedure, and don't ask the user to run commands for you. Tokens go
   through [`design-tokens`](../design-tokens/SKILL.md); the validator through
-  [`/design-validator`](../design-validator/SKILL.md); the workbench and Code Connect
-  through [`/design-catalog`](../design-catalog/SKILL.md).
+  [`/design-validator`](../design-validator/SKILL.md); the workbench through
+  [`/design-catalog`](../design-catalog/SKILL.md); Code Connect through
+  [`/figma-connect`](../figma-connect/SKILL.md).
 - **Shared steps (`both`):** these need a decision. Ask about what the user knows (what
   they are building, who will see it, whether developers will take it over), recommend
   one option with a one-line reason, and proceed with it unless they object.
@@ -228,14 +235,22 @@ after each. Before each one, say in a sentence what it is for; after it, say wha
     `commands` to the project's own scripts. A repo with several apps that use the design
     system gets an entry for each, with its own `name`. Don't change the stack to suit
     uxagent.
-  - *A bare repo.* This is a choice and a scaffold. Never open with a list of frameworks:
-    ask what they are building and recommend one. Scaffolders usually want an empty
-    folder, so scaffold into a temporary folder and move the result in, or use the
-    scaffolder's option for a non-empty folder. Either way, keep `.uxagent/`, `ux/`, and
-    `design-system/` untouched, then record the app in the config as above.
+  - *A prototype workspace (Prototype mode).* Use
+    [`/uxagent-stack-setup`](../uxagent-stack-setup/SKILL.md). It finds out what the user
+    is making, recommends a stack, and runs the command that scaffolds the prototype in
+    `Code/<name>/` and records it. Don't scaffold one by hand. `apps` is empty until the
+    first prototype exists, so the items that need an app are `waiting` on this one.
+  - *A bare repo in Production mode.* This is a choice and a scaffold. Never open with a
+    list of frameworks: ask what they are building and recommend one. Scaffolders usually
+    want an empty folder, so scaffold into a temporary folder and move the result in, or
+    use the scaffolder's option for a non-empty folder. Either way, keep `.uxagent/`,
+    `ux/`, and `design-system/` untouched, then record the app in the config as above.
   - The stack is recorded in the config and nowhere else. Skills that need it read
     `apps` there; "In this codebase" in `design-system/README.md` says how the code
-    implements the design system, not what it is built with.
+    implements the design system, not what it is built with. A prototype workspace
+    (Prototype mode) also has a root `ARCHITECTURE.md`: write prose there (what is being
+    prototyped, a line per prototype, what is inside one), and never the stack or the
+    commands again.
   - After changing `apps`, run `npx uxagent setup` again, so the `AGENTS.md` section and
     the editor rules name the right folders.
 - **Default tools:** don't ask about each one. Before the first install, list the default
