@@ -57,8 +57,10 @@ export function snapshot(root) {
 
 // Runs `npx uxagent setup <args>` in `root`, with no terminal unless `typed` gives the
 // lines a person types. `packages` answers the packages question up front (a temp project
-// has none installed); pass null to leave it open. Returns { code, out, err, spawned }.
-export async function setup(root, args = [], { packages = 'skip', typed = null, spawn } = {}) {
+// has none installed); pass null to leave it open. `modified` answers the question about
+// files that were modified in the project the same way: `merge` is what a person gets by
+// pressing Enter. Returns { code, out, err, spawned }.
+export async function setup(root, args = [], { packages = 'skip', modified = 'merge', typed = null, spawn } = {}) {
   const out = [];
   const err = [];
   const spawned = [];
@@ -66,7 +68,9 @@ export async function setup(root, args = [], { packages = 'skip', typed = null, 
   const output = new PassThrough();
   output.on('data', (chunk) => out.push(String(chunk).replace(/\n$/, '')));
   if (typed) input.end(typed.map((line) => `${line}\n`).join(''));
-  const code = await cli([...(packages ? ['--packages', packages] : []), ...args], {
+  // Only an update of an installed project can have the question to answer.
+  const update = fs.existsSync(path.join(root, '.uxagent/lock.json')) && !args.some((arg) => ['--reset', '--check', '--status', '--adapted', '--merged', '--modified', '--help'].includes(arg));
+  const code = await cli([...(packages ? ['--packages', packages] : []), ...(modified && update ? ['--modified', modified] : []), ...args], {
     cwd: root,
     log: (line = '') => out.push(line),
     error: (line = '') => err.push(line),

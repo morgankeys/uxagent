@@ -60,7 +60,13 @@ function wholeFiles(want) {
 
 // Works out every change `npx uxagent setup` would make. Nothing is written.
 // `reset: 'all'` also replaces files the project changed (`setup --reset`).
-export function plan(config, { reset = null, today } = {}) {
+// `modified` is the answer to "what about the copied files that were changed here?", for
+// the ones nothing has been decided about yet (see `reconcile`):
+//   'merge'      merge uxagent's changes into each, where a merge is possible; keep the rest
+//   'keep'       leave each as it is
+//   'overwrite'  replace each with uxagent's version
+//   null         not answered: each is left as it is and marked `undecided`
+export function plan(config, { reset = null, today, modified = null } = {}) {
   const { root } = config;
   const lock = readLock(root);
   const want = desired(config, lock);
@@ -99,9 +105,15 @@ export function plan(config, { reset = null, today } = {}) {
     }
     changed.push(item);
     next.copied[rel] = entry;
+    return item;
   };
 
-  // A copied file the project changed: merge uxagent's changes into it, or hold it.
+  // A copied file the project changed. What happens to it is the project's decision, made
+  // once per version of uxagent's file: merge uxagent's changes in, keep it as it is, or
+  // overwrite it. The lock records the decision as `settled`, the id of the uxagent
+  // version it was made against, so the question comes back only when that version
+  // changes. A file declared adapted is always settled: it is never written. A file with
+  // conflict markers is an unfinished merge, not a new decision.
   const reconcile = (rel, source, entry, current, theirs, ref) => {
     const behind = entry.ref !== ref;
     const base = bases.find(entry.ref, [theirs, current]);
@@ -109,20 +121,54 @@ export function plan(config, { reset = null, today } = {}) {
     const facts = { base: Boolean(base), text };
     if (base && text) facts.remaining = remaining(base, current);
     let verdict = classify(entry, blobHash(current), facts);
-    if (verdict.state !== 'edited' || !behind) return held(rel, source, entry, current, theirs, base, verdict, facts);
-    // Edited, and uxagent's version has moved on: merge, if a merge can be undone.
-    if (hasMarkers(current)) return held(rel, source, entry, current, theirs, base, { ...verdict, why: 'markers' }, facts);
-    if (!bases.inRepo()) return held(rel, source, entry, current, theirs, base, { ...verdict, why: 'no-git' }, facts);
-    const merged = threeWay(current, base, theirs);
-    facts.conflicts = merged ? merged.conflicts : null;
-    verdict = classify(entry, blobHash(current), facts);
-    if (verdict.state !== 'edited') return held(rel, source, entry, current, theirs, base, verdict, facts);
-    // When the file already holds everything uxagent changed, there is nothing to write:
-    // it only counts as based on the new version from now on.
-    if (!merged.bytes.equals(current)) writes.push({ path: rel, kind: 'copy', action: 'merge', bytes: merged.bytes, conflicts: merged.conflicts });
-    next.copied[rel] = { ref };
-    if (!matches(merged.bytes, ref)) needed.set(ref, theirs);
-    return null;
+    const markers = text && hasMarkers(current);
+
+    // Whether uxagent's changes can be merged in, and if not, why. A merge needs an
+    // edited file, a change to merge, and git, so that the merge can be undone.
+    let merged = null;
+    if (verdict.state === 'edited' && behind) {
+      if (markers) verdict = { ...verdict, why: 'markers' };
+      else if (!bases.inRepo()) verdict = { ...verdict, why: 'no-git' };
+      else {
+        merged = threeWay(current, base, theirs);
+        facts.conflicts = merged ? merged.conflicts : null;
+        verdict = classify(entry, blobHash(current), facts);
+        if (verdict.state !== 'edited') merged = null;
+      }
+    }
+
+    const settled = entry.state === 'adapted' || entry.settled === ref;
+    const open = !settled && !markers;
+    if (open && modified === 'overwrite') {
+      writes.push({ path: rel, kind: 'copy', action: 'restore', bytes: theirs, was: verdict.state, asked: true });
+      next.copied[rel] = { ref };
+      return;
+    }
+    if (open && modified === 'merge' && merged) {
+      // When the file already holds everything uxagent changed, there is nothing to write:
+      // it only counts as based on the new version from now on.
+      if (!merged.bytes.equals(current)) writes.push({ path: rel, kind: 'copy', action: 'merge', bytes: merged.bytes, conflicts: merged.conflicts });
+      next.copied[rel] = { ref, settled: ref };
+      if (!matches(merged.bytes, ref)) needed.set(ref, theirs);
+      return;
+    }
+    const item = held(rel, source, entry, current, theirs, base, verdict, facts);
+    if (merged) {
+      item.mergeable = true;
+      item.wouldConflict = merged.conflicts;
+    }
+    // A merge that was asked for and could not be done for a reason that can change (no
+    // git here, or the version the file started from not found) leaves the file open, so
+    // the next run tries again.
+    const retry = modified === 'merge' && !merged && ['no-git', 'no-base'].includes(verdict.why);
+    if (open && modified && !retry) {
+      // Kept: by choice, or because a merge was asked for and there is nothing to merge
+      // (uxagent's version did not change) or the file is too far from it to merge.
+      next.copied[rel] = { ...entry, settled: ref };
+      item.kept = true;
+    } else if (open) {
+      item.undecided = true;
+    }
   };
 
   const files = wholeFiles(want);
@@ -356,7 +402,7 @@ export function planMerged(config, targets) {
         // Already based on the current version, or untouched: the next run updates it.
         unchanged.push(rel);
       } else {
-        lock.copied[rel] = entry.state ? { ref, state: entry.state } : { ref };
+        lock.copied[rel] = entry.state ? { ref, state: entry.state } : { ref, settled: ref };
         if (!matches(current, ref)) fresh.set(ref, theirs);
         recorded.push(rel);
       }
@@ -374,22 +420,25 @@ export function uncommitted(result) {
   const targets = new Map();
   for (const w of result.writes) {
     if (w.action === 'create' || ['base', 'seed', 'config'].includes(w.kind)) continue;
-    targets.set(w.path, w.action);
+    // Overwriting a file the project changed, like merging into it, discards what only
+    // the last commit can bring back.
+    targets.set(w.path, w.asked ? 'overwrite' : w.action);
   }
   for (const rel of result.deletes) if (!isBase(rel)) targets.set(rel, 'delete');
   if (!targets.size) return [];
   const found = uncommittedPaths(result.root, [...targets.keys()]);
+  const inPlace = (action) => action === 'merge' || action === 'overwrite';
   if (!found) return [...targets].filter(([, action]) => action === 'merge').map(([rel, action]) => ({ path: rel, action, git: 'unknown' }));
   // A merge puts uxagent's changes into a person's own: git must hold the file exactly as
   // it is, or the merge could not be undone. Any other write replaces only what setup
   // wrote before, so it waits for a commit only when the run is an upgrade, where the
   // point is a diff that shows the upgrade and nothing else.
   const upgrade = Boolean(result.previousVersion) && result.previousVersion !== VERSION;
-  const merges = [...targets].filter(([rel, action]) => action === 'merge' && !found.has(rel)).map(([rel]) => rel);
+  const merges = [...targets].filter(([rel, action]) => inPlace(action) && !found.has(rel)).map(([rel]) => rel);
   const exact = committedAsIs(result.root, merges);
   return [...targets]
-    .map(([rel, action]) => ({ path: rel, action, git: found.get(rel) ?? (action === 'merge' && !exact.has(rel) ? 'modified' : undefined) }))
-    .filter(({ action, git }) => (action === 'merge' ? Boolean(git) : upgrade && git === 'modified'));
+    .map(([rel, action]) => ({ path: rel, action, git: found.get(rel) ?? (inPlace(action) && !exact.has(rel) ? 'modified' : undefined) }))
+    .filter(({ action, git }) => (inPlace(action) ? Boolean(git) : upgrade && git === 'modified'));
 }
 
 // The copied files that hold conflict markers once a plan is applied.
@@ -570,15 +619,29 @@ const NOT_MERGED = {
 
 // What a plan left alone, what changed in uxagent's version of those files, and what the
 // user can do about it.
-export function describeLeftAlone(result, { applied = true } = {}) {
+// `hints: false` gives the list alone, for the question `setup` asks about it.
+export function describeLeftAlone(result, { applied = true, hints = true } = {}) {
   const lines = [];
-  if (result.changed.length) {
-    lines.push('Left alone, because they were changed in this project:');
+  // Every copied or generated file that differs from uxagent's: the ones this plan leaves
+  // as they are, and the ones it merges into (which keep the project's edits).
+  const merged = result.writes.filter((w) => w.action === 'merge');
+  const modified = result.changed.length + merged.length;
+  if (modified) {
+    lines.push(`Modified vs source: ${count(modified, 'file')}`);
     for (const c of result.changed) {
-      lines.push(`  ${c.path}  (${how(c)}${c.behind ? '; uxagent\'s version has changed since' : ''})`);
+      const update = !c.behind ? '' : c.undecided && c.mergeable
+        ? `; uxagent's version has changed since, and a merge ${c.wouldConflict ? `would leave ${count(c.wouldConflict, 'place')} for you to settle` : 'would be clean'}`
+        : '; uxagent\'s version has changed since';
+      lines.push(`  ${c.path}  (${how(c)}${update}${c.undecided ? '; undecided' : ''})`);
       if (c.behind && NOT_MERGED[c.why]) lines.push(`      Not merged: ${NOT_MERGED[c.why](c)}`);
     }
-    lines.push('  To take uxagent\'s version of a file: `npx uxagent setup --reset <file>`. To keep yours, do nothing.');
+    for (const w of merged) lines.push(`  ${w.path}  (edited; uxagent's changes ${applied ? 'merged' : 'would be merged'} in)`);
+    if (!hints) return lines;
+    const undecided = result.changed.filter((c) => c.undecided).length;
+    if (undecided && !applied) {
+      lines.push(`  ${undecided === 1 ? 'One is' : `${undecided} are`} undecided. \`npx uxagent setup\` asks what to do with ${undecided === 1 ? 'it' : 'them'}: merge uxagent's changes in, keep yours, or overwrite. Without a terminal: \`--modified <merge|keep|overwrite>\`.`);
+    }
+    if (result.changed.length) lines.push('  To take uxagent\'s version of a file: `npx uxagent setup --reset <file>`. To keep yours, do nothing.');
   }
   const behind = result.changed.filter((c) => c.behind && c.kind === 'copy');
   if (behind.length) {

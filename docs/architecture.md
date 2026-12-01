@@ -171,7 +171,7 @@ Every file setup writes is one of four kinds, and the lock records which.
 
 | Kind | Examples | Owner | What a later `npx uxagent setup` does |
 | --- | --- | --- | --- |
-| **Copied** | `.uxagent/skills/*`, `.uxagent/scripts/*`, `.uxagent/context/*` | uxagent, until the project changes it | Replaces it while untouched. Edited: merges uxagent's changes into it. Rewritten: never writes it, and shows what changed upstream. |
+| **Copied** | `.uxagent/skills/*`, `.uxagent/scripts/*`, `.uxagent/context/*` | uxagent, until the project changes it | Replaces it while untouched. Changed here: lists it under "Modified vs source" and asks once whether to merge uxagent's changes in, keep it, or overwrite it. Declared adapted: never writes it, and shows what changed upstream. |
 | **Generated** | skill stubs, Cursor rules, the entry files setup created | uxagent | Rewrites it from the config while untouched. Changed by a person: leaves it and says so. |
 | **Seeded** | `.uxagent/config.json`, `design-system/README.md`, `design-system/guidelines/*`, the files in `ux/`, the Prototype mode root files | the project | Nothing, ever. Written once when absent and never seeded before, so a seed the project deleted stays deleted and a seed a later version adds still arrives. |
 | **Marked block** | the uxagent block in `AGENTS.md`, the section in `.gitignore`, a pointer to `AGENTS.md` in an agent entry file the project already had | the project, outside the markers | Rewrites the text between `uxagent:start` and `uxagent:end` on every run. Text outside the markers is never touched. |
@@ -197,7 +197,8 @@ settings), in `design-system/README.md` and `design-system/token-usage.json`, or
 setup and, one line per file:
 
 - `copied`: each copied file with `ref`, the git blob id of the reference copy it was
-  written from, and `"state": "adapted"` when declared;
+  written from; `"state": "adapted"` when declared; and, for a file the project changed,
+  `settled`, the blob id of the uxagent version the project last decided about it against;
 - `generated`: each generated file with the blob id of the text setup wrote;
 - `blocks` and `seeded`: lists of paths.
 
@@ -238,6 +239,31 @@ records the new reference as the file's base, conflicts included.
   `setup --check` report it and exit 1, and setup does not merge into it again. The
   launcher says so when a project's script does not parse.
 
+### The decision about a modified file
+
+A copied file the project changed is the project's to decide about, once per version of
+uxagent's file. `reconcile()` in `src/setup/plan.mjs` is where it happens.
+
+- `setup --check` prints "Modified vs source: N file(s)" with every changed file and its
+  state, and exits 1 while one is undecided.
+- `setup` prints the same list and asks one question for all the undecided files,
+  answered with `--modified <merge|keep|overwrite>`; with no terminal it exits 3.
+  - `merge`: the three-way merge of the table above, for every file that can be merged.
+    A file that cannot be merged because of what it is (rewritten, too many conflicts,
+    not text, or nothing changed upstream) is kept. One that cannot be merged for a
+    reason that can change (no git, or its base not found) stays undecided, so the next
+    run tries again.
+  - `keep`: nothing is written, and what changed upstream is shown.
+  - `overwrite`: the shipped version replaces the file. Like a merge, it needs the file
+    committed as it is.
+- The answer is recorded as `settled` on the file's lock entry: the id of the shipped
+  version it was made against. A file is undecided when it has no `settled`, or when
+  `settled` is not the version shipped now. A merge sets it too, so a merged file is not
+  asked about again until uxagent's version changes.
+- A file declared with `--adapted` is always settled. A file with conflict markers is an
+  unfinished merge, not a new decision. A generated file a person changed (a stub, a
+  Cursor rule, an entry file) is listed and left alone; it is never merged or asked about.
+
 `setup --merged <file>` records that uxagent's current version of a file was brought
 across by hand: its `ref` becomes the shipped one, saved as its base, and the change is
 no longer shown. `setup --adapted <file>` marks a file as adapted and keeps its `ref`.
@@ -274,7 +300,7 @@ have, and offers to add the packages the copied scripts need.
 | Invocation | Does |
 | --- | --- |
 | `setup` | Detects the situation, then installs or updates |
-| `setup --check` | Reports what a run would change. Changes nothing |
+| `setup --check` | Reports what a run would change, and every file modified here ("Modified vs source"). Changes nothing |
 | `setup --status` | Shows setup progress against the checklist. Changes nothing |
 | `setup --reset <file>...` | Puts copied or generated files, or folders of them, back as shipped |
 | `setup --reset` | Puts every copied and generated file back; leaves the config, the status file, learned context, `ux/`, and `design-system/` alone; lists what it will overwrite and asks |
@@ -284,6 +310,7 @@ have, and offers to add the packages the copied scripts need.
 | `setup --packages <add\|skip>` | Answers the packages question. Asked on every run while a package is missing |
 | `setup --design-system <folder>` | Answers where the design-system sources go. Refused in Prototype mode |
 | `setup --kit <migrate\|keep>` | Answers the old-kit question |
+| `setup --modified <merge\|keep\|overwrite>` | Answers what to do with the copied files that were modified here and are undecided |
 | `setup --yes` | Confirms `--reset` |
 | `setup --help` | Lists the options |
 
@@ -294,8 +321,8 @@ URL) when it is not the npm registry.
 
 | Code | `setup` | `setup --check` |
 | --- | --- | --- |
-| 0 | Done | Up to date. Files left alone and packages not installed do not count |
-| 1 | Conflict markers remain, adding packages failed, the old kit was answered `migrate`, or Prototype mode was refused (code here, or a collision) | Something would change, or a file holds conflict markers, or uxagent is not set up |
+| 0 | Done | Up to date. Modified files that were decided about, and packages not installed, do not count |
+| 1 | Conflict markers remain, adding packages failed, the old kit was answered `migrate`, or Prototype mode was refused (code here, or a collision) | Something would change, a modified file is undecided, a file holds conflict markers, or uxagent is not set up |
 | 2 | Nothing changed: a bad option or answer, a config the loader refuses, a path that is not a copied file, or files that must be committed first | |
 | 3 | A question needs an answer and there is no terminal. Nothing changed | |
 

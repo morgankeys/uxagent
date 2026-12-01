@@ -5,6 +5,10 @@
 //                 ref    the git blob id of the reference copy it was written from
 //                 state  "adapted" when the project declared it (`setup --adapted <file>`);
 //                        left out otherwise, and worked out on each run (see classify)
+//                 settled  for a file the project changed: the id of the uxagent version
+//                        the project last decided about it against (merged it in, or
+//                        chose to keep its own). Setup asks again only when uxagent's
+//                        version is another one.
 //               A file the project changed keeps the `ref` it started from until uxagent's
 //               changes are merged into it, by setup or by hand (`setup --merged <file>`).
 //   generated   every file setup rendered (skill stubs, Cursor rules, agent entry files):
@@ -51,7 +55,7 @@ export function readLock(root) {
 export function serializeLock(lock) {
   const files = (obj) => {
     const rows = Object.entries(obj).sort(([a], [b]) => (a < b ? -1 : 1))
-      .map(([rel, { ref, state }]) => `    ${JSON.stringify(rel)}: { "ref": ${JSON.stringify(ref)}${state ? `, "state": ${JSON.stringify(state)}` : ''} }`);
+      .map(([rel, { ref, state, settled }]) => `    ${JSON.stringify(rel)}: { "ref": ${JSON.stringify(ref)}${state ? `, "state": ${JSON.stringify(state)}` : ''}${settled ? `, "settled": ${JSON.stringify(settled)}` : ''} }`);
     return rows.length ? `{\n${rows.join(',\n')}\n  }` : '{}';
   };
   const list = (items) => {

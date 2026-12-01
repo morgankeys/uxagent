@@ -28,9 +28,10 @@ at any time: it only changes what is out of date, and never replaces a file you 
 
   (no options)          Install here, or update. Copies uxagent's skills, scripts, and docs
                         into .uxagent/, and points your agent tools at them.
-  --check               Report what a run would change. Changes nothing. Exits 1 if
-                        anything would change or a file has conflict markers to settle,
-                        0 if the project is up to date.
+  --check               Report what a run would change, and every file that was modified
+                        here ("Modified vs source"). Changes nothing. Exits 1 if anything
+                        would change, a modified file is undecided, or a file has conflict
+                        markers to settle; 0 if the project is up to date.
   --status              Show setup progress against the checklist. Changes nothing.
   --reset <file>...     Put a copied file, or a folder of them, back as uxagent ships it.
   --reset               Put every skill, script, doc, and stub back. Your config, setup
@@ -43,13 +44,18 @@ at any time: it only changes what is out of date, and never replaces a file you 
 
 An update, file by file:
   A file you did not touch is replaced with uxagent's new version.
-  A file you edited gets uxagent's changes merged in, and your edits stay. Where both
-  changed the same lines, the file gets ordinary conflict markers for you to settle,
-  and setup exits 1 until they are gone.
-  A file you rewrote (marked with --adapted, or mostly different) is never written.
-  Setup shows what changed in uxagent's version, for you to bring across by hand.
-An update merges only into files that are committed in git, so that git diff shows what
-it did and git can undo it. If one is not, setup stops and names it, having changed nothing.
+  A file you modified is yours to decide about. Setup lists them and asks once:
+    merge      uxagent's changes are merged in with git, and your edits stay. Where both
+               changed the same lines, the file gets ordinary conflict markers for you to
+               settle, and setup exits 1 until they are gone. A file that cannot be merged
+               (rewritten here, or with nothing to merge) is kept as it is.
+    keep       Nothing is written. Setup shows what changed in uxagent's version.
+    overwrite  uxagent's version replaces yours.
+  The answer is remembered until uxagent's version of the file changes again.
+  A file marked with --adapted is never written and never asked about.
+Setup merges into, or overwrites, only files that are committed in git, so that git diff
+shows what it did and git can undo it. If one is not, setup stops and names it, having
+changed nothing.
 
 Answers, for when setup has a question and cannot ask (it then exits with code 3):
   --mode <prototype|production>   What a new folder is for.
@@ -57,6 +63,8 @@ Answers, for when setup has a question and cannot ask (it then exits with code 3
   --design-system <folder>        Where the design-system sources go, when design-system/
                                   is already taken.
   --kit <migrate|keep>            What to do in an old prototyping-kit workspace.
+  --modified <merge|keep|overwrite>
+                                  What to do with the copied files that were modified here.
   --yes                           Go ahead with --reset.
 
 Paths are relative to the project root.
@@ -96,6 +104,7 @@ function parse(argv) {
     else if (arg === '--packages') opts.packages = value();
     else if (arg === '--design-system') opts.designSystem = value();
     else if (arg === '--kit') opts.kit = value();
+    else if (arg === '--modified') opts.modified = value();
     else if (arg === '--yes') { opts.yes = true; opts.answers.push(arg); }
     else throw new UsageError(`Unknown option \`${argv[i]}\`.`);
   }
@@ -222,8 +231,9 @@ const GIT_STATE = {
 };
 
 function reportUncommitted(dirty, log, { stopped }) {
-  const merges = dirty.some((d) => d.action === 'merge');
-  const name = (d) => `    ${d.path}  (${(d.action === 'merge' ? GIT_STATE.merge : GIT_STATE.other)[d.git]})`;
+  const inPlace = (d) => d.action === 'merge' || d.action === 'overwrite';
+  const merges = dirty.some(inPlace);
+  const name = (d) => `    ${d.path}  (${(inPlace(d) ? GIT_STATE.merge : GIT_STATE.other)[d.git]})`;
   if (stopped) {
     log('uxagent setup: stopped before changing anything.');
     log(`  This update would change ${dirty.length === 1 ? 'a file' : `${dirty.length} files`} that git has no committed copy of as ${dirty.length === 1 ? 'it is' : 'they are'} now:`);
@@ -233,8 +243,10 @@ function reportUncommitted(dirty, log, { stopped }) {
   for (const d of dirty) log(name(d));
   if (!stopped) return;
   log(`  Commit ${dirty.length === 1 ? 'it' : 'them'} (or stash ${dirty.length === 1 ? 'it' : 'them'}), then run \`npx uxagent setup\` again.`);
-  log(`  Why: ${merges ? 'the update merges uxagent\'s changes into files that were edited here. ' : ''}With your own changes committed first, \`git diff\` shows exactly what the update did, and git can put every file back as it was.`);
-  if (dirty.some((d) => d.action === 'merge' && d.git === 'new')) {
+  const why = dirty.some((d) => d.action === 'overwrite') ? 'this run overwrites files that were edited here. '
+    : merges ? 'the update merges uxagent\'s changes into files that were edited here. ' : '';
+  log(`  Why: ${why}With your own changes committed first, \`git diff\` shows exactly what the update did, and git can put every file back as it was.`);
+  if (dirty.some((d) => inPlace(d) && d.git === 'new')) {
     log('  If a file is kept out of git on purpose, setup cannot merge into it. `npx uxagent setup --adapted <file>` tells setup to leave it alone and show what changed instead.');
   }
 }
@@ -259,7 +271,37 @@ async function run(opts, { cwd, log, input, output, interactive, spawn }) {
       config = first.config;
     }
 
-    const result = plan(config, { reset: resetAll ? 'all' : null });
+    let result = plan(config, { reset: resetAll ? 'all' : null });
+
+    // Copied files that were modified here, and that nothing has been decided about, are
+    // the project's to decide: the same list `--check` prints, then one question.
+    const choices = ['merge', 'keep', 'overwrite'];
+    const undecided = result.changed.filter((c) => c.undecided);
+    if (undecided.length) {
+      // The list comes first when the question is going to be put; with the answer given
+      // up front, the run's own report has it.
+      if (opts.modified === undefined) for (const line of describeLeftAlone(result, { applied: false, hints: false })) log(line);
+      const mergeable = undecided.filter((c) => c.mergeable).length;
+      const modified = await asker.ask({
+        id: 'modified',
+        question: `${undecided.length === 1 ? 'A copied file was' : `${undecided.length} copied files were`} modified in this project and ${undecided.length === 1 ? 'is' : 'are'} undecided (listed above). What should setup do with ${undecided.length === 1 ? 'it' : 'them'}?`,
+        flag: '--modified',
+        // With nothing to merge (uxagent's version did not change, or the file was
+        // rewritten), the choice is between the other two, and `merge` means keep.
+        choices: [
+          ...(mergeable ? [{ value: 'merge', label: `Merge uxagent's changes into ${mergeable === undecided.length ? (mergeable === 1 ? 'it' : 'them') : `the ${mergeable} that can be merged`}, with git. Your edits stay; where both changed the same lines, the file gets conflict markers to settle.${mergeable === undecided.length ? '' : ' The rest are kept as they are.'}` }] : []),
+          { value: 'keep', label: `Keep ${undecided.length === 1 ? 'it as it is' : 'them as they are'}. Setup shows what changed in uxagent's version, if anything did.` },
+          { value: 'overwrite', label: `Overwrite ${undecided.length === 1 ? 'it' : 'them'} with uxagent's version. Your changes go; git can bring back what was committed.` },
+        ],
+        answer: opts.modified === 'merge' && !mergeable ? 'keep' : opts.modified,
+        fallback: mergeable ? 'merge' : 'keep',
+      });
+      // `merge` as given stays `merge` in the plan, so a file that could not be merged for
+      // a reason that can change is tried again on the next run.
+      if (modified) result = plan(config, { modified: opts.modified === 'merge' ? 'merge' : modified });
+    } else if (opts.modified !== undefined && !choices.includes(opts.modified)) {
+      throw new AnswerError(`\`--modified\` takes ${sentence(choices.map((c) => `\`${c}\``))}, not \`${opts.modified}\`.`);
+    }
     if (first) result.writes.unshift(first.configWrite);
 
     // An update stops here, before any question, when a file it would change is not
@@ -271,7 +313,7 @@ async function run(opts, { cwd, log, input, output, interactive, spawn }) {
     }
 
     // A full reset says what it will overwrite, and asks.
-    const overwrite = result.writes.filter((w) => w.action === 'restore');
+    const overwrite = resetAll ? result.writes.filter((w) => w.action === 'restore') : [];
     if (overwrite.length) {
       const go = await asker.ask({
         id: 'reset',
@@ -395,19 +437,23 @@ function check({ cwd, log }) {
   const config = loadConfig({ cwd });
   const result = plan(config);
   const changes = pending(result);
-  log(changes ? 'uxagent setup --check: out of date. `npx uxagent setup` would make these changes:' : `uxagent setup --check: up to date (uxagent ${VERSION}).`);
+  const undecided = result.changed.filter((c) => c.undecided).length;
+  log(changes ? 'uxagent setup --check: out of date. `npx uxagent setup` would make these changes:'
+    : undecided ? `uxagent setup --check: ${undecided === 1 ? 'a modified file is' : `${undecided} modified files are`} undecided (uxagent ${VERSION}).`
+      : `uxagent setup --check: up to date (uxagent ${VERSION}).`);
   const would = describe(result, { applied: false });
   for (const line of would) log(line);
   if (changes && !would.length && !result.writes.length) log(`  Would update ${config.paths.lock}`);
   for (const line of describeMerges(result, { applied: false })) log(line);
   for (const line of describeLeftAlone(result, { applied: false })) log(line);
-  const dirty = uncommitted(result);
+  // What would stop a run that merges: the files it would merge into that are not committed.
+  const dirty = uncommitted(undecided ? plan(config, { modified: 'merge' }) : result);
   if (dirty.length) reportUncommitted(dirty, log, { stopped: false });
   const missing = missingPackages(config.root, result.scripts);
   if (missing.length) log(`Not installed: ${sentence(missing.map((p) => `${p.name}@${p.version}`))}. \`npx uxagent setup --packages add\` adds them.`);
   for (const note of [...result.notes, ...versionNotes(config.root, result.scripts)]) log(`Note: ${note}`);
   // Conflict markers that are still in a file are an update that is not finished.
-  return changes || conflicted(result).length ? 1 : 0;
+  return changes || undecided || conflicted(result).length ? 1 : 0;
 }
 
 function scoped(opts, { cwd, log }) {

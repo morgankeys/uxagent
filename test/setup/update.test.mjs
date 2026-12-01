@@ -77,10 +77,11 @@ test('a copied file that was edited is left alone and reported, with what the us
   const { code, out } = await setup(root);
   assert.equal(code, 0);
   assert.equal(read(root, SKILL), mine);
-  assert.match(out, /Left alone, because they were changed in this project:\n {2}\.uxagent\/skills\/design-tokens\/SKILL\.md {2}\(edited\)/);
+  assert.match(out, /Modified vs source: 1 file\n {2}\.uxagent\/skills\/design-tokens\/SKILL\.md {2}\(edited\)/);
   assert.match(out, /To take uxagent's version of a file: `npx uxagent setup --reset <file>`\. To keep yours, do nothing\./);
-  // The lock still names the reference copy the file started from: the merge base.
-  assert.deepEqual(readJson(root, '.uxagent/lock.json').copied[SKILL], recorded);
+  // The lock still names the reference copy the file started from, the merge base, and
+  // records that keeping the edit was decided against this version of uxagent's file.
+  assert.deepEqual(readJson(root, '.uxagent/lock.json').copied[SKILL], { ...recorded, settled: recorded.ref });
   // Nothing would change, so --check passes; it still says what was left alone.
   const check = await setup(root, ['--check']);
   assert.equal(check.code, 0);

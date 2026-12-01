@@ -117,8 +117,10 @@ When you learn something the next agent should know, add a file to
 ## Changing what uxagent provides
 
 - **Change a skill, a doc, or a script:** edit the project's copy in `.uxagent/`. Setup
-  never replaces a changed file, and reports it on each run. An update merges uxagent's
-  changes into it. `npx uxagent setup --reset <file>` puts uxagent's version back.
+  never replaces a changed file without being told to. It lists the changed files
+  ("Modified vs source") and asks once what to do with them: merge uxagent's changes in,
+  keep yours, or overwrite. `npx uxagent setup --reset <file>` puts uxagent's version of
+  one file back.
 - **Adapt a script to another stack:** rewrite the copy, then record it with
   `npx uxagent setup --adapted <file>`, so setup never writes to it. An update shows what
   changed in uxagent's version; after bringing that across by hand, record it with
@@ -134,10 +136,11 @@ When you learn something the next agent should know, add a file to
 ## Updating
 
 Commit your work, update the `uxagent` package with the project's package manager, then
-run `npx uxagent setup`. It replaces the copied and generated files that are untouched,
-merges uxagent's changes into the copied files that were edited here, and for the ones
-that were rewritten here shows what changed. Where the project and uxagent changed the
-same lines, the file gets ordinary conflict markers to settle. Seeded files are not
+run `npx uxagent setup`. It replaces the copied and generated files that are untouched.
+For the copied files that were changed here it asks: merge uxagent's changes in, keep
+them as they are, or overwrite them. A merge goes through git; where the project and
+uxagent changed the same lines, the file gets ordinary conflict markers to settle. For a
+file that is kept, or that was rewritten here, it shows what changed. Seeded files are not
 changed. Review the result with `git diff` before committing it. `/uxagent-setup` walks
 through all of this. `npx uxagent setup --check` reports what a run would change without
 changing anything, and `npx uxagent setup --help` lists the rest.

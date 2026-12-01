@@ -61,7 +61,11 @@ const every = (indexes, say) => Object.fromEntries(indexes.map((i) => [i, say(i)
 function older(root, rel, indexes, { save = true } = {}) {
   const old = withLines(THEIRS[rel], every(indexes, (i) => `// what uxagent's older version said at ${i}`));
   write(root, rel, old);
-  setLock(root, (lock) => { lock.copied[rel] = { ...lock.copied[rel], ref: blobHash(old) }; });
+  // Nothing was decided against the newer version yet, so `settled` does not carry over.
+  setLock(root, (lock) => {
+    const { settled, ...entry } = lock.copied[rel];
+    lock.copied[rel] = { ...entry, ref: blobHash(old) };
+  });
   if (save) commit(root, 'As installed from the older uxagent');
   return old;
 }
@@ -103,7 +107,8 @@ test('edited: uxagent\'s changes are merged in, the edit is kept, and git can un
   const before = snapshot(root);
   const check = await setup(root, ['--check']);
   assert.equal(check.code, 1);
-  assert.match(check.out, /^Would merge uxagent's changes into a file that was edited in this project, keeping the edits:\n {2}\.uxagent\/scripts\/design-tokens\/tokens\.mjs$/m);
+  assert.match(check.out, /^Modified vs source: 1 file\n {2}\.uxagent\/scripts\/design-tokens\/tokens\.mjs {2}\(edited; uxagent's version has changed since, and a merge would be clean; undecided\)$/m);
+  assert.match(check.out, /^ {2}One is undecided\. `npx uxagent setup` asks what to do with it: merge uxagent's changes in, keep yours, or overwrite\. Without a terminal: `--modified <merge\|keep\|overwrite>`\.$/m);
   assert.deepEqual(snapshot(root), before);
 
   const { code, out } = await setup(root);
@@ -117,7 +122,7 @@ test('edited: uxagent\'s changes are merged in, the edit is kept, and git can un
   assert.equal(read(root, SCRIPT), merged);
   // The file is now based on the new reference copy, which is saved for the next merge.
   const ref = blobHash(THEIRS[SCRIPT]);
-  assert.deepEqual(readJson(root, LOCK).copied[SCRIPT], { ref });
+  assert.deepEqual(readJson(root, LOCK).copied[SCRIPT], { ref, settled: ref });
   assert.equal(read(root, `.uxagent/base/${ref}`), THEIRS[SCRIPT]);
   assert.match(out, /Saved the uxagent version that 1 changed file started from, in \.uxagent\/base\//);
   const settled = await setup(root, ['--check']);
@@ -147,7 +152,7 @@ test('edited, twice: the second update merges against the base the first one sav
   write(root, SCRIPT, mine);
   remove(root, `.uxagent/base/${blobHash(THEIRS[SCRIPT])}`);
   write(root, `.uxagent/base/${blobHash(between)}`, between);
-  setLock(root, (lock) => { lock.copied[SCRIPT].ref = blobHash(between); });
+  setLock(root, (lock) => { lock.copied[SCRIPT] = { ref: blobHash(between), settled: blobHash(between) }; });
   commit(root, 'As it would be after the first update');
 
   const { code, out } = await setup(root);
@@ -269,7 +274,7 @@ test('a conflict: ordinary markers around both versions, the file reported, and 
   const theirLine = THEIRS[SCRIPT].split('\n')[a];
   assert.ok(text.includes(`<<<<<<< your version\n// my own change at ${a}\n=======\n${theirLine}\n>>>>>>> uxagent ${VERSION}\n`), 'both versions are in the file');
   assert.equal(text.split('\n')[b + 4], THEIRS[SCRIPT].split('\n')[b], 'the change that did not conflict is merged');
-  assert.deepEqual(readJson(root, LOCK).copied[SCRIPT], { ref: blobHash(THEIRS[SCRIPT]) });
+  assert.deepEqual(readJson(root, LOCK).copied[SCRIPT], { ref: blobHash(THEIRS[SCRIPT]), settled: blobHash(THEIRS[SCRIPT]) });
 
   // Until the markers are gone, every run says so and exits 1, and nothing merges on top.
   for (const args of [['--check'], []]) {
@@ -407,13 +412,13 @@ test('three conflicts are marked in the file; four are too many, and nothing is 
     } else {
       assert.equal(code, 0, out);
       assert.equal(read(root, SCRIPT), mine, 'not written');
-      assert.deepEqual(readJson(root, LOCK).copied[SCRIPT], recorded, 'still based on the old version');
+      assert.deepEqual(readJson(root, LOCK).copied[SCRIPT], { ...recorded, settled: blobHash(THEIRS[SCRIPT]) }, 'still based on the old version, and kept by decision');
       assert.match(out, new RegExp(`tokens\\.mjs {2}\\(edited; uxagent's version has changed since\\)\\n {6}Not merged: your changes and uxagent's overlap in ${conflicts} places\\. That is too many to mark in the file, so it is treated as rewritten here\\.`));
       assert.match(out, /What changed in uxagent's version of that file/);
       assert.match(out, new RegExp(`tokens\\.mjs {2}\\(${conflicts} lines added, ${conflicts} removed\\)`));
       // The person brings it across, says so, and the next update merges again.
       assert.equal((await setup(root, ['--merged', SCRIPT])).code, 0);
-      assert.deepEqual(readJson(root, LOCK).copied[SCRIPT], { ref: blobHash(THEIRS[SCRIPT]) });
+      assert.deepEqual(readJson(root, LOCK).copied[SCRIPT], { ref: blobHash(THEIRS[SCRIPT]), settled: blobHash(THEIRS[SCRIPT]) });
       assert.equal((await setup(root, ['--check'])).code, 0);
     }
   }
@@ -461,7 +466,9 @@ test('a base that cannot be found: the file is not written, and setup says why a
   assert.equal(code, 0, out);
   assert.equal(read(root, SCRIPT), mine);
   assert.deepEqual(readJson(root, LOCK).copied[SCRIPT], recorded);
-  assert.match(out, /tokens\.mjs {2}\(edited; uxagent's version has changed since\)\n {6}Not merged: the uxagent version this file started from could not be found \(it is not in \.uxagent\/base\/ or in this repository's git history\), so there is nothing to merge against\./);
+  // A merge was asked for and could not be done for a reason that can change, so the
+  // file stays open and the next run tries again.
+  assert.match(out, /tokens\.mjs {2}\(edited; uxagent's version has changed since; undecided\)\n {6}Not merged: the uxagent version this file started from could not be found \(it is not in \.uxagent\/base\/ or in this repository's git history\), so there is nothing to merge against\./);
   assert.match(out, /tokens\.mjs\n {4}Cannot be shown: the version this file started from could not be found\. To compare your file with uxagent's version: `git diff --no-index \.uxagent\/scripts\/design-tokens\/tokens\.mjs \S+scripts\/design-tokens\/tokens\.mjs`/);
   assert.ok(!exists(root, '.uxagent/base'), 'no base is made up');
   const item = plan(loadConfig({ root })).changed.find((c2) => c2.path === SCRIPT);
@@ -506,7 +513,7 @@ test('a shallow clone has no old versions: the base comes from .uxagent/base/, o
   remove(origin, `.uxagent/base/${blobHash(THEIRS[SCRIPT])}`);
   write(origin, `.uxagent/base/${blobHash(old)}`, old);
   write(origin, SCRIPT, withLines(old, { [c]: `// my own change at ${c}` }));
-  setLock(origin, (lock) => { lock.copied[SCRIPT].ref = blobHash(old); });
+  setLock(origin, (lock) => { lock.copied[SCRIPT] = { ref: blobHash(old) }; });
   commit(origin, 'With the base saved');
   const second = cloneOf('two');
   const merged = await setup(second);
@@ -548,7 +555,7 @@ test('an update stops, having changed nothing, when a file it would merge into i
   // --check never stops. It reports the same plan, and says the run would stop.
   const check = await setup(root, ['--check']);
   assert.equal(check.code, 1);
-  assert.match(check.out, /Would merge uxagent's changes into a file/);
+  assert.match(check.out, /tokens\.mjs {2}\(edited; uxagent's version has changed since, and a merge would be clean; undecided\)/);
   assert.match(check.out, /^Note: `npx uxagent setup` will stop until this file is committed:\n {4}\.uxagent\/scripts\/design-tokens\/tokens\.mjs {2}\(edited here, and the edits are not committed\)$/m);
   assert.deepEqual(snapshot(root), before);
 
@@ -670,7 +677,7 @@ test('in a folder that is not a git repository, an update replaces untouched fil
   assert.equal(code, 0, out);
   assert.equal(read(root, SKILL), THEIRS[SKILL], 'an untouched file is replaced: nothing of the person\'s is in it');
   assert.equal(read(root, SCRIPT), mine, 'an edited file is not merged: nothing could undo it');
-  assert.match(out, /tokens\.mjs {2}\(edited; uxagent's version has changed since\)\n {6}Not merged: this folder is not a git repository, so a merge could not be undone\. Run `git init`, commit your files, and run `npx uxagent setup` again\./);
+  assert.match(out, /tokens\.mjs {2}\(edited; uxagent's version has changed since; undecided\)\n {6}Not merged: this folder is not a git repository, so a merge could not be undone\. Run `git init`, commit your files, and run `npx uxagent setup` again\./);
   // It still shows what changed, so the change can be brought across by hand.
   assert.match(out, /tokens\.mjs {2}\(1 line added, 1 removed\)/);
 
@@ -885,4 +892,143 @@ test('a script that still has conflict markers in it says so when it is run', as
   assert.match(err, /SyntaxError/);
   assert.match(err, /If a file there has conflict markers from an update .* settle them: `npx uxagent setup --check` lists the files\./);
   assert.doesNotMatch(err, /\n {4}at /, 'no stack trace');
+});
+
+// ---------------------------------------------------------------------------------------
+// The question about modified files: merge, keep, or overwrite.
+
+test('modified files are listed and asked about once; with no terminal the run changes nothing and exits 3', async () => {
+  const root = await project();
+  const [a, , c] = far(THEIRS[SCRIPT]);
+  older(root, SCRIPT, [a]);
+  edit(root, SCRIPT, [c]); // Edited, and uxagent has an update: can be merged.
+  edit(root, SKILL, [line(THEIRS[SKILL], 0.5)]); // Edited, and uxagent's version is the same.
+  const before = snapshot(root);
+
+  const check = await setup(root, ['--check']);
+  assert.equal(check.code, 1);
+  assert.match(check.out, /^Modified vs source: 2 files$/m);
+  assert.match(check.out, /^ {2}\.uxagent\/scripts\/design-tokens\/tokens\.mjs {2}\(edited; uxagent's version has changed since, and a merge would be clean; undecided\)$/m);
+  assert.match(check.out, /^ {2}\.uxagent\/skills\/design-tokens\/SKILL\.md {2}\(edited; undecided\)$/m);
+  assert.match(check.out, /^ {2}2 are undecided\. `npx uxagent setup` asks what to do with them/m);
+
+  const asked = await setup(root, [], { modified: null });
+  assert.equal(asked.code, 3);
+  assert.match(asked.out, /^Modified vs source: 2 files$/m);
+  assert.match(asked.out, /Question: 2 copied files were modified in this project and are undecided \(listed above\)\. What should setup do with them\?/);
+  assert.match(asked.out, /^ {2}merge {6}Merge uxagent's changes into the 1 that can be merged, with git\./m);
+  assert.match(asked.out, /^ {2}keep {7}Keep them as they are\./m);
+  assert.match(asked.out, /^ {2}overwrite {2}Overwrite them with uxagent's version\./m);
+  assert.match(asked.out, /Answer with: --modified <merge\|keep\|overwrite>/);
+  assert.deepEqual(snapshot(root), before);
+
+  const bad = await setup(root, [], { modified: 'duplicate' });
+  assert.equal(bad.code, 2);
+  assert.match(bad.err, /--modified/);
+  assert.deepEqual(snapshot(root), before);
+
+  // On a terminal, Enter takes the default: merge where a merge is possible.
+  const entered = await setup(root, [], { modified: null, typed: [''] });
+  assert.equal(entered.code, 0, entered.out);
+  assert.match(entered.out, /^Merged uxagent's changes into a file/m);
+  assert.equal(read(root, SCRIPT), withLines(THEIRS[SCRIPT], { [c]: `// my own change at ${c}` }));
+});
+
+test('keep: nothing is written, uxagent\'s changes are shown, and the answer is remembered', async () => {
+  const root = await project();
+  const [a, , c] = far(THEIRS[SCRIPT]);
+  const old = older(root, SCRIPT, [a]);
+  const mine = edit(root, SCRIPT, [c]);
+
+  const { code, out } = await setup(root, [], { modified: 'keep' });
+  assert.equal(code, 0, out);
+  assert.equal(read(root, SCRIPT), mine);
+  assert.match(out, /^Modified vs source: 1 file\n {2}\.uxagent\/scripts\/design-tokens\/tokens\.mjs {2}\(edited; uxagent's version has changed since\)$/m);
+  assert.match(out, /^What changed in uxagent's version of that file, since the version it started from:$/m);
+  assert.doesNotMatch(out, /Merged/);
+  // Still based on the old version, so a later merge has the right base; settled against
+  // the version that was declined.
+  assert.deepEqual(readJson(root, LOCK).copied[SCRIPT], { ref: blobHash(old), settled: blobHash(THEIRS[SCRIPT]) });
+  assert.equal(read(root, `.uxagent/base/${blobHash(old)}`), old);
+  commit(root, 'Kept mine');
+
+  // Decided: the check passes and still lists the file, and no run asks again.
+  const check = await setup(root, ['--check']);
+  assert.equal(check.code, 0, check.out);
+  assert.match(check.out, /^Modified vs source: 1 file$/m);
+  assert.doesNotMatch(check.out, /undecided/);
+  const again = await setup(root, [], { modified: null });
+  assert.equal(again.code, 0, again.out);
+  assert.doesNotMatch(again.out, /Question:/);
+  // Editing the file again is still the same decision.
+  edit(root, SCRIPT, [far(THEIRS[SCRIPT])[3]]);
+  assert.equal((await setup(root, ['--check'])).code, 0);
+
+  // When uxagent's version changes again, the question comes back.
+  setLock(root, (lock) => { lock.copied[SCRIPT].settled = blobHash('an earlier version of uxagent\'s file\n'); });
+  commit(root, 'As if uxagent had moved on');
+  const later = await setup(root, [], { modified: null });
+  assert.equal(later.code, 3);
+  assert.match(later.out, /Question: A copied file was modified in this project and is undecided/);
+});
+
+test('overwrite: uxagent\'s version replaces the file, and only a committed file is overwritten', async () => {
+  const root = await project();
+  const [a, , c] = far(THEIRS[SCRIPT]);
+  older(root, SCRIPT, [a]);
+  edit(root, SCRIPT, [c], { save: false });
+  const before = snapshot(root);
+
+  // The edit is not committed: overwriting it could not be undone, so the run stops.
+  const stopped = await setup(root, [], { modified: 'overwrite' });
+  assert.equal(stopped.code, 2);
+  assert.match(stopped.out, /^uxagent setup: stopped before changing anything\./m);
+  assert.match(stopped.out, /Why: this run overwrites files that were edited here\./);
+  assert.deepEqual(snapshot(root), before);
+
+  commit(root, 'My edit');
+  const { code, out } = await setup(root, [], { modified: 'overwrite' });
+  assert.equal(code, 0, out);
+  assert.match(out, /^ {2}Restored \.uxagent\/scripts\/design-tokens\/tokens\.mjs$/m);
+  assert.equal(read(root, SCRIPT), THEIRS[SCRIPT]);
+  assert.deepEqual(readJson(root, LOCK).copied[SCRIPT], { ref: blobHash(THEIRS[SCRIPT]) });
+  assert.doesNotMatch(out, /Modified vs source/);
+  assert.equal((await setup(root, ['--check'])).code, 0);
+  // Git has the edit, and puts it back.
+  git(root, 'checkout', '--', '.');
+  assert.match(read(root, SCRIPT), new RegExp(`// my own change at ${c}`));
+});
+
+test('merge keeps what cannot be merged, and a file marked as adapted is never asked about', async () => {
+  const root = await project();
+  const [a, , c] = far(THEIRS[SCRIPT]);
+  older(root, SCRIPT, [a]);
+  // Rewritten: under half of the reference copy is left.
+  const rewritten = `${THEIRS[SCRIPT].split('\n').slice(0, 20).join('\n')}\n// all mine from here\n`;
+  write(root, SCRIPT, rewritten);
+  // Declared adapted, with an edit.
+  edit(root, SKILL, [line(THEIRS[SKILL], 0.5)], { save: false });
+  await setup(root, ['--adapted', SKILL]);
+  commit(root, 'Rewritten and adapted');
+
+  const check = await setup(root, ['--check']);
+  assert.match(check.out, /tokens\.mjs {2}\(rewritten here: \d+% of uxagent's version is left; uxagent's version has changed since; undecided\)/);
+  assert.match(check.out, /SKILL\.md {2}\(marked as adapted\)$/m);
+  assert.match(check.out, /^ {2}One is undecided\./m);
+
+  const asked = await setup(root, [], { modified: null });
+  assert.match(asked.out, /Question: A copied file was modified in this project and is undecided/);
+  // Nothing here can be merged, so the choice is between the other two.
+  assert.doesNotMatch(asked.out, /^ {2}merge /m);
+  assert.match(asked.out, /Answer with: --modified <keep\|overwrite>/);
+
+  const { code, out } = await setup(root, [], { modified: 'merge' });
+  assert.equal(code, 0, out);
+  assert.equal(read(root, SCRIPT), rewritten);
+  assert.equal(readJson(root, LOCK).copied[SCRIPT].settled, blobHash(THEIRS[SCRIPT]));
+  assert.deepEqual(readJson(root, LOCK).copied[SKILL].state, 'adapted');
+  commit(root, 'Decided');
+  assert.equal((await setup(root, ['--check'])).code, 0);
+  assert.doesNotMatch((await setup(root, [], { modified: null })).out, /Question:/);
+  void c;
 });

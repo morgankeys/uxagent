@@ -57,7 +57,7 @@ Read everything it prints, then act on it before going further:
 | It printed | What to do |
 | --- | --- |
 | `Question:` blocks, and it exited with code 3 | It changed nothing and is waiting for answers. See "When setup asks" below. |
-| "Left alone, because they were changed in this project" | See "When setup leaves a file alone" below. |
+| "Modified vs source: N file(s)" | Copied files that were changed in this project. See "When files were modified here" below. |
 | "stopped before changing anything", "Merged ...", "conflicts for you to settle", or "What changed in uxagent's version" | The project is being updated. See "Updating uxagent" below. |
 | "Left alone: … the project has its own … skill" | Nothing. The project's skill of that name wins; uxagent's is not offered to that tool. Mention it once if the user may not know. |
 | "Not installed: …" | Some packages the scripts need are missing. The commands it names will not run until they are added; see the packages question below. |
@@ -89,18 +89,32 @@ again with their answers, as the last lines of the output show. How to put each 
   workspace by hand.
 - *Replacing files with a reset.* Read them the list. Those files hold changes made in
   this project; make sure the user wants them gone before you answer yes.
+- *Files that were modified here.* See the next part.
 
-**When setup leaves a file alone.** A copied file that was changed in this project is
-never replaced. That is how a project takes a file over, so it is often on purpose.
+**When files were modified here.** Setup lists every copied file that differs from
+uxagent's under "Modified vs source", with its state. It never replaces one without being
+told to. For the ones marked "undecided" it asks once what to do (`--modified`), and
+remembers the answer until uxagent's version of that file changes again.
 
-1. Look at what changed (the file's diff and history in git).
-2. If the change is deliberate, keep it. Say nothing unless the output says uxagent's
-   version has changed since; then tell the user there is a newer version of that file
-   and offer to bring its changes across by hand.
-3. If nobody meant to change it, tell the user what you found and offer to put it back.
-   Only with a yes: `npx uxagent setup --reset <file>`.
-4. If a script was rewritten for this project's stack, record that:
-   `npx uxagent setup --adapted <file>`. Setup then never replaces it.
+1. Look at what changed in each undecided file (its diff and history in git), and at
+   "What changed in uxagent's version" when `npx uxagent setup --check` prints it.
+2. Tell the user which files were changed here and what each answer does, then put the
+   question to them:
+   - **merge**: uxagent's changes are merged in with git and the project's edits stay.
+     Where both changed the same lines, the file gets conflict markers to settle. Offered
+     only when uxagent's version has changed and the file can be merged. Recommend it
+     when it is offered.
+   - **keep**: nothing is written. Right when the change is deliberate and uxagent's
+     version has not changed, or when the user wants to bring uxagent's changes across by
+     hand.
+   - **overwrite**: uxagent's version replaces the project's. Right when nobody meant to
+     change the file. What was committed can be brought back with git.
+3. One answer covers every undecided file. When the files need different answers, settle
+   the exceptions first, one file at a time: `npx uxagent setup --reset <file>` takes
+   uxagent's version of one, and `npx uxagent setup --adapted <file>` records a script
+   that was rewritten for this project's stack, which setup then never writes to or asks
+   about. Then answer the question for the rest.
+4. After a merge, carry on with "Updating uxagent" below.
 
 ### 2. See where setup stands
 
@@ -344,10 +358,11 @@ project's copies. That line is the cue to do this.
 | --- | --- | --- |
 | "stopped before changing anything" | A file it would change is not committed, so git could not give it back. Nothing was changed. | Commit the files it lists, then run it again. |
 | "Updated ..." | Files nobody changed here now hold the new version. | Nothing. |
-| "Merged uxagent's changes into ..." | The file had edits made in this project. uxagent's changes went in around them. | "Check each merged file" below. |
+| "Modified vs source", with files marked "undecided", and a `Question:` | Files changed here that nothing has been decided about. Nothing was changed. | "When files were modified here", in step 1. |
+| "Merged uxagent's changes into ..." | The file had edits made in this project, and the answer was merge. uxagent's changes went in around them. | "Check each merged file" below. |
 | "Merged, with conflicts for you to settle" | The project and uxagent changed the same lines. The file holds both versions, marked. | "Settle each conflict" below. |
-| "Left alone ... uxagent's version has changed since", then "What changed in uxagent's version" | The file was rewritten here, so setup did not write to it. It shows what changed in uxagent's version instead. | "Bring a change into a rewritten file" below. |
-| "Left alone ... (edited)" and nothing more about that file | It was changed here, and uxagent's version did not change. | Nothing. |
+| A file under "Modified vs source" with "uxagent's version has changed since", then "What changed in uxagent's version" | The file was kept as it is: by the user's answer, or because it was rewritten here and cannot be merged. Setup shows what changed in uxagent's version instead. | "Bring a change into a kept file" below. |
+| A file under "Modified vs source" marked "(edited)" and nothing more | It was changed here, and uxagent's version did not change. | Nothing. |
 | "Put back ..., which was missing" | A copied file had been deleted here. | Nothing, unless it was deleted on purpose: then turn its skill off in the config instead (step 5, "Opt-outs"). |
 
 ### Check each merged file
@@ -379,10 +394,11 @@ The report names each file and how many places it has.
 
 There is nothing to record afterwards. Setup sees that the markers are gone.
 
-### Bring a change into a rewritten file
+### Bring a change into a kept file
 
-Setup never writes to a file that was rewritten here: one marked with `--adapted`, one
-that keeps under half of uxagent's version, or one where too many places overlap.
+Setup does not merge into a file the user chose to keep, and cannot merge into one that
+was rewritten here: one marked with `--adapted`, one that keeps under half of uxagent's
+version, or one where too many places overlap.
 
 1. Read the diff under "What changed in uxagent's version". It runs from the version the
    project's file started from to the new one. When it is cut short, or you need it
@@ -412,8 +428,8 @@ Under the file's name the report may say why it was not merged:
 
 ### Confirm, and commit
 
-1. Run `npx uxagent setup --check`. It is done when the output has no "conflict markers"
-   and no "What changed in uxagent's version".
+1. Run `npx uxagent setup --check`. It is done when it exits 0 and the output has no
+   "undecided", no "conflict markers", and no "What changed in uxagent's version".
 2. Tell the user what the update brought, which of their changes were kept, and anything
    you decided for them. Offer to show the diff.
 3. Commit the update as one change, with `.uxagent/lock.json` and `.uxagent/base/` in it.
