@@ -16,8 +16,8 @@ itself goes in its own `ux/context/`.
   folder per skill with a `SKILL.md`. Load a skill when the user invokes it or the
   task matches its description. They are `uxagent-setup` (checks the project against the
   setup checklist and walks through what is left), `design-tokens` (regenerate tokens
-  from an export and validate), `design-validator` (wire and tune the validator),
-  `token-usage-review` (check that tokens are used for their intended purpose),
+  from an export and validate, and check that tokens are used for their intended
+  purpose), `design-validator` (wire and tune the validator),
   `design-catalog` (turn on the workbench and Figma Code Connect), `design-export`
   (export the design system as a portable `DESIGN.md`, or as packages for Lovable,
   Replit, Bolt.new, v0, and Figma Make), `uxagent-editor-setup` (make the editor

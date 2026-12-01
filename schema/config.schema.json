@@ -66,8 +66,8 @@
       "additionalProperties": false,
       "description": "Turn a part of uxagent on or off. Each is on unless the preset or this key says otherwise.",
       "properties": {
-        "tokens": { "type": "boolean", "description": "The token pipeline skill and the alpha guard." },
-        "validator": { "type": "boolean", "description": "validate, the deviations backlog, and the token usage review." },
+        "tokens": { "type": "boolean", "description": "The token pipeline skill, its token usage review, and the alpha guard." },
+        "validator": { "type": "boolean", "description": "validate and the deviations backlog." },
         "dev-pages": { "type": "boolean", "description": "The dev-only pages guard." },
         "figma": { "type": "boolean", "description": "Figma MCP, the capture button, and Code Connect." },
         "catalog": { "type": "boolean", "description": "The component workbench (Storybook)." },

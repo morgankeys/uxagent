@@ -149,8 +149,8 @@ test/                       node --test; fixtures are built in temp folders
 | Module | What it carries |
 | --- | --- |
 | `core` | `/uxagent-setup`, design-system conventions, guiding users, troubleshooting |
-| `tokens` | The token pipeline skill, the alpha guard |
-| `validator` | `validate`, the deviations backlog, the token usage review |
+| `tokens` | The token pipeline skill and its token use review, the alpha guard |
+| `validator` | `validate`, the deviations backlog |
 | `dev-pages` | The dev-only pages guard |
 | `figma` | Figma MCP, capture button, Code Connect |
 | `catalog` | The component workbench (Storybook) |

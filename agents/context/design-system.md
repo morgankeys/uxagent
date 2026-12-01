@@ -82,7 +82,7 @@ run `tokens` first on a fresh clone.
 one. Before picking a token, read its intent: the `description` in the token manifest, its
 group's `intent` in `design-system/token-usage.json`, and the matching `design-system/guidelines/`
 file. `validate` flags a token in the wrong property, selector, or pairing; the
-[`token-usage-review`](../skills/token-usage-review/SKILL.md) skill covers meaning that no
+token use review in the [`design-tokens`](../skills/design-tokens/SKILL.md#review-token-use) skill covers meaning that no
 rule can check. Run it before opening a pull request that changes styles. The contract is
 under "Token usage" in
 [`design-in-code.md`](../reference/design-in-code.md#token-usage).
@@ -116,7 +116,7 @@ styling hooks, they cannot drift from what is rendered. In DevTools,
   regeneration workflow and the alpha gotcha
 - [`troubleshooting/rounded-clipping.md`](troubleshooting/rounded-clipping.md) — clipping
   and layering rounded surfaces without edge fringes
-- [`token-usage-review`](../skills/token-usage-review/SKILL.md) —
+- ["Review token use"](../skills/design-tokens/SKILL.md#review-token-use) in `design-tokens` —
   agent review of whether tokens are used for their intended purpose
 - [`design-in-code.md`](../reference/design-in-code.md) — principles, validator contract,
   token usage checks, deviations backlog

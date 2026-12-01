@@ -134,7 +134,7 @@ what the one before it cannot.
 | --- | --- | --- | --- |
 | 1. Token source | Figma variable scopes (`$extensions` → `com.figma.scopes`) and `$description` | `validate` | The deviations backlog |
 | 2. Usage map | `design-system/token-usage.json`, hand-maintained | `validate` | The deviations backlog |
-| 3. Semantic review | Token names, descriptions, the usage map's `intent` lines, and `design-system/guidelines/` | An agent, with the [`token-usage-review`](../skills/token-usage-review/SKILL.md) skill | `design-system/token-usage-review.md` |
+| 3. Semantic review | Token names, descriptions, the usage map's `intent` lines, and `design-system/guidelines/` | An agent, with the token use review in the [`design-tokens`](../skills/design-tokens/SKILL.md#review-token-use) skill | `design-system/token-usage-review.md` |
 
 When the agent review keeps finding the same kind of misuse, the fix is to encode it in
 layer 1 or 2 so `validate` catches it from then on. The review exists for what can't be
@@ -232,7 +232,7 @@ Some misuse depends on meaning no pattern captures: the primary color on a decor
 element, a `display` type role on body copy, `on-surface` text inside a child of a
 `primary` container, a spacing token named for one relationship used for another. An agent
 reviews this with the
-[`token-usage-review`](../skills/token-usage-review/SKILL.md) skill.
+token use review in the [`design-tokens`](../skills/design-tokens/SKILL.md#review-token-use) skill.
 
 By default the review covers only **recently changed tokens**. That means token uses in
 rule blocks or markup the change touches, and every use of a token whose value, scopes,
