@@ -22,7 +22,7 @@ file (managed, seeded, ejected), the config, and the rules for writing the docs 
 ## Rules
 
 1. **`agents/` and `templates/` describe a project, not this repo.** Their paths
-   (`ux/architecture.md`, `design-system/guidelines/`) are paths in a project. Follow
+   (`ux/users/`, `design-system/guidelines/`) are paths in a project. Follow
    "Writing the docs" in `docs/architecture.md`.
 2. **No project paths in code.** Ask `loadConfig()` (`src/config/load.mjs`).
 3. **Adding, renaming, or removing a file under `agents/`** means updating

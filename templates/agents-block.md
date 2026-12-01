@@ -4,10 +4,9 @@ This repo uses [uxagent](https://github.com/morgankeys/uxagent): design-system g
 and skills for building UI with AI agents. This section is written by `npx uxagent sync`;
 don't edit it by hand. Settings are in `ux/config.json`.
 
-- `ux/` holds the config, setup progress, and conventions this project has learned
-  (`ux/context/`).
 - `{{ux}}/` holds example users and organizations, flows, patterns, and the content
-  guidelines.
+  guidelines. The config, setup progress, and conventions this project has learned
+  (`ux/context/`) live in `ux/`.
 - `{{designSystem}}/` holds the design system: token sources, guidelines, the component
   registry, the token usage map, and the deviations backlog. "In this codebase" in its
   `README.md` says how this codebase implements it.
@@ -20,7 +19,7 @@ don't edit it by hand. Settings are in `ux/config.json`.
 <!-- endif -->
 <!-- if:customUx -->
 - uxagent's docs write `ux/` for the UX folder (users, flows, patterns, content). In this
-  repo it is `{{ux}}/`. The config, setup progress, and `ux/context/` stay in `ux/`.
+  repo it is `{{ux}}/`.
 <!-- endif -->
 
 Commands are named by role (`dev`, `build`, `lint`, `check`, `tokens`, `validate`, …).
