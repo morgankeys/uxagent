@@ -680,16 +680,13 @@ from descriptions of the format; the owner has since shared a real one.
 
 **Owns:** `scripts/design-tokens/**` and `test/design-tokens/**` only.
 
-**Reference:** a real export and an older, project-specific pipeline are in the clone at
-`/home/user/morgankeys/morgankeysdotcomv3` (`Docs/Design system/Figma tokens/` holds the
-zips and their unpacked JSON; `Code/tokens/build.mjs` is the old Style Dictionary build).
-It is older work: use it to learn the format and what a real project needed, not as a
-design to copy. Do not copy its token data into tests; build small fixtures with the
-same shapes.
+**Reference:** the owner shared a real export from one of their projects as an example.
+Its location is in the assigned agent's brief. It shows the format; nothing about that
+project belongs in this repo. Tests build small fixtures with the same shapes.
 
 **What the real export has that the script does not handle yet:**
 
-1. `$extensions["com.figma.codeSyntax"].WEB`, for example `var(--dune-sys-spacing-ui-xxs)`.
+1. `$extensions["com.figma.codeSyntax"].WEB`, for example `var(--acme-sys-spacing-ui-xxs)`.
    When a variable declares a web name, that is its CSS name. The derived kebab name is
    the fallback.
 2. `$extensions["com.figma.aliasData"]` on a token whose `$value` is already resolved:
@@ -700,31 +697,30 @@ same shapes.
    file name.
 4. `components` as an array, `com.figma.type`, and `com.figma.hiddenFromPublishing`.
    Decide what a hidden variable means for the output and say so.
-5. Names. The old project needed a prefix per collection and dropped some leading groups
-   (`Schemes/On Primary` in the Color collection became `--dune-sys-color-on-primary`).
+5. Names. A real project needed a prefix per collection and dropped some leading groups
+   (`Schemes/On Primary` in a Color collection becoming `--ds-sys-color-on-primary`).
    Add settings for this so a project does not have to edit the script: a prefix per
    collection, and leading groups to drop.
-6. Modes. The old project wrote one mode on `:root` and switched the others with media
+6. Modes. A real project wrote one mode on `:root` and switched the others with media
    queries (window size for spacing and type; colour scheme for colour). Add a setting
    that maps a collection's modes to a selector or a media query. The data-attribute
    selectors stay the default.
-8. The prefix. The default namespace is `ds`, set by `namespace` in the settings; the
-   script no longer reads it from the usage map or fails without one. The old project's
-   prefix must not appear anywhere in this repo. A web name an export declares supplies
-   the part after the namespace only: the export's own prefix is swapped for the
-   configured one. A rename command rewrites `--old-` to `--new-` across the folders it
-   is given, with a dry run, for a project that changes its prefix later.
 7. Font weights given as names (`SemiBold`) and other string values a browser needs as
    numbers. Keep the mapping in the unit table's file.
+8. The prefix. The default namespace is `ds`, set by `namespace` in the settings; the
+   script no longer reads it from the usage map or fails without one. A web name an
+   export declares supplies the part after the namespace only: the export's own prefix
+   is swapped for the configured one. A rename command rewrites `--old-` to `--new-`
+   across the folders it is given, with a dry run, for a project that changes its
+   prefix later.
 
 Settings are a plain object the build takes. Until the config lands, read them from a
 JSON file given with `--settings <file>`, and mark where the config's `tokens` key will
-plug in with `TODO(WP3)`. Run the finished script on the real zips, compare the result
-with the old project's generated CSS, and report the differences that remain and why.
+plug in with `TODO(WP3)`. Run the finished script on the real zips and report what a
+project would still have to adapt.
 
-**Done when:** both checks pass; the script runs on the real zips with a settings file
-you write for that project, and the hand-back lists what still differs from the old
-output.
+**Done when:** both checks pass; the script runs on the real zips, and the hand-back
+lists what a project would still have to adapt.
 
 ### WP7. Export consolidation
 
@@ -848,8 +844,8 @@ Add a line when you settle something the plan left open: date, package, decision
 - 2026-12-01, plan: packaged context and learned context share `.uxagent/context/`;
   learned notes sit in `learned/` so a reset never touches them.
 - 2026-12-01, owner: the token prefix defaults to `ds` and is a config setting
-  (`tokens.namespace`). No project's own prefix is ever a default. The tool must be able
-  to carry a prefix change through a codebase.
+  (`tokens.namespace`). The tool must be able to carry a prefix change through a
+  codebase.
 - 2026-12-01, plan: the `repo` module is split into `workflow`, `lint`, and `ci` so the
   CI skeleton can default differently per mode.
 - 2026-12-01, WP6: each `<Mode>.tokens.json` in a collection zip is one mode. The
