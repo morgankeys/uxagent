@@ -114,6 +114,7 @@ not need it to do the work. Everything decided is restated below.
 .uxagent/                   everything uxagent runs and everything that changes as it runs
   config.json               the one config file
   lock.json                 what setup wrote here, and from which reference copy
+  base/<id>                 the reference copy each changed file started from (see 3.5)
   setup-status.md           setup progress
   skills/<name>/            every skill (copied from the package)
   context/                  agent context (copied from the package)
@@ -291,9 +292,18 @@ again in the project's own history). A file is in one of three states. Only a de
 
 | State | Means | On upgrade | Recognized by |
 | --- | --- | --- | --- |
-| `stock` | untouched | replaced | its hash matches the recorded reference hash |
-| `edited` | small changes | three-way merged; ordinary conflict markers where both sides changed | hash differs and most of the reference is still present |
-| `adapted` | rewritten for another stack | never merged; setup shows what changed upstream and the skill brings it across | declared by the skill or `--adapted <file>`, or under about half of the reference remains, or the merge conflicts in many places |
+| `stock` | untouched | replaced | its hash matches the recorded reference hash (a difference in line endings alone does not count) |
+| `edited` | small changes | three-way merged; ordinary conflict markers where both sides changed | hash differs, at least half of the reference's lines are still in the file, and the merge conflicts in at most three places |
+| `adapted` | rewritten for another stack | never written; setup shows what changed upstream and the skill brings it across | declared by the skill or `--adapted <file>`; or under half of the reference's lines remain; or the merge would conflict in more than three places; or, for that run, its base cannot be found or it is not text |
+
+The merge base of a changed file is the reference copy the lock records for it. Setup
+keeps it in `.uxagent/base/<id>`, one file per changed copy, named by the blob id and
+checked against it on every read. It is committed with the project. An untouched file is
+its own base and has none saved. A base is taken, in order, from the installed package
+(when the file is not behind), from `.uxagent/base/`, and from the blobs in the project's
+git repository. It is never reconstructed. A merge records the new reference as the
+file's base, conflicts included: the markers are the unfinished part. A file setup did not
+write keeps its old base until `setup --merged <file>` says the change was brought across.
 
 It also records the files setup generates (stubs, Cursor rules, entry files) with the
 hash of the text it wrote, and lists seeded files (written once, then the project's) and
@@ -309,11 +319,12 @@ project copy.
 | Invocation | Does |
 | --- | --- |
 | `setup` | Detects the situation, then installs or updates |
-| `setup --check` | Reports what would change. Changes nothing. Exits non-zero if anything would. A file left alone is reported, and is not a change |
+| `setup --check` | Reports what would change. Changes nothing. Exits non-zero if anything would, or while a copied file holds conflict markers. A file left alone is reported, and is not a change |
 | `setup --reset <file>` | Restores one copied or generated file, or a folder of them, from its reference copy |
 | `setup --reset` | Restores every skill, script, and stub. Leaves the config, setup status, learned context, `ux/`, and `design-system/` alone. Lists what it will overwrite and asks first |
 | `setup --status` | Shows setup progress against the checklist |
 | `setup --adapted <file>` | Marks a copied file, or a folder of them, as adapted |
+| `setup --merged <file>` | Records that uxagent's current version of a copied file was brought into the project's by hand, so its change is no longer shown |
 | `setup --mode <prototype\|production>` | Answers the mode question without a prompt |
 | `setup --packages <add\|skip>` | Answers the packages question |
 | `setup --design-system <folder>` | Answers where the design-system sources go, when `design-system/` is in use |
@@ -343,10 +354,17 @@ dependencies (same asking pattern). A script whose packages are missing says whi
 how to add them, and exits non-zero: the launcher checks before it loads the script.
 
 **Upgrade.** Runs through git: it needs a clean working tree, and the user reviews the
-result as a normal diff. See the states in 3.5.
+result as a normal diff. See the states in 3.5. "Clean" is about the files the run would
+change in place, not the whole tree: a file about to be merged must be committed exactly
+as it is, and when the run moves to another uxagent version, every tracked file it changes
+must be unmodified. Otherwise setup stops before changing anything and names the files.
+In a folder that is not a git repository nothing is merged: untouched files are replaced
+and changed ones are left alone, with what changed upstream. A run that leaves conflict
+markers in a file exits 1.
 
-**Update notice.** Every `npx uxagent` command compares the lock file with the reference
-copies and prints one line to stderr when they differ.
+**Update notice.** Every `npx uxagent` command but `setup` prints one line to stderr when
+the lock's uxagent version is not the installed one and a reference copy differs from the
+one the lock records. Versions are compared first, so an ordinary run hashes nothing.
 
 ### 3.7 The script contract
 
@@ -1299,6 +1317,53 @@ Add a line when you settle something the plan left open: date, package, decision
   no longer depends on, and it would run the package's copy.
 - 2026-12-01, WP4: the Prototype answer, and "migrate" in an old kit workspace, print
   that they are not built yet and exit 1 with nothing written. WP9 replaces both.
+- 2026-12-01, WP5: what "a clean working tree" means for an update. Setup checks only the
+  files the run would change in place (replace, merge into, delete, or rewrite its section
+  of), after planning and before asking or writing. (a) A file about to be merged must be
+  in git exactly as it is: tracked, nothing modified or staged. Untracked and ignored
+  count as not committed. (b) When the lock's version differs from the installed one, every
+  tracked file the run changes must be unmodified as well, so `git diff` shows the upgrade
+  alone. It stops with exit 2, having changed nothing, and names each file. The whole tree
+  is not required to be clean, because the standard flows start dirty: the skill edits the
+  config and reruns setup, and a first session reruns setup before the first commit. Those
+  runs replace only what setup itself wrote. A first install and `--reset` are not
+  checked; `--check` never stops and adds a note instead.
+- 2026-12-01, WP5: with no git repository (or no git), an update replaces untouched files
+  and merges nothing, because nothing could undo a merge. An edited file is left alone
+  with the reason and with what changed upstream.
+- 2026-12-01, WP5: the two thresholds are `MIN_REMAINING = 0.5` and `MAX_CONFLICTS = 3`,
+  beside `classify()` in `src/setup/lock.mjs`. "Remaining" is the share of the base's
+  lines found in the file, wherever they are, counting only lines with a letter or digit
+  and ignoring line endings. It needs no diff and is the same on every machine. Conflicts
+  are counted by `git merge-file` on a merge tried in memory; with more than three,
+  nothing is written. Three is what a person settles in one sitting; beyond that the file
+  is a script that cannot run until someone untangles it.
+- 2026-12-01, WP5: `.uxagent/base/<blob id>` holds the merge base of every copied file
+  that is no longer identical to it. The git blob alone is not enough: after a merge the
+  new base was never a file in the project, a shallow clone lacks old blobs, and a file
+  edited before the first commit never had its base committed. Setup writes a base while
+  it can still be had (from the package when the file is not behind, else from git),
+  removes it when no file needs it, and treats one that fails its own hash as missing.
+  Saving one is a change, so `setup --check` exits 1 for a file edited since the last
+  run, until setup has run once. Still not covered: a file edited and then the package
+  upgraded with no setup run in between, in a project that never committed the untouched
+  file. That file takes the adapted path, and says why.
+- 2026-12-01, WP5: `setup --merged <file>` is "I brought it across". It sets the file's
+  recorded reference to the one the package ships now and saves that as its base. It
+  keeps a declared `adapted`. It does not read the file for proof and says so. It refuses
+  a file that still has conflict markers, and does nothing for an untouched one. A
+  conflict needs no command: the merge already recorded the new reference, and setup sees
+  when the markers are gone.
+- 2026-12-01, WP5: conflict markers are labelled `your version` and `uxagent <version>`.
+  Setup recognizes its own markers by those labels, reports the file on every run, exits 1
+  from `setup` and `setup --check` while they are there, and does not merge into the file
+  again. The launcher says so when a project's script does not parse.
+- 2026-12-01, WP5: a recorded copied file that is missing is put back, as before, and the
+  report now says it was missing. A file whose only difference is line endings counts as
+  untouched and keeps its line endings when replaced; a merge keeps the file's line
+  endings.
+- 2026-12-01, WP5: the report shows up to 40 lines of each upstream diff and the
+  `git diff --no-index` command for the rest. `--check` repeats it until `--merged`.
 - 2026-12-01, coordinator: exit code 3 is reserved for "a decision is needed" (3.6).
   `design-export` used 3 for "nothing to export yet"; it now exits 2 for that.
 - 2026-12-01, coordinator: docs outside WP7's files that still named the removed export
