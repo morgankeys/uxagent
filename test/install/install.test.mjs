@@ -35,7 +35,7 @@ test('init in a bare repo sets up everything', () => {
   assert.match(read(root, 'CLAUDE.md'), /^@AGENTS\.md$/m);
   assert.match(read(root, '.gitignore'), /design-system\/exports\/platforms\//);
   assert.equal(readJson(root, 'ux/uxagent.lock.json').uxagent, VERSION);
-  assert.match(log.text(), /\/ux-setup/);
+  assert.match(log.text(), /\/uxagent-setup/);
 });
 
 test('every path the AGENTS.md block and the stubs point at exists', () => {
@@ -77,7 +77,7 @@ test('sync is idempotent, and --check reports drift without writing', () => {
   assert.deepEqual(snapshot(root), before);
   assert.equal(sync({ root, check: true, log: logger() }).code, 0);
 
-  fs.rmSync(path.join(root, '.claude/skills/ux-setup/SKILL.md'));
+  fs.rmSync(path.join(root, '.claude/skills/uxagent-setup/SKILL.md'));
   const afterDelete = snapshot(root);
   assert.equal(sync({ root, check: true, log: logger() }).code, 1);
   assert.deepEqual(snapshot(root), afterDelete, '--check writes nothing');
@@ -134,7 +134,7 @@ test('an existing codebase keeps its own conventions and files', () => {
   assert.ok(!exists(root, '.cursor'));
   assert.ok(!exists(root, 'GEMINI.md'));
   assert.ok(!exists(root, '.github/pull_request_template.md'));
-  assert.ok(exists(root, '.claude/skills/ux-setup/SKILL.md'));
+  assert.ok(exists(root, '.claude/skills/uxagent-setup/SKILL.md'));
 });
 
 test('a project skill with the same name wins, and its routing row is dropped', () => {
@@ -163,7 +163,7 @@ test('opting out of a skill or a module removes what it added', () => {
   assert.ok(!exists(root, '.cursor/skills/pr'));
   assert.ok(!exists(root, '.claude/skills/export-design-md'));
   assert.doesNotMatch(read(root, 'AGENTS.md'), /skills\/pr\/|export-design-md/);
-  assert.ok(exists(root, '.claude/skills/ux-setup/SKILL.md'));
+  assert.ok(exists(root, '.claude/skills/uxagent-setup/SKILL.md'));
 
   setConfig(root, (c) => { delete c.skills.pr; c.agents = ['claude']; });
   sync({ root, log: logger() });

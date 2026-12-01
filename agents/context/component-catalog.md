@@ -91,7 +91,7 @@ apply.
 
 Set `figma` to `false` in `ux/config.json` (see
 [`design-system.md`](design-system.md#figma-sources)). Agents and `/component-catalog` then
-skip Code Connect for good and mark its registry column `n/a`, and `/ux-setup` marks every
+skip Code Connect for good and mark its registry column `n/a`, and `/uxagent-setup` marks every
 `figma-*` item `n/a`. That is enough on its own.
 
 To also remove the Code Connect leftovers from the project, delete:

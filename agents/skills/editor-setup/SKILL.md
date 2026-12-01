@@ -29,7 +29,7 @@ Which extension or setting does what, per editor, is in "Editor" in
   `ux/architecture.md` and the project manifest for the framework and for anything that changes how files read, such as
   Tailwind or CSS modules.
 - **No stack yet.** If the project has no manifest, say that the editor setup depends
-  on the stack, and offer [`/ux-setup`](../ux-setup/SKILL.md) to choose one first. The
+  on the stack, and offer [`/uxagent-setup`](../uxagent-setup/SKILL.md) to choose one first. The
   Markdown and JSON in `design-system/` and `ux/` need nothing extra in any common editor.
 - **Linters and formatter.** Note which of Stylelint, ESLint, and Prettier (or their
   replacements) are installed and configured in the project, and where each config lives.

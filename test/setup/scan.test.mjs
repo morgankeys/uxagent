@@ -84,7 +84,7 @@ describe('the checklist', () => {
   });
 
   test('uses no pre-package paths or words', () => {
-    const text = fs.readFileSync(path.join(PKG, 'agents/skills/ux-setup/checklist.md'), 'utf8');
+    const text = fs.readFileSync(path.join(PKG, 'agents/skills/uxagent-setup/checklist.md'), 'utf8');
     for (const old of ['Code/', 'Docs/', 'Agents/', 'prototype', 'template-only', 'new-prototype']) {
       assert.ok(!text.includes(old), `checklist still mentions ${old}`);
     }

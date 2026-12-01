@@ -88,7 +88,7 @@ for (const id of built) {
 
 // 5. The setup checklist is self-consistent. (test/setup/ checks it against the scan and
 //    the templates.) Columns: Item, What, Who, Level, Module, Needs, Done when.
-const checklist = read('agents/skills/ux-setup/checklist.md');
+const checklist = read('agents/skills/uxagent-setup/checklist.md');
 const sections = checklist.split('\n').filter((l) => /^## \d+\. /.test(l));
 const items = sections.flatMap((h) => tableRows(checklist, h)).map((row) => ({ id: codeIn(row[0]), module: codeIn(row[4]) ?? row[4], needs: row[5] ?? '' }));
 const ids = new Set();

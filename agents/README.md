@@ -14,7 +14,7 @@ itself goes in its own `ux/context/`.
 
 - **[`skills/`](skills/)**: a repeatable capability with clear trigger conditions, one
   folder per skill with a `SKILL.md`. Load a skill when the user invokes it or the
-  task matches its description. They are `ux-setup` (checks the project against the setup
+  task matches its description. They are `uxagent-setup` (checks the project against the setup
   checklist and walks through what is left), `design-tokens` (regenerate tokens from an
   export and validate), `design-validator` (wire and tune the validator),
   `token-usage-review` (check that tokens are used for their intended purpose),
@@ -28,7 +28,7 @@ itself goes in its own `ux/context/`.
   - [`repo-structure.md`](context/repo-structure.md): how uxagent is laid out in a project
     and what an agent may edit. Load before changes that span folders.
   - [`guiding-users.md`](context/guiding-users.md): how to work with designers who may be
-    new to codebases. Load before `/ux-setup` and before any task where the user has to do
+    new to codebases. Load before `/uxagent-setup` and before any task where the user has to do
     something themselves.
   - [`design-system.md`](context/design-system.md): styling and component conventions.
     Load before editing components or styles.

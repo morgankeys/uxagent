@@ -1,6 +1,6 @@
 ---
 name: design-validator
-description: Set up the design-system validator in the project and wire the validate role. The validator ships in uxagent and runs as `npx uxagent validate`; this skill checks what it needs, fills in the `validate` settings in ux/config.json (global stylesheet, token files, manifest, component file types), runs it, settles the first findings, wires the command and CI, and records the setup in ux/architecture.md. Use when the user invokes /design-validator, when /ux-setup reaches the ds-validator item, when validate has no real command yet, or when the validator needs settings for a new framework or file type.
+description: Set up the design-system validator in the project and wire the validate role. The validator ships in uxagent and runs as `npx uxagent validate`; this skill checks what it needs, fills in the `validate` settings in ux/config.json (global stylesheet, token files, manifest, component file types), runs it, settles the first findings, wires the command and CI, and records the setup in ux/architecture.md. Use when the user invokes /design-validator, when /uxagent-setup reaches the ds-validator item, when validate has no real command yet, or when the validator needs settings for a new framework or file type.
 ---
 
 # /design-validator
@@ -35,7 +35,7 @@ scope with `@scope`. It runs on Node 22.22 or later as a dev tool, whatever the 
 
 - **The source folder** (`paths.source` in `ux/config.json`, default `src/`) holds the
   styles and components. If `ux/architecture.md` doesn't record the stack yet, finish the
-  `stack-choice` item in the [setup checklist](../ux-setup/checklist.md) first.
+  `stack-choice` item in the [setup checklist](../uxagent-setup/checklist.md) first.
 - **The token namespace** recorded as `namespace` in `design-system/token-usage.json`.
   The validator refuses to run while it is still `<prefix>`.
 - **The token pipeline** (`tokens-pipeline`), so the generated token CSS and the token
@@ -103,7 +103,7 @@ In `ux/architecture.md`:
 - **Styling Rules:** which file is the global stylesheet, and that the allowed global
   classes list is `allowedGlobalClasses` in `validate`.
 
-Done when the `ds-validator` item in the [setup checklist](../ux-setup/checklist.md) says so.
+Done when the `ds-validator` item in the [setup checklist](../uxagent-setup/checklist.md) says so.
 
 ## Editor hints (optional)
 

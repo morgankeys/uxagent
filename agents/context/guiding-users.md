@@ -1,6 +1,6 @@
 # Guiding users
 
-How to work with the person on the other side of the chat. Read this before `/ux-setup`, and
+How to work with the person on the other side of the chat. Read this before `/uxagent-setup`, and
 before any task where the user has to do something themselves: export a file, connect an
 account, change a setting, make a choice between tools.
 

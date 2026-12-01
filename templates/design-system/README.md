@@ -20,7 +20,7 @@ The links to the two Figma files live in `figma` in `ux/config.json`, not here:
 - `library`: the library file, with the core styles. Tokens are exported from here.
 
 The value is `false` when the project doesn't use Figma, and `null` while that is
-undecided. Run `/ux-setup` to record the links.
+undecided. Run `/uxagent-setup` to record the links.
 
 The library file may or may not define variables. Anything it doesn't define as a
 variable belongs in `supplemental/` or `guidelines/`.

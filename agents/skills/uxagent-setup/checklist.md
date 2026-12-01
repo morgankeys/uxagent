@@ -1,7 +1,7 @@
 # Setup checklist
 
 The canonical list of everything a project needs before uxagent is fully set up: tools to
-install, configuration to write, decisions to record, and stubs to fill in. `/ux-setup`
+install, configuration to write, decisions to record, and stubs to fill in. `/uxagent-setup`
 ([`SKILL.md`](SKILL.md)) reads this file, checks the project against it, and reports what is
 left.
 
@@ -9,7 +9,7 @@ It is written for agents. Ids, levels, and role names are working notes; when ta
 the user, follow [`guiding-users.md`](../../context/guiding-users.md).
 
 **This file holds definitions only. Never tick anything off here.** Each project's progress
-lives in `ux/setup-status.md`, one row per item id below, written by `/ux-setup`. Keeping
+lives in `ux/setup-status.md`, one row per item id below, written by `/uxagent-setup`. Keeping
 the two apart means this file is replaced by a newer version with `npm update uxagent`
 without losing a project's progress: a new item simply shows up as a new row.
 
@@ -115,7 +115,7 @@ safe to rerun. Rules: [`component-catalog.md`](../../context/component-catalog.m
 
 ## 7. Content
 
-Fills in as the project goes. `/ux-setup` reports these in one short list after everything
+Fills in as the project goes. `/uxagent-setup` reports these in one short list after everything
 else and never treats them as blockers ("Unfilled is fine": see
 `design-system/guidelines/README.md`).
 
@@ -150,7 +150,7 @@ A stub that is still open after its item is `done` means the item isn't done. Wh
 several items fill in one file, the item column names who owns each line; use the line
 numbers the scan prints to see whose lines are left. A stub that is open because its piece
 is opted out or `n/a` should be deleted from its file, not left as a placeholder;
-`/ux-setup` offers to do that.
+`/uxagent-setup` offers to do that.
 
 When a seeded file gains a placeholder, add its row here in the same change.
 
@@ -200,8 +200,8 @@ When a seeded file gains a placeholder, add its row here in the same change.
 ## Changing this checklist
 
 - **New item:** add a row with a new id and its module, and its stub rows if it has
-  placeholders. Projects pick it up as a new row the next time `/ux-setup` runs.
-- **Retired item:** delete the row. `/ux-setup` flags the leftover status row so the project
+  placeholders. Projects pick it up as a new row the next time `/uxagent-setup` runs.
+- **Retired item:** delete the row. `/uxagent-setup` flags the leftover status row so the project
   can drop it.
 - **New tool:** its facts and links go in [`tooling.md`](../../reference/tooling.md); the
   row here links to that entry.

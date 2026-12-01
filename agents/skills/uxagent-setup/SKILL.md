@@ -1,9 +1,9 @@
 ---
-name: ux-setup
-description: Review how far this project is set up for uxagent and walk the user through what's left, in a new repo or an existing codebase. Checks the project against the canonical setup checklist (stack, token pipeline, validator, linters, Figma tools, component catalog, unfilled stubs), records progress in ux/setup-status.md, and respects opt-outs. Use when the user invokes /ux-setup, has just installed uxagent, asks what still needs setting up or installing, wants to skip or re-enable a tool, or has updated uxagent.
+name: uxagent-setup
+description: Review how far this project is set up for uxagent and walk the user through what's left, in a new repo or an existing codebase. Checks the project against the canonical setup checklist (stack, token pipeline, validator, linters, Figma tools, component catalog, unfilled stubs), records progress in ux/setup-status.md, and respects opt-outs. Use when the user invokes /uxagent-setup, has just installed uxagent, asks what still needs setting up or installing, wants to skip or re-enable a tool, or has updated uxagent.
 ---
 
-# /ux-setup
+# /uxagent-setup
 
 Checks the project against the setup checklist, reports what is left, and walks the user
 through it one step at a time.
@@ -28,10 +28,10 @@ Safe to rerun at any point in a project. A run with nothing to do just reports t
 
 | Invocation | Does |
 | --- | --- |
-| `/ux-setup` | Check everything, say where things stand, then guide the user through the next step. |
-| `/ux-setup status` | Check and show the full breakdown only. Change nothing but the status file. |
-| `/ux-setup skip <item or tool>` | Opt out (step 5). |
-| `/ux-setup include <item or tool>` | Undo an opt-out, or opt in to an `optional` item. |
+| `/uxagent-setup` | Check everything, say where things stand, then guide the user through the next step. |
+| `/uxagent-setup status` | Check and show the full breakdown only. Change nothing but the status file. |
+| `/uxagent-setup skip <item or tool>` | Opt out (step 5). |
+| `/uxagent-setup include <item or tool>` | Undo an opt-out, or opt in to an `optional` item. |
 
 ## Steps
 
@@ -115,12 +115,12 @@ Write for the user in front of you, following
 4. **What you will do next** yourself, described by what it gives them.
 5. **One clear next move**, then wait: either their step, or "shall I go ahead?"
 
-Offer the full breakdown; show it when the user asks, with `/ux-setup status`, or when they
+Offer the full breakdown; show it when the user asks, with `/uxagent-setup status`, or when they
 have shown they are comfortable with the detail. It lists, leaving out empty groups:
 their steps, steps ready for an agent, steps waiting and what unblocks them, optional
 tools not yet decided, content still stubbed (as counts, such as "7 of 10 guideline files
 are placeholders"), and what was skipped. Describe each item in plain words and put its id
-in backticks after it. With `/ux-setup status`, stop after the breakdown.
+in backticks after it. With `/uxagent-setup status`, stop after the breakdown.
 
 ### 5. Opt-outs
 
@@ -137,12 +137,12 @@ tool by name ("skip Storybook") at any point, including in answer to the report.
   [`component-catalog.md`](../../context/component-catalog.md#not-using-figma) lists the
   placeholders that can then be deleted.
 - Turning off a whole module (`modules` in `ux/config.json`) is the user's call; run
-  `npx uxagent sync` afterwards so its managed files are removed, then `/ux-setup` again
+  `npx uxagent sync` afterwards so its managed files are removed, then `/uxagent-setup` again
   to mark its items `n/a`.
 - After an opt-out, offer to delete the placeholders that piece left behind (the scan
   shows them as open stubs), so they don't read as unfilled work. Where the checklist
   item says a role becomes `n/a`, set that role to `"n/a"` in `commands`.
-- `/ux-setup include <item>` sets the row back to `todo` and re-evaluates it.
+- `/uxagent-setup include <item>` sets the row back to `todo` and re-evaluates it.
 
 ### 6. Walk through what's left
 
@@ -195,7 +195,7 @@ one, say in a sentence what it is for; after it, say what changed.
   design ones with the user. The split is in the operating notes in the uxagent section
   of `AGENTS.md`. Never skip a check or switch it off to get past it.
 - **Pace:** setup doesn't have to finish in one sitting. At a natural stopping point, say
-  what is working now and that `/ux-setup` picks up where it left off.
+  what is working now and that `/uxagent-setup` picks up where it left off.
 - When every item an agent can do is `done`, `opted out`, or `n/a`, say so, say what the
   user can do with their project now, and list what still waits on them.
 
@@ -220,7 +220,7 @@ Offer `repo-suggestions` once, after the stack and the validator are in place:
 ## Updating uxagent
 
 After `npm update uxagent` (or the project's package manager's equivalent), run
-`npx uxagent sync` to refresh the managed files, then `/ux-setup`. The new checklist
+`npx uxagent sync` to refresh the managed files, then `/uxagent-setup`. The new checklist
 arrives with the package, and any new item shows up as a new row to walk through. Existing
 rows are never changed by the update.
 

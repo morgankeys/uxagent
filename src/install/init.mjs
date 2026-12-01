@@ -120,7 +120,7 @@ export function init(opts = {}) {
   const result = sync({ root, log });
   if (result.code === 0) {
     log('');
-    log('Next: ask your agent to run /ux-setup. It checks what this repo has, and walks you through the rest.');
+    log('Next: ask your agent to run /uxagent-setup. It checks what this repo has, and walks you through the rest.');
   }
   return result;
 }

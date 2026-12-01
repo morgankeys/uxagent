@@ -5,7 +5,7 @@
     "A route with `skill` is dropped when that skill is opted out, its module is off, or the project has its own skill of that name."
   ],
   "skills": [
-    { "name": "ux-setup", "module": "core" },
+    { "name": "uxagent-setup", "module": "core" },
     { "name": "design-tokens", "module": "tokens" },
     { "name": "design-validator", "module": "validator" },
     { "name": "token-usage-review", "module": "validator" },
@@ -16,8 +16,8 @@
     { "name": "pr", "module": "repo" }
   ],
   "routes": [
-    { "when": "`/ux-setup`, setting uxagent up, what is left to install or fill in, or skipping a tool", "read": "skills/ux-setup/SKILL.md", "module": "core", "skill": "ux-setup" },
-    { "when": "What a fully set-up project needs", "read": "skills/ux-setup/checklist.md", "module": "core" },
+    { "when": "`/uxagent-setup`, setting uxagent up, what is left to install or fill in, or skipping a tool", "read": "skills/uxagent-setup/SKILL.md", "module": "core", "skill": "uxagent-setup" },
+    { "when": "What a fully set-up project needs", "read": "skills/uxagent-setup/checklist.md", "module": "core" },
     { "when": "Any work in the code (editing, adding, or debugging)", "read": "project:ux/architecture.md", "module": "core" },
     { "when": "Which real command a role (`dev`, `build`, `validate`, …) maps to", "read": "project:ux/config.json", "note": "`commands`", "module": "core" },
     { "when": "A convention this project has learned", "read": "project:ux/context/", "module": "core" },

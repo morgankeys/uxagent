@@ -6,7 +6,7 @@ a project has found worth adding. Pick what fits your stack, wire it to a comman
 `ux/architecture.md` (under "Gotchas"), not here.
 
 Which of these a project needs, which are optional, and what each waits on is in the
-[setup checklist](../skills/ux-setup/checklist.md). `/ux-setup` walks through them and
+[setup checklist](../skills/uxagent-setup/checklist.md). `/uxagent-setup` walks through them and
 records any the project skips.
 
 Worked examples below come from one site, the package owner's portfolio site

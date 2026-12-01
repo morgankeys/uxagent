@@ -9,14 +9,14 @@
 //                              changes or removes an existing row.
 //
 // Item and stub definitions are read from the checklist in the package
-// (agents/skills/ux-setup/checklist.md); nothing is listed here.
+// (agents/skills/uxagent-setup/checklist.md); nothing is listed here.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODULES } from '../config/defaults.mjs';
 import { loadConfig } from '../config/load.mjs';
 
-export const CHECKLIST = fileURLToPath(new URL('../../agents/skills/ux-setup/checklist.md', import.meta.url));
+export const CHECKLIST = fileURLToPath(new URL('../../agents/skills/uxagent-setup/checklist.md', import.meta.url));
 export const KNOWN_MODULES = ['core', ...MODULES];
 
 // Cells of a Markdown table row whose first cell is a backticked id, or null.
@@ -196,9 +196,9 @@ function scan(config) {
 
 const HEADER = `# Setup status
 
-Where this project stands against the uxagent setup checklist. Written by \`/ux-setup\`; item
+Where this project stands against the uxagent setup checklist. Written by \`/uxagent-setup\`; item
 definitions are in the checklist that ships with the package
-(\`node_modules/uxagent/agents/skills/ux-setup/checklist.md\`), so this file only records
+(\`node_modules/uxagent/agents/skills/uxagent-setup/checklist.md\`), so this file only records
 progress. Edit a row by hand whenever that is quicker: tick off a step you did, or write
 \`opted out\` to drop a tool.
 

@@ -23,7 +23,7 @@ the kit's folders, the package adds two folders and some wiring to the project.
 ux/                         visible, curated by people and agents
   config.json               the one config file (paths, commands, Figma links, modules, validate settings)
   uxagent.lock.json         what uxagent wrote here, and at which version
-  setup-status.md           setup progress, written by /ux-setup
+  setup-status.md           setup progress, written by /uxagent-setup
   architecture.md           how this codebase implements the design system
   personas/  assets/        example users and orgs, content assets
   context/                  conventions this project has learned (project-owned)
@@ -147,7 +147,7 @@ test/                       node --test; fixtures are built in temp folders
 
 | Module | What it carries |
 | --- | --- |
-| `core` | `/ux-setup`, design-system conventions, guiding users, troubleshooting |
+| `core` | `/uxagent-setup`, design-system conventions, guiding users, troubleshooting |
 | `tokens` | The token pipeline skill, the alpha guard |
 | `validator` | `validate`, the deviations backlog, the token usage review |
 | `dev-pages` | The dev-only pages guard |
@@ -200,7 +200,7 @@ These rules exist because the docs are read from two places (this repo and
 | "Record it in `Agents/context/`" (a learned convention) | `ux/context/` |
 | The root `AGENTS.md` (rules, routing table) | The uxagent block in the project's `AGENTS.md` |
 | Figma links written in two Markdown files | `figma` in `ux/config.json` |
-| `/setup` | `/ux-setup` |
+| `/setup` | `/uxagent-setup` |
 | `node Agents/skills/…/scripts/….mjs` | The matching `npx uxagent …` command above |
 | `new-prototype.sh`, `template-only` blocks, the provenance line, the `template` remote | Gone. Installing is `npx uxagent init`; the lock file records the version. |
 | "the template", "the kit" | uxagent, the package |
@@ -217,7 +217,7 @@ These rules exist because the docs are read from two places (this repo and
 3. **A package file names a project file as inline code, not a link:**
    `` `ux/architecture.md` ``. A relative link from the package into a project can't resolve.
 4. **A seeded file (under `templates/`) never contains a package path.** It names a skill
-   (`/ux-setup`, "the `design-tokens` skill") or a document by title ("the validator
+   (`/uxagent-setup`, "the `design-tokens` skill") or a document by title ("the validator
    contract, listed in the uxagent section of `AGENTS.md`"). Links between seeded files in
    the same tree (`design-system/` to `design-system/`, `ux/` to `ux/`) stay relative;
    across trees, use inline code.

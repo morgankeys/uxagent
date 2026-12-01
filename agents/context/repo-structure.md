@@ -14,7 +14,7 @@ styles and components live.
     settings.
   - `architecture.md`: how this codebase implements the design system (stack, structure,
     styling, how checks are wired, gotchas).
-  - `setup-status.md`: setup progress, written by `/ux-setup`.
+  - `setup-status.md`: setup progress, written by `/uxagent-setup`.
   - `personas/`, `assets/`: example users and organizations, and content assets.
   - `context/`: conventions this project has learned. Read these along with the packaged
     context.
