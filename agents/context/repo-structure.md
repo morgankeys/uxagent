@@ -23,6 +23,8 @@ uses the design system, and an app's `path` says where its styles and components
     Setup never writes, resets, or removes anything here.
   - `lock.json`: what setup wrote here, at which version, and from which version of each
     file.
+  - `base/`: for each copied file that was changed here, the uxagent version it started
+    from. Setup merges updates against these. Commit the folder; never edit it.
 - `ux/`: users, flows, patterns, and content. Curated by people and agents. `paths.ux`
   can move it.
   - `users/`, `assets/`: example users and organizations, and content assets.
@@ -45,7 +47,7 @@ uses the design system, and an app's `path` says where its styles and components
 
 | Kind | Owner | What `npx uxagent setup` does on a later run |
 | --- | --- | --- |
-| Copied | uxagent, until the project changes it | Replaces it with the package's newer version while it is untouched. Once it has been changed here, leaves it alone and says so. |
+| Copied | uxagent, until the project changes it | Replaces it with the package's newer version while it is untouched. Once it has been edited here, merges the package's changes into it and keeps the edits. Once it has been rewritten here, never writes to it, and shows what changed in the package's version. |
 | Generated | uxagent | Rewrites it from the config while it is untouched. If a person edited it, leaves it and says so. |
 | Seeded | The project | Nothing, ever. Written once if absent. |
 
@@ -81,10 +83,12 @@ When you learn something the next agent should know, add a file to
 ## Changing what uxagent provides
 
 - **Change a skill, a doc, or a script:** edit the project's copy in `.uxagent/`. Setup
-  leaves a changed file alone from then on and reports it on each run.
-  `npx uxagent setup --reset <file>` puts uxagent's version back.
+  never replaces a changed file, and reports it on each run. An update merges uxagent's
+  changes into it. `npx uxagent setup --reset <file>` puts uxagent's version back.
 - **Adapt a script to another stack:** rewrite the copy, then record it with
-  `npx uxagent setup --adapted <file>`, so setup never replaces it.
+  `npx uxagent setup --adapted <file>`, so setup never writes to it. An update shows what
+  changed in uxagent's version; after bringing that across by hand, record it with
+  `npx uxagent setup --merged <file>`.
 - **Opt out of a skill:** set it to `false` under `skills` in `.uxagent/config.json`, for
   example `{ "uxagent-pr": false }`, then run `npx uxagent setup`. Its copy, its script,
   and its stubs are removed. A module turned off under `modules` works the same way.
@@ -95,11 +99,14 @@ When you learn something the next agent should know, add a file to
 
 ## Updating
 
-Update the `uxagent` package with the project's package manager, then run
-`npx uxagent setup`. It replaces the copied and generated files that are untouched, and
-lists the ones it left alone. Seeded files are not changed. `npx uxagent setup --check`
-reports what a run would change without changing anything, and
-`npx uxagent setup --help` lists the rest.
+Commit your work, update the `uxagent` package with the project's package manager, then
+run `npx uxagent setup`. It replaces the copied and generated files that are untouched,
+merges uxagent's changes into the copied files that were edited here, and for the ones
+that were rewritten here shows what changed. Where the project and uxagent changed the
+same lines, the file gets ordinary conflict markers to settle. Seeded files are not
+changed. Review the result with `git diff` before committing it. `/uxagent-setup` walks
+through all of this. `npx uxagent setup --check` reports what a run would change without
+changing anything, and `npx uxagent setup --help` lists the rest.
 
 ## Single source of truth
 
