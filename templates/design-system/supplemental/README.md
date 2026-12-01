@@ -1,7 +1,7 @@
 # Supplemental
 
 Extended tokens and assets outside the main token export. That export usually comes from
-Figma variables and lives in [`../figma/tokens/`](../figma/tokens/). What goes here may be
+Figma variables and lives in [`../tokens/`](../tokens/). What goes here may be
 sourced from production code, maintained by hand, or come from anywhere else.
 
 Examples: breakpoints, z-index scales, motion durations and easings, shadows defined only in

@@ -99,4 +99,4 @@ git branch -d <type>/<slug>
 
 - Rebase onto `main`, or onto the base the user specified. Do not merge that base into a feature branch.
 - Never commit generated output: build output and dependency folders belong in the project's `.gitignore`. If generated files show up in `git status`, fix the ignore rules.
-  Exception: unpacked Figma token JSON under `design-system/figma/tokens/` is tracked on purpose, even though the `tokens` command regenerates it, so token diffs are reviewable in pull requests.
+  Exception: unpacked Figma token JSON under `design-system/tokens/` is tracked on purpose, even though the `tokens` command regenerates it, so token diffs are reviewable in pull requests.

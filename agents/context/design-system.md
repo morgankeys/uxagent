@@ -30,8 +30,8 @@ Code Connect, for good (see [`design-catalog.md`](design-catalog.md#not-using-fi
 
 All under `design-system/`:
 
-- `figma/tokens/` — Figma variables exports and their unpacked JSON (input to `tokens`).
-- `figma/assets/` — mockups, images, and icons exported from Figma.
+- `tokens/` — Figma variables exports and their unpacked JSON (input to `tokens`).
+- `assets/` — mockups, images, and icons exported from Figma.
 - `supplemental/` — tokens and assets that aren't Figma variables (from production code,
   hand-maintained, …). Check here before concluding a value has no token.
 - `guidelines/` — written patterns and guidelines that tokens don't capture, one file per

@@ -73,7 +73,7 @@ fetched with `npx` at a pinned version.
 
 - **In:** brand and principles, color, typography, layout and spacing, elevation, shape,
   motion, accessibility, and voice — whatever in `design-system/guidelines/` is actually
-  filled in — plus token values from `design-system/figma/tokens/` and
+  filled in — plus token values from `design-system/tokens/` and
   `design-system/supplemental/`.
 - **Out:** components, and everything specific to this project: file paths, commands, lint
   rules, validation, git workflow, the deviations backlog. The export must make sense to a

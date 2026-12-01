@@ -26,7 +26,7 @@ function walk(dir, ext) {
 export const guidelinesDir = (config) => config.abs(config.paths.guidelines);
 
 const tokenDirs = (config) => [
-  config.abs(config.paths.figmaTokensUnpacked),
+  config.abs(config.paths.tokensUnpacked),
   config.abs(config.paths.supplemental),
 ];
 

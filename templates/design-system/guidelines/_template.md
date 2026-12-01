@@ -7,7 +7,7 @@ description: <What this covers, and the task that should make an agent load it.>
 
 ## Sources
 
-- Tokens: `../figma/tokens/unpacked/<collection>/`
+- Tokens: `../tokens/unpacked/<collection>/`
 - Supplemental: `../supplemental/` — <file, if any>
 - Figma: `<link to the library page or frame>`
 

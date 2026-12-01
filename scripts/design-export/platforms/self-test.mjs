@@ -83,7 +83,7 @@ function project(dir, paths = {}) {
 function fixture(dir) {
   write(join(dir, `${DS}/guidelines/overview.md`), overview);
   write(join(dir, `${DS}/guidelines/components.md`), inventory);
-  write(join(dir, `${DS}/figma/tokens/unpacked/Color/modes.tokens.json`), `${JSON.stringify(colorModes, null, 2)}\n`);
+  write(join(dir, `${DS}/tokens/unpacked/Color/modes.tokens.json`), `${JSON.stringify(colorModes, null, 2)}\n`);
   write(join(dir, `${DS}/supplemental/Light.tokens.json`), JSON.stringify({
     spacing: { page: { $type: "number", $value: 16 } },
   }));

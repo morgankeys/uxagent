@@ -4,7 +4,7 @@ The design system this project is built against, and where each kind of source f
 lives. Agents load the same facts from this folder and from `ux/architecture.md`.
 
 The project needs a source of truth for tokens. Figma is the default: export variables
-from the library file into [`figma/tokens/`](figma/tokens/). A team can instead maintain
+from the library file into [`tokens/`](tokens/). A team can instead maintain
 tokens in this repo or a separate repository and feed both the project and Figma, or use
 another design tool, as long as the tokens are stored here.
 
@@ -29,7 +29,8 @@ variable belongs in `supplemental/` or `guidelines/`.
 
 | Folder | What goes in it |
 | --- | --- |
-| [`figma/`](figma/) | Everything that comes straight out of Figma. [`tokens/`](figma/tokens/) holds the variables exports and their unpacked JSON; [`assets/`](figma/assets/) holds exported mockups, images, icons, and the like. |
+| [`tokens/`](tokens/) | Token exports (Figma variables exports, by default) and their unpacked JSON. A mirror of the source: re-export when it changes rather than editing here. |
+| [`assets/`](assets/) | Mockups, images, icons, and the like, exported from Figma. |
 | [`supplemental/`](supplemental/) | Extended tokens and assets that are not literally Figma variables: sourced from production code, maintained by hand, or anything else. |
 | [`guidelines/`](guidelines/) | Written patterns and guidelines that tokens don't define, one file per topic (color, typography, layout, components, …). |
 | [`platform-components/`](platform-components/) | Component ports for the platform export. |

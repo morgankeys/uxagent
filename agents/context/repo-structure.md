@@ -21,7 +21,7 @@ styles and components live.
   - `overrides/`: ejected skills and context files, if any.
   - `uxagent.lock.json`: what uxagent wrote here, and at which version.
 - `design-system/`: the design system's sources and records (`paths.designSystem` can
-  move it): `README.md`, `figma/tokens/`, `figma/assets/`, `supplemental/`,
+  move it): `README.md`, `tokens/`, `assets/`, `supplemental/`,
   `guidelines/`, `token-usage.json`, the backlog and review files that `validate` and the
   token usage review write, `platform-components/`, and `exports/`.
 - `AGENTS.md`: has a marked uxagent block. The rest of the file belongs to the project.

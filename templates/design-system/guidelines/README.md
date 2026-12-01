@@ -20,7 +20,7 @@ extended.
 
 ## Conventions
 
-- **Cite token names, never copy values.** Values live in `../figma/tokens/` (a Figma
+- **Cite token names, never copy values.** Values live in `../tokens/` (a Figma
   variables export, by default) and `../supplemental/`; when a guideline and a token
   disagree on a value, the token wins.
   Guidelines say *when* and *why*.

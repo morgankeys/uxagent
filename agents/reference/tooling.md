@@ -25,7 +25,7 @@ The tools below are the Figma path.
 ### Figma variables export
 
 Figma exports variable collections as DTCG-style JSON, one zip per collection, dropped in
-`design-system/figma/tokens/`.
+`design-system/tokens/`.
 
 - **Alpha is a separate field** from `hex`, and easy to drop. See
   ["the alpha gotcha"](../skills/design-tokens/SKILL.md#critical-the-alpha-gotcha).
