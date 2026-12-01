@@ -260,7 +260,8 @@ export function componentFindings(text, { rel, kind, context, allow }) {
       const detail = `${describe(b)} from \`${imp.specifier}\` is a component from a package that is not on \`validate.components.allow\`.`;
       if (seen.has(detail)) continue;
       seen.add(detail);
-      out.push({ file: rel, line: lineAt(code, imp.index), rule: COMPONENT_RULE, detail });
+      const component = b.imported === 'default' || b.imported === '*' ? b.local : b.imported;
+      out.push({ file: rel, line: lineAt(code, imp.index), rule: COMPONENT_RULE, detail, package: from, component });
     }
   }
   return out;
@@ -332,4 +333,25 @@ export function scanComponents(settings) {
     }
   }
   return { deviations, unregistered, registryFound: Boolean(registry) };
+}
+
+// The two lists as data, for `design-validator --components-json` and the scripts that
+// read it (design-add-components): the local components with no registry row, and the
+// packages whose components are rendered without being on `validate.components.allow`.
+export function componentReport(settings, scan = scanComponents(settings)) {
+  const packages = new Map();
+  for (const d of scan.deviations) {
+    const entry = packages.get(d.package) ?? { package: d.package, components: new Set(), files: new Set() };
+    entry.components.add(d.component);
+    entry.files.add(d.file);
+    packages.set(d.package, entry);
+  }
+  return {
+    registry: { path: posix(path.relative(settings.root, settings.registryPath)), found: scan.registryFound },
+    allow: settings.componentAllow,
+    unregistered: scan.unregistered,
+    packages: [...packages.values()]
+      .map((e) => ({ package: e.package, components: [...e.components].sort(), files: [...e.files].sort() }))
+      .sort((a, b) => a.package.localeCompare(b.package)),
+  };
 }

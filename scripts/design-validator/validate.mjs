@@ -9,7 +9,7 @@
 import path from 'node:path';
 import stylelint from 'stylelint';
 import { writeBacklog } from './backlog.mjs';
-import { scanComponents } from './components.mjs';
+import { componentReport, scanComponents } from './components.mjs';
 import { designSystemConfig } from './stylelint-config.mjs';
 import { ConfigError, GATE_RULES, inScope, loadSettings } from './settings.mjs';
 import { findRoot } from 'uxagent/config';
@@ -132,15 +132,34 @@ export function usageMapWarnings(settings) {
   return out;
 }
 
-const USAGE = 'Usage: npx uxagent design-validator [--strict] [--app <name>]';
+const USAGE = 'Usage: npx uxagent design-validator [--strict] [--app <name>] [--components-json]';
+
+// `--components-json`: the component checks alone, as JSON on stdout (see componentReport).
+// Reads the source and writes nothing, not even the backlog.
+export function componentsJson({ root, cwd = process.cwd(), app, log = console.log } = {}) {
+  try {
+    const projectRoot = root ?? findRoot(cwd);
+    if (!projectRoot) throw new ConfigError('No .uxagent/config.json found here or in a parent folder. Run `npx uxagent setup` first.');
+    let settings = loadSettings(projectRoot);
+    if (app !== undefined) settings = settings.forApp(app);
+    log(JSON.stringify(componentReport(settings), null, 2));
+    return 0;
+  } catch (err) {
+    if (!(err instanceof ConfigError)) throw err;
+    console.error(`design-validator: ${err.message}`);
+    return 2;
+  }
+}
 
 // `npx uxagent design-validator [--strict] [--app <name>]`. Returns the exit code.
 export async function cli(argv = [], { cwd = process.cwd(), log = console.log } = {}) {
   let strict = false;
+  let json = false;
   let app;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--strict') strict = true;
+    else if (arg === '--components-json') json = true;
     else if (arg === '--app' || arg.startsWith('--app=')) {
       app = arg === '--app' ? argv[++i] : arg.slice('--app='.length);
       if (!app || app.startsWith('--')) {
@@ -152,6 +171,7 @@ export async function cli(argv = [], { cwd = process.cwd(), log = console.log } 
       return 2;
     }
   }
+  if (json) return componentsJson({ cwd, app, log });
   const { code } = await validate({ cwd, strict, app, log });
   return code;
 }

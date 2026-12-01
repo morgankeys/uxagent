@@ -274,6 +274,21 @@ Cursor is built on VS Code and reads the same project files.
 - **Project files.** `.vscode/extensions.json` lists `recommendations`, which the editor
   offers to install when the folder is opened. `.vscode/settings.json` holds workspace
   settings. Both are read only from the folder that is open, so open the repo's root folder.
+  Both may hold comments and trailing commas.
+- **What `npx uxagent editor-setup` writes.** The recommendations for the file types and
+  linters it finds in the apps' folders (the ids below), and, when Stylelint is in the
+  project, `stylelint.validate` with a language id for each file type, the editor's own
+  CSS checks turned off, and `stylelint.configFile`. It merges into existing files: it adds
+  to a list, sets a key only when the file does not have it, and never removes or changes
+  what is there; comments stay. A file that is not valid JSON is left alone. It installs
+  nothing.
+- **The Stylelint config the editor loads.** With the validator on, `stylelint.configFile`
+  is a path from the project root. When the project has a Stylelint config file, the script
+  writes `stylelint.editor.config.mjs` at the root, which imports
+  `.uxagent/scripts/design-validator/editor-config.mjs` and extends that file, so the editor
+  shows `lint`'s errors and the design-system hints. Otherwise it points at the validator's
+  editor config directly. A path in this setting is not documented to take variables, so the
+  script writes a plain one; if underlines do not appear, check it first.
 - **Where extensions come from.** VS Code uses the
   [Visual Studio Marketplace](https://marketplace.visualstudio.com/vscode); Cursor uses
   [Open VSX](https://open-vsx.org/), so confirm an id is published there too. Each has a
