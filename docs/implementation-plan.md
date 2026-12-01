@@ -980,7 +980,7 @@ the README; do not edit the README.
 | WP9 | merged | `9170a5b` | Prototype mode in setup; `create-prototype` and `stack-setup` (React default, Vue, plain; create-vite 9.4.0); three `ARCHITECTURE.md` stubs live in Prototype mode |
 | WP10 | merged | `d4b34e2` | `figma-connect` (skill and script), `design-catalog` Storybook only with an inventory script, `figma-import` and `figma-styles` skills, style classes in the token build, `style-partial` rule |
 | WP11 | merged | `e0e8650` | `design-add-components` and the `editor-setup` script; the validator gains `--components-json` |
-| WP12 | in progress | | |
+| WP12 | done | `worktree-agent-a131bb1fd2e2c78e8` | Architecture doc, `AGENTS.md`, and `docs/configuration.md` describe the build, with a docs check against the schema; leftovers swept; checked end to end from a packed tarball |
 
 ---
 
@@ -1605,6 +1605,32 @@ Add a line when you settle something the plan left open: date, package, decision
   variables belong together). Its checking and output are scripted (token build,
   validator). `figma-import`: building a component is judgment throughout; it uses
   `design-catalog`, the validator, and `figma-connect`.
+- 2026-12-01, WP12: the counts are 13 skills and 10 commands (`agents/manifest.json`).
+  Three skills have no script: `figma-import` and `figma-styles` need the Figma MCP
+  server, and `uxagent-pr` is plain `git` and `gh`. The architecture doc states both and
+  why.
+- 2026-12-01, WP12: `docs/architecture.md` names four kinds of file setup writes: copied,
+  generated, seeded, and marked blocks in files the project owns. A block is rewritten
+  between its markers on every run, so it is its own kind rather than "generated".
+- 2026-12-01, WP12: `docs/configuration.md` is the option reference, written for users so
+  the owner can lift it into the README. `test/docs/configuration.mjs` (run by
+  `npm run test:docs`) fails when a schema property, at any depth, is not named there in
+  inline code, when a top-level option has no table row, or when a table row names an
+  option the schema lacks.
+- 2026-12-01, WP12: the schema takes `$` keys (`patternProperties`) at the top level and in
+  `paths`, an app, `tokens`, and `validate`, where the loader already took them and a test
+  said so; it also states the `agents` default. A test holds the schema's stated defaults
+  to the loader's. The loader still ignores unknown keys under `figma` and does not check
+  `skills`; the schema refuses both. Left as it is and reported.
+- 2026-12-01, WP12: in Prototype mode the validator's "no app" line says to run
+  `npx uxagent stack-setup`. `create-prototype` in a folder already set up names
+  `stack-setup` only when that folder is a prototype workspace.
+- 2026-12-01, WP12: `design-validator --help` exists (it was refused with exit 2), and every
+  command's usage line is written `npx uxagent <command>`.
+- 2026-12-01, WP12: removed as unused: `PLATFORM_TARGETS` (export), `cssName` (tokens),
+  `referenceFor` and `MIRROR` (setup), and a `command` and `summary` copied onto the
+  `design-catalog` Cursor rule in the manifest. The export's internal "nothing to export"
+  marker is the code `"NOTHING_TO_EXPORT"`, not 3.
 
 ---
 
