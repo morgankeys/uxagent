@@ -210,21 +210,32 @@ deferred (section 8).
   "figma": { "site": null, "library": null },
   "modules": {},
   "skills": {},
-  "tokens": {},
+  "tokens": { "namespace": null },
   "validate": {
-    "include": null, "tokenFiles": [], "globalStylesheets": [], "manifest": null,
+    "include": null, "globalStylesheets": [],
     "allowedGlobalClasses": [], "allowedVariables": [], "exemptions": [],
     "components": { "allow": [] }
   }
 }
 ```
 
-- `mode` is `"prototype"` or `"production"`. It replaces `preset`.
+This is what a new config holds. A `null` is a question setup still has to answer; a key
+that equals its default is left out. The loader refuses a key it does not know, an older
+`version` (one error; nothing converts it), and a file with no `version`.
+
+- `mode` is `"prototype"` or `"production"`. It replaces `preset`. Left out, it is
+  `production`.
+- `paths` has `designSystem` and `ux` only.
 - `apps` replaces `paths.source` and the top-level `commands`. Production mode has one
-  app. Prototype mode has one per folder under `Code/`, and none until a stack is set up.
+  app. Prototype mode has one per folder under `Code/`, and none until a stack is set up
+  (`"apps": []`). Left out, there is one app, `app`, in `src`. An app's `name` is what
+  `--app` takes; its `path` is its folder (`"."` is the project root).
   `loadConfig()` always returns `config.apps` as a normalized array; nothing else reads
   the raw key. A script that works on one app takes `--app <name>` and needs it only
-  when there is more than one.
+  when there is more than one. The loaded config has the helpers for this:
+  `config.app(name)` (the one named, or the only one, or an error that lists the names),
+  `config.selectApps(name)` (the one named, or all), `config.sourceFolders(name)`, and
+  `config.sourceGlobs(pattern, name)`.
 - `stack` is where the project's framework, language, and styling approach are recorded.
   Skills that need "the stack recorded at setup" read it here.
 - The `tokens` and `validate` command roles are gone. They are uxagent commands now:
@@ -233,25 +244,35 @@ deferred (section 8).
 - `commands` values keep their meaning: `null` is not wired yet, `"n/a"` is never.
 - `figma: false` still means the project does not use Figma.
 - `tokens.namespace` is the prefix every design token variable gets. It defaults to
-  `ds` (`--ds-color-primary`) and is the only place the prefix is set: the token script,
-  the validator, and the usage map all read it from here. The `namespace` key in
-  `design-system/token-usage.json` goes away. A prefix that an export declares for
-  itself never overrides it. Changing it later is done with the token script's rename
-  command, which rewrites the variable names in the project's source.
+  `ds` (`--ds-color-primary`) and is the only place the prefix is set: the token script
+  and the validator both read it from here. The `namespace` key in
+  `design-system/token-usage.json` is gone. A new config has it as `null`, which means
+  "not chosen yet": `ds` is in effect, and the `tokens-namespace` setup item is open
+  until a prefix is written down. A prefix that an export declares for itself never
+  overrides it. Changing it later is done with the token script's rename command, which
+  rewrites the variable names in the project's source.
+- `tokens.css` is the generated stylesheet (default: `tokens.css` in the tokens folder).
+  The validator never checks it. Every other key under `tokens` is one of the token
+  script's own settings (`webNames`, `webNamePrefix`, `collections`). The loader does
+  not check those; it hands them over as `config.tokens.settings`, with the namespace in
+  effect, next to `config.tokens.namespace` and `config.tokens.css`.
+- `validate.manifest` is the token manifest the token script writes and the validator
+  reads (default: `manifest.json` in the tokens folder). `validate.tokenFiles` lists
+  generated token CSS other than `tokens.css`. `validate.namespace` is gone.
 
 Modules, each on or off:
 
 | Module | Carries | Prototype default | Production default |
 | --- | --- | --- | --- |
-| `core` | setup, conventions, guiding users, troubleshooting, editor setup | always on | always on |
+| `core` | setup, conventions, guiding users, troubleshooting, editor setup (the skill and its setup item) | always on | always on |
 | `tokens` | the token pipeline | on | on |
 | `validator` | the validator, the backlog, component checks | on | on |
 | `figma` | Figma MCP, capture button, the three `figma-` skills | on | on |
 | `catalog` | Storybook | on | on |
 | `export` | DESIGN.md and platform packages | on | on |
-| `workflow` | git workflow, `uxagent-pr`, GitHub settings | on | off |
-| `lint` | lint setup items | on | off |
-| `ci` | the CI skeleton | on | off |
+| `workflow` | git workflow, `uxagent-pr`, the PR template, GitHub settings, the `.gitignore` item | on | off |
+| `lint` | lint setup items (nothing is written for it) | on | off |
+| `ci` | the CI skeleton and its setup item | on | off |
 
 The `repo` module is split into `workflow`, `lint`, and `ci`. The `dev-pages` module is
 removed. In Production mode the setup skill offers the three that are off; nothing
@@ -402,7 +423,7 @@ Side packages run beside the spine and own files the spine does not touch.
 | ID | Package | Depends on | Track | Suggested model |
 | --- | --- | --- | --- | --- |
 | WP1 | Rename and restructure | none | spine | Opus |
-| WP2 | merged | this merge | Content folders match 3.1. Five `ARCHITECTURE.md` stubs are n/a until WP9 seeds that file |
+| WP2 | Folders and templates | WP1 | spine | Opus |
 | WP3 | Config v2 and `.uxagent/` state | WP2 | spine | Fable |
 | WP4 | Copy model and the setup command | WP3 | spine | Fable |
 | WP5 | Upgrade through git | WP4 | spine | Fable |
@@ -410,7 +431,7 @@ Side packages run beside the spine and own files the spine does not touch.
 | WP6b | Token script against a real export | WP6 | side | Opus |
 | WP6c | Connect the token script | WP3, WP6b | side | Sonnet |
 | WP7 | Export consolidation | WP2 | side | Sonnet |
-| WP8 | merged | this merge | Component checks in the validator. WP3 still adds `validate.components.allow` to the written config |
+| WP8 | Component checks | WP1 | side | Opus |
 | WP9 | Prototype mode | WP4 | after spine | Fable |
 | WP10 | Figma skills | WP4 | after spine | Opus |
 | WP11 | Small scripts and new skills | WP4 | after spine | Sonnet |
@@ -589,6 +610,25 @@ the launcher runs the project's copies, and `npx uxagent setup` is the only inst
 9. Rewrite the `uxagent-setup` skill around the new command: it runs the script first,
    then walks the user through whatever the script reported.
 
+**Notes from WP3, which built what you start from:**
+
+- `templates/uxagent/` seeds `.uxagent/` (today only `context/learned/`). A reset must
+  never touch `context/learned/`.
+- Template variables are `{{sourceFolders}}`, `{{sourceGlobs}}`, and the flag `hasApps`.
+  Module flags are `workflow`, `lint`, and `ci`. The PR template seeds with `workflow`,
+  the CI workflow with `ci`. A Cursor rule whose `globs:` renders empty is not written.
+- `initialConfig()` and `initialApp()` are in `src/config/defaults.mjs` and are not
+  exported through `uxagent/config`. WP9's stack setup will need to record an app from a
+  script, so export what it needs.
+- Messages that name `init` (the "no config found" error in the loader and the
+  validator, and hints printed by `init`) must name `setup`.
+- `tooling.md` and the `design-validator` skill still say nothing is copied into the
+  project. That stops being true with this package.
+- `src/setup/scan.mjs` reads `config.raw` for config stubs. It is the only reader of the
+  raw file outside `src/config/`.
+- WP6c is editing `scripts/design-tokens/index.mjs`, the `design-tokens` skill, and the
+  token rows of the setup checklist while you work. Leave those rows' wording alone.
+
 **Do not:** implement three-way merge (WP5), the Prototype skeleton or
 `create-prototype` (WP9). For now the Prototype answer to the mode question may print
 that Prototype mode arrives with WP9 and exit.
@@ -736,9 +776,12 @@ skill, `test/design-tokens/`.
    the review starts from `npx uxagent design-tokens review --since <ref> --json`.
 3. Add a test that runs the real validator on a manifest the token script wrote.
 4. Update the setup checklist's token items for a pipeline that ships with the package.
-5. Pass `config.tokens` through `normalizeSettings()` in place of the `--settings` file
-   read (the option stays and wins), and give `rename-namespace` the source folders from
-   the config when none are named.
+5. Pass `config.tokens.settings` through `normalizeSettings()` in place of the
+   `--settings` file read (the option stays and wins), and give `rename-namespace` the
+   folders from `config.sourceFolders()` when none are named. The loader already strips
+   `css` and never returns a null namespace. Two messages in the script still tell the
+   user to set `namespace` in the usage map; they should name `tokens.namespace` in
+   `.uxagent/config.json`.
 6. Document `"hidden": true` in the manifest part of the validator contract. The
    skill's guidance on settings comes from the WP6b decisions in section 7: run with no
    settings first; fix name clashes with `prefix`, `dropGroups`, and `exclude`; place
@@ -844,14 +887,14 @@ the README; do not edit the README.
 | --- | --- | --- | --- |
 | WP1 | merged | `ff2a7ca` | Skills, scripts, and commands under their final names; dev-only pages removed; `command` per skill with a docs check |
 | WP2 | merged | `4f079d3` | Content folders match 3.1. Five `ARCHITECTURE.md` stubs are n/a until WP9 seeds that file |
-| WP3 | in progress | | |
+| WP3 | merged | this merge | Config v2 in `.uxagent/`; `uxagent/config` export; apps, modes, split modules, `tokens.namespace` |
 | WP4 | not started | | |
 | WP5 | not started | | |
 | WP6 | merged | `e717272` | Command registered. Still to do: config defaults (`TODO(WP3)`), skill text, a test against the real validator |
-| WP6b | merged | this merge | Real export shapes, settings, `ds` default, `rename-namespace` |
+| WP6b | merged | `d15c736` | Real export shapes, settings, `ds` default, `rename-namespace` |
 | WP6c | not started | | |
-| WP6c | not started | | |
-| WP7 | merged | this merge | One export script, six targets; the script writes and lints DESIGN.md |
+| WP7 | merged | `e916630` | One export script, six targets; the script writes and lints DESIGN.md |
+| WP8 | merged | `f2e170e` | Component checks in the validator |
 | WP9 | not started | | |
 | WP10 | not started | | |
 | WP11 | not started | | |
@@ -959,6 +1002,53 @@ Add a line when you settle something the plan left open: date, package, decision
   placeholder or stub. `TODO(WP3)` marks the places that say so (checklist `stack-choice`,
   the `uxagent-setup` skill, `repo-structure.md`). The `design-validator` skill got path
   changes only, since WP8 owns its prose.
+- 2026-12-01, WP3: `ux/overrides/` moved to `.uxagent/overrides/`. It was the smaller
+  change: with nothing of uxagent's left in `ux/`, `paths.ux` needs no list of exceptions.
+  Eject and restore work as before until WP4 removes them. The starter file for
+  `.uxagent/` is in `templates/uxagent/`.
+- 2026-12-01, WP3: the loader is strict where a typo would otherwise be silently ignored.
+  An unknown key at the top level, in `paths`, in an app, or in `validate` is an error
+  that lists the keys; so is an unknown stack fact or command role. Keys that start with
+  `$` are allowed. `version` is required. `paths.exports` is removed: nothing used it, and
+  `design-export --out` covers the case.
+- 2026-12-01, WP3: a missing `mode` is `production`, the mode that does less. `init`
+  starts a bare folder in `prototype` mode and an existing codebase in `production`
+  (3.8's mapping), and takes `--mode`. It writes one app at `src` (or the folder it
+  finds) in both modes; WP9 changes what Prototype mode writes.
+- 2026-12-01, WP3: a config with no `apps` key has one app, `app`, in `src`, so a minimal
+  hand-written config works. `"apps": []` means no app yet: the validator then has
+  nothing to check and says so, and the design-system Cursor rule is not written.
+- 2026-12-01, WP3: `tokens` and `validate.manifest`. The loader returns
+  `config.tokens = { namespace, css, settings }`: `css` is the config's own key, and
+  `settings` is every other key as written, with the namespace in effect, ready for the
+  token script. A `null` namespace means "not chosen": `ds` applies and the namespace stub
+  stays open, so setup records a prefix even when it is the default. The manifest stays
+  at `validate.manifest`, and a missing value now means `manifest.json` in the tokens
+  folder, so the token script and the validator agree with no settings. `tokens.css` is
+  always one of the validator's token files. The schema lists the token script's settings
+  and allows no others; the loader does not check them.
+- 2026-12-01, WP3: `design-validator` checks every app; `--app <name>` checks one. A run on
+  one app rewrites the backlog entries for files in that app's folder and keeps the
+  rest, so the backlog stays whole and the stale-backlog check in CI still holds. With an
+  explicit `validate.include`, `--app` filters the findings by folder. `--strict` then
+  counts that app only. The default globs (`**/*.{css,svelte,vue,astro}` under each app)
+  live in the validator, not the loader.
+- 2026-12-01, WP3: checklist stubs. A config stub is open while the value in the file is
+  `null` or missing. `config:apps[].commands.dev` is read in every app; the stub is open
+  while any app lacks it, and the scan names those apps (`config apps[web, docs].commands.dev`).
+  `stub-cmd-tokens` and `stub-cmd-validate` are deleted with the roles they pointed at
+  (stub ids are not recorded in projects). New: `stub-stack-framework`,
+  `stub-stack-language`, `stub-stack-styling`. `stub-namespace-map` now points at
+  `config:tokens.namespace`. `tokens-namespace` no longer needs `tokens-pipeline`; the
+  pipeline needs the namespace instead.
+- 2026-12-01, WP3: the module split. `workflow`: git workflow and its Cursor rule,
+  `uxagent-pr`, `github.md`, the PR template, `project-github`, `stack-gitignore`.
+  `lint`: the four `lint-*` items. `ci`: the CI workflow seed and `stack-ci`. `core`:
+  `uxagent-editor-setup` and `stack-editor`. `repo-suggestions` keeps its id and offers
+  the three modules.
+- 2026-12-01, WP3: with the `validate` role gone, the seeded CI step is named
+  `design-validator`, the validator's messages start with `design-validator:`, and the
+  backlog header names `npx uxagent design-validator`. Docs call it "the validator".
 - 2026-12-01, WP2: writing user-facing text has its own route to
   `ux/content/guidelines.md`; "copy" left the guidelines route.
 - 2026-12-01, WP6b: the namespace defaults to `ds` and is a setting (`namespace`);
@@ -1042,12 +1132,8 @@ Add a line when you settle something the plan left open: date, package, decision
 
 - 2026-12-01, coordinator: exit code 3 is reserved for "a decision is needed" (3.6).
   `design-export` used 3 for "nothing to export yet"; it now exits 2 for that.
-- 2026-12-01, coordinator: docs outside WP7's files still name the removed commands
-  (`design-export platforms`, `design-md collect`, `design-md lint`, `design-export
-  inventory`). They are fixed when WP3 merges, to avoid colliding with it: the
-  `.gitignore` text in `src/install/core.mjs`, the two platform context docs, three
-  READMEs under `templates/design-system/`, and the command table in
-  `docs/architecture.md`.
+- 2026-12-01, coordinator: docs outside WP7's files that still named the removed export
+  subcommands were corrected in the WP3 merge.
 
 ---
 

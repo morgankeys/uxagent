@@ -1,15 +1,17 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/morgankeys/uxagent/schema/config.schema.json",
-  "title": "uxagent config (ux/config.json)",
+  "title": "uxagent config (.uxagent/config.json)",
   "type": "object",
   "additionalProperties": false,
+  "required": ["version"],
   "properties": {
     "$schema": { "type": "string" },
-    "version": { "const": 1, "description": "Config format version." },
-    "preset": {
-      "enum": ["greenfield", "existing"],
-      "description": "greenfield: a new repo, uxagent sets up everything. existing: an existing codebase; its own git, CI, lint, and pull request conventions stay in charge (the `repo` module is off)."
+    "version": { "const": 2, "description": "Config format version." },
+    "mode": {
+      "enum": ["prototype", "production"],
+      "default": "production",
+      "description": "prototype: a prototype workspace; every module is on. production: uxagent is installed around a codebase, whose own git, lint, and CI conventions stay in charge (the `workflow`, `lint`, and `ci` modules are off unless `modules` turns them on)."
     },
     "agents": {
       "type": "array",
@@ -17,19 +19,50 @@
       "items": { "enum": ["claude", "cursor", "copilot", "gemini"] },
       "description": "Agent tools uxagent writes entry files, skill stubs, and rules for. AGENTS.md is always written."
     },
-    "agentFiles": {
-      "enum": ["package"],
-      "description": "Where agents read uxagent's skills from. Only `package` (node_modules) is supported today."
-    },
     "paths": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Folders, relative to the project root.",
+      "description": "The two content folders, relative to the project root. `.uxagent/` does not move, and each app's folder is its `path` under `apps`.",
       "properties": {
         "designSystem": { "type": "string", "default": "design-system", "description": "The design-system folder: token exports, assets, guidelines, usage map, backlog, and the export folder." },
-        "ux": { "type": "string", "default": "ux", "description": "The UX folder: example users and organizations, flows, patterns, content guidelines, and assets." },
-        "source": { "type": "string", "default": "src", "description": "Where the components and styles live." },
-        "exports": { "type": "string", "description": "Where exports are written. Default: <designSystem>/export." }
+        "ux": { "type": "string", "default": "ux", "description": "The UX folder: example users and organizations, flows, patterns, content guidelines, and assets." }
+      }
+    },
+    "apps": {
+      "type": "array",
+      "description": "The apps whose code uses the design system, one entry each. Production mode has one. Prototype mode has one per prototype, and none until a stack is set up. Left out, there is one app, `app`, in `src`. A command that works on one app takes `--app <name>` and needs it only when there is more than one.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "path"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$", "description": "What `--app <name>` takes. Each app has its own." },
+          "path": { "type": "string", "description": "The app's folder, relative to the project root: where its components and styles live. \".\" is the project root." },
+          "stack": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "What the app is built with. Skills that need the stack read it here. null: not recorded yet.",
+            "properties": {
+              "framework": { "type": ["string", "null"], "description": "For example \"sveltekit\", \"next\", \"astro\", or \"none\"." },
+              "language": { "type": ["string", "null"], "description": "For example \"typescript\" or \"javascript\"." },
+              "styling": { "type": ["string", "null"], "description": "How styles are written and scoped, for example \"svelte style blocks\", \"css modules\", or \"tailwind\"." }
+            }
+          },
+          "commands": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "The app's real command for each role, run from the project root. null: not wired yet. \"n/a\": the app will never have it. Generating tokens and validating are not roles: they are `npx uxagent design-tokens` and `npx uxagent design-validator` in every project.",
+            "properties": {
+              "dev": { "type": ["string", "null"], "description": "Start the local dev server." },
+              "build": { "type": ["string", "null"], "description": "Produce the production build." },
+              "lint": { "type": ["string", "null"], "description": "Formatting check, code lint, and CSS validity. Technical only." },
+              "check": { "type": ["string", "null"], "description": "Type or template check, if the stack has one." },
+              "stories": { "type": ["string", "null"], "description": "Start the component workbench locally." },
+              "stories-build": { "type": ["string", "null"], "description": "Build the workbench and check every story renders." },
+              "connect": { "type": ["string", "null"], "description": "Validate the Figma Code Connect files without publishing." }
+            }
+          }
+        }
       }
     },
     "figma": {
@@ -46,39 +79,70 @@
         }
       ]
     },
-    "commands": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "The project's real command for each role. null: not wired yet. \"n/a\": the project will never have it.",
-      "properties": {
-        "dev": { "type": ["string", "null"], "description": "Start the local dev server." },
-        "build": { "type": ["string", "null"], "description": "Produce the production build. Runs `tokens` first, then the alpha regression guard." },
-        "lint": { "type": ["string", "null"], "description": "Formatting check, code lint, and CSS validity. Technical only." },
-        "check": { "type": ["string", "null"], "description": "Type or template check, if the stack has one." },
-        "tokens": { "type": ["string", "null"], "description": "Unpack the token source and regenerate the token CSS." },
-        "validate": { "type": ["string", "null"], "description": "Design-system validation. Usually `npx uxagent design-validator`." },
-        "stories": { "type": ["string", "null"], "description": "Start the component workbench locally." },
-        "stories-build": { "type": ["string", "null"], "description": "Build the workbench and check every story renders." },
-        "connect": { "type": ["string", "null"], "description": "Validate the Figma Code Connect files without publishing." }
-      }
-    },
     "modules": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Turn a part of uxagent on or off. Each is on unless the preset or this key says otherwise.",
+      "description": "Turn a part of uxagent on or off. Each is on unless the mode or this key says otherwise. `core` (setup, conventions, guiding users, troubleshooting, editor setup) is always on.",
       "properties": {
-        "tokens": { "type": "boolean", "description": "The token pipeline skill, its token usage review, and the alpha guard." },
-        "validator": { "type": "boolean", "description": "validate and the deviations backlog." },
+        "tokens": { "type": "boolean", "description": "The token pipeline, its token usage review, and the alpha guard." },
+        "validator": { "type": "boolean", "description": "The design-system validator, the deviations backlog, and the component checks." },
         "figma": { "type": "boolean", "description": "Figma MCP, the capture button, and Code Connect." },
         "catalog": { "type": "boolean", "description": "The component workbench (Storybook)." },
         "export": { "type": "boolean", "description": "DESIGN.md and the platform packages." },
-        "repo": { "type": "boolean", "description": "Git workflow, /uxagent-pr, GitHub settings, the CI skeleton, lint requirements, and /uxagent-editor-setup." }
+        "workflow": { "type": "boolean", "description": "uxagent's git workflow, /uxagent-pr, the pull request template, and the GitHub settings. Off by default in production mode." },
+        "lint": { "type": "boolean", "description": "The lint setup items: Stylelint, Prettier, ESLint, and the `lint` role. Off by default in production mode." },
+        "ci": { "type": "boolean", "description": "The CI workflow skeleton. Off by default in production mode." }
       }
     },
     "skills": {
       "type": "object",
       "additionalProperties": { "type": "boolean" },
-      "description": "Set a skill to false to leave it out, for example { \"pr\": false }."
+      "description": "Set a skill to false to leave it out, for example { \"uxagent-pr\": false }."
+    },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The design tokens: their prefix, where the generated stylesheet goes, and the settings of `npx uxagent design-tokens`.",
+      "properties": {
+        "namespace": {
+          "type": ["string", "null"],
+          "pattern": "^[A-Za-z]([A-Za-z0-9-]*[A-Za-z0-9])?$",
+          "default": "ds",
+          "description": "The prefix every design token variable gets, without dashes: \"ds\" gives `--ds-color-primary`. This is the only place the prefix is set; the token script and the validator both read it here. null: not chosen yet, and `ds` is used. To change it after tokens are in use, run `npx uxagent design-tokens rename-namespace`."
+        },
+        "css": {
+          "type": ["string", "null"],
+          "description": "The stylesheet `npx uxagent design-tokens` generates, relative to the project root. Default: tokens.css in <designSystem>/tokens. The validator never checks it."
+        },
+        "webNames": { "type": "boolean", "default": true, "description": "Use the web names the Figma export declares for its variables." },
+        "webNamePrefix": { "type": ["string", "null"], "description": "The prefix those web names carry, which is swapped for the namespace. null finds it; \"\" says there is none." },
+        "collections": {
+          "type": "object",
+          "description": "Settings per variable collection, keyed by the collection's name (its zip's file name).",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "prefix": { "type": "string", "description": "Put after the namespace in names derived from the variable's path." },
+              "dropGroups": { "type": "array", "items": { "type": "string" }, "description": "Leading groups left out of derived names." },
+              "exclude": { "type": "array", "items": { "type": "string" }, "description": "Variables not written. `*` is any one group or name." },
+              "webNames": { "type": "boolean", "description": "Overrides the top-level `webNames` for this collection." },
+              "defaultMode": { "type": "string", "description": "The mode written under :root." },
+              "modes": {
+                "type": "object",
+                "description": "Where each other mode goes: a selector, \"@media <query>\", an object with `media` and `selector`, a list of those, or null to leave the mode out. Default: a data attribute.",
+                "additionalProperties": {
+                  "oneOf": [
+                    { "type": "null" },
+                    { "$ref": "#/definitions/modeTarget" },
+                    { "type": "array", "items": { "$ref": "#/definitions/modeTarget" } }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "validate": {
       "type": "object",
@@ -87,12 +151,12 @@
       "properties": {
         "include": {
           "type": ["array", "null"], "items": { "type": "string" },
-          "description": "Globs of the style and component files to check. Default: <paths.source>/**/*.{css,svelte,vue,astro}."
+          "description": "Globs of the style and component files to check. Default: **/*.{css,svelte,vue,astro} under each app's `path`."
         },
         "ignore": { "type": "array", "items": { "type": "string" }, "default": ["**/node_modules/**"], "description": "Globs never checked." },
-        "tokenFiles": { "type": "array", "items": { "type": "string" }, "description": "The generated token CSS. Never checked." },
+        "tokenFiles": { "type": "array", "items": { "type": "string" }, "description": "Other generated token CSS, besides `tokens.css`, which is always treated as one. Never checked." },
         "globalStylesheets": { "type": "array", "items": { "type": "string" }, "description": "The global stylesheet: element defaults, type settings, resets, :root. Usually one file." },
-        "manifest": { "type": ["string", "null"], "description": "The token manifest that `tokens` writes. Without it, Figma scope checks are off." },
+        "manifest": { "type": ["string", "null"], "description": "The token manifest that `npx uxagent design-tokens` writes and the validator reads for Figma scope checks. Default: manifest.json in <designSystem>/tokens. While the file does not exist, scope checks are off." },
         "allowedGlobalClasses": {
           "type": "array",
           "description": "Utility classes that really are meant for use anywhere. Adding one is the design-system owner's decision; never add one to clear a scoping error.",
@@ -121,7 +185,6 @@
             }
           }
         },
-        "namespace": { "type": "string", "description": "Overrides the token namespace. Normally it comes from `namespace` in the token usage map." },
         "componentExtensions": {
           "type": "object",
           "additionalProperties": { "enum": ["svelte", "vue", "astro"] },
@@ -130,7 +193,7 @@
         "components": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Settings for the component checks, which read imports in the source folder.",
+          "description": "Settings for the component checks, which read imports in every app's folder.",
           "properties": {
             "allow": {
               "type": "array",
@@ -141,6 +204,18 @@
           }
         }
       }
+    }
+  },
+  "definitions": {
+    "modeTarget": {
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "media": { "type": "string" }, "selector": { "type": "string" } }
+        }
+      ]
     }
   }
 }

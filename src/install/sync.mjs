@@ -1,13 +1,9 @@
-// `uxagent sync`: re-apply managed files after an update or a change to ux/config.json.
+// `uxagent sync`: re-apply managed files after an update or a change to .uxagent/config.json.
 import { loadConfig } from '../config/load.mjs';
 import { VERSION, apply, describe, pending, plan } from './core.mjs';
 
 export function sync({ root, cwd, check = false, force = false, log = console.log } = {}) {
   const config = loadConfig({ root, cwd });
-  if (config.agentFiles !== 'package') {
-    log(`uxagent sync: \`agentFiles: "${config.agentFiles}"\` in ux/config.json is not supported yet. Use "package".`);
-    return { code: 2 };
-  }
   const result = plan(config, { force });
   const changes = pending(result);
   if (!check) apply(result);

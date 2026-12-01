@@ -3,7 +3,7 @@
 Companion to [`design-system-platforms.md`](design-system-platforms.md). Output belongs in
 `design-system/export/platforms/` and is generated, never hand-edited.
 
-`npx uxagent design-export platforms` writes the document and token files from `design-system/`
+`npx uxagent design-export` writes the document and token files from `design-system/`
 every time. A zip, tarball, or component source file is added only when
 `design-system/platform-components/manifest.json` validates. The command does not read the
 project's code to find components; the

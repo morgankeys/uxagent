@@ -30,7 +30,7 @@ export function doctor({ root, cwd, log = console.log } = {}) {
     log(`uxagent doctor: ${problems.length} problem${problems.length === 1 ? '' : 's'}.`);
     for (const p of problems) log(`  - ${p}`);
   } else {
-    log(`uxagent doctor: ok (uxagent ${VERSION}, preset ${config.preset}).`);
+    log(`uxagent doctor: ok (uxagent ${VERSION}, mode ${config.mode}).`);
   }
   for (const k of result.kept) log(`  Note: ${k.path}: ${k.reason}.`);
   return { code: problems.length ? 1 : 0, problems };

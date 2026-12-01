@@ -8,9 +8,9 @@ description: Which components exist and where their code and Figma sources live.
 ## Inventory
 
 <!-- The component registry. Empty until the project has components: one row per component
-that exists in the Figma library or in the project's source folder, never one you expect to
+that exists in the Figma library or in the project's code, never one you expect to
 need. Remove the placeholder row once a real row exists. If a component isn't listed,
-check the source folder before building one.
+check the code before building one.
 
 Story and Code Connect: empty = not yet, ✓ = done and passing its check, n/a = will never
 apply. Contract: uxagent's component catalog rules, listed in the uxagent section of `AGENTS.md`. -->
@@ -35,7 +35,7 @@ if the project doesn't use Figma. -->
 ## Rules
 
 - Reuse a listed component before building a new one; extend it with a variant before forking it.
-- A new component gets a row here in the same change that adds it to the source folder, plus its
+- A new component gets a row here in the same change that adds it to the code, plus its
   property mapping if it has variants.
 - Fill in only what you can confirm; leave the rest empty. The full rules for this
   registry, stories, and Code Connect files are in uxagent's component catalog rules,

@@ -3,7 +3,7 @@
 How Lovable, Replit, Bolt.new, v0, Figma Make, and DESIGN.md ingest a design system, and
 what [`design-export`](../skills/design-export/SKILL.md) hands them.
 
-The design system lives in `design-system/`. `npx uxagent design-export platforms` reads that
+The design system lives in `design-system/`. `npx uxagent design-export` reads that
 folder and writes `design-system/export/platforms/`. The project's code is not an input
 to the command. The skill ports a component from the project's code to
 `design-system/platform-components/` only when `design-system/guidelines/components.md`

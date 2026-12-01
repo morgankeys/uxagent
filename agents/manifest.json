@@ -11,15 +11,15 @@
     { "name": "design-validator", "module": "validator", "command": "design-validator" },
     { "name": "design-catalog", "module": "catalog", "command": null },
     { "name": "design-export", "module": "export", "command": "design-export" },
-    { "name": "uxagent-editor-setup", "module": "repo", "command": null },
-    { "name": "uxagent-pr", "module": "repo", "command": null }
+    { "name": "uxagent-editor-setup", "module": "core", "command": null },
+    { "name": "uxagent-pr", "module": "workflow", "command": null }
   ],
   "routes": [
     { "when": "`/uxagent-setup`, setting uxagent up, what is left to install or fill in, or skipping a tool", "read": "skills/uxagent-setup/SKILL.md", "module": "core", "skill": "uxagent-setup" },
     { "when": "What a fully set-up project needs", "read": "skills/uxagent-setup/checklist.md", "module": "core" },
     { "when": "Any work in the code (editing, adding, or debugging)", "read": "project:design-system/README.md", "note": "\"In this codebase\"", "module": "core" },
-    { "when": "Which real command a role (`dev`, `build`, `validate`, …) maps to", "read": "project:ux/config.json", "note": "`commands`", "module": "core" },
-    { "when": "A convention this project has learned", "read": "project:ux/context/", "module": "core" },
+    { "when": "Which real command a role (`dev`, `build`, `lint`, …) maps to in an app", "read": "project:.uxagent/config.json", "note": "`commands` of the app, under `apps`", "module": "core" },
+    { "when": "A convention this project has learned", "read": "project:.uxagent/context/learned/", "module": "core" },
     { "when": "Styling components, writing CSS, or implementing a page from a design", "read": "context/design-system.md", "module": "core" },
     { "when": "Design patterns or guidelines: color, type, layout, elevation, shape, motion, accessibility", "read": "project:design-system/guidelines/", "note": "the matching file; index in its `README.md`", "module": "core" },
     { "when": "Writing user-facing text: voice, tone, UI copy, sample content", "read": "project:ux/content/guidelines.md", "module": "core" },
@@ -36,20 +36,20 @@
     { "when": "Bringing in a new Figma export end to end", "read": "prompts/regenerate-tokens.md", "module": "tokens" },
     { "when": "Design-system validation, the deviations backlog, or writing a `Rationale:` line", "read": "reference/design-in-code.md", "module": "validator" },
     { "when": "Whether a token fits its intended use, the token usage map, or `token-*` deviations", "read": "reference/design-in-code.md", "note": "\"Token usage\"", "module": "validator" },
-    { "when": "`/design-validator`, wiring `validate`, or its settings", "read": "skills/design-validator/SKILL.md", "module": "validator", "skill": "design-validator" },
+    { "when": "`/design-validator`, setting up the validator, or its settings", "read": "skills/design-validator/SKILL.md", "module": "validator", "skill": "design-validator" },
     { "when": "`/design-tokens review`, or reviewing token use before a pull request that changes styles", "read": "skills/design-tokens/SKILL.md", "note": "\"Review token use\"", "module": "tokens", "skill": "design-tokens" },
     { "when": "Adding a component, a story, or a Code Connect file", "read": "context/design-catalog.md", "module": "catalog" },
     { "when": "`/design-catalog`, turning on Storybook or Code Connect, or the first components", "read": "skills/design-catalog/SKILL.md", "module": "catalog", "skill": "design-catalog" },
     { "when": "`/design-export`, a portable DESIGN.md for another AI tool, or exporting the design system to Lovable, Replit, Bolt.new, v0, or Figma Make", "read": "skills/design-export/SKILL.md", "module": "export", "skill": "design-export" },
     { "when": "How those platforms ingest a design system", "read": "context/design-system-platforms.md", "module": "export" },
-    { "when": "Creating a branch, committing, or separating tracks of work", "read": "context/git-workflow.md", "module": "repo" },
-    { "when": "`/uxagent-pr`: commit, push, and open a pull request", "read": "skills/uxagent-pr/SKILL.md", "module": "repo", "skill": "uxagent-pr" },
-    { "when": "Repo settings, promoting to production, or branch cleanup", "read": "reference/github.md", "module": "repo" },
-    { "when": "`/uxagent-editor-setup`, files showing as plain text or without lint underlines in the editor", "read": "skills/uxagent-editor-setup/SKILL.md", "module": "repo", "skill": "uxagent-editor-setup" }
+    { "when": "Creating a branch, committing, or separating tracks of work", "read": "context/git-workflow.md", "module": "workflow" },
+    { "when": "`/uxagent-pr`: commit, push, and open a pull request", "read": "skills/uxagent-pr/SKILL.md", "module": "workflow", "skill": "uxagent-pr" },
+    { "when": "Repo settings, promoting to production, or branch cleanup", "read": "reference/github.md", "module": "workflow" },
+    { "when": "`/uxagent-editor-setup`, files showing as plain text or without lint underlines in the editor", "read": "skills/uxagent-editor-setup/SKILL.md", "module": "core", "skill": "uxagent-editor-setup" }
   ],
   "cursorRules": [
     { "name": "design-system", "module": "core" },
     { "name": "design-catalog", "module": "catalog", "command": null },
-    { "name": "git-workflow", "module": "repo" }
+    { "name": "git-workflow", "module": "workflow" }
   ]
 }

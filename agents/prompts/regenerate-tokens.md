@@ -18,7 +18,7 @@ guard intact, and the deviations backlog is current.
 1. Create a `tokens/<slug>` branch per [`git-workflow.md`](../context/git-workflow.md) if the project uses uxagent's git
    workflow, otherwise per the project's own conventions.
 2. Follow [`design-tokens`](../skills/design-tokens/SKILL.md) from "Place the export" through
-   "Run `validate`".
+   "Run the validator".
 3. Summarize the token diff: tokens added, removed, renamed, and changed in value. Call out
    any token with `alpha < 1` that changed.
 4. Fix components that referenced removed or renamed tokens; log anything you cannot fix
@@ -29,5 +29,5 @@ guard intact, and the deviations backlog is current.
 ## Done when
 
 - `build` passes, including the alpha regression guard.
-- `validate` has been run and the backlog is committed.
+- `npx uxagent design-validator` has been run and the backlog is committed.
 - Your reply lists the token changes and any new deviations.

@@ -36,8 +36,8 @@ for (const skill of listed) {
 // 2. Every manifest entry names a known module and a file that exists; every skill has a
 //    routing row and a line in the index.
 const seededPath = (rel) => {
-  if (rel === 'ux/config.json') return 'src/config/defaults.mjs'; // written by init, not seeded
-  for (const [prefix, dir] of [['ux/', 'templates/ux/'], ['design-system/', 'templates/design-system/']]) {
+  if (rel === '.uxagent/config.json') return 'src/config/defaults.mjs'; // written by init, not seeded
+  for (const [prefix, dir] of [['.uxagent/', 'templates/uxagent/'], ['ux/', 'templates/ux/'], ['design-system/', 'templates/design-system/']]) {
     if (rel.startsWith(prefix)) return dir + rel.slice(prefix.length);
   }
   return null;
@@ -126,10 +126,13 @@ for (const row of tableRows(checklist, '## Stubs')) {
   if (item && !ids.has(item)) problems.push(`Stub ${codeIn(row[0])} belongs to \`${item}\`, which is not an item.`);
 }
 
-// 6. Every role the seeded CI workflow runs is a known role.
+// 6. Every step the seeded CI workflow names is a role or a uxagent command. `tokens` and
+//    `validate` are neither: they are `design-tokens` and `design-validator`.
 const ci = read('templates/github/workflows/ci.yml');
 for (const m of ci.matchAll(/^\s*- name: ([a-z-]+)\s*$/gm)) {
-  if (m[1] !== 'setup' && !ROLES.includes(m[1])) problems.push(`templates/github/workflows/ci.yml runs \`${m[1]}\`, which is not a role.`);
+  if (m[1] !== 'setup' && !ROLES.includes(m[1]) && !launcher.includes(m[1])) {
+    problems.push(`templates/github/workflows/ci.yml runs \`${m[1]}\`, which is not a role or a uxagent command.`);
+  }
 }
 
 // 7. Nothing shipped still describes the old template layout.

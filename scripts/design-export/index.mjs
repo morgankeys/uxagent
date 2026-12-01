@@ -2,7 +2,7 @@
 // DESIGN.md and the packages for Lovable, Replit, Bolt.new, v0, and Figma Make. The launcher
 // calls `cli(argv)`, which returns the exit code.
 import { join, relative, resolve, sep } from "node:path";
-import { loadConfig } from "../../src/config/load.mjs"; // TODO(WP3): import from "uxagent/config".
+import { loadConfig } from "uxagent/config";
 
 // The targets, in the order they are listed and written. `where` says what a target writes.
 export const TARGETS = {

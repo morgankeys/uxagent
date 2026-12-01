@@ -6,9 +6,9 @@ description: Make the user's code editor show the project's files properly. Look
 # /uxagent-editor-setup
 
 Makes the files in this project look right in the user's editor: syntax highlighting for every
-file type in the source folder, and the project's linters shown as underlines while they edit, so a
-problem is visible before `lint` or `validate` runs. It changes no code and adds no check:
-what `lint` and `validate` decide stays the same with or without it.
+file type in the apps' folders, and the project's linters shown as underlines while they edit, so a
+problem is visible before `lint` or the validator runs. It changes no code and adds no check:
+what `lint` and the validator decide stays the same with or without it.
 
 Safe to rerun. A run with nothing to do says so (step 5).
 
@@ -23,17 +23,17 @@ Which extension or setting does what, per editor, is in "Editor" in
 
 ### 1. Find out what the repo needs
 
-- **File types.** List the file extensions in the source folder (`paths.source` in
-  `ux/config.json`, default `src/`) outside dependency and build folders (`.svelte`,
-  `.vue`, `.astro`, `.tsx`, `.mdx`, `.css`, and so on). Read "In this codebase" in
-  `design-system/README.md` and the project manifest for the framework and for anything that changes how files read, such as
-  Tailwind or CSS modules.
-- **No stack yet.** If the project has no manifest, say that the editor setup depends
+- **File types.** List the file extensions in each app's folder (the `path` of each app
+  under `apps` in `.uxagent/config.json`) outside dependency and build folders (`.svelte`,
+  `.vue`, `.astro`, `.tsx`, `.mdx`, `.css`, and so on). Read each app's `stack` in the
+  config for the framework, language, and styling approach, and "In this codebase" in
+  `design-system/README.md` for anything else that changes how files read.
+- **No stack yet.** If the config has no app, or an app's `stack` is still `null`, say that the editor setup depends
   on the stack, and offer [`/uxagent-setup`](../uxagent-setup/SKILL.md) to choose one first. The
   Markdown and JSON in `design-system/` and `ux/` need nothing extra in any common editor.
 - **Linters and formatter.** Note which of Stylelint, ESLint, and Prettier (or their
   replacements) are installed and configured in the project, and where each config lives.
-  Only those can be shown in the editor. Also note whether `validate` runs on Stylelint
+  Only those can be shown in the editor. Also note whether the validator runs on Stylelint
   with a design-system config of its own (see
   ["Design-system validator"](../../reference/tooling.md#design-system-validator), and
   "Validation" in `design-system/README.md`).
@@ -60,12 +60,12 @@ Which extension or setting does what, per editor, is in "Editor" in
 For each file type, check what the editor already does, built in or through an extension
 already recommended or installed. Then list the gaps:
 
-- **Highlighting:** every file type in the source folder gets proper colors and language support.
+- **Highlighting:** every file type in the apps' folders gets proper colors and language support.
 - **Lint underlines:** every linter the project has (Stylelint, ESLint, or their
   replacements) shows its problems in the editor, for every file type it checks in `lint`,
   using the same config `lint` uses. A linter that checks `.svelte` files in `lint` but
   only `.css` files in the editor is a gap.
-- **Design-system hints:** if `validate` runs on Stylelint with its own design-system
+- **Design-system hints:** if the validator runs on Stylelint with its own design-system
   config, the editor's Stylelint extension can load it, so it shows both CSS errors and
   design-system findings. A small Stylelint config file in the project imports it from
   `uxagent/stylelint` and extends `lint`'s config (see "Editor hints" in
@@ -127,5 +127,5 @@ Check these in order, and ask the user to check only what you can't see yourself
    the editor window.
 
 When a fix took real digging, record it in
-`ux/context/`. Known problems and fixes are in
+`.uxagent/context/learned/`. Known problems and fixes are in
 [`troubleshooting/`](../../context/troubleshooting/README.md).

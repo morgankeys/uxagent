@@ -19,6 +19,8 @@ const MD_MARKERS = ['<!-- uxagent:start -->', '<!-- uxagent:end -->'];
 const HASH_MARKERS = ['# uxagent:start', '# uxagent:end'];
 
 const posix = (p) => p.split(path.sep).join('/');
+// "a", "a and b", "a, b, and c".
+const sentence = (items) => (items.length < 3 ? items.join(' and ') : `${items.slice(0, -1).join(', ')}, and ${items.at(-1)}`);
 export const hash = (text) => crypto.createHash('sha256').update(text).digest('hex').slice(0, 16);
 const readIf = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null);
 
@@ -118,8 +120,15 @@ function desired(config, lock, pkg) {
       ...modules,
       customDesignSystem: paths.designSystem !== DEFAULT_PATHS.designSystem,
       customUx: paths.ux !== DEFAULT_PATHS.ux,
+      hasApps: config.apps.length > 0,
     },
-    vars: { pkg: pkg.path, designSystem: paths.designSystem, ux: paths.ux, source: paths.source },
+    vars: {
+      pkg: pkg.path,
+      designSystem: paths.designSystem,
+      ux: paths.ux,
+      sourceFolders: sentence(config.sourceFolders().map((folder) => `\`${folder === '.' ? './' : `${folder}/`}\``)),
+      sourceGlobs: config.sourceGlobs('**').join(', '),
+    },
     doc,
   };
 
@@ -135,7 +144,7 @@ function desired(config, lock, pkg) {
     const target = doc(`skills/${skill.name}/SKILL.md`);
     const stub = `${frontmatter(source)}\nRead and follow \`${target}\`.\n\n`
       + 'If that file is missing, install the project\'s dependencies first, then read it.\n\n'
-      + `Managed by uxagent. To change this skill, run \`npx uxagent eject skills/${skill.name}\`; to drop it, set \`"${skill.name}": false\` under \`skills\` in \`ux/config.json\`.\n`;
+      + `Managed by uxagent. To change this skill, run \`npx uxagent eject skills/${skill.name}\`; to drop it, set \`"${skill.name}": false\` under \`skills\` in \`.uxagent/config.json\`.\n`;
     for (const [tool, dir] of Object.entries(SKILL_DIRS)) {
       if (!config.agents.includes(tool)) continue;
       const rel = `${dir}/${skill.name}/SKILL.md`;
@@ -153,7 +162,9 @@ function desired(config, lock, pkg) {
   if (config.agents.includes('cursor')) {
     for (const rule of manifest.cursorRules.filter((r) => modules[r.module])) {
       const template = fs.readFileSync(path.join(PKG_ROOT, 'templates/cursor/rules', `${rule.name}.mdc`), 'utf8');
-      files.set(`.cursor/rules/ux-${rule.name}.mdc`, render(template, ctx));
+      const rendered = render(template, ctx);
+      // A rule that attaches by glob has nothing to attach to until the project has an app.
+      if (!/^globs:[ \t]*$/m.test(rendered)) files.set(`.cursor/rules/ux-${rule.name}.mdc`, rendered);
     }
   }
 
@@ -193,7 +204,7 @@ function desired(config, lock, pkg) {
   blocks.push({
     path: '.gitignore',
     markers: HASH_MARKERS,
-    content: `# Generated platform packages. Regenerate with \`npx uxagent design-export platforms\`.\n${paths.platformExports}/`,
+    content: `# Generated platform packages. Regenerate with \`npx uxagent design-export\`.\n${paths.platformExports}/`,
   });
 
   // Seeds: starter files the project owns from the moment they are written.
@@ -201,13 +212,11 @@ function desired(config, lock, pkg) {
   const seedTree = (from, to) => {
     for (const rel of listFiles(path.join(PKG_ROOT, from))) seeds.set(`${to}/${rel}`, path.join(PKG_ROOT, from, rel));
   };
-  // The context folder stays in `ux/` when `paths.ux` moves the UX folder. TODO(WP3): it
-  // moves to `.uxagent/context/learned/`.
   seedTree('templates/ux', paths.ux);
-  for (const rel of [...seeds.keys()]) if (rel.startsWith(`${paths.ux}/context/`)) seeds.delete(rel);
-  seedTree('templates/ux/context', paths.context);
+  seedTree('templates/uxagent', paths.state);
   seedTree('templates/design-system', paths.designSystem);
-  if (modules.repo) seedTree('templates/github', '.github');
+  if (modules.workflow) seeds.set('.github/pull_request_template.md', path.join(PKG_ROOT, 'templates/github/pull_request_template.md'));
+  if (modules.ci) seedTree('templates/github/workflows', '.github/workflows');
 
   return { files, blocks, seeds, kept };
 }

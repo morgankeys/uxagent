@@ -9,7 +9,7 @@ const BIN = fileURLToPath(new URL('../../bin/uxagent.mjs', import.meta.url));
 export function tempProject(t, { designSystem = 'design-system' } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'uxagent-export-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  write(root, 'ux/config.json', JSON.stringify({ version: 1, preset: 'greenfield', paths: { designSystem, source: 'src' } }, null, 2));
+  write(root, '.uxagent/config.json', JSON.stringify({ version: 2, paths: { designSystem } }, null, 2));
   write(root, `${designSystem}/guidelines/overview.md`, '# Overview\n\n## Summary\n\nA calm product UI for reading long articles.\n\n## Principles\n\n1. **Quiet** — chrome recedes so the text leads.\n');
   write(root, `${designSystem}/guidelines/components.md`, '# Components\n\n## Inventory\n\n| Component | Figma | Code |\n| --- | --- | --- |\n| Button | | src/Button.vue |\n');
   write(root, `${designSystem}/tokens/unpacked/Color/modes.tokens.json`, JSON.stringify({

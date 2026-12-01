@@ -1,9 +1,10 @@
-// Builds the validator's settings from the project's `ux/config.json` (through
-// `loadConfig()`) and the files it points to. Cached per project root, so every rule in a
-// run shares one copy.
+// Builds the validator's settings from the project's `.uxagent/config.json` (through
+// `loadConfig()`) and the files it points to: the token prefix (`tokens.namespace`), the
+// apps' folders, and the `validate` key. Cached per project root, so every rule in a run
+// shares one copy.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ConfigError, loadConfig } from '../../src/config/load.mjs'; // TODO(WP3): import from 'uxagent/config'.
+import { ConfigError, loadConfig } from 'uxagent/config';
 import { propertyList, tokenPattern } from './lib/patterns.mjs';
 
 export { ConfigError };
@@ -36,12 +37,15 @@ const DEFAULT_ALLOWED_VALUES = [
   '0', 'auto', 'inherit', 'initial', 'unset', 'revert', 'revert-layer', 'transparent', 'currentcolor', 'none',
 ];
 
+// The style files checked under each app's folder when `validate.include` is not set.
+export const STYLE_FILES = '**/*.{css,svelte,vue,astro}';
+
 // The frameworks whose <style> blocks the validator knows how to read, and how each one
 // marks a block as not scoped (see `blockScope` in plugin.mjs).
 export const FRAMEWORKS = ['svelte', 'vue', 'astro'];
 
 // Component file types it knows out of the box, each with the framework it behaves like.
-// `validate.componentExtensions` in ux/config.json adds to or overrides these.
+// `validate.componentExtensions` in .uxagent/config.json adds to or overrides these.
 export const COMPONENT_EXTENSIONS = {
   '.svelte': 'svelte',
   '.vue': 'vue',
@@ -54,12 +58,12 @@ export function resolveComponentExtensions(validate = {}) {
   const out = { ...COMPONENT_EXTENSIONS };
   const extra = validate.componentExtensions ?? {};
   if (typeof extra !== 'object' || Array.isArray(extra)) {
-    throw new ConfigError('`validate.componentExtensions` in ux/config.json must map a file extension to a framework, e.g. { ".mdx": "astro" }.');
+    throw new ConfigError('`validate.componentExtensions` in .uxagent/config.json must map a file extension to a framework, e.g. { ".mdx": "astro" }.');
   }
   for (const [ext, framework] of Object.entries(extra)) {
     if (!FRAMEWORKS.includes(framework)) {
       throw new ConfigError(
-        `\`validate.componentExtensions\` in ux/config.json maps ${ext} to \`${framework}\`. Use one of: ${FRAMEWORKS.join(', ')}.`,
+        `\`validate.componentExtensions\` in .uxagent/config.json maps ${ext} to \`${framework}\`. Use one of: ${FRAMEWORKS.join(', ')}.`,
       );
     }
     out[`.${ext.replace(/^\./, '')}`.toLowerCase()] = framework;
@@ -91,15 +95,11 @@ export function loadSettings(root) {
   const usageMap = readJson(usageMapPath, 'the token usage map');
   if (!usageMap) throw new ConfigError(`No token usage map at ${usageMapPath}.`);
 
-  const namespace = raw.namespace ?? usageMap.namespace;
-  if (!namespace || namespace.includes('<')) {
-    throw new ConfigError(
-      'The token namespace is still a placeholder. Record it as `namespace` in the token usage map first.',
-    );
-  }
+  // The one source of the token prefix is `tokens.namespace` in the config.
+  const { namespace } = config.tokens;
 
-  const manifestPath = raw.manifest ? config.abs(raw.manifest) : undefined;
-  const manifest = manifestPath ? readJson(manifestPath, 'the token manifest') : undefined;
+  const manifestPath = config.abs(raw.manifest);
+  const manifest = readJson(manifestPath, 'the token manifest');
 
   const exemptions = asList(raw.exemptions).map((e) => {
     const rules = asList(e.rules);
@@ -125,7 +125,7 @@ export function loadSettings(root) {
     configPath: config.configPath,
     namespace,
     prefix: `--${namespace}-`,
-    include: asList(raw.include),
+    include: raw.include ? asList(raw.include) : config.sourceGlobs(STYLE_FILES),
     ignore: asList(raw.ignore),
     tokenFiles: asList(raw.tokenFiles),
     globalStylesheets: asList(raw.globalStylesheets),
@@ -139,30 +139,46 @@ export function loadSettings(root) {
     manifest,
     usage: compileUsageMap(usageMap),
     ...componentSettings(config, raw),
+    // Narrows the run to one app (`--app <name>`). Throws a ConfigError that lists the
+    // apps when there is none of that name.
+    forApp(name) {
+      const folders = config.sourceFolders(name);
+      return {
+        ...settings,
+        include: raw.include ? settings.include : config.sourceGlobs(STYLE_FILES, name),
+        sourceFolders: folders,
+        scope: { app: name, folders },
+      };
+    },
   };
   cache.set(abs, settings);
   return settings;
 }
 
-// Settings for the component checks. `validate.components.allow` is read defensively:
-// absent means an empty list. TODO(WP3): the loader resolves `components` and `apps`.
+// Whether a root-relative file is inside the run's scope. A run without `--app` covers
+// every file.
+export function inScope(settings, rel) {
+  if (!settings.scope) return true;
+  return settings.scope.folders.some((folder) => folder === '.' || rel === folder || rel.startsWith(`${folder}/`));
+}
+
+// Settings for the component checks, which read every app's folder.
 export function componentSettings(config, raw = {}) {
   const components = raw.components ?? {};
   if (typeof components !== 'object' || Array.isArray(components)) {
-    throw new ConfigError('`validate.components` in ux/config.json must be an object, e.g. { "allow": ["@radix-ui/*"] }.');
+    throw new ConfigError('`validate.components` in .uxagent/config.json must be an object, e.g. { "allow": ["@radix-ui/*"] }.');
   }
   const allow = asList(components.allow);
   for (const entry of allow) {
     if (typeof entry !== 'string' || !entry || entry.slice(0, -2).includes('*') || (entry.includes('*') && !entry.endsWith('/*'))) {
       throw new ConfigError(
-        `\`validate.components.allow\` in ux/config.json has \`${entry}\`. Each entry is a package name, or a family ending in \`/*\` such as \`@radix-ui/*\`.`,
+        `\`validate.components.allow\` in .uxagent/config.json has \`${entry}\`. Each entry is a package name, or a family ending in \`/*\` such as \`@radix-ui/*\`.`,
       );
     }
   }
-  const apps = Array.isArray(config.apps) ? config.apps.map((a) => a?.path).filter(Boolean) : [];
   return {
     componentAllow: allow,
-    sourceFolders: apps.length ? apps : [config.paths.source],
+    sourceFolders: config.sourceFolders(),
     registryPath: config.abs(config.paths.registry),
   };
 }

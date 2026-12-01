@@ -1,6 +1,6 @@
 ---
 description: Design-system rules for token-driven styling
-globs: {{source}}/**
+globs: {{sourceGlobs}}
 alwaysApply: false
 ---
 
