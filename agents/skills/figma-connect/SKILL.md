@@ -10,7 +10,7 @@ tools show this project's code instead of generic markup. This is the one place 
 Connect is set up, extended, and fixed.
 
 It works **for one component or for all of them**. Another skill that has just built a
-component (such as `figma-import`) runs it for that component
+component (such as [`figma-import`](../figma-import/SKILL.md)) runs it for that component
 only; nothing else is set up or connected unless the user asks.
 
 Read first and follow throughout:

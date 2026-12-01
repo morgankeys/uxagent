@@ -29,6 +29,7 @@
       "name": "figma-connect", "module": "figma", "command": "figma-connect",
       "summary": "Figma Code Connect for one component or all: check the setup, list what is connected, scaffold a component's mapping from the registry. `--connect` runs the app's `connect`."
     },
+    { "name": "figma-import", "module": "figma", "command": null },
     { "name": "figma-styles", "module": "figma", "command": null },
     { "name": "uxagent-editor-setup", "module": "core", "command": null },
     { "name": "uxagent-pr", "module": "workflow", "command": null }
@@ -60,6 +61,7 @@
     { "when": "Adding a component, a story, or a Code Connect file", "read": "context/design-catalog.md", "module": "catalog" },
     { "when": "`/design-catalog`, turning on Storybook, which components lack a story or a registry row, or stories for the first components", "read": "skills/design-catalog/SKILL.md", "module": "catalog", "skill": "design-catalog" },
     { "when": "`/figma-connect`, linking code components to Figma (Code Connect) for one component or all, or Code Connect failing", "read": "skills/figma-connect/SKILL.md", "module": "figma", "skill": "figma-connect" },
+    { "when": "`/figma-import`, building a code component from a Figma component or frame link", "read": "skills/figma-import/SKILL.md", "module": "figma", "skill": "figma-import" },
     { "when": "`/figma-styles`, Figma type styles or other saved styles in code, `design-system/tokens/styles.json`, the style classes, or `style-partial` deviations", "read": "skills/figma-styles/SKILL.md", "module": "figma", "skill": "figma-styles" },
     { "when": "`/design-export`, a portable DESIGN.md for another AI tool, or exporting the design system to Lovable, Replit, Bolt.new, v0, or Figma Make", "read": "skills/design-export/SKILL.md", "module": "export", "skill": "design-export" },
     { "when": "How those platforms ingest a design system", "read": "context/design-system-platforms.md", "module": "export" },

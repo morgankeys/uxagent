@@ -25,7 +25,7 @@ itself goes in its own `.uxagent/context/learned/`.
   highlight every file type and show lint problems), and `uxagent-pr` (commit, push, and
   open a pull request). The `figma-` skills work with the Figma MCP server:
   `figma-connect` (link code components to Figma with Code Connect, one component or
-  all), `figma-styles` (record Figma's saved styles as compound styles, so each gets a
+  all), `figma-import` (build code components from a Figma link), `figma-styles` (record Figma's saved styles as compound styles, so each gets a
   utility class).
 - **[`context/`](context/)**: durable conventions and background. Load the files that
   match your task before changing anything.
