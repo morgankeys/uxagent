@@ -142,8 +142,11 @@ node_modules/uxagent/       the setup command, the launcher, and reference copie
 `paths.designSystem` and `paths.ux` in the config can move the two content folders.
 `.uxagent/` does not move.
 
-In Prototype mode the project also has `Code/`, which holds one folder per prototype and
-is empty until a stack is set up, and a root `ARCHITECTURE.md` that setup writes.
+In Prototype mode the project is a workspace that starts with no code. It also has
+`Code/`, which holds one folder per prototype (and only a short README until the first is
+created), a root `ARCHITECTURE.md`, and a root `README.md` for the workspace's owner when
+the folder had none. Setup seeds all three from `templates/prototype/`. `design-system/`
+and `ux/` stay at the root in this mode.
 
 ### 3.2 The package
 
@@ -324,10 +327,21 @@ What it detects on a first run:
 
 | It finds | It does |
 | --- | --- |
-| A bare directory | Asks: Prototype or Production. Prototype runs `create-prototype` |
-| An existing codebase | Installs in Production mode around the code that is there |
-| An old prototyping-kit (`Agents/skills` and `Docs/Design system`) | Asks whether to migrate. If not, treats it as an existing codebase and leaves the kit's files alone |
+| A bare directory | Asks: Prototype or Production. Prototype sets up a prototype workspace here, which is what `create-prototype` does in a new folder |
+| An existing codebase | Installs in Production mode around the code that is there. `--mode prototype` is refused: a prototype workspace starts with no code |
+| An old prototyping-kit (`Agents/skills` and `Docs/Design system`) | Asks whether to migrate. Migrating is done by hand: setup prints what goes where and changes nothing. If not, treats it as an existing codebase and leaves the kit's files alone |
 | `.uxagent/config.json` | Updates |
+
+**Prototype mode.** `setup --mode prototype` is the one implementation of a prototype
+workspace, and `npx uxagent create-prototype <name>` is a wrapper that makes the folder
+and runs it. It needs a folder with no code and nothing where the workspace's own files
+go: a content folder (`design-system/`, `ux/`, `Code/`, `.uxagent/`) that has anything in
+it, or any file setup would write, is a collision. It lists every collision and writes
+nothing. `.gitignore` (it gains a marked section) and an existing README (it is kept) are
+not collisions. The config gets `mode: "prototype"` and `"apps": []`. Then setup leaves a
+git repository with the setup as its first commit, or says exactly why it did not.
+`npx uxagent stack-setup` adds a prototype: it scaffolds `Code/<name>/`, records the app
+with its `stack` and `commands`, and runs setup.
 
 **Asking.** A script never blocks an agent on a prompt. When a decision is needed and
 stdin is a terminal, the script asks. When it is not a terminal, the script prints the
@@ -358,6 +372,9 @@ A feature script lives in `scripts/<skill name>/` with an `index.mjs` that expor
 - `uxagent/config` (the loader) and `uxagent/ask` (the asking helper), and nothing else
   from the package;
 - packages it declares under `requires` in the manifest, which the project owns.
+
+A script that needs the installer runs it as a command (`uxagent setup`), through the bin
+of the package it imports `uxagent/config` from. It does not import it.
 
 A script must run unchanged from `scripts/<name>/` in the package and from
 `.uxagent/scripts/<name>/` in a project. The package refers to itself by name
@@ -1299,6 +1316,94 @@ Add a line when you settle something the plan left open: date, package, decision
   no longer depends on, and it would run the package's copy.
 - 2026-12-01, WP4: the Prototype answer, and "migrate" in an old kit workspace, print
   that they are not built yet and exit 1 with nothing written. WP9 replaces both.
+- 2026-12-01, WP9: one implementation of a prototype workspace. `setup --mode prototype`
+  does everything; `create-prototype <name>` checks the name, asks about packages, makes
+  the folder, and runs `uxagent setup --mode prototype --packages <answer>` in it as a
+  command. With no name it runs that in the current folder. A test holds the two to the
+  same end state. The script refuses to make a workspace inside a uxagent project, and
+  removes a folder it made if setup wrote nothing.
+- 2026-12-01, WP9: Prototype mode is strict where Production mode is gentle. It needs a
+  bare folder (`--mode prototype` in a codebase or a kept kit workspace is refused), and it
+  never writes into what is there: a content folder in use, or any file setup would write
+  whole or add a section to, is a collision, and all are listed before anything is
+  written. Two exceptions: `.gitignore` gains the marked section as in any project (a
+  cloned empty repo usually has one, and it is hidden from a designer), and the README is
+  only for a folder that has none, under any spelling. `--design-system` is refused in
+  this mode: the layout is fixed.
+- 2026-12-01, WP9: the first commit. After a Prototype first run setup starts a git
+  repository if the folder is not in one (`main`, when git allows) and commits what it
+  wrote: the files of the run, all of `.uxagent/`, and `package.json` with its lockfile.
+  Other files that were in the folder are not committed. It does not commit to a
+  repository that already has commits, or start one inside another repository, and it
+  says so. When git is missing or has no name and email, it prints the reason and the
+  commands. The exit code stays 0: the workspace is set up either way.
+- 2026-12-01, WP9: the skeleton. `Code/` is seeded with a short README, not left empty,
+  so git keeps the folder and the person who opens it learns what it is for. In Prototype
+  mode the `.gitignore` section also ignores `node_modules/`, `.env`, and `.DS_Store`,
+  because the workspace has a root `package.json` from its first minute. The folder name
+  is `config.paths.prototypes` (`PROTOTYPES_DIR` in the defaults), so no script names it.
+- 2026-12-01, WP9: stack facts live in the config only. `ARCHITECTURE.md` asks for prose
+  (what is being prototyped, a line per prototype, what is inside one) and says the stack
+  and commands are in `apps`. Its Quick Start and loops are the same in every prototype
+  workspace, so they are written out, and the stubs `stub-quick-start` and
+  `stub-arch-workflow` are deleted. Three stubs remain (`stub-arch-tldr`,
+  `stub-arch-stack`, `stub-arch-structure`), with new markers. They are live in Prototype
+  mode and `n/a` in Production: the scan asks whether the file is one of
+  `prototypeSeeds()`, so the list of Prototype-only files is `templates/prototype/` itself.
+  Gotchas left the template: stack quirks are learned context in both modes.
+- 2026-12-01, WP9: the stacks `stack-setup` offers are `react` (React + TypeScript, CSS
+  modules; the default), `vue` (Vue + TypeScript, scoped style blocks), and `plain` (HTML,
+  CSS in `@scope` blocks, and TypeScript, no framework). All three are scaffolded by
+  `create-vite`, pinned at 9.4.0, with `--template react-ts|vue-ts|vanilla-ts
+  --no-interactive`. Checked on 2026-12-01 against vite.dev/guide ("Scaffolding Your First
+  Vite Project": the command, the template list, `--no-interactive`, Node 20.19+ or
+  22.12+), react.dev/learn/build-a-react-app-from-scratch (names
+  `npm create vite@latest my-app -- --template react-ts`), vuejs.org/guide/quick-start
+  (names `npm create vue@latest`, create-vue, Node `^22.18.0 || >=24.12.0`), and each
+  tool's own `--help`. create-vue is Vue's official tool and has a `--bare` flag; it was
+  not used because one scaffolder is one thing to pin and gives all three the same layout.
+  React is the default because it is the most widely used: agents write it best, Figma's
+  code tools and Storybook support it first, and a product team is most likely to take it
+  over. npm is the package manager for every prototype.
+- 2026-12-01, WP9: every stack passes the reference validator unchanged, and a test holds
+  that. The scaffolder's demo page does not (19 scoping errors and 81 deviations in each
+  template), so `stack-setup` replaces it with a blank starter page: one component with
+  its styles where that stack scopes them, and a global stylesheet that holds only the
+  token import. It records that stylesheet in `validate.globalStylesheets` and the build
+  output folder in `validate.ignore`. Raising the scaffolder's version means checking the
+  starter against the new templates (a comment in `stacks.mjs` says how).
+- 2026-12-01, WP9: what `stack-setup` records. `stack` as three short values; `dev`,
+  `build`, and `check` as `npm --prefix Code/<name> run <script>`, so they run from the
+  workspace root; `check` is the type check from the scaffold's build script, added to the
+  prototype's `package.json` as its own script. The other roles stay `null`. The name is
+  lowercase letters, digits, and dashes, since it is also a folder and a package name.
+- 2026-12-01, WP9: the token import. A CSS `@import` of a file that is not there stops the
+  build, and the token stylesheet does not exist until the first token build. So the
+  import line is written active when the file exists and commented out, with the reason,
+  when it does not; the command's report and the skill say to remove the comment marks.
+- 2026-12-01, WP9: failures in `stack-setup`. The scaffold is made in a temporary folder
+  under `Code/` and moved into place in one step, so a failed scaffold leaves nothing. Once
+  the folder is in place the app is recorded at once. A failed `npm install` or setup run
+  after that keeps the prototype, exits 1, and prints the one command that finishes.
+- 2026-12-01, WP9: old kits. The migrate answer prints the steps to move a kit workspace
+  into a new prototype workspace by hand, and changes nothing (exit 1). Setup cannot tell
+  which of the kit's files a person changed, and the owner expects the case to be rare.
+- 2026-12-01, WP9: both new skills are in `core` and installed in both modes. A mode gate
+  would have been a new idea in the manifest, and the launcher would tell a Production
+  project that setup copies the script in when it never would. `stack-setup` in Production
+  mode exits 2 and says where the stack is recorded instead.
+- 2026-12-01, WP9: `UXAGENT_PACKAGE` names where to install uxagent itself from (a
+  tarball, a folder, a git URL). `create-prototype` runs before uxagent is installed
+  anywhere, and the package is not on npm yet, so without it the command cannot be tried.
+- 2026-12-01, WP9: the two checks that forbade `Code/` and "prototype". Both guarded
+  against text that takes every project to be a prototype with its code in `Code/`, as the
+  old template's docs did. The docs check now lets the files that are only about a
+  prototype workspace name `Code/`, and anywhere else requires the passage that names it
+  to say it is about Prototype mode; the kit may be named only as "old prototyping-kit".
+  The checklist test applies the same rule to "prototype". `Docs/`, `Agents/`, `Export/`
+  and the kit's script names stay forbidden everywhere.
+- 2026-12-01, WP9: a config with no app says what to do in each mode. In Prototype mode
+  `config.app()` and the status scan say to run `npx uxagent stack-setup`.
 - 2026-12-01, coordinator: exit code 3 is reserved for "a decision is needed" (3.6).
   `design-export` used 3 for "nothing to export yet"; it now exits 2 for that.
 - 2026-12-01, coordinator: docs outside WP7's files that still named the removed export

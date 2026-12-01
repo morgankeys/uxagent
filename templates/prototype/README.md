@@ -1,7 +1,7 @@
 # Prototype workspace
 
 A place to build prototypes with an AI agent, on top of your own design system. It was set
-up with [uxagent](https://github.com/morgankeys/uxagent). This file is yours: rename it,
+up with [uxagent](https://github.com/morgankeys/uxagent). This file is yours: change its title,
 and say here what you are prototyping.
 
 ## What is where
