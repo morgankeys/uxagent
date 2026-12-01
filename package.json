@@ -1,7 +1,18 @@
 {
   "name": "uxagent",
   "version": "0.1.0",
-  "description": "Design-system guardrails and agent skills for prototyping with AI agents, installed into any repo.",
+  "description": "Design-system guardrails and agent skills for AI agents, installed into any repo: an existing codebase or a new prototype workspace.",
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "figma",
+    "stylelint",
+    "ai-agents",
+    "agent-skills",
+    "claude-code",
+    "cursor",
+    "prototyping"
+  ],
   "type": "module",
   "engines": {
     "node": ">=22.22"
@@ -26,7 +37,7 @@
   ],
   "scripts": {
     "test": "node --test \"test/**/*.test.mjs\"",
-    "test:docs": "node test/docs/links.mjs && node test/docs/docs-agree.mjs"
+    "test:docs": "node test/docs/links.mjs && node test/docs/docs-agree.mjs && node test/docs/configuration.mjs"
   },
   "devDependencies": {
     "postcss-html": "2.0.0",
