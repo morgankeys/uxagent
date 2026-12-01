@@ -79,8 +79,8 @@ if the project doesn't use Figma.
 
 <!-- Filled in by /design-catalog; the contract is uxagent's component catalog rules,
      listed in the uxagent section of `AGENTS.md`.
-     Workbench: the tool and version (Storybook by default, or a gallery page only the dev server renders),
-     where its config lives, how its preview loads the global stylesheet and token CSS,
+     Workbench: the tool and version (Storybook by default, or a gallery page that only
+     the dev server renders), where its config lives, how its preview loads the global stylesheet and token CSS,
      how token modes are switched, and where its static output goes.
      Code Connect: the parser or template setup, where figma.config.json lives, what
      `connect` runs in CI and whether it needs a token. Write "Not used" if the project

@@ -82,9 +82,10 @@ run `tokens` first on a fresh clone.
 one. Before picking a token, read its intent: the `description` in the token manifest, its
 group's `intent` in `design-system/token-usage.json`, and the matching `design-system/guidelines/`
 file. `validate` flags a token in the wrong property, selector, or pairing; the
-token use review in the [`design-tokens`](../skills/design-tokens/SKILL.md#review-token-use) skill covers meaning that no
-rule can check. Run it before opening a pull request that changes styles. The contract is
-under "Token usage" in
+token use review in the
+[`design-tokens`](../skills/design-tokens/SKILL.md#review-token-use) skill covers meaning
+that no rule can check. Run it before opening a pull request that changes styles. The
+contract is under "Token usage" in
 [`design-in-code.md`](../reference/design-in-code.md#token-usage).
 
 ## Handling deviations

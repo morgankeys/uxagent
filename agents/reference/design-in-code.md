@@ -256,7 +256,7 @@ not a place to hide violations.
 
 ### The backlog and its rationale contract
 
-- **Regenerated on every run.** The `validate` command (`npx uxagent design-validator`) rewrites the
+- **Regenerated on every run.** The `validate` role (`npx uxagent design-validator`) rewrites the
   backlog from scratch: grouped by file (paths relative to the project root), one entry per deviation giving its line, rule, and detail, with a
   `Rationale:` line under it. A short header says it is generated and gives counts by
   rule.

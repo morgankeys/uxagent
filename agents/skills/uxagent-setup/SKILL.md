@@ -202,7 +202,7 @@ one, say in a sentence what it is for; after it, say what changed.
 ### 7. Existing codebases (the `repo` module is off)
 
 The project's own git workflow, PR process, CI, linters, and editor config stay in charge.
-uxagent's `/uxagent-pr` skill is not installed, and existing skills are never replaced. Don't set
+The `/uxagent-pr` skill is not installed, and existing skills are never replaced. Don't set
 up lint, CI, or editor items; they are `n/a`.
 
 Offer `repo-suggestions` once, after the stack and the validator are in place:
