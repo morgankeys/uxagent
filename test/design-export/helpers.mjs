@@ -25,8 +25,8 @@ export function write(root, rel, content) {
   fs.writeFileSync(file, content);
 }
 
-// Runs `uxagent export <args>` from `cwd`.
+// Runs `uxagent design-export <args>` from `cwd`.
 export function run(cwd, args) {
-  const r = spawnSync(process.execPath, [BIN, 'export', ...args], { cwd, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [BIN, 'design-export', ...args], { cwd, encoding: 'utf8' });
   return { code: r.status, out: r.stdout, err: r.stderr };
 }

@@ -15,7 +15,7 @@ checked only for component implementations the inventory already lists.
 Two pieces:
 
 - **Command** — deterministic. Reads `design-system/`, writes
-  `design-system/exports/platforms/<target>/`. `npx uxagent export platforms` runs it with
+  `design-system/exports/platforms/<target>/`. `npx uxagent design-export platforms` runs it with
   no agent in the loop. It is the only writer of that folder.
 - **This skill** — the front door. It always runs the command. When the inventory points
   at a component that exists in the project, it ports the markup and runs the command
@@ -33,15 +33,15 @@ Platform intake and import steps:
 From the project root (Node 22 or newer):
 
 ```bash
-npx uxagent export platforms
+npx uxagent design-export platforms
 ```
 
 ```bash
-npx uxagent export platforms lovable v0
+npx uxagent design-export platforms lovable v0
 ```
 
 ```bash
-npx uxagent export platforms --list
+npx uxagent design-export platforms --list
 ```
 
 Exit code 3 means every guideline is still a stub and there are no tokens. Stop and name
@@ -64,7 +64,7 @@ Skip this whole section when the inventory has nothing to port. The Docs export 
 complete without it.
 
 ```bash
-npx uxagent export inventory
+npx uxagent design-export inventory
 ```
 
 That prints each real row of the component registry
@@ -79,7 +79,7 @@ For each present row:
 1. Read the source. List the contract:
 
    ```bash
-   npx uxagent export port-report path/from/the/inventory
+   npx uxagent design-export port-report path/from/the/inventory
    ```
 
 2. Write a React port at `design-system/platform-components/<Name>.tsx`.
@@ -112,7 +112,7 @@ For each present row:
    named. The Docs package is still written. Fix the port and run again.
 
 Commit the manifest and the ports with the export change so a later
-`npx uxagent export platforms` can package them without porting again. Re-port when the source markup or its props change.
+`npx uxagent design-export platforms` can package them without porting again. Re-port when the source markup or its props change.
 A styles-only change in the project is picked up on the next port; the command does not read
 component source on its own.
 
@@ -128,7 +128,7 @@ On a project that has tokens or filled guidelines, run the export and read the w
 stay at or under 10,000 characters. The command exits 1 when they do not.
 
 ```bash
-npx uxagent export platforms --self-test
+npx uxagent design-export platforms --self-test
 ```
 
 That runs against a temporary project, not this project's `design-system/`.

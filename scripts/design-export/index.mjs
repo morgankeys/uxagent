@@ -1,7 +1,10 @@
-// `uxagent export ...`: DESIGN.md helpers, the platform packages, and the port report.
-import { loadConfig } from "../config/load.mjs";
+// `npx uxagent design-export ...`: the script for the design-export skill. DESIGN.md helpers,
+// the platform packages, and the port report. The launcher calls `cli(argv)`, which returns
+// the exit code.
+import { loadConfig } from "../../src/config/load.mjs"; // TODO(WP3): import from "uxagent/config".
 
-const USAGE = `Usage: uxagent export <subcommand>
+const USAGE = `Usage: uxagent design-export <subcommand>
+       uxagent design-export [targets...] [--list] [options]   (same as platforms)
 
   design-md collect                 Print the bundle /export-design-md writes DESIGN.md from.
   design-md lint [file]             Lint DESIGN.md (default: the configured path) with Google's linter.
@@ -31,7 +34,11 @@ export async function cli(argv) {
       return (await import("./platforms/port-report.mjs")).portReport(rest[0]);
     case "inventory":
       return (await import("./platforms/inventory.mjs")).inventory(loadConfig());
-    default:
+    default: {
+      // A target or an option where the subcommand would be: the platform packages.
+      const { TARGETS } = await import("./platforms/targets.mjs");
+      if (sub && (sub.startsWith("--") || sub in TARGETS)) return (await import("./platforms/export.mjs")).platforms(argv);
+    }
   }
   console.error(USAGE);
   return 1;

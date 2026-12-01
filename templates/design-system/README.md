@@ -50,7 +50,7 @@ does it is in `ux/architecture.md`.
 To hand the system to another AI tool as a DESIGN.md, run `/export-design-md`. It writes
 `design-system/exports/DESIGN.md` from this folder.
 To package the same docs for Lovable, Replit, Bolt.new, v0, and Figma Make, run
-`npx uxagent export platforms`, or ask for the `design-system-export` skill. The packages
+`npx uxagent design-export platforms`, or ask for the `design-system-export` skill. The packages
 land in `design-system/exports/platforms/`. How those platforms ingest a system is in
 uxagent's design-system platforms notes, listed in the uxagent section of `AGENTS.md`.
 

@@ -55,7 +55,7 @@
         "lint": { "type": ["string", "null"], "description": "Formatting check, code lint, and CSS validity. Technical only." },
         "check": { "type": ["string", "null"], "description": "Type or template check, if the stack has one." },
         "tokens": { "type": ["string", "null"], "description": "Unpack the token source and regenerate the token CSS." },
-        "validate": { "type": ["string", "null"], "description": "Design-system validation. Usually `npx uxagent validate`." },
+        "validate": { "type": ["string", "null"], "description": "Design-system validation. Usually `npx uxagent design-validator`." },
         "stories": { "type": ["string", "null"], "description": "Start the component workbench locally." },
         "stories-build": { "type": ["string", "null"], "description": "Build the workbench and check every story renders." },
         "connect": { "type": ["string", "null"], "description": "Validate the Figma Code Connect files without publishing." }
@@ -83,7 +83,7 @@
     "validate": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Settings for `npx uxagent validate`. Paths and globs are relative to the project root.",
+      "description": "Settings for `npx uxagent design-validator`. Paths and globs are relative to the project root.",
       "properties": {
         "include": {
           "type": ["array", "null"], "items": { "type": "string" },

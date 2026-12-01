@@ -11,12 +11,13 @@
   },
   "exports": {
     ".": "./src/index.mjs",
-    "./stylelint": "./src/validate/editor-config.mjs",
+    "./stylelint": "./scripts/design-validator/editor-config.mjs",
     "./package.json": "./package.json"
   },
   "files": [
     "bin",
     "src",
+    "scripts",
     "agents",
     "templates",
     "schema",

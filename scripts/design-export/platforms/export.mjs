@@ -1,7 +1,7 @@
 // Design system -> platform packages. Deterministic. Reads the project's source files only to
 // validate a component manifest the skill has already written.
 //
-//   uxagent export platforms [targets...] [--list] [--self-test] [--out <dir>]
+//   uxagent design-export platforms [targets...] [--list] [--self-test] [--out <dir>]
 //                            [--repo <project dir>] [--components <dir>]
 //
 // Exit 3 when there is nothing to export. A rejected component is skipped
@@ -9,7 +9,7 @@
 
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { loadConfig } from "../../config/load.mjs";
+import { loadConfig } from "../../../src/config/load.mjs"; // TODO(WP3): import from "uxagent/config".
 import { loadComponents } from "./components.mjs";
 import { buildModel } from "./model.mjs";
 import { TARGETS, renderArchives } from "./targets.mjs";

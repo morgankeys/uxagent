@@ -1,12 +1,12 @@
 // Helpers for the export-design-md skill. No dependencies beyond Node.
 //
-//   uxagent export design-md collect
+//   uxagent design-export design-md collect
 //     Prints one Markdown bundle of everything the export draws on: the filled-in parts of
 //     the guidelines folder (stub placeholders, comments, and project-specific sections
 //     stripped) and a flat digest of every token under the Figma unpacked tokens and the
 //     supplemental folder. Exit 3 when there is nothing to export yet.
 //
-//   uxagent export design-md lint [file]
+//   uxagent design-export design-md lint [file]
 //     Runs Google's DESIGN.md linter (pinned below) on the configured DESIGN.md or [file],
 //     then uxagent's own checks. Exit non-zero on any error.
 

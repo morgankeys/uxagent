@@ -44,7 +44,7 @@ never have it.
 | `lint` | Formatting check, code lint, and CSS validity. Technical only; design-system findings belong to `validate`. |
 | `check` | Type or template check, if the stack has one. |
 | `tokens` | Unpack the token source (a Figma variables export, by default) and regenerate the token CSS. |
-| `validate` | Run design-system validation and rewrite `design-system/deviations-backlog.md`. Exits 0 with deviations present, 1 on a scoping error; `validate --strict` also exits 1 on any deviation (local only). The default is `npx uxagent validate`. |
+| `validate` | Run design-system validation and rewrite `design-system/deviations-backlog.md`. Exits 0 with deviations present, 1 on a scoping error; `validate --strict` also exits 1 on any deviation (local only). The default is `npx uxagent design-validator`. |
 | `stories` | Start the component workbench (Storybook by default) locally. Like `dev`, the only place it renders. |
 | `stories-build` | Build the workbench to its static folder and check every story renders. |
 | `connect` | Validate the Figma Code Connect files without publishing. `connect --publish` publishes them to Figma: local only, needs `FIGMA_ACCESS_TOKEN` in the project's root `.env`. |

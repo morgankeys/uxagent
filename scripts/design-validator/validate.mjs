@@ -1,13 +1,13 @@
-// `validate`: design-system validation. Rewrites the deviations backlog, prints a
+// `design-validator`: design-system validation. Rewrites the deviations backlog, prints a
 // summary, and exits 0 with deviations present, 1 on any scoping error (or, with
 // --strict, any deviation), 2 when it could not run. Contract: "Exit codes and CI" in
-// design-in-code.md (agents/reference/). Run as `npx uxagent validate [--strict]`.
+// design-in-code.md (agents/reference/). Run as `npx uxagent design-validator [--strict]`.
 import path from 'node:path';
 import stylelint from 'stylelint';
 import { writeBacklog } from './backlog.mjs';
 import { designSystemConfig } from './stylelint-config.mjs';
 import { ConfigError, GATE_RULES, loadSettings } from './settings.mjs';
-import { findRoot } from '../config/load.mjs';
+import { findRoot } from '../../src/config/load.mjs'; // TODO(WP3): import from 'uxagent/config'.
 
 const RULE_SUFFIX = / \(ds\/[a-z0-9-]+\)$/;
 const CONTRACT = "the validator contract (design-in-code.md in uxagent's reference docs)";
@@ -101,11 +101,11 @@ export function usageMapWarnings(settings) {
   return out;
 }
 
-// `npx uxagent validate [--strict]`. Returns the exit code.
+// `npx uxagent design-validator [--strict]`. Returns the exit code.
 export async function cli(argv = [], { cwd = process.cwd(), log = console.log } = {}) {
   const unknown = argv.filter((a) => a !== '--strict');
   if (unknown.length) {
-    log(`validate: unknown option \`${unknown[0]}\`. Usage: npx uxagent validate [--strict]`);
+    log(`design-validator: unknown option \`${unknown[0]}\`. Usage: npx uxagent design-validator [--strict]`);
     return 2;
   }
   const { code } = await validate({ cwd, strict: argv.includes('--strict'), log });

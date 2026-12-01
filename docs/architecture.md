@@ -76,8 +76,8 @@ bin/uxagent.mjs             entry
 src/cli/index.mjs           command dispatch
 src/config/                 defaults.mjs (presets, roles, modules), load.mjs (the only reader of ux/config.json)
 src/install/                init, sync, doctor, eject/restore, the lock file, managed blocks, stubs
-src/validate/               the design-system validator (Stylelint plugin)
-src/export/                 design-md/ and platforms/, behind cli.mjs
+scripts/design-validator/               the design-system validator (Stylelint plugin)
+scripts/design-export/                 design-md/ and platforms/, behind cli.mjs
 src/setup/scan.mjs          reads the setup checklist and the project, writes ux/setup-status.md
 agents/                     read in place by agents, from node_modules/uxagent/agents/
   manifest.json             every skill, routing row, rule, and Cursor rule, with its module
@@ -139,7 +139,7 @@ test/                       node --test; fixtures are built in temp folders
   exists today. A `"vendor"` mode that copies them into the project is planned for
   package managers without a `node_modules` folder.
 - `schema/config.schema.json` describes every key. Keep it in step with
-  `src/config/defaults.mjs` and `src/validate/settings.mjs`.
+  `src/config/defaults.mjs` and `scripts/design-validator/settings.mjs`.
 - Presets: `greenfield` (a new repo; everything on) and `existing` (an existing codebase;
   `repo` off, so its own git, CI, lint, and PR conventions stay in charge).
 
@@ -164,12 +164,12 @@ test/                       node --test; fixtures are built in temp folders
 | `npx uxagent sync` | Re-applies managed files after an update or config change. `--check` reports only. |
 | `npx uxagent doctor` | Checks the install. |
 | `npx uxagent eject <file>` / `restore <file>` | Overrides a packaged skill or context file, or drops the override. |
-| `npx uxagent validate [--strict]` | The validator. The default command for the `validate` role. |
+| `npx uxagent design-validator [--strict]` | The validator. The default command for the `validate` role. |
 | `npx uxagent setup` | Scans setup progress. `--sync` creates or updates `ux/setup-status.md`. |
-| `npx uxagent export design-md collect` / `lint [file]` | Helpers for `/export-design-md`. |
-| `npx uxagent export platforms [targets…] [--list] [--self-test] [--out <dir>]` | The platform packages. |
-| `npx uxagent export port-report <component file>` | The port report for one component. |
-| `npx uxagent export inventory` | The registry's components and whether each one's source file exists. |
+| `npx uxagent design-export design-md collect` / `lint [file]` | Helpers for `/export-design-md`. |
+| `npx uxagent design-export platforms [targets…] [--list] [--self-test] [--out <dir>]` | The platform packages. |
+| `npx uxagent design-export port-report <component file>` | The port report for one component. |
+| `npx uxagent design-export inventory` | The registry's components and whether each one's source file exists. |
 
 ## Writing the docs in `agents/` and `templates/`
 
@@ -185,7 +185,7 @@ These rules exist because the docs are read from two places (this repo and
 | `Code/ARCHITECTURE.md`, and the Quick Start and Gotchas in `Code/README.md` | `ux/architecture.md` |
 | `Code/.env`, `Code/.env.example` | `.env`, `.env.example` at the project root |
 | `Code/ds-validate.config.json` | `validate` in `ux/config.json` |
-| `Code/scripts/ds-validate/` (a copy the prototype owned) | Gone. The validator runs from the package: `npx uxagent validate`. |
+| `Code/scripts/ds-validate/` (a copy the prototype owned) | Gone. The validator runs from the package: `npx uxagent design-validator`. |
 | `Docs/Design system/` | `design-system/` |
 | `…/Figma/Tokens/`, `…/Figma/Assets/`, `…/Guidelines/`, `…/Supplemental/` | `design-system/figma/tokens/`, `design-system/figma/assets/`, `design-system/guidelines/`, `design-system/supplemental/` |
 | `Docs/Design system/design-in-code architecture.md` | Package: `agents/reference/design-in-code.md` |
@@ -223,7 +223,7 @@ These rules exist because the docs are read from two places (this repo and
    across trees, use inline code.
 5. **No project facts in the package** (see the table above). Where the old text said
    "record the namespace here", say where in the project it goes.
-6. **Name commands by role**, and CLI commands in full (`npx uxagent validate`).
+6. **Name commands by role**, and CLI commands in full (`npx uxagent design-validator`).
 7. **Don't assume uxagent set the repo up.** In an existing codebase the stack, linters,
    CI, and git conventions were there first. Text that belongs only to a repo uxagent
    set up from scratch is part of the `repo` module; say "if the project uses uxagent's git
@@ -257,7 +257,7 @@ reported instead of applied.
 ## Changing the validator
 
 The validator and its contract, `agents/reference/design-in-code.md`, change together. A
-change to a contract rule changes `src/validate/` and `test/validate/` in the same pull
+change to a contract rule changes `scripts/design-validator/` and `test/design-validator/` in the same pull
 request, with a fixture that fails without it. Rule ids (`ds/<id>`) are matched by the
 backlog's rationale carry-forward, so never rename one. `npm run test:docs` fails when the
 contract and the code list different rules.

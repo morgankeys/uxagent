@@ -181,7 +181,7 @@ A tool that implements the validator contract in
 check that reports design-system findings.
 
 **uxagent ships it in the package, tested, and the project runs it as
-`npx uxagent validate`.** Nothing is copied into the project: it updates with
+`npx uxagent design-validator`.** Nothing is copied into the project: it updates with
 `npm update uxagent`, and the `validate` role in `ux/config.json` defaults to that
 command. It is the contract's rules as a custom Stylelint plugin, run by a small wrapper.
 Stylelint already finds the files, parses CSS and the style blocks inside component files,

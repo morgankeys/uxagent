@@ -54,7 +54,7 @@ Which linters a project can use, and why the token-only Stylelint plugin is not 
 ## Validator contract
 
 Any validator, in any language or on any engine, implements these rules. uxagent ships a
-tested implementation, custom Stylelint rules behind `npx uxagent validate`, so a project
+tested implementation, custom Stylelint rules behind `npx uxagent design-validator`, so a project
 does not copy or adapt it
 ([`/design-validator`](../skills/design-validator/SKILL.md) wires it to the project; tool
 notes: [`tooling.md`](tooling.md#design-system-validator)). A project that cannot use it
@@ -256,7 +256,7 @@ not a place to hide violations.
 
 ### The backlog and its rationale contract
 
-- **Regenerated on every run.** The `validate` command (`npx uxagent validate`) rewrites the
+- **Regenerated on every run.** The `validate` command (`npx uxagent design-validator`) rewrites the
   backlog from scratch: grouped by file (paths relative to the project root), one entry per deviation giving its line, rule, and detail, with a
   `Rationale:` line under it. A short header says it is generated and gives counts by
   rule.
@@ -287,11 +287,11 @@ Example entry:
 
 ### Exit codes and CI
 
-- `validate` (`npx uxagent validate`) prints a summary and **exits 0 with deviations present**. Deviations are a
+- `validate` (`npx uxagent design-validator`) prints a summary and **exits 0 with deviations present**. Deviations are a
   warning, not a failure.
 - `validate` **exits 1 when any scoping error exists**, with or without `--strict`, and
   lists each one with its file, line, and rule.
-- `validate --strict` (`npx uxagent validate --strict`) also exits 1 when any deviation exists, on count alone. It is a
+- `validate --strict` (`npx uxagent design-validator --strict`) also exits 1 when any deviation exists, on count alone. It is a
   local-only flag; CI does not use it.
 - **Rationale never gates.** A deviation with no rationale is reported the same way as one
   with a full explanation, in both modes.

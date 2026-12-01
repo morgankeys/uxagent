@@ -73,11 +73,11 @@ const contract = read('agents/reference/design-in-code.md');
 const contractRules = [...tableRows(contract, '## Validator contract'), ...tableRows(contract, '### Usage rules')]
   .map(([rule, flags]) => ({ id: codeIn(rule), gate: /\*\*Scoping error\.\*\*/.test(flags ?? '') }))
   .filter((r) => r.id);
-const settings = read('src/validate/settings.mjs');
+const settings = read('scripts/design-validator/settings.mjs');
 const listOf = (name) => [...(new RegExp(`export const ${name} = \\[([\\s\\S]*?)\\];`).exec(settings)?.[1] ?? '').matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
 const built = new Set([...listOf('DEVIATION_RULES'), ...listOf('GATE_RULES')]);
 const builtGates = new Set(listOf('GATE_RULES'));
-if (!contractRules.length || !built.size) problems.push('Could not read the rules from the contract or from src/validate/settings.mjs.');
+if (!contractRules.length || !built.size) problems.push('Could not read the rules from the contract or from scripts/design-validator/settings.mjs.');
 for (const r of contractRules) {
   if (!built.has(r.id)) problems.push(`Rule \`${r.id}\` is in the contract but not in the validator.`);
   if (r.gate !== builtGates.has(r.id)) problems.push(`Rule \`${r.id}\`: the contract and the validator disagree on whether it is a scoping error.`);

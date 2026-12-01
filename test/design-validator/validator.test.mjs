@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { cli } from '../../src/validate/validate.mjs';
-import { designSystemConfig } from '../../src/validate/stylelint-config.mjs';
+import { cli } from '../../scripts/design-validator/index.mjs';
+import { designSystemConfig } from '../../scripts/design-validator/stylelint-config.mjs';
 import { USAGE_MAP, details, makeProject, summary } from './helpers.mjs';
 
 const svelte = (css, markup = '<div class="card"></div>') => `${markup}\n<style>\n${css}\n</style>\n`;
@@ -331,7 +331,7 @@ test('unparseable CSS stops validate and points to lint', async () => {
 test('a missing ux/config.json stops validate with exit code 2', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-validate-none-'));
   const lines = [];
-  const { code } = await (await import('../../src/validate/validate.mjs')).validate({ root: dir, log: (l) => lines.push(l) });
+  const { code } = await (await import('../../scripts/design-validator/validate.mjs')).validate({ root: dir, log: (l) => lines.push(l) });
   assert.equal(code, 2);
   assert.match(lines.join('\n'), /No ux\/config\.json/);
 });
@@ -356,7 +356,7 @@ test('validate.namespace overrides the namespace in the usage map', async () => 
 test('the root is found from cwd, and a subfolder works', async () => {
   const proj = makeProject({ 'src/lib/A.svelte': svelte('.a { padding: 20px; }') });
   const lines = [];
-  const { validate } = await import('../../src/validate/validate.mjs');
+  const { validate } = await import('../../scripts/design-validator/validate.mjs');
   const r = await validate({ cwd: path.join(proj.root, 'src/lib'), log: (l) => lines.push(l) });
   assert.equal(r.code, 0);
   assert.deepEqual(summary(r.deviations), ['raw-spacing@3']);

@@ -9,7 +9,7 @@
 // file. The project root is found from the current folder (the nearest `ux/config.json`);
 // pass `root` to name it. `lint` never uses this, and `validate` builds the same config
 // itself. See /uxagent-editor-setup.
-import { findRoot } from '../config/load.mjs';
+import { findRoot } from '../../src/config/load.mjs'; // TODO(WP3): import from 'uxagent/config'.
 import { designSystemConfig } from './stylelint-config.mjs';
 
 export { designSystemConfig };

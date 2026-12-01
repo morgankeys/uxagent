@@ -12,8 +12,8 @@ format. It is meant to be dropped into other AI tools for fast, exploratory prot
 The project stays the source of truth: the export is always generated from
 `design-system/`, never edited by hand.
 
-Commands below run from the project root. The helpers are `npx uxagent export design-md
-collect` and `npx uxagent export design-md lint [file]`; the linter is fetched with `npx` at
+Commands below run from the project root. The helpers are `npx uxagent design-export design-md
+collect` and `npx uxagent design-export design-md lint [file]`; the linter is fetched with `npx` at
 a pinned version.
 
 ## What goes in, what stays out
@@ -30,7 +30,7 @@ a pinned version.
 ### 1. Collect the sources
 
 ```bash
-npx uxagent export design-md collect
+npx uxagent design-export design-md collect
 ```
 
 Prints one bundle: each filled guideline (stub placeholders, comments, and project-only
@@ -86,7 +86,7 @@ tables of token names. Don't add guidance the sources don't contain.
 ### 3. Lint
 
 ```bash
-npx uxagent export design-md lint
+npx uxagent design-export design-md lint
 ```
 
 Runs Google's linter, then uxagent's own checks (marker present, no Components section, no

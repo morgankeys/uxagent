@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { validate } from '../../src/validate/validate.mjs';
+import { validate } from '../../scripts/design-validator/validate.mjs';
 
 export const USAGE_MAP = {
   namespace: 'ds',

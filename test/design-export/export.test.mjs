@@ -47,6 +47,20 @@ test('platforms [targets] limits output, and --out redirects it', (t) => {
   assert.equal(run(root, ['platforms', 'nope']).code, 1);
 });
 
+test('a target or an option in place of the subcommand means platforms', (t) => {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'uxagent-cwd-'));
+  t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+  const list = run(cwd, ['--list']);
+  assert.equal(list.code, 0, list.err);
+  assert.equal(list.out, run(cwd, ['platforms', '--list']).out);
+
+  const root = tempProject(t);
+  const r = run(root, ['v0', '--out', 'elsewhere']);
+  assert.equal(r.code, 0, r.err);
+  assert.ok(fs.existsSync(path.join(root, 'elsewhere/v0/import-notes.md')));
+  assert.ok(!fs.existsSync(path.join(root, 'elsewhere/lovable')));
+});
+
 test('platforms packages a valid component port from platform-components', (t) => {
   const root = tempProject(t);
   write(root, 'design-system/platform-components/Button.tsx', 'export default function Button() { return <button className="btn" data-kind="primary">Go</button>; }\n');
@@ -139,6 +153,6 @@ test('no or unknown subcommand prints usage and exits 1', (t) => {
   for (const args of [[], ['bogus'], ['design-md'], ['design-md', 'nope'], ['port-report']]) {
     const r = run(root, args);
     assert.equal(r.code, 1, args.join(' '));
-    assert.match(r.err, /Usage: uxagent export/);
+    assert.match(r.err, /Usage: uxagent design-export/);
   }
 });
