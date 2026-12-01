@@ -22,10 +22,15 @@ export const DEVIATION_RULES = [
   'token-wrong-context',
   'token-unpaired',
   'token-unclassified',
+  'third-party-component',
 ];
+// Deviations the component checks find by reading imports (components.mjs), not Stylelint.
+export const COMPONENT_RULES = ['third-party-component'];
 // Scoping errors: never in the backlog, always fail `validate`.
 export const GATE_RULES = ['unscoped-style', 'global-component-leak'];
 export const ALL_RULES = [...DEVIATION_RULES, ...GATE_RULES];
+// The rules Stylelint runs (plugin.mjs).
+export const STYLE_RULES = ALL_RULES.filter((r) => !COMPONENT_RULES.includes(r));
 
 const DEFAULT_ALLOWED_VALUES = [
   '0', 'auto', 'inherit', 'initial', 'unset', 'revert', 'revert-layer', 'transparent', 'currentcolor', 'none',
@@ -133,9 +138,33 @@ export function loadSettings(root) {
     manifestPath,
     manifest,
     usage: compileUsageMap(usageMap),
+    ...componentSettings(config, raw),
   };
   cache.set(abs, settings);
   return settings;
+}
+
+// Settings for the component checks. `validate.components.allow` is read defensively:
+// absent means an empty list. TODO(WP3): the loader resolves `components` and `apps`.
+export function componentSettings(config, raw = {}) {
+  const components = raw.components ?? {};
+  if (typeof components !== 'object' || Array.isArray(components)) {
+    throw new ConfigError('`validate.components` in ux/config.json must be an object, e.g. { "allow": ["@radix-ui/*"] }.');
+  }
+  const allow = asList(components.allow);
+  for (const entry of allow) {
+    if (typeof entry !== 'string' || !entry || entry.slice(0, -2).includes('*') || (entry.includes('*') && !entry.endsWith('/*'))) {
+      throw new ConfigError(
+        `\`validate.components.allow\` in ux/config.json has \`${entry}\`. Each entry is a package name, or a family ending in \`/*\` such as \`@radix-ui/*\`.`,
+      );
+    }
+  }
+  const apps = Array.isArray(config.apps) ? config.apps.map((a) => a?.path).filter(Boolean) : [];
+  return {
+    componentAllow: allow,
+    sourceFolders: apps.length ? apps : [config.paths.source],
+    registryPath: config.abs(config.paths.registry),
+  };
 }
 
 function compileUsageMap(map) {

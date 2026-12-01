@@ -125,6 +125,19 @@
           "type": "object",
           "additionalProperties": { "enum": ["svelte", "vue", "astro"] },
           "description": "Extra component file extensions, each mapped to the framework whose style-block rules it follows."
+        },
+        "components": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Settings for the component checks, which read imports in the source folder.",
+          "properties": {
+            "allow": {
+              "type": "array",
+              "items": { "type": "string", "pattern": "^[^*]+(/\\*)?$" },
+              "default": [],
+              "description": "Packages whose components are part of the design system and are not flagged. A name covers the package and its subpaths; a name ending in /* covers a family, for example \"@radix-ui/*\". Adding one is the design-system owner's decision."
+            }
+          }
         }
       }
     }

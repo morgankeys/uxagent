@@ -2,9 +2,12 @@
 // summary, and exits 0 with deviations present, 1 on any scoping error (or, with
 // --strict, any deviation), 2 when it could not run. Contract: "Exit codes and CI" in
 // design-in-code.md (agents/reference/). Run as `npx uxagent design-validator [--strict]`.
+// The style rules run on Stylelint (plugin.mjs); the component checks read imports
+// (components.mjs). Both feed the same backlog.
 import path from 'node:path';
 import stylelint from 'stylelint';
 import { writeBacklog } from './backlog.mjs';
+import { scanComponents } from './components.mjs';
 import { designSystemConfig } from './stylelint-config.mjs';
 import { ConfigError, GATE_RULES, loadSettings } from './settings.mjs';
 import { findRoot } from '../../src/config/load.mjs'; // TODO(WP3): import from 'uxagent/config'.
@@ -66,6 +69,9 @@ export async function validate({ root, cwd = process.cwd(), strict = false, log 
     return { code: 2, deviations, scopingErrors };
   }
 
+  const components = scanComponents(settings);
+  deviations.push(...components.deviations);
+
   const changed = writeBacklog(settings.backlogPath, deviations);
 
   const counts = {};
@@ -73,8 +79,12 @@ export async function validate({ root, cwd = process.cwd(), strict = false, log 
   log(`validate: ${deviations.length} deviation${deviations.length === 1 ? '' : 's'}.`);
   for (const [rule, n] of Object.entries(counts).sort()) log(`  ${rule}: ${n}`);
   log(`  Backlog ${changed ? 'updated' : 'unchanged'}: ${rel(settings.backlogPath)}`);
+  if (components.deviations.length) {
+    log(`  For each third-party-component, check whether a component in this codebase does the job; see "Working a deviation" in ${CONTRACT}.`);
+  }
 
   for (const w of usageMapWarnings(settings)) log(`warning: ${w}`);
+  logUnregistered(settings, components, log, rel);
 
   if (scopingErrors.length) {
     log(`validate: ${scopingErrors.length} scoping error${scopingErrors.length === 1 ? '' : 's'}. Move each style to its home`);
@@ -85,7 +95,18 @@ export async function validate({ root, cwd = process.cwd(), strict = false, log 
   }
 
   const code = scopingErrors.length || (strict && deviations.length) ? 1 : 0;
-  return { code, deviations, scopingErrors, changed };
+  return { code, deviations, scopingErrors, changed, unregistered: components.unregistered };
+}
+
+// Local components with no registry row: input for the skill, never a failure.
+function logUnregistered(settings, { unregistered, registryFound }, log, rel) {
+  if (!unregistered.length) return;
+  const registry = rel(settings.registryPath);
+  const n = unregistered.length;
+  log(`validate: ${n} local component${n === 1 ? ' is' : 's are'} not in the component registry (${registry}).`);
+  if (!registryFound) log(`  There is no registry at ${registry} yet.`);
+  log('  Add a row for each, as the registry\'s own rules say (this does not fail validate):');
+  for (const u of unregistered) log(`  ${u.file}  ${u.name}`);
 }
 
 export function usageMapWarnings(settings) {

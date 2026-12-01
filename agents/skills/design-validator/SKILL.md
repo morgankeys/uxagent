@@ -1,6 +1,6 @@
 ---
 name: design-validator
-description: Set up the design-system validator in the project and wire the validate role. The validator ships in uxagent and runs as `npx uxagent design-validator`; this skill checks what it needs, fills in the `validate` settings in ux/config.json (global stylesheet, token files, manifest, component file types), runs it, settles the first findings, wires the command and CI, and records the setup in ux/architecture.md. Use when the user invokes /design-validator, when /uxagent-setup reaches the ds-validator item, when validate has no real command yet, or when the validator needs settings for a new framework or file type.
+description: Set up the design-system validator in the project and wire the validate role. The validator ships in uxagent and runs as `npx uxagent design-validator`; this skill checks what it needs, fills in the `validate` settings in ux/config.json (global stylesheet, token files, manifest, component file types), runs it, settles the first findings, wires the command and CI, and records the setup in ux/architecture.md. Use when the user invokes /design-validator, when /uxagent-setup reaches the ds-validator item, when validate has no real command yet, when the validator needs settings for a new framework or file type, or when validate reports components from packages or components missing from the registry.
 ---
 
 # /design-validator
@@ -24,6 +24,8 @@ are meant to be global, and any exemption. Ask them in design terms.
 - **The token usage map:** `design-system/token-usage.json`. Its `namespace` is the token
   prefix (`--<namespace>-`); `validate.namespace` overrides it if ever needed.
 - **The token manifest** that `tokens` writes, named by `validate.manifest`. Optional.
+- **Imports in the source folder**, for the component checks, and the component registry
+  `design-system/guidelines/components.md`.
 - **Writes:** `design-system/deviations-backlog.md`.
 
 It handles Svelte, Vue, and Astro components, CSS modules, and plain stylesheets that
@@ -57,6 +59,7 @@ Edit the `validate` key in `ux/config.json`:
 | `globalStylesheets` | The one global stylesheet. If the project has none yet, create a minimal one (element defaults and type settings only) and load it once at the root. |
 | `allowedVariables` | CSS variables a framework or tool sets itself, such as `--tw-*`. |
 | `componentExtensions` | Component file types beyond `.svelte`, `.vue`, and `.astro`: map an extension to the framework whose `<style>` rules it follows, for example `{ ".mdx": "vue" }`. Add the extension to `include` too. |
+| `components.allow` | Packages whose components are part of the design system, such as the component library it is built on. Empty until the owner names them; see [Components from packages](#components-from-packages). |
 
 Leave `allowedGlobalClasses`, `allowedValues`, and `exemptions` empty unless step 3 fills
 them.
@@ -81,6 +84,10 @@ Run `npx uxagent design-validator`.
   Scoping errors can't be exempted.
 - **A warning about a usage-map group** that matches no token means the map is out of
   date; tell the owner, don't edit the map to silence it.
+- **`third-party-component` deviations** need a judgment the script can't make. Work them
+  as [Components from packages](#components-from-packages) says.
+- **Local components not in the registry** are listed after the summary. They don't fail
+  the run; handle them as [Unregistered components](#unregistered-components) says.
 
 ### 4. Wire the role
 
@@ -102,8 +109,44 @@ In `ux/architecture.md`:
   exemptions and why.
 - **Styling Rules:** which file is the global stylesheet, and that the allowed global
   classes list is `allowedGlobalClasses` in `validate`.
+- **Components:** which packages are on `validate.components.allow` and why the owner
+  chose each.
 
 Done when the `ds-validator` item in the [setup checklist](../uxagent-setup/checklist.md) says so.
+
+## Components from packages
+
+The script finds; you judge. For each `third-party-component` entry in the backlog (the
+rule is in [Component checks](../../reference/design-in-code.md#component-checks)):
+
+1. **Look for a component in this codebase that does the job.** Read the registry,
+   `design-system/guidelines/components.md`, and search the source folder; the registry
+   can lag behind the code. Compare what the package component does (its role, variants,
+   and behaviour) with each candidate, not just its name.
+2. **If one does, use it**, extending it with a variant if that is all it lacks, and run
+   `npx uxagent design-validator` again so the entry drops.
+3. **If none does, write that judgment on the `Rationale:` line**: that no local component
+   fits, the closest one and what it lacks, and why the package component is used
+   instead. For example: "No local date picker; `Calendar` shows a month but can't pick a
+   range." Leave `Unknown — needs review` only when you genuinely can't tell.
+4. **When the package itself looks like a design-system choice** (the project is built
+   on it, or the same package keeps coming up for one kind of component), ask the owner
+   whether it belongs on `validate.components.allow`. Ask in design terms: "Your buttons
+   and dialogs all come from Radix. Is Radix part of the design system, so I stop
+   flagging it?" Add it only on a yes, never to clear the backlog.
+
+Imports the check can't see (dynamic imports, re-exports through a barrel file, and the
+rest of the list in [the contract](../../reference/design-in-code.md#what-the-component-checks-cannot-see))
+are not checked. When you notice one while working, treat it the same way.
+
+## Unregistered components
+
+`npx uxagent design-validator` lists local components with no row in the registry. For
+each, add the row in the same change as you notice it, following
+[the registry rules](../../context/design-catalog.md#the-registry): fill in only what you
+can confirm, and leave the rest empty. If a listed file is not really a component (a page
+or a layout the naming rule caught), leave it out and move on; the list is a prompt, not a
+finding.
 
 ## Editor hints (optional)
 
@@ -130,3 +173,6 @@ Pointing the editor at this file is covered by [`/uxagent-editor-setup`](../uxag
   does not check it.
 - **Utility classes written in markup** (Tailwind and the like) are not CSS the validator
   sees. Say so in `ux/architecture.md` rather than implying they are checked.
+- **The component checks** read static imports only. What they miss is listed in
+  [the contract](../../reference/design-in-code.md#what-the-component-checks-cannot-see);
+  record any that matter for this stack in `ux/architecture.md`.
