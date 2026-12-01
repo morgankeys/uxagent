@@ -289,13 +289,16 @@ export function planReset(config, targets) {
 
 // `setup --adapted <file>`: record that the project has rewritten a copied file for its
 // own stack. Setup never replaces an adapted file. The recorded reference id stays as it
-// is, so a later run still knows which reference copy the file started from.
+// is, so a later run still knows which reference copy the file started from, and that
+// copy is saved while it can still be had.
 export function planAdapted(config, targets) {
   const { root } = config;
   const lock = readLock(root);
   const want = desired(config, lock);
   const marked = [];
   const problems = [];
+  const bases = baseFinder(root);
+  const fresh = new Map();
   for (const target of targets) {
     const matched = matching([...want.copies.keys()], target);
     if (!matched.length) {
@@ -307,12 +310,16 @@ export function planAdapted(config, targets) {
         problems.push(`\`${rel}\` is not in the project, so there is nothing to mark. Run \`npx uxagent setup\` to copy it in first.`);
         continue;
       }
-      const ref = lock.copied[rel]?.ref ?? blobHash(fs.readFileSync(want.copies.get(rel)));
+      const theirs = fs.readFileSync(want.copies.get(rel));
+      const ref = lock.copied[rel]?.ref ?? blobHash(theirs);
       lock.copied[rel] = { ref, state: 'adapted' };
       marked.push(rel);
+      const base = bases.find(ref, [theirs]);
+      if (base) fresh.set(ref, base);
     }
   }
-  return scopedResult(root, lock, { writes: [], marked, problems });
+  const store = storeAfter(root, lock, [], fresh);
+  return scopedResult(root, lock, { writes: store.writes, deletes: store.deletes, marked, problems });
 }
 
 // `setup --merged <file>`: record that the project brought uxagent's current version of a

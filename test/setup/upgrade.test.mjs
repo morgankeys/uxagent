@@ -780,6 +780,17 @@ test('a file that differs in line endings only counts as untouched', async () =>
   assert.equal(read(root, SCRIPT), crlf(withLines(THEIRS[SCRIPT], { [c]: '// mine' })));
 });
 
+test('--adapted saves the base of a file that was already rewritten, so --check stays green', async () => {
+  const root = await project();
+  write(root, SCRIPT, '// rewritten for our stack\n');
+  assert.equal((await setup(root, ['--check'])).code, 1, 'a base to save is a change a run would make');
+  assert.equal((await setup(root, ['--adapted', SCRIPT])).code, 0);
+  assert.equal(read(root, `.uxagent/base/${blobHash(THEIRS[SCRIPT])}`), THEIRS[SCRIPT]);
+  const check = await setup(root, ['--check']);
+  assert.equal(check.code, 0, check.out);
+  assert.match(check.out, /tokens\.mjs {2}\(marked as adapted\)/);
+});
+
 test('a stub the person edited is still left alone, and --reset <file> drops a base that is no longer needed', async () => {
   const root = await project();
   write(root, STUB, `${read(root, STUB)}\nMy note.\n`);
