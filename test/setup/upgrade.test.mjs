@@ -835,3 +835,25 @@ test('the notice is not printed for setup, and never gets in a command\'s way', 
   assert.equal(broken.err, '');
   assert.equal(broken.out, good.out);
 });
+
+test('a script that still has conflict markers in it says so when it is run', async () => {
+  const root = await project();
+  linkPackages(root);
+  const entry = '.uxagent/scripts/design-export/index.mjs';
+  const text = read(root, entry);
+  const a = text.split('\n').findIndex((l) => l.startsWith('import ')); // A line of code, not of a comment.
+  const old = withLines(text, { [a]: '// what uxagent\'s older version said' });
+  write(root, entry, old);
+  setLock(root, (lock) => { lock.copied[entry].ref = blobHash(old); });
+  commit(root);
+  write(root, entry, withLines(old, { [a]: '// my own change' }));
+  commit(root);
+  assert.equal((await setup(root)).code, 1);
+  const { code, out, err } = run(root, 'design-export', '--list');
+  assert.equal(code, 2);
+  assert.equal(out, '');
+  assert.match(err, /^uxagent design-export: the script in \.uxagent\/scripts\/design-export\/ could not load\.$/m);
+  assert.match(err, /SyntaxError/);
+  assert.match(err, /If a file there has conflict markers from an update .* settle them: `npx uxagent setup --check` lists the files\./);
+  assert.doesNotMatch(err, /\n {4}at /, 'no stack trace');
+});
