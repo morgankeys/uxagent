@@ -1,8 +1,9 @@
 // Optional: the validator's rules for the editor's Stylelint extension, so design-system
-// findings show while editing. Exported as `uxagent/stylelint`. In the project's own
-// Stylelint config for the editor (in VS Code, point `stylelint.configFile` at it):
+// findings show while editing. In the project's own Stylelint config for the editor, at
+// the project root (in VS Code, point `stylelint.configFile` at it), import the project's
+// copy of this file:
 //
-//   import { designSystemConfig } from 'uxagent/stylelint';
+//   import { designSystemConfig } from './.uxagent/scripts/design-validator/editor-config.mjs';
 //   export default designSystemConfig({ extends: ['./stylelint.config.mjs'] });
 //
 // `extends` keeps the editor showing `lint`'s CSS errors too: set it to lint's config

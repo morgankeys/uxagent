@@ -195,10 +195,11 @@ A tool that implements the validator contract in
 [`design-in-code.md`](design-in-code.md) and writes the deviations backlog. It is the only
 check that reports design-system findings.
 
-**uxagent ships it in the package, tested, and the project runs it as
-`npx uxagent design-validator`.** Nothing is copied into the project: it updates with
-`npm update uxagent`. The command is the same in every project and is not a role, so
-there is nothing to wire. It checks every app in the config, or one with `--app <name>`.
+**uxagent ships it, tested, and the project runs it as `npx uxagent design-validator`.**
+Setup copies the script into `.uxagent/scripts/design-validator/`, and that copy is the
+one that runs. It needs Stylelint and three PostCSS packages as dev dependencies of the
+project; setup offers to add them. The command is the same in every project and is not a
+role, so there is nothing to wire. It checks every app in the config, or one with `--app <name>`.
 It is the contract's rules as a custom Stylelint plugin, run by a small wrapper.
 Stylelint already finds the files, parses CSS and the style blocks inside component files,
 and splits values (`calc()`, gradients, `var()` fallbacks). A hand-written parser repeats

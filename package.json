@@ -12,7 +12,7 @@
   "exports": {
     ".": "./src/index.mjs",
     "./config": "./src/config/load.mjs",
-    "./stylelint": "./scripts/design-validator/editor-config.mjs",
+    "./ask": "./src/cli/ask.mjs",
     "./package.json": "./package.json"
   },
   "files": [
@@ -28,7 +28,7 @@
     "test": "node --test \"test/**/*.test.mjs\"",
     "test:docs": "node test/docs/links.mjs && node test/docs/docs-agree.mjs"
   },
-  "dependencies": {
+  "devDependencies": {
     "postcss-html": "2.0.0",
     "postcss-selector-parser": "7.1.0",
     "postcss-value-parser": "4.2.0",

@@ -10,7 +10,7 @@ the user, follow [`guiding-users.md`](../../context/guiding-users.md).
 
 **This file holds definitions only. Never tick anything off here.** Each project's progress
 lives in `.uxagent/setup-status.md`, one row per item id below, written by `/uxagent-setup`. Keeping
-the two apart means this file is replaced by a newer version with `npm update uxagent`
+the two apart means an update of uxagent can replace this file with a newer version
 without losing a project's progress: a new item simply shows up as a new row.
 
 Rules and tool facts are not restated here. Each item links to the file that owns them:
@@ -24,7 +24,7 @@ them) in [`tooling.md`](../../reference/tooling.md).
 | **Item** | Stable id. Never rename one; status rows are matched on it. |
 | **Who** | `user`: only a person can do it (a decision, an account, a file from Figma). `agent`: an agent does it once its inputs exist. `both`: the user decides or supplies something, then the agent does the work. |
 | **Level** | `required`: a rule or check depends on it, so it can't be opted out of. The tool that does the job can still be swapped for an equivalent. `default`: set up unless the user opts out. `optional`: offered once, set up only if the user opts in. `anytime`: content that fills in as the project goes; reported, never a blocker. |
-| **Module** | The uxagent module the item belongs to (`core`, `tokens`, `validator`, `figma`, `catalog`, `export`, `workflow`, `lint`, `ci`). When that module is off in `.uxagent/config.json`, the item is `n/a`, and the scan says why. |
+| **Module** | The uxagent module the item belongs to (`core`, `tokens`, `validator`, `figma`, `catalog`, `export`, `workflow`, `lint`, `ci`). When that module is off in `.uxagent/config.json`, the item is `n/a`, and `npx uxagent setup --status` says why. |
 | **Needs** | Items that must be `done` first. An item whose needs aren't met is `waiting`, not `todo`. A need that is `n/a` or `opted out` doesn't block. |
 | **Done when** | What to check in the project. *Ask* means it can't be seen from the project: take the user's word and record the date. |
 
@@ -48,7 +48,7 @@ the project turns them on, and their items are `n/a`. The stack was there first:
 
 | Item | What | Who | Level | Module | Needs | Done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| `project-install` | uxagent is installed in the project. | agent | required | core | | `.uxagent/config.json` and `.uxagent/lock.json` exist, and `npx uxagent doctor` passes. |
+| `project-install` | uxagent is installed in the project. | agent | required | core | | `.uxagent/config.json` and `.uxagent/lock.json` exist, and `npx uxagent setup --check` exits 0. |
 | `project-figma` | Decide whether the project uses Figma, and record the site and library file links, or `figma: false`. | user | required | core | | `figma` in `.uxagent/config.json` is `false`, or both `figma.site` and `figma.library` are links. |
 | `project-github` | Create `staging`, and apply the repo settings and rulesets in [`github.md`](../../reference/github.md). | user | default | workflow | | A `staging` branch exists on the remote. Settings and rulesets: *ask*; agents can't see them. |
 | `repo-suggestions` | When the `workflow`, `lint`, or `ci` module is off: compare the project's own git workflow, PR process, linters, and CI with uxagent's reference ([`git-workflow.md`](../../context/git-workflow.md), [`github.md`](../../reference/github.md), [`/uxagent-pr`](../uxagent-pr/SKILL.md)) and offer improvements one at a time, including turning a module on and adding `npx uxagent design-validator` as a step in the project's CI. Nothing changes without a yes. | both | optional | core | `project-install` | The user has answered each suggestion (accepted or declined), or all three modules are on, so uxagent's own conventions are already in use. |
@@ -150,21 +150,21 @@ told apart by the **Where** column:
 
   A path that starts with `apps[]` is read in every app, so `config:apps[].commands.dev`
   is every app's `dev` command. It is open while any app's value is `null`; a command
-  string or `"n/a"` closes it for that app. The scan names the apps that still need it, for
+  string or `"n/a"` closes it for that app. The status report names the apps that still need it, for
   example `config apps[web, docs].commands.dev`. While the config has no app at all, these
   stubs are open.
 
 A stub in `ARCHITECTURE.md` at the project root is not open either: no setup writes that
-file yet, so the scan counts its stubs as `n/a` even when the project has a file of that
+file yet, so the status report counts its stubs as `n/a` even when the project has a file of that
 name.
 
 A stub whose item is `n/a` (its module is off, or Figma is not used) is not open. The
-scan, `npx uxagent setup`, reads this table, so a marker must be copied exactly from the
+status report, `npx uxagent setup --status`, reads this table, so a marker must be copied exactly from the
 file and must not contain a `|`.
 
 A stub that is still open after its item is `done` means the item isn't done. Where
 several items fill in one file, the item column names who owns each line; use the line
-numbers the scan prints to see whose lines are left. A stub that is open because its piece
+numbers the status report prints to see whose lines are left. A stub that is open because its piece
 is opted out or `n/a` should be deleted from its file, not left as a placeholder;
 `/uxagent-setup` offers to do that.
 

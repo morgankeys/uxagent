@@ -1,67 +1,119 @@
 ---
 name: uxagent-setup
-description: Review how far this project is set up for uxagent and walk the user through what's left, in a new repo or an existing codebase. Checks the project against the canonical setup checklist (stack, token pipeline, validator, linters, Figma tools, component catalog, unfilled stubs), records progress in .uxagent/setup-status.md, and respects opt-outs. Use when the user invokes /uxagent-setup, has just installed uxagent, asks what still needs setting up or installing, wants to skip or re-enable a tool, or has updated uxagent.
+description: Install, update, check, or reset uxagent in this project, then review how far the project is set up and walk the user through what's left, in a new repo or an existing codebase. Runs `npx uxagent setup` first and acts on what it reports (questions it needs answered, files it left alone, packages to add), then checks the project against the setup checklist (stack, token pipeline, validator, linters, Figma tools, component catalog, unfilled stubs), records progress in .uxagent/setup-status.md, and respects opt-outs. Use when the user invokes /uxagent-setup, has just installed or updated uxagent, asks what still needs setting up or installing, wants to skip or re-enable a tool, wants a uxagent file put back as shipped, or when a uxagent file or command is missing.
 ---
 
 # /uxagent-setup
 
-Checks the project against the setup checklist, reports what is left, and walks the user
-through it one step at a time.
+Runs uxagent's setup command, deals with what it reports, then checks the project against
+the setup checklist and walks the user through what is left, one step at a time.
 
-Two files, kept apart on purpose:
+Three things, kept apart on purpose:
 
+- **`npx uxagent setup`**: the command that does all installing, updating, checking, and
+  resetting. It says what it did, what it left alone and why, and what to do next.
+  `npx uxagent setup --help` lists its options; this skill does not repeat them.
 - **[`checklist.md`](checklist.md)**: the canonical definitions: every item, who does it,
-  which module it belongs to, what it needs first, and how to tell it is done. It ships
-  with uxagent. Never record progress in it.
-- **`.uxagent/setup-status.md`**: this project's progress, one row per item id. This skill
-  creates and maintains it; people may edit it by hand.
+  which module it belongs to, what it needs first, and how to tell it is done. Never
+  record progress in it.
+- **`.uxagent/setup-status.md`**: this project's progress, one row per item id. The
+  command adds the rows; this skill fills them in; people may edit it by hand.
 
 This file holds the steps only. What each item means is in the checklist; how to do an
 item is in the skill or doc its row links to.
 
 **Read [`guiding-users.md`](../../context/guiding-users.md) before you start.** Setup is
 often a user's first hour with uxagent, and many users have not set up a codebase before.
-The checklist is written for agents: its ids, levels, and role names are your working
-notes, not what you say to the user. Your job is to lead them through it.
+The command's output and the checklist are written to be exact: their ids, flags, and
+role names are your working notes, not what you say to the user. Your job is to lead them
+through it.
 
 Safe to rerun at any point in a project. A run with nothing to do just reports that.
 
 | Invocation | Does |
 | --- | --- |
-| `/uxagent-setup` | Check everything, say where things stand, then guide the user through the next step. |
+| `/uxagent-setup` | Run setup, check everything, say where things stand, then guide the user through the next step. |
 | `/uxagent-setup status` | Check and show the full breakdown only. Change nothing but the status file. |
 | `/uxagent-setup skip <item or tool>` | Opt out (step 5). |
 | `/uxagent-setup include <item or tool>` | Undo an opt-out, or opt in to an `optional` item. |
 
 ## Steps
 
-### 1. Scan
+### 1. Run setup
 
 ```bash
 npx uxagent setup
 ```
 
-It reads the checklist and the project's `.uxagent/config.json` and prints the facts that need
-no judgment: the mode, which modules are off, the Figma decision, the token prefix, each
-app with its recorded stack and which of its commands are wired, how the status file
-compares with the checklist, which items do not apply and why, and every open stub (a
-placeholder file with its line numbers, or a config value still `null`, with the apps it
-is still `null` in). Then read [`checklist.md`](checklist.md) in full.
+Run it from the project root, exactly like this, with no options of your own. It installs
+uxagent when the project does not have it yet, and otherwise brings the project's copies
+up to date. With `/uxagent-setup status`, skip this step.
 
-If the command says there is no `.uxagent/config.json`, uxagent is not installed here yet: run
-`npx uxagent init` first (it is safe to rerun), then scan again.
+If the command is not found, the `uxagent` package is not installed here. Add it as a dev
+dependency with the project's package manager, then run the command.
 
-### 2. Sync the status file
+Read everything it prints, then act on it before going further:
+
+| It printed | What to do |
+| --- | --- |
+| `Question:` blocks, and it exited with code 3 | It changed nothing and is waiting for answers. See "When setup asks" below. |
+| "Left alone, because they were changed in this project" | See "When setup leaves a file alone" below. |
+| "Left alone: … the project has its own … skill" | Nothing. The project's skill of that name wins; uxagent's is not offered to that tool. Mention it once if the user may not know. |
+| "Not installed: …" | Some packages the scripts need are missing. The commands it names will not run until they are added; see the packages question below. |
+| "… is not built yet" | That path is not available in this version. Tell the user plainly, and offer what the message offers instead. |
+| An error about `.uxagent/config.json` | Fix the config as the message says, and run it again. |
+| "Next: …" after a first install | The project is installed. Carry on with step 2. |
+
+**When setup asks.** Each `Question:` block ends with an `Answer with:` line naming the
+flag that answers it. Ask the user every open question, in plain words, in one message
+when there is more than one. Never answer for them, and never guess. Then run the command
+again with their answers, as the last lines of the output show. How to put each one:
+
+- *What a new folder is for.* Ask what they are making and whether developers will build
+  on it: a place to try ideas, or a product codebase with its own conventions.
+  Recommend one with a one-line reason.
+- *Adding packages.* Say what they are for: the design-system check runs on a small set
+  of standard CSS tools, added as development-only dependencies, which never ship with
+  their product. Recommend adding them. If they decline, carry on; the check stays
+  unavailable until they change their mind.
+- *Where the design-system files go.* Their repo already has a `design-system/` folder in
+  use. Suggest a folder beside their docs, and say it can be moved later.
+- *A workspace made from the older template.* Say what you see, and what each answer
+  would do.
+- *Replacing files with a reset.* Read them the list. Those files hold changes made in
+  this project; make sure the user wants them gone before you answer yes.
+
+**When setup leaves a file alone.** A copied file that was changed in this project is
+never replaced. That is how a project takes a file over, so it is often on purpose.
+
+1. Look at what changed (the file's diff and history in git).
+2. If the change is deliberate, keep it. Say nothing unless the output says uxagent's
+   version has changed since; then tell the user there is a newer version of that file
+   and offer to bring its changes across by hand.
+3. If nobody meant to change it, tell the user what you found and offer to put it back.
+   Only with a yes: `npx uxagent setup --reset <file>`.
+4. If a script was rewritten for this project's stack, record that:
+   `npx uxagent setup --adapted <file>`. Setup then never replaces it.
+
+### 2. See where setup stands
 
 ```bash
-npx uxagent setup --sync
+npx uxagent setup --status
 ```
 
-Creates `.uxagent/setup-status.md` on the first run, and afterwards adds a row for any item
-the checklist has gained. Items of a module that is off start as `n/a`. It never changes
-an existing row. If the scan listed rows whose item is no longer in the checklist, tell
-the user and delete those rows. If it listed rows that should be `n/a` (the module was
-turned off since), set them.
+It reads the checklist and the project's `.uxagent/config.json` and prints the facts that need
+no judgment: the mode, which modules are off, the Figma decision, the token prefix, each
+app with its recorded stack and which of its commands are wired, whether the packages the
+scripts need are installed, how the status file compares with the checklist, which items
+do not apply and why, and every open stub (a placeholder file with its line numbers, or a
+config value still `null`, with the apps it is still `null` in). Then read
+[`checklist.md`](checklist.md) in full.
+
+Step 1 created `.uxagent/setup-status.md`, or added a row for any item the checklist has
+gained. Items of a module that is off start as `n/a`. The command never changes an
+existing row. If the report lists rows whose item is no longer in the checklist, tell the
+user and delete those rows. If it lists rows that should be `n/a` (the module was turned
+off since), set them.
 
 ### 3. Evaluate every item
 
@@ -79,7 +131,7 @@ what the row said last time:
 Rules for the pass:
 
 - **Recheck `done` rows.** Verify each against its "Done when" again. If it no longer
-  holds, set it back to `todo` and say in the report what regressed. A stub the scan
+  holds, set it back to `todo` and say in the report what regressed. A stub the status report
   lists as open under a `done` item usually means this; the checklist's "Stubs" section
   says who owns each line of a shared file.
 - ***Ask* items are the exception.** They can't be seen from the project. Keep a `done`
@@ -91,6 +143,8 @@ Rules for the pass:
   `npx uxagent design-validator`, only when dependencies are already installed; otherwise
   judge from the files and say the command was not run. Never install anything during the
   check.
+- **`project-install`** is `done` when `npx uxagent setup --check` exits 0: it reports
+  what a run would change, and changes nothing.
 - **Don't guess.** If you can't tell, the row stays `todo` with the open question in
   Notes.
 - **Existing codebases.** The validator's first run may report many deviations and
@@ -139,17 +193,18 @@ tool by name ("skip Storybook") at any point, including in answer to the report.
   [`design-catalog.md`](../../context/design-catalog.md#not-using-figma) lists the
   placeholders that can then be deleted.
 - Turning off a whole module (`modules` in `.uxagent/config.json`) is the user's call; run
-  `npx uxagent sync` afterwards so its managed files are removed, then `/uxagent-setup` again
-  to mark its items `n/a`.
-- After an opt-out, offer to delete the placeholders that piece left behind (the scan
+  `npx uxagent setup` afterwards, which removes that module's skills, scripts, and stubs
+  (never a file that was changed in this project), then mark its items `n/a`. Opting out
+  of one skill works the same way: set it to `false` under `skills`.
+- After an opt-out, offer to delete the placeholders that piece left behind (the status report
   shows them as open stubs), so they don't read as unfilled work. Where the checklist
   item says a role becomes `n/a`, set that role to `"n/a"` in each app's `commands`.
 - `/uxagent-setup include <item>` sets the row back to `todo` and re-evaluates it.
 
 ### 6. Walk through what's left
 
-Work in checklist order, one item at a time, and re-run the scan after each. Before each
-one, say in a sentence what it is for; after it, say what changed.
+Work in checklist order, one item at a time, and run `npx uxagent setup --status` again
+after each. Before each one, say in a sentence what it is for; after it, say what changed.
 
 - **Their steps (`user`):** give one action with exact directions, then wait. When they
   say it is done, verify what can be verified before marking it. If it didn't work, say
@@ -175,17 +230,24 @@ one, say in a sentence what it is for; after it, say what changed.
   - *A bare repo.* This is a choice and a scaffold. Never open with a list of frameworks:
     ask what they are building and recommend one. Scaffolders usually want an empty
     folder, so scaffold into a temporary folder and move the result in, or use the
-    scaffolder's option for a non-empty folder. Either way, keep `ux/` and
+    scaffolder's option for a non-empty folder. Either way, keep `.uxagent/`, `ux/`, and
     `design-system/` untouched, then record the app in the config as above.
   - The stack is recorded in the config and nowhere else. Skills that need it read
     `apps` there; "In this codebase" in `design-system/README.md` says how the code
     implements the design system, not what it is built with.
+  - After changing `apps`, run `npx uxagent setup` again, so the `AGENTS.md` section and
+    the editor rules name the right folders.
 - **Default tools:** don't ask about each one. Before the first install, list the default
   set in a few plain lines (what each is for), say any of them can be skipped now or
   later, and ask once whether to go ahead with all of them.
 - **Optional tools:** offer each once, with what it adds and what skipping costs.
 - **Required items:** set them up without asking the user to decide, and say in a
   sentence what each guards against.
+- **A script that does not fit the stack:** the scripts in `.uxagent/scripts/` are this
+  project's copies, written for a Node project styled with CSS, CSS modules, or Svelte,
+  Vue, or Astro style blocks. Where a skill says its script needs adapting, change the
+  copy, never the one inside `node_modules/`, then record it:
+  `npx uxagent setup --adapted <file>`.
 - **Tools in general:** before installing one, read its entry in
   [`tooling.md`](../../reference/tooling.md) for where to get it and its gotchas. Pin
   the version. If the user would rather use a different tool for the same job, use it and
@@ -220,7 +282,9 @@ project asks for them, each on its own:
 | `ci` | The CI workflow skeleton and its setup item |
 
 While a module is off its items are `n/a`: don't set them up. Existing skills and files
-are never replaced.
+are never replaced. A skill of a module that is off is not in `.uxagent/skills/`; to read
+one for the comparison below, use the copy inside the package
+(`node_modules/uxagent/agents/skills/`).
 
 Offer `repo-suggestions` once, after the stack and the validator are in place:
 
@@ -232,17 +296,18 @@ Offer `repo-suggestions` once, after the stack and the validator are in place:
    would change. Where a whole module fits better than a single change, offer the module.
    The user accepts or declines each one. Change nothing without a yes, and don't raise a
    declined one again. To turn a module on, set it to `true` under `modules` in
-   `.uxagent/config.json`, run `npx uxagent sync`, then scan again.
+   `.uxagent/config.json`, run `npx uxagent setup`, then check the status again.
 4. Always include one suggestion: add `npx uxagent design-validator` as a step in the
    project's existing CI, so scoping errors fail a build. Show the exact step for their CI
    system before adding it.
 
 ## Updating uxagent
 
-After `npm update uxagent` (or the project's package manager's equivalent), run
-`npx uxagent sync` to refresh the managed files, then `/uxagent-setup`. The new checklist
-arrives with the package, and any new item shows up as a new row to walk through. Existing
-rows are never changed by the update.
+Update the `uxagent` package with the project's package manager, then run this skill.
+Step 1 replaces every copied file that was not changed in this project, and reports the
+ones it left alone. The new checklist arrives with the update, and any new item shows up
+as a new row to walk through. Existing rows are never changed by the update. Review the
+result with the user as an ordinary diff before it is committed.
 
 ## Notes
 

@@ -1,0 +1,99 @@
+// Throwaway projects in temp folders, and `npx uxagent setup` run in them in-process.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { PassThrough } from 'node:stream';
+import { fileURLToPath } from 'node:url';
+import { cli } from '../../src/setup/index.mjs';
+
+export const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+export const BIN = path.join(PKG, 'bin/uxagent.mjs');
+export const manifest = JSON.parse(fs.readFileSync(path.join(PKG, 'agents/manifest.json'), 'utf8'));
+
+export function tempRepo(files = {}) {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'uxagent-setup-')));
+  for (const [rel, content] of Object.entries(files)) write(root, rel, content);
+  return root;
+}
+
+export function write(root, rel, content) {
+  const file = path.join(root, rel);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, content);
+}
+
+export const read = (root, rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+export const exists = (root, rel) => fs.existsSync(path.join(root, rel));
+export const readJson = (root, rel) => JSON.parse(read(root, rel));
+export const remove = (root, rel) => fs.rmSync(path.join(root, rel), { recursive: true });
+
+export function setConfig(root, mutate) {
+  const config = readJson(root, '.uxagent/config.json');
+  mutate(config);
+  write(root, '.uxagent/config.json', `${JSON.stringify(config, null, 2)}\n`);
+}
+
+export function setLock(root, mutate) {
+  const lock = readJson(root, '.uxagent/lock.json');
+  mutate(lock);
+  write(root, '.uxagent/lock.json', JSON.stringify(lock));
+}
+
+// Every file in the repo with its content, for comparing two states.
+export function snapshot(root) {
+  const out = {};
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isSymbolicLink()) out[path.relative(root, full)] = '-> link';
+      else if (entry.isDirectory()) walk(full);
+      else out[path.relative(root, full)] = fs.readFileSync(full, 'utf8');
+    }
+  };
+  walk(root);
+  return out;
+}
+
+// Runs `npx uxagent setup <args>` in `root`, with no terminal unless `typed` gives the
+// lines a person types. `packages` answers the packages question up front (a temp project
+// has none installed); pass null to leave it open. Returns { code, out, err, spawned }.
+export async function setup(root, args = [], { packages = 'skip', typed = null, spawn } = {}) {
+  const out = [];
+  const err = [];
+  const spawned = [];
+  const input = new PassThrough();
+  const output = new PassThrough();
+  output.on('data', (chunk) => out.push(String(chunk).replace(/\n$/, '')));
+  if (typed) input.end(typed.map((line) => `${line}\n`).join(''));
+  const code = await cli([...(packages ? ['--packages', packages] : []), ...args], {
+    cwd: root,
+    log: (line = '') => out.push(line),
+    error: (line = '') => err.push(line),
+    input,
+    output,
+    interactive: typed !== null,
+    spawn: (command, commandArgs, options) => {
+      spawned.push([command, ...commandArgs].join(' '));
+      return spawn ? spawn(command, commandArgs, options) : { status: 1 };
+    },
+  });
+  return { code, out: out.join('\n'), err: err.join('\n'), spawned };
+}
+
+// A Production install in a temp folder, ready for an update test.
+export async function installed(files = {}, args = ['--mode', 'production']) {
+  const root = tempRepo(files);
+  const result = await setup(root, args);
+  if (result.code !== 0) throw new Error(`setup failed (${result.code}):\n${result.out}\n${result.err}`);
+  return root;
+}
+
+// Stands in for `npm install`: links uxagent and the packages its scripts need into the
+// project's node_modules, from this checkout.
+export function linkPackages(root, names = ['uxagent', ...manifest.skills.flatMap((s) => Object.keys(s.requires ?? {}))]) {
+  fs.mkdirSync(path.join(root, 'node_modules'), { recursive: true });
+  for (const name of names) {
+    const target = name === 'uxagent' ? PKG : path.join(PKG, 'node_modules', name);
+    if (!fs.existsSync(path.join(root, 'node_modules', name))) fs.symlinkSync(target, path.join(root, 'node_modules', name), 'dir');
+  }
+}

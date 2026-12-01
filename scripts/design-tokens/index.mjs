@@ -233,7 +233,7 @@ function printBuild(r, { say, warn, config }) {
     warn('then again without --dry-run.');
   }
   if (!config) {
-    say(`\nNote: no .uxagent/config.json was found here or above, so the defaults were used (${r.tokensDir}/, ${r.out}, ${r.manifest}) and the namespace is ${r.namespace}. The validator needs the project's config: run \`npx uxagent init\`, and put \`tokens.namespace\` there.`);
+    say(`\nNote: no .uxagent/config.json was found here or above, so the defaults were used (${r.tokensDir}/, ${r.out}, ${r.manifest}) and the namespace is ${r.namespace}. The validator needs the project's config: run \`npx uxagent setup\`, and put \`tokens.namespace\` there.`);
   } else if (r.namespace !== config.tokens.namespace) {
     warn(`\nNote: this run used the namespace ${r.namespace}, but \`tokens.namespace\` in .uxagent/config.json is ${config.tokens.namespace}. The validator reads the config, so it will not find these tokens. Set \`tokens.namespace\` to ${r.namespace}.`);
   } else if (config.raw.tokens?.namespace == null) {
@@ -267,7 +267,7 @@ function doRename(opts, v, named, { say, abs, config }) {
     say('');
     say('Next:');
     if (config && config.tokens.namespace === to) say(`  1. \`tokens.namespace\` in .uxagent/config.json is already ${to}.`);
-    else say(`  1. Set \`tokens.namespace\` in .uxagent/config.json to ${to}${config ? '' : ' (this folder has no config yet: run `npx uxagent init`)'}.`);
+    else say(`  1. Set \`tokens.namespace\` in .uxagent/config.json to ${to}${config ? '' : ' (this folder has no config yet: run `npx uxagent setup`)'}.`);
     say(`  2. Rebuild the tokens: npx uxagent design-tokens${config ? '' : ` --namespace ${to}`}`);
     say('  3. Run npx uxagent design-validator, review the diff, and commit it with the regeneration.');
   }

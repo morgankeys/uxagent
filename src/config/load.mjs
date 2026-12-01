@@ -5,11 +5,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  initialApp,
   AGENT_TOOLS, CONFIG_REL, CONFIG_VERSION, DEFAULT_APP, DEFAULT_MODE, DEFAULT_NAMESPACE, DEFAULT_PATHS,
   DEFAULT_VALIDATE, LOCK_REL, MODES, MODULES, ROLES, STACK_FACTS, STATE_DIR,
 } from './defaults.mjs';
 
 export class ConfigError extends Error {}
+
+// What a script needs to record an app: `updateConfig(root, (raw) => raw.apps.push(initialApp({ name, path })))`.
+export { initialApp };
 
 const KEYS = ['version', 'mode', 'agents', 'paths', 'apps', 'figma', 'modules', 'skills', 'tokens', 'validate'];
 const APP_KEYS = ['name', 'path', 'stack', 'commands'];
@@ -54,7 +58,6 @@ export function resolvePaths(rawPaths = {}) {
     lock: LOCK_REL,
     setupStatus: `${STATE_DIR}/setup-status.md`,
     learned: `${STATE_DIR}/context/learned`,
-    overrides: `${STATE_DIR}/overrides`,
     ux,
     users: `${ux}/users`,
     uxAssets: `${ux}/assets`,
@@ -193,7 +196,7 @@ function findApp(apps, name) {
   );
 }
 
-// Normalizes a parsed config object. Split from loadConfig so `init` can resolve a config
+// Normalizes a parsed config object. Split from loadConfig so setup can resolve a config
 // it has not written yet.
 export function resolveConfig(raw, root) {
   if (!isObject(raw)) throw new ConfigError(`${CONFIG_REL} must hold a JSON object.`);
@@ -274,7 +277,7 @@ export function resolveConfig(raw, root) {
 export function loadConfig({ root, cwd = process.cwd() } = {}) {
   const projectRoot = root ? path.resolve(root) : findRoot(cwd);
   if (!projectRoot || !fs.existsSync(path.join(projectRoot, CONFIG_REL))) {
-    throw new ConfigError(`No ${CONFIG_REL} found here or in a parent folder. Run \`npx uxagent init\` first.`);
+    throw new ConfigError(`No ${CONFIG_REL} found here or in a parent folder. Run \`npx uxagent setup\` first.`);
   }
   let raw;
   try {

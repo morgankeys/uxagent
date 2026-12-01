@@ -3,7 +3,7 @@
 //   node test/docs/docs-agree.mjs
 import fs from 'node:fs';
 import path from 'node:path';
-import { COMMANDS } from '../../src/cli/index.mjs';
+import { commands } from '../../src/cli/index.mjs';
 import { MODULES, ROLES } from '../../src/config/defaults.mjs';
 import { ROOT, codeIn, exists, read, report, tableRows, trackedFiles } from './lib.mjs';
 
@@ -36,7 +36,7 @@ for (const skill of listed) {
 // 2. Every manifest entry names a known module and a file that exists; every skill has a
 //    routing row and a line in the index.
 const seededPath = (rel) => {
-  if (rel === '.uxagent/config.json') return 'src/config/defaults.mjs'; // written by init, not seeded
+  if (rel === '.uxagent/config.json') return 'src/config/defaults.mjs'; // written by setup, not seeded
   for (const [prefix, dir] of [['.uxagent/', 'templates/uxagent/'], ['ux/', 'templates/ux/'], ['design-system/', 'templates/design-system/']]) {
     if (rel.startsWith(prefix)) return dir + rel.slice(prefix.length);
   }
@@ -61,22 +61,48 @@ for (const rule of manifest.cursorRules) {
   if (!exists(`templates/cursor/rules/${rule.name}.mdc`)) problems.push(`templates/cursor/rules/${rule.name}.mdc is missing.`);
 }
 
-// 2b. Every skill names its command, or null when it has no script. Every non-null command
-//     is one the launcher knows, and every command the launcher knows belongs to a skill.
-// TODO(WP4): drop these exemptions when `setup` replaces the installer commands.
-const INSTALLER_COMMANDS = ['init', 'sync', 'doctor', 'eject', 'restore'];
-const launcher = Object.keys(COMMANDS);
+// 2b. Every skill names its command, or null when it has no script. A command is the
+//     skill's script, scripts/<skill name>/index.mjs (`setup` alone runs from src/setup/),
+//     and it is the skill's name without a `uxagent-` prefix. Every script folder belongs
+//     to a skill, so every command the launcher runs has a skill and a line of help.
+const launcher = commands(manifest).map((c) => c.name);
+const scriptDirs = fs
+  .readdirSync(path.join(ROOT, 'scripts'), { withFileTypes: true })
+  .filter((d) => d.isDirectory())
+  .map((d) => d.name);
 for (const skill of manifest.skills) {
-  if (!('command' in skill)) problems.push(`agents/manifest.json: the skill \`${skill.name}\` has no \`command\` (use null when it has no script).`);
-  else if (skill.command !== null && !launcher.includes(skill.command)) problems.push(`agents/manifest.json: the skill \`${skill.name}\` names the command \`${skill.command}\`, which src/cli/index.mjs doesn't know.`);
+  if (!('command' in skill)) {
+    problems.push(`agents/manifest.json: the skill \`${skill.name}\` has no \`command\` (use null when it has no script).`);
+    continue;
+  }
+  const hasScript = exists(`scripts/${skill.name}/index.mjs`);
+  if (skill.command === null) {
+    if (hasScript) problems.push(`scripts/${skill.name}/ exists, but the skill's \`command\` in agents/manifest.json is null.`);
+    if (skill.requires) problems.push(`agents/manifest.json: \`${skill.name}\` has \`requires\` but no script.`);
+    continue;
+  }
+  if (skill.command !== skill.name.replace(/^uxagent-/, '')) problems.push(`agents/manifest.json: the command of \`${skill.name}\` is \`${skill.command}\`; it should be the skill's name without \`uxagent-\`.`);
+  if (skill.command === 'setup') continue;
+  if (!hasScript) problems.push(`agents/manifest.json: the skill \`${skill.name}\` names the command \`${skill.command}\`, but scripts/${skill.name}/index.mjs doesn't exist.`);
+  if (!skill.summary) problems.push(`agents/manifest.json: the skill \`${skill.name}\` has a command but no \`summary\` for \`npx uxagent --help\`.`);
+  if (!launcher.includes(skill.command)) problems.push(`The launcher doesn't list the command \`${skill.command}\`.`);
+}
+for (const dir of scriptDirs) {
+  if (!manifest.skills.some((s) => s.name === dir && s.command)) problems.push(`scripts/${dir}/ has no skill of that name with a \`command\` in agents/manifest.json.`);
 }
 const claimed = manifest.skills.map((s) => s.command).filter(Boolean);
-for (const name of launcher) {
-  if (INSTALLER_COMMANDS.includes(name)) continue;
-  if (!claimed.includes(name)) problems.push(`src/cli/index.mjs has the command \`${name}\`, which no skill in agents/manifest.json names as its \`command\`.`);
-}
 for (const name of new Set(claimed)) {
   if (claimed.filter((c) => c === name).length > 1) problems.push(`agents/manifest.json: more than one skill names the command \`${name}\`.`);
+}
+
+// 2c. What is copied into a project. `agents/context/learned/` is a project's own folder
+//     there, so the package never ships one; and only skills/, context/, reference/, and
+//     prompts/ are copied, so nothing else under agents/ may be a folder.
+if (exists('agents/context/learned')) problems.push('agents/context/learned/ must not exist: in a project that folder is the project\'s own.');
+for (const entry of fs.readdirSync(path.join(ROOT, 'agents'), { withFileTypes: true })) {
+  if (entry.isDirectory() && !['skills', 'context', 'reference', 'prompts'].includes(entry.name)) {
+    problems.push(`agents/${entry.name}/ is not one of the folders setup copies into .uxagent/ (skills, context, reference, prompts).`);
+  }
 }
 
 // 3. Every `{{doc:…}}` in a template names a packaged file.
@@ -135,11 +161,14 @@ for (const m of ci.matchAll(/^\s*- name: ([a-z-]+)\s*$/gm)) {
   }
 }
 
-// 7. Nothing shipped still describes the old template layout.
+// 7. Nothing shipped still describes the old template layout, or the installer commands
+//    that `npx uxagent setup` replaced.
 const stale = /\b(Code|Docs|Agents|Export)\/|new-prototype|template-only|prototyping-kit|ds-validate\.config/;
-for (const file of trackedFiles('agents', 'templates')) {
+const gone = /uxagent (init|sync|doctor|eject|restore)\b|setup --sync|\.uxagent\/overrides/;
+for (const file of trackedFiles('agents', 'templates', 'scripts', 'schema')) {
   read(file).split('\n').forEach((line, i) => {
     if (stale.test(line)) problems.push(`${file}:${i + 1} still names the old template layout: ${line.trim().slice(0, 80)}`);
+    if (gone.test(line)) problems.push(`${file}:${i + 1} names a command or folder that is gone (setup does all installing and updating): ${line.trim().slice(0, 80)}`);
   });
 }
 

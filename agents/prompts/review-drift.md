@@ -33,11 +33,12 @@ today.
    `.uxagent/context/learned/`. Do not restate what the packaged context, skills, or reference already
    say; link to it. Entry points (`README.md`, guideline files, `.cursor/rules/`) may keep
    a one-line reminder plus a link. Replace any fuller restatement with a link.
-6. Run `npx uxagent doctor`. Every stub in `.claude/skills/`, `.cursor/skills/`, and
-   `.cursor/rules/` should point at a file that exists; if one does not, run
-   `npx uxagent sync` rather than editing it by hand.
-7. Run `npx uxagent setup` and check `.uxagent/setup-status.md` against the project; refresh it
-   with `npx uxagent setup --sync`.
+6. Run `npx uxagent setup --check`. It should report nothing to change. Every stub in
+   `.claude/skills/`, `.cursor/skills/`, `.agents/skills/`, and `.cursor/rules/` should
+   point at a file that exists; if one does not, run `npx uxagent setup` rather than
+   editing it by hand.
+7. Run `npx uxagent setup --status` and check `.uxagent/setup-status.md` against the
+   project; `npx uxagent setup` adds a row for any checklist item the file lacks.
 8. Fix the docs, not the code, unless the code is plainly wrong; if it is, report it
    instead of changing it in this task.
 9. If the project uses uxagent's git workflow, commit per
@@ -48,5 +49,5 @@ today.
 
 - Each drift found is either fixed or listed in your reply with why it was left.
 - No routing-table row, rule glob, or stub points at a missing file.
-- `npx uxagent doctor` is clean.
+- `npx uxagent setup --check` exits 0.
 - No rule or tool fact is stated in full in more than one place.

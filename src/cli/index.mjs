@@ -1,49 +1,99 @@
-// Command dispatch. Each command module exports `cli(argv)` and returns an exit code;
-// modules are loaded on demand so `uxagent design-validator` doesn't pay for the installer.
+// The launcher: finds the command and runs the right copy of its script.
+//
+// `setup` always runs from the package. Every other command is the script of a skill
+// (agents/manifest.json names it as the skill's `command`). In a project, the copy under
+// `.uxagent/scripts/<skill name>/` is the one that runs; the package's own copy runs only
+// when the project has none, and says so. A script exports `cli(argv)` and returns an exit
+// code.
 import fs from 'node:fs';
-import { ConfigError } from '../config/load.mjs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { STATE_DIR } from '../config/defaults.mjs';
+import { ConfigError, findRoot } from '../config/load.mjs';
+import { missingMessage, missingPackages } from '../setup/packages.mjs';
+import { VERSION, hasScript, readManifest, scriptEntry } from '../setup/reference.mjs';
 
-export const COMMANDS = {
-  init: { load: () => import('../install/init.mjs'), help: 'Set uxagent up in this repo (creates .uxagent/, ux/, and design-system/, wires agent files). --mode <prototype|production> chooses the mode.' },
-  sync: { load: () => import('../install/sync.mjs'), help: 'Re-apply uxagent\'s managed files after an update or a change to .uxagent/config.json. --check only reports.' },
-  doctor: { load: () => import('../install/doctor.mjs'), help: 'Check the install: missing or edited managed files, overrides with upstream changes.' },
-  eject: { load: () => import('../install/eject.mjs'), help: 'Copy a skill or context file into .uxagent/overrides/ so the project can change it.' },
-  restore: { load: () => import('../install/eject.mjs'), help: 'Drop an override and go back to the packaged file.', entry: 'restoreCli' },
-  'design-tokens': { load: () => import('../../scripts/design-tokens/index.mjs'), help: 'Turn Figma token exports into CSS variables and the token manifest. `design-tokens review` lists changed token uses; `design-tokens rename-namespace` changes the prefix.' },
-  'design-validator': { load: () => import('../../scripts/design-validator/index.mjs'), help: 'Design-system validation of every app. Writes the deviations backlog; fails on scoping errors. --strict fails on any deviation; --app <name> checks one app.' },
-  setup: { load: () => import('../setup/scan.mjs'), help: 'Report setup progress against the checklist. --sync creates or updates .uxagent/setup-status.md.' },
-  'design-export': { load: () => import('../../scripts/design-export/index.mjs'), help: 'Export the design system to DESIGN.md and to Lovable, Replit, Bolt.new, v0, and Figma Make. `design-export [targets]`, `--list`, `--help`.' },
+const SETUP = {
+  name: 'setup',
+  summary: 'Set uxagent up in this folder, or update it. --check reports what would change, --status shows setup progress, --reset <file> puts a copied file back. `setup --help` lists every option.',
 };
 
-function usage() {
-  const lines = ['Usage: uxagent <command> [options]', ''];
-  const width = Math.max(...Object.keys(COMMANDS).map((c) => c.length));
-  for (const [name, { help }] of Object.entries(COMMANDS)) lines.push(`  ${name.padEnd(width)}  ${help}`);
+// Every command, in the order the manifest lists the skills: { name, summary, skill }.
+// `skill` is the manifest entry whose script the command runs; `setup` has none.
+export function commands(manifest = readManifest()) {
+  const scripts = manifest.skills
+    .filter((skill) => skill.command && skill.command !== SETUP.name && hasScript(skill.name))
+    .map((skill) => ({ name: skill.command, summary: skill.summary ?? '', skill }));
+  return [SETUP, ...scripts];
+}
+
+function usage(list) {
+  const lines = ['Usage: npx uxagent <command> [options]', ''];
+  const width = Math.max(...list.map((c) => c.name.length));
+  for (const { name, summary } of list) lines.push(`  ${name.padEnd(width)}  ${summary}`);
   lines.push('', '  --version  Print the installed version.');
   return lines.join('\n');
 }
 
-export async function main(argv) {
+// Which copy of a script runs for someone standing in `cwd`.
+//   { file, root, own }  `own` is true for the project's copy
+export function locateScript(skillName, cwd = process.cwd()) {
+  const root = findRoot(cwd);
+  const own = root && path.join(root, STATE_DIR, 'scripts', skillName, 'index.mjs');
+  if (own && fs.existsSync(own)) return { file: own, root, own: true };
+  return { file: scriptEntry(skillName), root, own: false };
+}
+
+async function runScript(command, argv, { cwd, error }) {
+  const { skill } = command;
+  const { file, root, own } = locateScript(skill.name, cwd);
+  if (root && !own) {
+    error(`uxagent: this project has no copy of this script (${STATE_DIR}/scripts/${skill.name}/), so the one inside the uxagent package is running. \`npx uxagent setup\` copies it in.`);
+  }
+  // The script's packages belong to the project. Say which are missing before Node does.
+  const missing = missingPackages(path.dirname(file), [skill], { self: own });
+  if (missing.length) {
+    error(missingMessage(root ?? cwd, command.name, missing));
+    return 2;
+  }
+  let mod;
+  try {
+    mod = await import(pathToFileURL(file).href);
+  } catch (err) {
+    if (err?.code !== 'ERR_MODULE_NOT_FOUND') throw err;
+    error(`uxagent ${command.name}: the script could not load. ${err.message}`);
+    error(`  If a package is missing, add it to the project as a dev dependency. If a file of the script is missing, \`npx uxagent setup --reset ${STATE_DIR}/scripts/${skill.name}\` puts the script back.`);
+    return 2;
+  }
+  return (await mod.cli(argv)) ?? 0;
+}
+
+export async function main(argv, { cwd = process.cwd(), log = console.log, error = console.error } = {}) {
   const [name, ...rest] = argv;
+  const list = commands();
   if (!name || name === 'help' || name === '--help' || name === '-h') {
-    console.log(usage());
+    log(usage(list));
     return name ? 0 : 1;
   }
   if (name === '--version' || name === '-v') {
-    console.log(JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version);
+    log(VERSION);
     return 0;
   }
-  const command = COMMANDS[name];
+  const command = list.find((c) => c.name === name);
   if (!command) {
-    console.error(`uxagent: unknown command \`${name}\`.\n\n${usage()}`);
+    error(`uxagent: unknown command \`${name}\`.\n\n${usage(list)}`);
     return 1;
   }
+  // TODO(WP5): the update notice goes here: when the lock's `uxagent` version is not
+  // VERSION, compare the lock with the reference copies and print one line to stderr.
   try {
-    const mod = await command.load();
-    return (await mod[command.entry ?? 'cli'](rest)) ?? 0;
+    if (command === SETUP) return await (await import('../setup/index.mjs')).cli(rest, { cwd });
+    return await runScript(command, rest, { cwd, error });
   } catch (err) {
-    if (err instanceof ConfigError) {
-      console.error(`uxagent ${name}: ${err.message}`);
+    // A project's script throws the ConfigError of the uxagent it imports, which is another
+    // copy of the class when the launcher runs from somewhere else.
+    if (err instanceof ConfigError || err?.constructor?.name === 'ConfigError') {
+      error(`uxagent ${name}: ${err.message}`);
       return 2;
     }
     throw err;

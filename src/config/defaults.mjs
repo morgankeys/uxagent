@@ -69,7 +69,7 @@ export function initialApp({ name = DEFAULT_APP.name, path = DEFAULT_APP.path } 
   };
 }
 
-// What `uxagent init` writes. Kept minimal: a `null` is a question setup still has to
+// What `npx uxagent setup` writes on a first run. Kept minimal: a `null` is a question setup still has to
 // answer, and anything equal to a default is left out, so a later change to a default
 // reaches existing projects.
 export function initialConfig({ mode = DEFAULT_MODE, agents = AGENT_TOOLS, paths = {}, apps = [initialApp()] } = {}) {

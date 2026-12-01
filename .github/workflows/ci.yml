@@ -42,7 +42,17 @@ jobs:
           git init -q
           npm init -y > /dev/null
           npm install -D "$RUNNER_TEMP"/uxagent-*.tgz
-          npx uxagent init
-          npx uxagent doctor
-          npx uxagent sync --check
-          npx uxagent setup --sync
+          # With no terminal and no answers, setup asks, exits 3, and writes nothing.
+          npx uxagent setup < /dev/null && exit 1 || test $? -eq 3
+          test ! -e .uxagent
+          npx uxagent setup --mode production --packages skip < /dev/null
+          # uxagent brings no linting packages of its own: until the project adds them, the
+          # validator names them and exits 2.
+          npx uxagent design-validator && exit 1 || test $? -eq 2
+          npx uxagent setup --packages add < /dev/null
+          npx uxagent setup --check
+          npx uxagent setup --status
+          # The project's copies are the ones that run.
+          test -f .uxagent/scripts/design-validator/index.mjs
+          npx uxagent design-validator
+          npx uxagent design-export --list

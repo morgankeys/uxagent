@@ -1,5 +1,5 @@
 // Builds the design-system Stylelint config. The validator uses it, and so can an editor
-// (see editor-config.mjs, exported as `uxagent/stylelint`). `lint`'s own config never
+// (see editor-config.mjs). `lint`'s own config never
 // loads it.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +12,7 @@ const pluginPath = fileURLToPath(new URL('./plugin.mjs', import.meta.url));
 export function designSystemConfig({ root, extends: base } = {}) {
   const projectRoot = root ? path.resolve(root) : findRoot();
   if (!projectRoot) {
-    throw new ConfigError('No .uxagent/config.json found here or in a parent folder. Run `npx uxagent init` first.');
+    throw new ConfigError('No .uxagent/config.json found here or in a parent folder. Run `npx uxagent setup` first.');
   }
   const rules = {};
   for (const id of STYLE_RULES) {

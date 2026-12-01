@@ -68,7 +68,7 @@ already recommended or installed. Then list the gaps:
 - **Design-system hints:** if the validator runs on Stylelint with its own design-system
   config, the editor's Stylelint extension can load it, so it shows both CSS errors and
   design-system findings. A small Stylelint config file in the project imports it from
-  `uxagent/stylelint` and extends `lint`'s config (see "Editor hints" in
+  `.uxagent/scripts/design-validator/editor-config.mjs` and extends `lint`'s config (see "Editor hints" in
   [`/design-validator`](../design-validator/SKILL.md)); point the extension at that file. Recommend it, and say what the second kind means:
   a hint to use a token, never an error to fix before carrying on (see
   ["Validation and linting"](../../reference/design-in-code.md#validation-and-linting)).

@@ -5,17 +5,17 @@ skills into any repo. You are working on the package itself, not in a project th
 it.
 
 Read [`docs/architecture.md`](docs/architecture.md) before changing anything. It covers
-the package layout, what a project looks like after `npx uxagent init`, the three kinds of
-file (managed, seeded, ejected), the config, and the rules for writing the docs that ship.
+the package layout, what a project looks like after `npx uxagent setup`, the three kinds of
+file (copied, generated, seeded), the config, and the rules for writing the docs that ship.
 
 ## Where things are
 
 | Folder | What |
 | --- | --- |
-| `src/` | The CLI: config loader, installer (`init`, `sync`, `doctor`, `eject`), setup scan. |
-| `scripts/` | One script per skill (`design-validator`, `design-export`), each with an `index.mjs` that exports `cli`. |
-| `agents/` | What agents in a project read: skills, context, prompts, reference. Listed in `agents/manifest.json`. |
-| `templates/` | What `init` seeds into a project, and the templates `sync` renders. |
+| `src/` | The launcher (`src/cli/`), the config loader (`src/config/`), and the setup command (`src/setup/`), the only installer. |
+| `scripts/` | One script per skill (`design-tokens`, `design-validator`, `design-export`), each with an `index.mjs` that exports `cli`. Setup copies them into a project's `.uxagent/scripts/`. |
+| `agents/` | What agents in a project read: skills, context, prompts, reference. Setup copies them into a project's `.uxagent/`. Listed in `agents/manifest.json`. |
+| `templates/` | What setup seeds into a project, and the templates it renders. |
 | `schema/` | The JSON schema for `.uxagent/config.json`. |
 | `test/` | `node --test` suites, and the doc checks in `test/docs/`. |
 
@@ -31,8 +31,9 @@ file (managed, seeded, ejected), the config, and the rules for writing the docs 
    `agents/skills/uxagent-setup/checklist.md` in the same change.
 5. **The validator and its contract change together** (see "Changing the validator" in
    `docs/architecture.md`).
-6. **Never make `sync` overwrite a file it did not write**, and never make it rewrite a
-   seeded file. Projects trust it with their repo.
+6. **Never make `setup` overwrite a file it did not write**, never make it replace a
+   copied file the project changed, and never make it rewrite a seeded file. Projects
+   trust it with their repo.
 
 ## Checks
 

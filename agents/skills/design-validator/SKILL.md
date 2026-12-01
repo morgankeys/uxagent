@@ -1,6 +1,6 @@
 ---
 name: design-validator
-description: Set up the design-system validator in the project. The validator ships in uxagent and runs as `npx uxagent design-validator`; this skill checks what it needs, fills in the `validate` settings in .uxagent/config.json (global stylesheet, component file types, allowed packages), runs it, settles the first findings, adds it to the project's scripts and CI, and records the setup in design-system/README.md. Use when the user invokes /design-validator, when /uxagent-setup reaches the ds-validator item, when the validator has not been run in this project yet, when it needs settings for a new framework or file type, or when it reports components from packages or components missing from the registry.
+description: Set up the design-system validator in the project. The validator ships with uxagent and runs as `npx uxagent design-validator`; this skill checks what it needs, fills in the `validate` settings in .uxagent/config.json (global stylesheet, component file types, allowed packages), runs it, settles the first findings, adds it to the project's scripts and CI, and records the setup in design-system/README.md. Use when the user invokes /design-validator, when /uxagent-setup reaches the ds-validator item, when the validator has not been run in this project yet, when it needs settings for a new framework or file type, or when it reports components from packages or components missing from the registry.
 ---
 
 # /design-validator
@@ -10,10 +10,11 @@ backlog and fails on scoping errors. The rules it implements are the contract in
 [`design-in-code.md`](../../reference/design-in-code.md#validator-contract); this skill
 holds the setup steps only.
 
-The validator is part of uxagent. Nothing is copied into the project and no dependencies
-are added to it: it runs with `npx uxagent design-validator`, the same command in every
-project, and is configured by the `validate` key of `.uxagent/config.json`. It checks every
-app in the config; `--app <name>` checks one. Safe to rerun.
+The validator is part of uxagent. Setup copies its script into
+`.uxagent/scripts/design-validator/`, and that copy is what `npx uxagent design-validator`
+runs, the same command in every project. It is configured by the `validate` key of
+`.uxagent/config.json`. It checks every app in the config; `--app <name>` checks one. Safe
+to rerun.
 
 **Read [`guiding-users.md`](../../context/guiding-users.md) before you start.** All of
 this is agent work. The user's part is two decisions at most, both in step 3: which styles
@@ -39,6 +40,10 @@ scope with `@scope`. It runs on Node 22.22 or later as a dev tool, whatever the 
 
 ### 1. Check what it needs
 
+- **Its packages.** The script runs on Stylelint and three PostCSS packages, which the
+  project owns as dev dependencies. When they are missing, the command names them and
+  stops. Adding them is the user's decision: ask, then run
+  `npx uxagent setup --packages add`.
 - **An app.** `apps` in `.uxagent/config.json` has an entry for each app, and its `path` is
   the folder that holds the app's styles and components. If an app's `stack` is still
   `null`, finish the `stack-choice` item in the
@@ -159,11 +164,12 @@ finding.
 
 ## Editor hints (optional)
 
-The same rules can show in the editor while the user types. In a Stylelint config the
-editor's extension reads, import the validator's config from uxagent:
+The same rules can show in the editor while the user types. In a Stylelint config at the
+project root that the editor's extension reads, import the validator's config from the
+project's copy of the script:
 
 ```js
-import { designSystemConfig } from 'uxagent/stylelint';
+import { designSystemConfig } from './.uxagent/scripts/design-validator/editor-config.mjs';
 export default designSystemConfig({ extends: ['./stylelint.config.mjs'] });
 ```
 

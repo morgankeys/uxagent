@@ -111,7 +111,7 @@ test('outside a project it works from options and the stock defaults, and says w
   assert.equal(r.code, 0, r.err);
   assert.match(p.read('design-system/tokens/tokens.css'), /--acme-color-primary:/);
   assert.match(r.out, /no \.uxagent\/config\.json was found/);
-  assert.match(r.out, /npx uxagent init/);
+  assert.match(r.out, /npx uxagent setup/);
 });
 
 test('rename-namespace takes each app\'s folder from the config when none are named', async () => {
