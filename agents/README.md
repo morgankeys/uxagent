@@ -19,7 +19,8 @@ itself goes in its own `.uxagent/context/learned/`.
   setup checklist and walks through what is left), `design-tokens` (regenerate tokens
   from an export and validate, and check that tokens are used for their intended
   purpose), `design-validator` (wire and tune the validator),
-  `design-catalog` (turn on the workbench and Figma Code Connect), `design-export`
+  `design-add-components` (bring a project's existing components into the registry and
+  the allowlist), `design-catalog` (turn on the workbench and Figma Code Connect), `design-export`
   (export the design system as a portable `DESIGN.md`, or as packages for Lovable,
   Replit, Bolt.new, v0, and Figma Make), `uxagent-editor-setup` (make the editor
   highlight every file type and show lint problems), and `uxagent-pr` (commit, push, and

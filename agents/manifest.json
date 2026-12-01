@@ -17,6 +17,10 @@
       "summary": "Design-system validation of every app. Writes the deviations backlog; fails on scoping errors. --strict fails on any deviation; --app <name> checks one app.",
       "requires": { "stylelint": "18.0.0", "postcss-html": "2.0.0", "postcss-selector-parser": "7.1.0", "postcss-value-parser": "4.2.0" }
     },
+    {
+      "name": "design-add-components", "module": "validator", "command": "design-add-components",
+      "summary": "Bring a project's existing components into the workflow: propose registry rows and `validate.components.allow` entries, and write what you accept. --all, --components, --packages, --dry-run."
+    },
     { "name": "design-catalog", "module": "catalog", "command": null },
     {
       "name": "design-export", "module": "export", "command": "design-export",
@@ -49,6 +53,7 @@
     { "when": "Whether a token fits its intended use, the token usage map, or `token-*` deviations", "read": "reference/design-in-code.md", "note": "\"Token usage\"", "module": "validator" },
     { "when": "`/design-validator`, setting up the validator, or its settings", "read": "skills/design-validator/SKILL.md", "module": "validator", "skill": "design-validator" },
     { "when": "`/design-tokens review`, or reviewing token use before a pull request that changes styles", "read": "skills/design-tokens/SKILL.md", "note": "\"Review token use\"", "module": "tokens", "skill": "design-tokens" },
+    { "when": "`/design-add-components`, bringing a project's existing coded components into the registry, or allow-listing the packages it uses", "read": "skills/design-add-components/SKILL.md", "module": "validator", "skill": "design-add-components" },
     { "when": "Adding a component, a story, or a Code Connect file", "read": "context/design-catalog.md", "module": "catalog" },
     { "when": "`/design-catalog`, turning on Storybook or Code Connect, or the first components", "read": "skills/design-catalog/SKILL.md", "module": "catalog", "skill": "design-catalog" },
     { "when": "`/design-export`, a portable DESIGN.md for another AI tool, or exporting the design system to Lovable, Replit, Bolt.new, v0, or Figma Make", "read": "skills/design-export/SKILL.md", "module": "export", "skill": "design-export" },
