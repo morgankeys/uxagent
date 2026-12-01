@@ -1,4 +1,4 @@
-# Exports
+# Export
 
 Generated hand-offs of the design system. Edit `design-system/` and re-export instead of
 editing anything here.

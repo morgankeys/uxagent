@@ -30,7 +30,7 @@ export function resolvePaths(rawPaths = {}) {
   const designSystem = posix(rawPaths.designSystem ?? DEFAULT_PATHS.designSystem);
   const ux = posix(rawPaths.ux ?? DEFAULT_PATHS.ux);
   const source = posix(rawPaths.source ?? DEFAULT_PATHS.source);
-  const exports = posix(rawPaths.exports ?? `${designSystem}/exports`);
+  const exportDir = posix(rawPaths.exports ?? `${designSystem}/export`);
   return {
     ux,
     config: CONFIG_REL,
@@ -54,9 +54,9 @@ export function resolvePaths(rawPaths = {}) {
     backlog: `${designSystem}/deviations-backlog.md`,
     usageReview: `${designSystem}/token-usage-review.md`,
     platformComponents: `${designSystem}/platform-components`,
-    exports,
-    designMd: `${exports}/DESIGN.md`,
-    platformExports: `${exports}/platforms`,
+    export: exportDir,
+    designMd: `${exportDir}/DESIGN.md`,
+    platformExports: `${exportDir}/platforms`,
   };
 }
 
@@ -94,8 +94,9 @@ export function resolveConfig(raw, root) {
     if (!MODULES.includes(name)) throw new ConfigError(`Unknown module \`${name}\` in ${CONFIG_REL}. Modules: ${MODULES.join(', ')}.`);
   }
   const paths = resolvePaths(raw.paths);
-  for (const key of ['designSystem', 'ux', 'source', 'exports']) {
-    if (path.isAbsolute(paths[key]) || paths[key].split('/').includes('..')) {
+  for (const [key, resolved] of [['designSystem'], ['ux'], ['source'], ['exports', 'export']]) {
+    const value = paths[resolved ?? key];
+    if (path.isAbsolute(value) || value.split('/').includes('..')) {
       throw new ConfigError(`paths.${key} in ${CONFIG_REL} must be a folder inside the project, relative to its root.`);
     }
   }

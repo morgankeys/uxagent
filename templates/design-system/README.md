@@ -34,7 +34,7 @@ variable belongs in `supplemental/` or `guidelines/`.
 | [`supplemental/`](supplemental/) | Extended tokens and assets that are not literally Figma variables: sourced from production code, maintained by hand, or anything else. |
 | [`guidelines/`](guidelines/) | Written patterns and guidelines that tokens don't define, one file per topic (color, typography, layout, components, …). |
 | [`platform-components/`](platform-components/) | Component ports for the platform export. |
-| [`exports/`](exports/) | Generated hand-offs: `DESIGN.md`, and the platform packages. |
+| [`export/`](export/) | Generated hand-offs: `DESIGN.md`, and the platform packages. |
 
 Also at this level:
 
@@ -49,8 +49,8 @@ design-in-code reference, listed in the uxagent section of `AGENTS.md`. How this
 does it is in `ux/architecture.md`.
 
 To hand the system to another AI tool, run `/design-export` and pick the targets: a
-portable DESIGN.md (written to `design-system/exports/DESIGN.md`), or packages for Lovable,
-Replit, Bolt.new, v0, and Figma Make (written to `design-system/exports/platforms/`;
+portable DESIGN.md (written to `design-system/export/DESIGN.md`), or packages for Lovable,
+Replit, Bolt.new, v0, and Figma Make (written to `design-system/export/platforms/`;
 `npx uxagent design-export platforms` writes them without an agent). How those platforms
 ingest a system is in uxagent's design-system platforms notes, listed in the uxagent
 section of `AGENTS.md`.

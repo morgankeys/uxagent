@@ -1,7 +1,7 @@
 # What each platform export should produce
 
 Companion to [`design-system-platforms.md`](design-system-platforms.md). Output belongs in
-`design-system/exports/platforms/` and is generated, never hand-edited.
+`design-system/export/platforms/` and is generated, never hand-edited.
 
 `npx uxagent design-export platforms` writes the document and token files from `design-system/`
 every time. A zip, tarball, or component source file is added only when
@@ -28,7 +28,7 @@ characters.
 
 ## DESIGN.md
 
-`/design-export` writes `design-system/exports/DESIGN.md` from the design-system sources. The platform export's `design-md`
+`/design-export` writes `design-system/export/DESIGN.md` from the design-system sources. The platform export's `design-md`
 target is a README that points at that file. It does not write another one.
 
 - AI Studio: attach `DESIGN.md` to the prompt in Build mode, or paste it into System

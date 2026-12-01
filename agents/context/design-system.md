@@ -39,7 +39,7 @@ All under `design-system/`:
   `guidelines/README.md` lists each one and when to read it. Read `components.md` before
   building UI, so you reuse a component instead of recreating it.
 
-`design-system/exports/DESIGN.md` is a generated, portable summary of all this for other AI tools. Don't
+`design-system/export/DESIGN.md` is a generated, portable summary of all this for other AI tools. Don't
 read it as a source or edit it; regenerate it with `/design-export` after changing
 guidelines or tokens.
 

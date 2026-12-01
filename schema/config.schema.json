@@ -26,10 +26,10 @@
       "additionalProperties": false,
       "description": "Folders, relative to the project root.",
       "properties": {
-        "designSystem": { "type": "string", "default": "design-system", "description": "The design-system folder: token sources, guidelines, usage map, backlog, exports." },
+        "designSystem": { "type": "string", "default": "design-system", "description": "The design-system folder: token exports, assets, guidelines, usage map, backlog, and the export folder." },
         "ux": { "type": "string", "default": "ux", "description": "The UX folder: example users and organizations, flows, patterns, content guidelines, and assets." },
         "source": { "type": "string", "default": "src", "description": "Where the components and styles live." },
-        "exports": { "type": "string", "description": "Where exports are written. Default: <designSystem>/exports." }
+        "exports": { "type": "string", "description": "Where exports are written. Default: <designSystem>/export." }
       }
     },
     "figma": {

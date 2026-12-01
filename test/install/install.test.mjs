@@ -33,7 +33,7 @@ test('init in a bare repo sets up everything', () => {
     assert.ok(exists(root, file), file);
   }
   assert.match(read(root, 'CLAUDE.md'), /^@AGENTS\.md$/m);
-  assert.match(read(root, '.gitignore'), /design-system\/exports\/platforms\//);
+  assert.match(read(root, '.gitignore'), /design-system\/export\/platforms\//);
   assert.equal(readJson(root, 'ux/uxagent.lock.json').uxagent, VERSION);
   assert.match(log.text(), /\/uxagent-setup/);
 });
@@ -219,7 +219,7 @@ test('a custom design-system folder is used everywhere', () => {
   const block = read(root, 'AGENTS.md');
   assert.match(block, /`docs\/ds\/guidelines\/components\.md`/);
   assert.match(block, /In this repo it is\s+`docs\/ds\/`/);
-  assert.match(read(root, '.gitignore'), /docs\/ds\/exports\/platforms\//);
+  assert.match(read(root, '.gitignore'), /docs\/ds\/export\/platforms\//);
   assert.match(read(root, '.cursor/rules/ux-design-system.mdc'), /globs: web\/src\/\*\*/);
 });
 

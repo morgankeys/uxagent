@@ -23,7 +23,7 @@ styles and components live.
 - `design-system/`: the design system's sources and records (`paths.designSystem` can
   move it): `README.md`, `tokens/`, `assets/`, `supplemental/`,
   `guidelines/`, `token-usage.json`, the backlog and review files that `validate` and the
-  token usage review write, `platform-components/`, and `exports/`.
+  token usage review write, `platform-components/`, and `export/`.
 - `AGENTS.md`: has a marked uxagent block. The rest of the file belongs to the project.
 - `.claude/skills/`, `.cursor/skills/`, `.cursor/rules/`: generated stubs that point into
   the package.
