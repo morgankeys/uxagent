@@ -165,6 +165,19 @@ test('on a terminal the answer typed is passed on to setup', async () => {
   assert.equal(calls[0].cwd, path.join(parent, 'my-idea'));
 });
 
+test('in a Production project, create-prototype does not point at stack-setup', async () => {
+  const root = tempRepo();
+  write(root, 'src/app.css', '.a { color: red; }\n');
+  await setup(root, ['--mode', 'production']);
+  const before = snapshot(root);
+  const here = await create(root, SKIP);
+  assert.equal(here.code, 2);
+  assert.match(here.err, /uxagent is already set up in this folder, so there is nothing to create\./);
+  assert.match(here.err, /It is set up in Production mode, around the codebase here\. To bring it up to date: `npx uxagent setup`\./);
+  assert.doesNotMatch(here.err, /stack-setup/);
+  assert.deepEqual(snapshot(root), before);
+});
+
 test('a workspace is never made inside a uxagent project', async () => {
   const root = tempRepo();
   await setup(root, ['--mode', 'prototype']);
