@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { loadConfig } from '../../src/config/load.mjs';
+import { ConfigError, loadConfig } from '../../src/config/load.mjs';
 import { plan } from '../../src/setup/plan.mjs';
 import { blobHash } from '../../src/setup/reference.mjs';
 import { PKG, exists, installed, read, readJson, remove, setConfig, setLock, setup, snapshot, write } from './helpers.mjs';
@@ -397,4 +397,29 @@ test('an update from another version says so', async () => {
   const { out } = await setup(root);
   assert.match(out, /updated from uxagent 0\.0\.1 to /);
   assert.equal((await setup(root, ['--check'])).code, 0);
+});
+
+test('a lock file git left conflict markers in gets a plain message, and nothing is changed', async () => {
+  const root = await installed();
+  const lock = read(root, '.uxagent/lock.json');
+  write(root, '.uxagent/lock.json', `<<<<<<< HEAD\n${lock}=======\n${lock}>>>>>>> other-branch\n`);
+  const before = snapshot(root);
+  await assert.rejects(setup(root), (err) => {
+    assert.ok(err instanceof ConfigError);
+    assert.match(err.message, /\.uxagent\/lock\.json has git conflict markers/);
+    assert.match(err.message, /git checkout --ours \.uxagent\/lock\.json/);
+    return true;
+  });
+  await assert.rejects(setup(root, ['--check']), ConfigError);
+  assert.deepEqual(snapshot(root), before);
+});
+
+test('a lock file that is not JSON for another reason names the file', async () => {
+  const root = await installed();
+  write(root, '.uxagent/lock.json', '{ "lock": 1, ');
+  await assert.rejects(setup(root, ['--check']), (err) => {
+    assert.ok(err instanceof ConfigError);
+    assert.match(err.message, /Could not read \.uxagent\/lock\.json/);
+    return true;
+  });
 });

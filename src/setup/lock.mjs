@@ -14,12 +14,30 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { LOCK_REL } from '../config/defaults.mjs';
+import { ConfigError } from '../config/load.mjs';
 
 export const LOCK_FORMAT = 1;
 
+// Two branches that each ran setup leave git's conflict markers in the lock when they are
+// merged. That is the usual way the file stops being JSON, so it gets its own message.
+function parseLock(text) {
+  try {
+    return JSON.parse(text);
+  } catch (err) {
+    if (/^(<{7}|={7}|>{7})( |$)/m.test(text)) {
+      throw new ConfigError(
+        `${LOCK_REL} has git conflict markers in it, so setup cannot tell what it wrote here. ` +
+        `Take either side's version of the whole file (\`git checkout --ours ${LOCK_REL}\` or \`--theirs\`), ` +
+        'then run `npx uxagent setup` so the file matches the project again.',
+      );
+    }
+    throw new ConfigError(`Could not read ${LOCK_REL}: ${err.message}`);
+  }
+}
+
 export function readLock(root) {
   const file = path.join(root, LOCK_REL);
-  const lock = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  const lock = fs.existsSync(file) ? parseLock(fs.readFileSync(file, 'utf8')) : {};
   return {
     uxagent: lock.uxagent ?? null,
     copied: lock.copied ?? {},
