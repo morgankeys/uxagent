@@ -148,15 +148,22 @@ a collection:
    with `alpha < 1`. A removed or renamed token breaks every component that used it. Also
    look at `com.figma.scopes` and `$description`: they change what the validator allows. A
    token whose scopes went from specific to `ALL_SCOPES` has lost its restriction.
-2. Run the project's `build` for each app, then `npx uxagent design-validator`. It rewrites
+2. **After the first build in a prototype workspace**, load the tokens. Each prototype's
+   global stylesheet (the file under `validate.globalStylesheets` in
+   `.uxagent/config.json`) has the token `@import` line commented out, because
+   `npx uxagent stack-setup` wrote it before the token stylesheet existed, and an import of
+   a missing file stops the build. Once the build has written the token stylesheet, remove
+   the comment marks around that line in each of those files. Until then the prototypes
+   build without the tokens.
+3. Run the project's `build` for each app, then `npx uxagent design-validator`. It rewrites
    `design-system/deviations-backlog.md`; write a `Rationale:` line for each new entry.
    After a new export, also read the warnings for usage-map groups that match no token and
    the new `token-unclassified` entries. Both mean `design-system/token-usage.json` is
    behind the tokens: propose the update to the design-system owner rather than guessing
    intent. The backlog contract is in
    [`design-in-code.md`](../../reference/design-in-code.md).
-3. Commit the regeneration on a `tokens/<slug>` branch, separately from component fixes.
-4. When the diff changed what tokens mean (values, scopes, descriptions, aliases),
+4. Commit the regeneration on a `tokens/<slug>` branch, separately from component fixes.
+5. When the diff changed what tokens mean (values, scopes, descriptions, aliases),
    [review token use](#review-token-use) for those tokens next.
 
 ### Style classes
