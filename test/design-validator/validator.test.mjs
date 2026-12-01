@@ -389,6 +389,18 @@ test('cli: exit codes 0, 1 (--strict and scoping), 2 (no project, bad option, ba
   assert.equal(await cli([], { cwd: bad.root, log: () => {} }), 2);
 });
 
+test('cli: --help prints the options and exit codes, writes nothing, and needs no project', async () => {
+  const none = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-validate-help-'));
+  for (const flag of ['--help', '-h']) {
+    const lines = [];
+    assert.equal(await cli([flag], { cwd: none, log: (l) => lines.push(l) }), 0);
+    const help = lines.join('\n');
+    assert.match(help, /^Usage: npx uxagent design-validator \[--strict\] \[--app <name>\] \[--components-json\]/);
+    for (const option of ['--strict', '--app <name>', '--components-json', 'Exit codes:']) assert.ok(help.includes(option), option);
+  }
+  assert.deepEqual(fs.readdirSync(none), []);
+});
+
 test('the manifest path comes from validate.manifest; a manifest that is not valid JSON stops validate', async () => {
   const proj = makeProject();
   proj.write('src/styles/tokens/manifest.json', '{ nope');
