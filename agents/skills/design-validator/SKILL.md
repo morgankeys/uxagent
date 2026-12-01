@@ -1,18 +1,19 @@
 ---
 name: design-validator
-description: Set up the design-system validator in the project and wire the validate role. The validator ships in uxagent and runs as `npx uxagent design-validator`; this skill checks what it needs, fills in the `validate` settings in .uxagent/config.json (global stylesheet, token files, manifest, component file types), runs it, settles the first findings, wires the command and CI, and records the setup in design-system/README.md. Use when the user invokes /design-validator, when /uxagent-setup reaches the ds-validator item, when validate has no real command yet, when the validator needs settings for a new framework or file type, or when validate reports components from packages or components missing from the registry.
+description: Set up the design-system validator in the project. The validator ships in uxagent and runs as `npx uxagent design-validator`; this skill checks what it needs, fills in the `validate` settings in .uxagent/config.json (global stylesheet, component file types, allowed packages), runs it, settles the first findings, adds it to the project's scripts and CI, and records the setup in design-system/README.md. Use when the user invokes /design-validator, when /uxagent-setup reaches the ds-validator item, when the validator has not been run in this project yet, when it needs settings for a new framework or file type, or when it reports components from packages or components missing from the registry.
 ---
 
 # /design-validator
 
-Sets up `validate` in a project: the design-system validator that writes the deviations
+Sets up the design-system validator in a project: the check that writes the deviations
 backlog and fails on scoping errors. The rules it implements are the contract in
 [`design-in-code.md`](../../reference/design-in-code.md#validator-contract); this skill
 holds the setup steps only.
 
 The validator is part of uxagent. Nothing is copied into the project and no dependencies
-are added to it: it runs with `npx uxagent design-validator` and is configured by the `validate`
-key of `.uxagent/config.json`. Safe to rerun.
+are added to it: it runs with `npx uxagent design-validator`, the same command in every
+project, and is configured by the `validate` key of `.uxagent/config.json`. It checks every
+app in the config; `--app <name>` checks one. Safe to rerun.
 
 **Read [`guiding-users.md`](../../context/guiding-users.md) before you start.** All of
 this is agent work. The user's part is two decisions at most, both in step 3: which styles
@@ -21,10 +22,13 @@ are meant to be global, and any exemption. Ask them in design terms.
 ## What it reads
 
 - **Settings:** `validate` in `.uxagent/config.json`. Every path is relative to the project root.
-- **The token usage map:** `design-system/token-usage.json`. Its `namespace` is the token
-  prefix (`--<namespace>-`); `validate.namespace` overrides it if ever needed.
-- **The token manifest** that `tokens` writes, named by `validate.manifest`. Optional.
-- **Imports in the source folder**, for the component checks, and the component registry
+- **The token prefix:** `tokens.namespace` in `.uxagent/config.json` (`ds` until the project
+  sets it). Every token variable is `--<namespace>-…`.
+- **The apps:** `apps` in `.uxagent/config.json`. Each app's `path` is a folder it checks.
+- **The token usage map:** `design-system/token-usage.json`.
+- **The token manifest** that `npx uxagent design-tokens` writes: `manifest.json` in
+  `design-system/tokens/`, or the file `validate.manifest` names. Optional.
+- **Imports in each app's folder**, for the component checks, and the component registry
   `design-system/guidelines/components.md`.
 - **Writes:** `design-system/deviations-backlog.md`.
 
@@ -35,11 +39,14 @@ scope with `@scope`. It runs on Node 22.22 or later as a dev tool, whatever the 
 
 ### 1. Check what it needs
 
-- **The source folder** (`paths.source` in `.uxagent/config.json`, default `src/`) holds the
-  styles and components. If `design-system/README.md` doesn't record the stack yet, finish the
-  `stack-choice` item in the [setup checklist](../uxagent-setup/checklist.md) first.
-- **The token namespace** recorded as `namespace` in `design-system/token-usage.json`.
-  The validator refuses to run while it is still `<prefix>`.
+- **An app.** `apps` in `.uxagent/config.json` has an entry for each app, and its `path` is
+  the folder that holds the app's styles and components. If an app's `stack` is still
+  `null`, finish the `stack-choice` item in the
+  [setup checklist](../uxagent-setup/checklist.md) first.
+- **The token prefix.** `tokens.namespace` in `.uxagent/config.json` must be the prefix the
+  project's token variables carry. Left unset it is `ds`; if the token CSS uses another
+  prefix, every token reads as a variable outside the namespace. Settle it with the
+  `tokens-namespace` item first.
 - **The token pipeline** (`tokens-pipeline`), so the generated token CSS and the token
   manifest exist. Without the manifest the validator still runs, with Figma scope checks
   off, and says so.
@@ -52,10 +59,10 @@ Edit the `validate` key in `.uxagent/config.json`:
 
 | Key | Set it to |
 | --- | --- |
-| `include` | Where styles live: component files and stylesheets. Defaults to the source folder's `.css`, `.svelte`, `.vue`, and `.astro` files. |
+| `include` | Where styles live: component files and stylesheets. Leave it out to check the `.css`, `.svelte`, `.vue`, and `.astro` files in every app's folder. |
 | `ignore` | Build output and anything generated besides tokens. Defaults to `**/node_modules/**`. |
-| `tokenFiles` | The generated token CSS from `tokens`. Never scanned. |
-| `manifest` | The token manifest `tokens` writes. |
+| `tokenFiles` | Generated token CSS other than the stylesheet `tokens.css` names, which is never scanned anyway. Usually left out. |
+| `manifest` | The token manifest, when it is not `manifest.json` in `design-system/tokens/`. |
 | `globalStylesheets` | The one global stylesheet. If the project has none yet, create a minimal one (element defaults and type settings only) and load it once at the root. |
 | `allowedVariables` | CSS variables a framework or tool sets itself, such as `--tw-*`. |
 | `componentExtensions` | Component file types beyond `.svelte`, `.vue`, and `.astro`: map an extension to the framework whose `<style>` rules it follows, for example `{ ".mdx": "vue" }`. Add the extension to `include` too. |
@@ -89,15 +96,18 @@ Run `npx uxagent design-validator`.
 - **Local components not in the registry** are listed after the summary. They don't fail
   the run; handle them as [Unregistered components](#unregistered-components) says.
 
-### 4. Wire the role
+### 4. Put it where people will run it
 
-- Set `commands.validate` in `.uxagent/config.json` to the command that runs it, normally
-  `npx uxagent design-validator`.
+There is no command to record in the config: `npx uxagent design-validator` is the same in
+every project.
+
 - If the project has a manifest with scripts (`package.json` or the stack's equivalent),
-  add a `validate` script that runs the same command; `--strict` passes through.
-- CI: if the project uses uxagent's CI skeleton, its `validate` step runs the `validate`
-  role command; check that it does. If the project has its own CI, add a step that runs the
-  role command without `--strict`, then `git diff --exit-code` so a stale backlog fails.
+  add a script that runs `npx uxagent design-validator`, so it sits beside the project's
+  other checks; `--strict` and `--app <name>` pass through.
+- CI: if the project uses uxagent's CI skeleton, its `design-validator` step already runs
+  the command; check that it does. If the project has its own CI, add a step that runs
+  `npx uxagent design-validator` without `--strict` or `--app`, then `git diff --exit-code`
+  so a stale backlog fails.
 - Commit `design-system/deviations-backlog.md`.
 
 ### 5. Record it
@@ -105,8 +115,7 @@ Run `npx uxagent design-validator`.
 In `design-system/README.md`:
 
 - **Validation:** that the validator runs from uxagent and is configured by `validate` in
-  `.uxagent/config.json`; which component file types it reads; where the manifest is; any
-  exemptions and why.
+  `.uxagent/config.json`; which component file types it reads; any exemptions and why.
 - **Styling Rules:** which file is the global stylesheet, and that the allowed global
   classes list is `allowedGlobalClasses` in `validate`.
 - **Components:** which packages are on `validate.components.allow` and why the owner
@@ -120,7 +129,7 @@ The script finds; you judge. For each `third-party-component` entry in the backl
 rule is in [Component checks](../../reference/design-in-code.md#component-checks)):
 
 1. **Look for a component in this codebase that does the job.** Read the registry,
-   `design-system/guidelines/components.md`, and search the source folder; the registry
+   `design-system/guidelines/components.md`, and search the apps' folders; the registry
    can lag behind the code. Compare what the package component does (its role, variants,
    and behaviour) with each candidate, not just its name.
 2. **If one does, use it**, extending it with a variant if that is all it lacks, and run

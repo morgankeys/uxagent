@@ -10,7 +10,7 @@ The one skill for the project's tokens, in two parts:
 - **[Regenerate tokens](#regenerate-tokens):** turn a token export into the project's
   token CSS, and check the result.
 - **[Review token use](#review-token-use):** check that each token is used for what it
-  means, beyond what `validate` can check.
+  means, beyond what the validator can check.
 
 | Invocation | Does |
 | --- | --- |
@@ -24,9 +24,13 @@ The one skill for the project's tokens, in two parts:
 Workflow for turning a token export into the project's token CSS, and checking the
 result. Figma variables are the default source. Tokens maintained in this project, another
 repository, or another design tool follow the same pipeline once they are stored under
-`design-system/`. Commands are named by role; `commands` in `.uxagent/config.json` maps each
-role to the project's real command. uxagent ships no token converter yet, so the pipeline
-is built per project and described in "In this codebase" in `design-system/README.md`.
+`design-system/`.
+
+Two commands are the same in every project: `npx uxagent design-tokens` builds the token
+CSS, and `npx uxagent design-validator` checks the code against the design system. `build`
+is a role: each app's real command for it is in the app's `commands`, under `apps` in
+`.uxagent/config.json`. How the pipeline is set up in this project is described in "In this
+codebase" in `design-system/README.md`.
 
 The steps below are the Figma variables export.
 
@@ -48,25 +52,27 @@ Export each variable collection from the **library file** (see
 Drop the zips in `design-system/tokens/`, replacing the previous ones with the
 same names.
 
-### 3. Run `tokens`
+### 3. Run the token command
 
-`tokens` does two things in order:
+`npx uxagent design-tokens` does two things in order:
 
 1. **Unpack.** Each zip expands into its own folder under
    `design-system/tokens/unpacked/<collection>/`. They must not share a folder:
    several Figma collections export a file with the same name, `Baseline.tokens.json`, and
    would overwrite each other.
 2. **Build.** The converter reads the unpacked JSON and writes the generated token CSS,
-   whose header marks it as generated, plus the token manifest (`validate.manifest` in
-   `.uxagent/config.json`): each variable's type,
-   collection, Figma scopes, description, and alias target. `validate` reads the manifest
+   whose header marks it as generated, plus the token manifest (`manifest.json` in
+   `design-system/tokens/`, unless `validate.manifest` in `.uxagent/config.json` names
+   another file): each variable's type, collection, Figma scopes, description, and alias
+   target. Every variable is named `--<namespace>-…`, where the namespace is
+   `tokens.namespace` in `.uxagent/config.json`. The validator reads the manifest
    to check intended use (see "Token usage" in
    [`design-in-code.md`](../../reference/design-in-code.md#token-usage)).
 
 The unpacked JSON is **tracked in git** on purpose, so a token change shows up as a
-readable diff in the pull request. The generated CSS can be ignored or tracked; the
-project's `design-system/README.md` ("Styling rules") says where it lives; `validate.tokenFiles` in `.uxagent/config.json`
-lists it.
+readable diff in the pull request. The generated CSS can be ignored or tracked.
+`tokens.css` in `.uxagent/config.json` says where it is written (`tokens.css` in
+`design-system/tokens/` when it is not set), and the validator never checks that file.
 
 ### 4. Review the diff
 
@@ -78,20 +84,20 @@ Look for tokens added, removed, or renamed, values that changed, and any change 
 token with `alpha < 1`. A removed or renamed token breaks every component that used it.
 
 Also look for changes to `com.figma.scopes` and `$description`: they change what
-`validate` allows. A token whose scopes went from specific to `ALL_SCOPES` has lost its
+the validator allows. A token whose scopes went from specific to `ALL_SCOPES` has lost its
 restriction.
 
 ### 5. Run `build`
 
-`build` fails if the alpha regression guard finds a token that lost its alpha (see below)
+Each app's `build` fails if the alpha regression guard finds a token that lost its alpha (see below)
 or the stack cannot compile the generated CSS.
 
-### 6. Run `validate`
+### 6. Run the validator
 
-`validate` scans the code for design-system deviations and rewrites
+`npx uxagent design-validator` scans the code for design-system deviations and rewrites
 `design-system/deviations-backlog.md`. Write a `Rationale:` line for each new entry.
 
-After a new export, also read the warnings `validate` prints for usage-map groups that
+After a new export, also read the warnings the validator prints for usage-map groups that
 match no token, and the new `token-unclassified` entries. Both mean
 `design-system/token-usage.json` is behind the tokens: propose the update to the
 design-system owner rather than guessing intent.
@@ -164,9 +170,10 @@ exits non-zero and lists the offending tokens. It protects against:
   size) and which stay unitless (font weight, line-height ratios). Typography families
   arrive as `string`s.
 - **Names need normalizing.** Figma names have spaces and casing (`On Primary`). Map them to
-  kebab-case under the project's namespace (`--<prefix>-color-on-primary`) and record the
-  namespace in `design-system/README.md`.
-- **Never hand-edit the generated CSS.** Change the transform, then rerun `tokens`.
+  kebab-case under the project's prefix (`--<prefix>-color-on-primary`). The prefix is
+  `tokens.namespace` in `.uxagent/config.json`, the only place it is set.
+- **Never hand-edit the generated CSS.** Change the transform, then run
+  `npx uxagent design-tokens` again.
 
 ## Troubleshooting
 
@@ -175,7 +182,7 @@ exits non-zero and lists the offending tokens. It protects against:
 - **A new token does not appear in the CSS.** Check the zip is in
   `design-system/tokens/`, that it unpacked into its own folder, and that the
   converter's filters (by `$type` or collection) include it.
-- **Components broke after regeneration.** Run `validate` and search for the removed or
+- **Components broke after regeneration.** Run `npx uxagent design-validator` and search for the removed or
   renamed names; update components to the new tokens and validate again.
 - **Validation flags a value that has no token.** Leave the deviation, write its
   `Rationale:` line, and ask the design-system owner for a token. Never weaken the
@@ -183,7 +190,7 @@ exits non-zero and lists the offending tokens. It protects against:
 
 ## Review token use
 
-`validate` checks that code uses tokens and, through the token usage rules, that each token
+The validator checks that code uses tokens and, through the token usage rules, that each token
 sits in a property, selector, and pairing its source and the usage map allow. This review
 covers the rest: whether the token's **meaning** fits the element. It is the third layer
 of the token usage checks in
@@ -231,15 +238,17 @@ how many references it covered.
 
 ### Steps
 
-#### 1. Run `validate` first
+#### 1. Run the validator first
 
 Fix or give a rationale for every new `token-*` deviation in the backlog before reviewing
-meaning. Don't re-report what the backlog already lists. `validate` always scans the whole
-codebase whatever this review's scope is; it is cheap and rewrites the full backlog.
+meaning. Don't re-report what the backlog already lists. Run it without `--app`: it then
+scans every app whatever this review's scope is, which is cheap, and rewrites the full
+backlog.
 
 #### 2. Load the intent
 
-- The token manifest (`validate.manifest` in `.uxagent/config.json`): each token's `description`,
+- The token manifest (`manifest.json` in `design-system/tokens/`, or the file
+  `validate.manifest` in `.uxagent/config.json` names): each token's `description`,
   `collection`, and `aliasOf`.
 - `design-system/token-usage.json`: the `intent` line of each group a token in scope
   matches.
@@ -262,7 +271,7 @@ in. Questions to ask:
   not decoration; error, warning, and success only for those states.
 - **Emphasis.** Does the region keep the system's hierarchy: one primary action, quieter
   roles for the rest?
-- **Pairing across elements.** `validate` compares only one rule block. Is the foreground
+- **Pairing across elements.** The validator compares only one rule block. Is the foreground
   token the `on-*` match for the background the element actually sits on, including a
   background set on an ancestor?
 - **Contrast.** Does the pair hold up in every theme the tokens define, not only the
@@ -278,7 +287,7 @@ in. Questions to ask:
   order the guideline gives?
 - **Component tokens.** Is a token scoped to one component (`--<prefix>-button-*`) used
   only in that component?
-- **Primitives.** Is a primitive reached through a semantic token, even where `validate`
+- **Primitives.** Is a primitive reached through a semantic token, even where the validator
   can't tell (for example, a primitive's value copied into a semantic token's slot)?
 
 #### 4. Act on each finding
@@ -296,7 +305,7 @@ Remove entries from the review file whose code is gone or fixed.
 #### 5. Promote recurring findings
 
 If a finding can be stated as a pattern (a token name, a property, a selector, or a
-pairing), it belongs in `validate`, not in this review:
+pairing), it belongs in the validator, not in this review:
 
 - A property restriction that Figma scopes can express: suggest the scope change for the
   library file.
@@ -321,7 +330,7 @@ line number:
 ```markdown
 # Token usage review
 
-Findings from the agent token usage review that `validate` cannot detect. Maintained by
+Findings from the agent token usage review that the validator cannot detect. Maintained by
 hand; see "Review token use" in the `design-tokens` skill.
 
 ## Open

@@ -36,7 +36,7 @@
     { "when": "Bringing in a new Figma export end to end", "read": "prompts/regenerate-tokens.md", "module": "tokens" },
     { "when": "Design-system validation, the deviations backlog, or writing a `Rationale:` line", "read": "reference/design-in-code.md", "module": "validator" },
     { "when": "Whether a token fits its intended use, the token usage map, or `token-*` deviations", "read": "reference/design-in-code.md", "note": "\"Token usage\"", "module": "validator" },
-    { "when": "`/design-validator`, wiring `validate`, or its settings", "read": "skills/design-validator/SKILL.md", "module": "validator", "skill": "design-validator" },
+    { "when": "`/design-validator`, setting up the validator, or its settings", "read": "skills/design-validator/SKILL.md", "module": "validator", "skill": "design-validator" },
     { "when": "`/design-tokens review`, or reviewing token use before a pull request that changes styles", "read": "skills/design-tokens/SKILL.md", "note": "\"Review token use\"", "module": "tokens", "skill": "design-tokens" },
     { "when": "Adding a component, a story, or a Code Connect file", "read": "context/design-catalog.md", "module": "catalog" },
     { "when": "`/design-catalog`, turning on Storybook or Code Connect, or the first components", "read": "skills/design-catalog/SKILL.md", "module": "catalog", "skill": "design-catalog" },

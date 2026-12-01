@@ -2,7 +2,7 @@
 
 How a track of work becomes commits and a pull request. Read this before creating a branch or committing.
 
-> This applies when the project uses uxagent's git workflow (the `repo` module). In a
+> This applies when the project uses uxagent's git workflow (the `workflow` module). In a
 > project with its own git conventions, those win and this file is reference only.
 
 Each track stays recognizable in its branch, its commits, and its pull request.
@@ -99,4 +99,4 @@ git branch -d <type>/<slug>
 
 - Rebase onto `main`, or onto the base the user specified. Do not merge that base into a feature branch.
 - Never commit generated output: build output and dependency folders belong in the project's `.gitignore`. If generated files show up in `git status`, fix the ignore rules.
-  Exception: unpacked Figma token JSON under `design-system/tokens/` is tracked on purpose, even though the `tokens` command regenerates it, so token diffs are reviewable in pull requests.
+  Exception: unpacked Figma token JSON under `design-system/tokens/` is tracked on purpose, even though `npx uxagent design-tokens` regenerates it, so token diffs are reviewable in pull requests.

@@ -25,8 +25,12 @@ don't edit it by hand. Settings are in `.uxagent/config.json`.
   repo it is `{{ux}}/`.
 <!-- endif -->
 
-Commands are named by role (`dev`, `build`, `lint`, `check`, `tokens`, `validate`, …).
-`commands` in `.uxagent/config.json` maps each role to this project's real command.
+Two commands are the same in every project: `npx uxagent design-tokens` regenerates the
+token CSS, and `npx uxagent design-validator` checks the code against the design system
+(the docs call it the validator). Every other command belongs to an app and is named by
+role (`dev`, `build`, `lint`, `check`, `stories`, …): each app under `apps` in
+`.uxagent/config.json` maps the roles to its real commands in `commands`, and records what
+it is built with in `stack`.
 
 ### Read before acting
 
@@ -48,14 +52,14 @@ These apply to every task.
   rules) change through `.uxagent/config.json` and `npx uxagent sync`.
 <!-- if:validator -->
 - **Never weaken lint or validation rules to suppress design-system deviations.**
-  `validate` reports them. Fix the root cause or log the deviation in the backlog. Do not
+  The validator reports them. Fix the root cause or log the deviation in the backlog. Do not
   disable or loosen a rule, add an ignore comment, or widen the token usage map, in the
   validator or in any linter. When you log one, write your best guess of why on its
   rationale line; leave the "needs review" sentinel only when the reason is genuinely
   unclear.
 - **Component styles are scoped and token-driven.** No inline styles, no hardcoded color,
   spacing, or radius. A style is either global (in the global stylesheet) or a
-  component's (in its scoped block), never in the other's place; `validate` fails when
+  component's (in its scoped block), never in the other's place; the validator fails when
   one is. Never weaken that check or add to the allowed global classes list to clear it.
 <!-- endif -->
 <!-- if:workflow -->
@@ -80,19 +84,19 @@ These apply to every task.
   Lead them through anything they have to do themselves, in plain words, one step at a
   time, and do the technical work for them. See `{{doc:context/guiding-users.md}}`.
 <!-- if:validator -->
-- `validate` and the token usage review are never skipped or switched off. What happens
+- The validator and the token usage review are never skipped or switched off. What happens
   to a finding depends on its kind:
   - **Technical problems** (formatting, code lint, invalid CSS, type errors, a failing
     build): fix them yourself and carry on. Tell the user only when the fix is risky: it
     could change how the product looks or behaves, removes or rewrites their work, or
     needs a decision.
-  - **Design problems** (design-system deviations, token misuse) come only from `validate`
-    and the token usage review, never from `lint`, and never fail CI once recorded. Fix
+  - **Design problems** (design-system deviations, token misuse) come only from the
+    validator and the token usage review, never from `lint`, and never fail CI once recorded. Fix
     the clear ones. For the rest, tell the user what was found and ask whether to fix them
     now or carry on. Either way they stay recorded in the deviations backlog or the token
     usage review file, never dropped.
   - **Scoping errors** (a style outside its global or component home) are the one design
-    finding that fails `validate` and CI. Fix them before carrying on; ask the user only
+    finding that fails the validator and CI. Fix them before carrying on; ask the user only
     when it is unclear whether a style should apply everywhere.
 <!-- endif -->
 - Keep the code, `ux/`, and `{{designSystem}}/` in sync when a change spans them.

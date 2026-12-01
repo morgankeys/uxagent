@@ -20,8 +20,12 @@ Safe to rerun. Each run only fills gaps: a workbench that is already set up is l
 a component that already has a story or mapping is skipped, and a piece whose inputs are
 missing is skipped and reported, not treated as an error.
 
-Commands are named by role; `commands` in `.uxagent/config.json` maps each to the real command.
-Run them from the project root, or from where the project's code lives.
+The catalog belongs to one app. Its commands are named by role (`dev`, `build`, `stories`,
+`stories-build`, `connect`), and the app's `commands`, under `apps` in
+`.uxagent/config.json`, maps each role to the real command, run from the project root.
+When the config has more than one app, ask which one the catalog is for and work in that
+app's entry and folder throughout. The validator is not a role: it is
+`npx uxagent design-validator` in every project.
 
 ## Steps
 
@@ -29,10 +33,11 @@ Run them from the project root, or from where the project's code lives.
 
 Work out which pieces can turn on, and tell the user before changing anything:
 
-- **Stack:** the project has a package manifest (or equivalent) and `commands` in
-  `.uxagent/config.json` has real commands for `dev` and `build`. Without one, stop: there is nothing to turn
-  on yet.
-- **Components:** at least one component exists in the source folder (`paths.source`). Without one, stop.
+- **Stack:** the app has a package manifest (or equivalent), its `stack` is recorded, and
+  its `commands` has real commands for `dev` and `build`. Without those, stop: there is
+  nothing to turn on yet.
+- **Components:** at least one component exists in the app's folder (its `path`). Without
+  one, stop.
 - **Figma library:** `figma.library` in `.uxagent/config.json` (see "Figma sources" in
   [`design-system.md`](../../context/design-system.md#figma-sources)). If `figma` is
   `false`, or the library is still `null`, skip the Code Connect step.
@@ -55,8 +60,8 @@ In `design-system/guidelines/components.md`, following the contract's registry r
 
 ### 3. Set up the workbench
 
-Skip if the workbench is already set up (the `stories` role has a real command in
-`commands`).
+Skip if the workbench is already set up (the `stories` role has a real command in the
+app's `commands`).
 
 1. Run Storybook's installer from the project (`npx storybook@latest init`), then pin the
    installed version. If it can't detect the framework, or Storybook doesn't support the
@@ -95,7 +100,7 @@ Skip when no Figma library is recorded; mark the Code Connect column `n/a` when
 3. For each registry row with a code path and a Figma node link, write its Code Connect
    file as the contract's rules describe. Load the Figma Code Connect skill if one is
    available.
-4. Point `connect` and `connect --publish` at the validate and publish commands in
+4. Point `connect` and `connect --publish` at Code Connect's own check and publish commands in
    [`tooling.md`](../../reference/tooling.md#component-catalog). Prefer a validation that
    needs no token, so CI can run it; if it needs `FIGMA_ACCESS_TOKEN`, add it as a CI
    secret and say so under "Component catalog" in `design-system/README.md`.
@@ -107,8 +112,8 @@ Mark the Code Connect column `✓` for each component whose file passes `connect
 
 ### 6. Fill in the docs and CI
 
-- `.uxagent/config.json`: real commands for `stories`, `stories-build`, and `connect` under
-  `commands`.
+- `.uxagent/config.json`: real commands for `stories`, `stories-build`, and `connect` in
+  the app's `commands`.
 - `design-system/README.md`: the "Component catalog" part of "In this codebase": how the workbench and Code Connect
   are set up here.
 - CI: if the project has a workflow that runs checks (uxagent's is
@@ -117,11 +122,12 @@ Mark the Code Connect column `✓` for each component whose file passes `connect
 
 ### 7. Verify
 
-Run `lint`, `check`, `build`, `validate`, `stories-build`, and `connect` (when on). Then:
+Run the app's `lint`, `check`, and `build`, then `npx uxagent design-validator`, then
+`stories-build` and `connect` (when on). Then:
 
 - The `build` output contains no stories and no workbench files.
 - `stories` starts, and each new story renders with the project's tokens.
-- `validate` added no deviations from story files.
+- The validator added no deviations from story files.
 
 Commit per [`git-workflow.md`](../../context/git-workflow.md), or the project's own conventions (type `chore` for the setup,
 `feat` for stories and mappings added later) and push the branch. Report which pieces

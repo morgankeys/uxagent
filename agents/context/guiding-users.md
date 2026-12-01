@@ -103,7 +103,7 @@ Start with the fuller explanation, and adjust:
 Too terse, and it assumes too much:
 
 > `tokens-source` is todo. Export the variable collections and drop the zips in
-> `design-system/tokens/`, then I'll run `tokens`.
+> `design-system/tokens/`, then I'll run `design-tokens`.
 
 Guided:
 

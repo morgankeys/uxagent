@@ -1,9 +1,9 @@
 # Tooling
 
 A menu, not a manifest. uxagent installs none of these except the validator; each is a tool
-a project has found worth adding. Pick what fits your stack, wire it to a command role under
-`commands` in `.uxagent/config.json`, and record stack-specific quirks in the project's
-`.uxagent/context/learned/`, not here.
+a project has found worth adding. Pick what fits your stack, wire it to a command role in
+the app's `commands` (under `apps` in `.uxagent/config.json`), and record stack-specific
+quirks in the project's `.uxagent/context/learned/`, not here.
 
 Which of these a project needs, which are optional, and what each waits on is in the
 [setup checklist](../skills/uxagent-setup/checklist.md). `/uxagent-setup` walks through them and
@@ -36,8 +36,8 @@ Figma exports variable collections as DTCG-style JSON, one zip per collection, d
   [Guide to variables in Figma](https://help.figma.com/hc/en-us/articles/15339657135383).
 - **Scopes and descriptions come along.** Each variable's `$extensions` carries
   `com.figma.scopes` (where it may be applied) and its `$description`. Most converters
-  ignore `$extensions`; read them explicitly to write the token manifest that `validate`
-  uses to check intended use.
+  ignore `$extensions`; read them explicitly to write the token manifest that the
+  validator uses to check intended use.
 
 ### Style Dictionary
 
@@ -47,8 +47,9 @@ natively.
 - **Needs a custom color transform and a regression guard.** The stock color transforms
   lose alpha. Both requirements are specified in
   ["the alpha gotcha"](../skills/design-tokens/SKILL.md#critical-the-alpha-gotcha).
-- Name transforms map Figma names with spaces and casing (`On Primary`) to the project's
-  namespace (`--<prefix>-color-on-primary`).
+- Name transforms map Figma names with spaces and casing (`On Primary`) to names under the
+  project's prefix (`--<prefix>-color-on-primary`; the prefix is `tokens.namespace` in
+  `.uxagent/config.json`).
 
 Any other converter works if it meets the same two requirements.
 
@@ -101,7 +102,7 @@ Facts about the tools themselves. The rules they must follow are in
 ### Storybook
 
 The default component workbench: every component and variant in isolation, wired to the
-`stories` and `stories-build` roles. Supports React, Vue, Svelte, Angular, Web Components,
+app's `stories` and `stories-build` roles. Supports React, Vue, Svelte, Angular, Web Components,
 and more; its installer detects the framework.
 
 - **Delete the installer's example stories.** They hardcode colors and spacing and add
@@ -122,7 +123,7 @@ Get it: `npx storybook@latest init` from the project root · [docs](https://stor
 ### Figma Code Connect
 
 Maps code components to Figma components, so Dev Mode and the Figma MCP server show this
-project's components instead of generic markup. Wired to the `connect` role.
+project's components instead of generic markup. Wired to the app's `connect` role.
 
 - **Setup by stack:**
 
@@ -155,11 +156,11 @@ Get it: npm [`@figma/code-connect`](https://www.npmjs.com/package/@figma/code-co
 
 CSS validity: syntax errors, unknown properties, invalid values, through
 `stylelint-config-standard`. Part of `lint`, where its findings are errors. It is also the
-default engine for `validate`, under a separate config (see
+engine of the design-system validator, under a separate config (see
 [Design-system validator](#design-system-validator)).
 
 - **`lint`'s config does not check token use.** Hardcoded colors, spacing, radius, and
-  typography are design-system findings, and `validate` owns those (see
+  typography are design-system findings, and the validator owns those (see
   [Validation and linting](design-in-code.md#validation-and-linting)).
 - **`stylelint-declaration-strict-value` is not part of uxagent.** The plugin forces
   `var(…)` in chosen properties, which reports the validator's findings a second time, as
@@ -182,24 +183,27 @@ check that reports design-system findings.
 
 **uxagent ships it in the package, tested, and the project runs it as
 `npx uxagent design-validator`.** Nothing is copied into the project: it updates with
-`npm update uxagent`, and the `validate` role in `.uxagent/config.json` defaults to that
-command. It is the contract's rules as a custom Stylelint plugin, run by a small wrapper.
+`npm update uxagent`. The command is the same in every project and is not a role, so
+there is nothing to wire. It checks every app in the config, or one with `--app <name>`.
+It is the contract's rules as a custom Stylelint plugin, run by a small wrapper.
 Stylelint already finds the files, parses CSS and the style blocks inside component files,
 and splits values (`calc()`, gradients, `var()` fallbacks). A hand-written parser repeats
 that work, and it is where missed findings hide. The
 [`design-validator`](../skills/design-validator/SKILL.md) skill fills in the project's
 settings and checks that it runs.
 
-- **Configured under `validate` in `.uxagent/config.json`.** Paths to the token files, the global
-  stylesheets, the token manifest, the files to check, the allowed global classes and
-  variables, and exemptions are all project settings, relative to the project root.
+- **Configured under `validate` in `.uxagent/config.json`.** The global stylesheets, the
+  files to check, the allowed global classes and variables, the component allowlist, and
+  exemptions are all project settings, relative to the project root. Three things come
+  from elsewhere in the config: the token prefix (`tokens.namespace`), the generated
+  stylesheet it never checks (`tokens.css`), and the folders it reads (each app's `path`).
   The token usage map is `design-system/token-usage.json`.
 - **The rules.** One rule per rule in the contract and per token usage rule. Each reads
   the token manifest and the token usage map. Rule ids match the contract's, because
   rationale is matched on them.
 - **Its own config.** It extends `lint`'s Stylelint config and adds its rules at warning
   severity. `lint`'s config never loads them.
-- **The wrapper is `validate`.** It runs Stylelint through its Node API (`stylelint.lint`),
+- **The wrapper is the command.** It runs Stylelint through its Node API (`stylelint.lint`),
   keeps only results from its own rules, and maps each to a backlog entry. It adds the
   checks that are not about one file (`token-unclassified`, and the warning for a
   usage-map group that matches no token), carries rationale forward, writes the backlog
@@ -215,8 +219,8 @@ settings and checks that it runs.
   config to see CSS errors and the validator's findings while editing. Nothing in `lint`
   changes. [`/uxagent-editor-setup`](../skills/uxagent-editor-setup/SKILL.md) offers this when it applies.
 - **Needs Node.** Node 22.22 or later. A project on a stack without Node can write a
-  validator in the stack's language against the same contract and point the `validate`
-  role at it.
+  validator in the stack's language against the same contract and run that in its
+  place.
 - **What it can't see:** utility classes written in markup (Tailwind and the like), and
   styles written in JavaScript unless a Stylelint custom syntax reads them.
 
@@ -231,7 +235,7 @@ framework's own plugins for each (its file types and template syntax).
 
 ### `git diff --exit-code` in CI
 
-Run after `build` and `validate`. Fails the job when a tracked generated file (the unpacked
+Run after `build` and the validator. Fails the job when a tracked generated file (the unpacked
 token JSON, the deviations backlog) is stale, without failing on deviations themselves.
 
 ### `git merge-tree --write-tree`

@@ -42,10 +42,11 @@ npx uxagent setup
 ```
 
 It reads the checklist and the project's `.uxagent/config.json` and prints the facts that need
-no judgment: which modules are off, the Figma decision, which commands are wired, how the
-status file compares with the checklist, which items do not apply and why, and every open
-stub (a placeholder file with its line numbers, or a config value still `null`). Then read
-[`checklist.md`](checklist.md) in full.
+no judgment: the mode, which modules are off, the Figma decision, the token prefix, each
+app with its recorded stack and which of its commands are wired, how the status file
+compares with the checklist, which items do not apply and why, and every open stub (a
+placeholder file with its line numbers, or a config value still `null`, with the apps it
+is still `null` in). Then read [`checklist.md`](checklist.md) in full.
 
 If the command says there is no `.uxagent/config.json`, uxagent is not installed here yet: run
 `npx uxagent init` first (it is safe to rerun), then scan again.
@@ -85,13 +86,14 @@ Rules for the pass:
   the user already gave; ask only when the row is still `todo`, and batch those questions
   into one message.
 - **Leave `opted out` alone.** Don't recheck it, and don't raise it again.
-- **Prefer evidence to commands.** Read manifests, configs, and scripts first. Run a
-  role's command (`lint`, `build`, `validate`, `stories-build`, `connect`) only when
-  dependencies are already installed; otherwise judge from the files and say the command
-  was not run. Never install anything during the check.
+- **Prefer evidence to commands.** Read manifests, configs, and scripts first. Run an
+  app's command for a role (`lint`, `build`, `stories-build`, `connect`), or
+  `npx uxagent design-validator`, only when dependencies are already installed; otherwise
+  judge from the files and say the command was not run. Never install anything during the
+  check.
 - **Don't guess.** If you can't tell, the row stays `todo` with the open question in
   Notes.
-- **Existing codebases.** The first `validate` run may report many deviations and
+- **Existing codebases.** The validator's first run may report many deviations and
   scoping errors. That is expected. Deviations go to the backlog and are never dropped;
   say plainly that working them down is gradual and not part of setup.
 
@@ -141,7 +143,7 @@ tool by name ("skip Storybook") at any point, including in answer to the report.
   to mark its items `n/a`.
 - After an opt-out, offer to delete the placeholders that piece left behind (the scan
   shows them as open stubs), so they don't read as unfilled work. Where the checklist
-  item says a role becomes `n/a`, set that role to `"n/a"` in `commands`.
+  item says a role becomes `n/a`, set that role to `"n/a"` in each app's `commands`.
 - `/uxagent-setup include <item>` sets the row back to `todo` and re-evaluates it.
 
 ### 6. Walk through what's left
@@ -163,16 +165,21 @@ one, say in a sentence what it is for; after it, say what changed.
   one option with a one-line reason, and proceed with it unless they object.
 - **The stack (`stack-choice`):**
   - *The project already has a stack.* Don't choose one. Read the manifest, the config
-    files, and the source folder, then record what is there in "In this codebase" in
-    `design-system/README.md` (framework, language, styling approach) and set
-    `paths.source` in `.uxagent/config.json` if the code is not under `src/`. Wire the roles in
-    `commands` to the project's own scripts. Don't change the stack to suit uxagent.
-    <!-- TODO(WP3): the stack is recorded in `apps[].stack` in the config. -->
+    files, and the code, then record what is there in the app's entry under `apps` in
+    `.uxagent/config.json`: `path` (the folder its components and styles are in), and
+    `stack` (`framework`, `language`, and `styling`, each a short plain value such as
+    `"sveltekit"`, `"typescript"`, `"svelte style blocks"`). Wire the roles in the app's
+    `commands` to the project's own scripts. A repo with several apps that use the design
+    system gets an entry for each, with its own `name`. Don't change the stack to suit
+    uxagent.
   - *A bare repo.* This is a choice and a scaffold. Never open with a list of frameworks:
     ask what they are building and recommend one. Scaffolders usually want an empty
     folder, so scaffold into a temporary folder and move the result in, or use the
     scaffolder's option for a non-empty folder. Either way, keep `ux/` and
-    `design-system/` untouched.
+    `design-system/` untouched, then record the app in the config as above.
+  - The stack is recorded in the config and nowhere else. Skills that need it read
+    `apps` there; "In this codebase" in `design-system/README.md` says how the code
+    implements the design system, not what it is built with.
 - **Default tools:** don't ask about each one. Before the first install, list the default
   set in a few plain lines (what each is for), say any of them can be skipped now or
   later, and ask once whether to go ahead with all of them.
@@ -185,12 +192,12 @@ one, say in a sentence what it is for; after it, say what changed.
   record it in "In this codebase" in `design-system/README.md`.
 - **Secrets:** when a step needs a token (publishing Code Connect), tell the user which
   file it goes in (`.env` at the project root). Never ask them to paste it into the chat.
-- **Branches and commits:** if the `repo` module is on, follow
+- **Branches and commits:** if the `workflow` module is on, follow
   [`git-workflow.md`](../../context/git-workflow.md). Use the branch the linked skill
   names (`tokens/<slug>` for the token pipeline, `chore/design-catalog` for the
   catalog), otherwise a `chore/setup-<slug>` branch per piece of work, and commit
   `.uxagent/setup-status.md` with the change that moved its rows. Mention once that work is saved
-  in steps and can be undone; don't narrate git after that. If `repo` is off, use the
+  in steps and can be undone; don't narrate git after that. If `workflow` is off, use the
   project's own branch and commit habits.
 - **When a check finds problems** while you work: fix technical ones yourself; raise
   design ones with the user. The split is in the operating notes in the uxagent section
@@ -200,11 +207,20 @@ one, say in a sentence what it is for; after it, say what changed.
 - When every item an agent can do is `done`, `opted out`, or `n/a`, say so, say what the
   user can do with their project now, and list what still waits on them.
 
-### 7. Existing codebases (the `repo` module is off)
+### 7. Production mode (the `workflow`, `lint`, and `ci` modules)
 
-The project's own git workflow, PR process, CI, linters, and editor config stay in charge.
-The `/uxagent-pr` skill is not installed, and existing skills are never replaced. Don't set
-up lint, CI, or editor items; they are `n/a`.
+In Production mode (`mode: "production"` in `.uxagent/config.json`) the project's own git
+workflow, PR process, linters, and CI stay in charge. Three modules are off until the
+project asks for them, each on its own:
+
+| Module | Turning it on adds |
+| --- | --- |
+| `workflow` | uxagent's git workflow rules, `/uxagent-pr`, the pull request template, and the GitHub settings item |
+| `lint` | The lint setup items: Stylelint, Prettier, ESLint, and each app's `lint` role |
+| `ci` | The CI workflow skeleton and its setup item |
+
+While a module is off its items are `n/a`: don't set them up. Existing skills and files
+are never replaced.
 
 Offer `repo-suggestions` once, after the stack and the validator are in place:
 
@@ -213,10 +229,13 @@ Offer `repo-suggestions` once, after the stack and the validator are in place:
 2. Compare it with uxagent's reference: [`git-workflow.md`](../../context/git-workflow.md),
    [`github.md`](../../reference/github.md), and [`/uxagent-pr`](../uxagent-pr/SKILL.md).
 3. Offer improvements as suggestions, one at a time, each with what it adds and what it
-   would change. The user accepts or declines each one. Change nothing without a yes, and
-   don't raise a declined one again.
-4. Always include one suggestion: add the `validate` step to the project's existing CI, so
-   scoping errors fail a build. Show the exact step for their CI system before adding it.
+   would change. Where a whole module fits better than a single change, offer the module.
+   The user accepts or declines each one. Change nothing without a yes, and don't raise a
+   declined one again. To turn a module on, set it to `true` under `modules` in
+   `.uxagent/config.json`, run `npx uxagent sync`, then scan again.
+4. Always include one suggestion: add `npx uxagent design-validator` as a step in the
+   project's existing CI, so scoping errors fail a build. Show the exact step for their CI
+   system before adding it.
 
 ## Updating uxagent
 

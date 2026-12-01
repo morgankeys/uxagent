@@ -13,8 +13,11 @@ catalog, token maintenance) is in "In this codebase" in `design-system/README.md
 
 ## Stack
 
-<!-- Framework, language, styling approach, token tool, and anything else an agent must
-     know before editing. Versions where they matter. -->
+The framework, language, and styling approach of each app are recorded as its `stack`
+under `apps` in `.uxagent/config.json`. Skills read them there.
+
+<!-- Framework, language, and styling approach are in the config. Here: versions where
+     they matter, and anything else about the stack an agent must know before editing. -->
 
 ## Project Structure
 
@@ -23,29 +26,34 @@ catalog, token maintenance) is in "In this codebase" in `design-system/README.md
 
 ## Quick Start
 
-<!-- Fill in: install dependencies, run `tokens`, run `dev`, open the dev server's address. -->
+<!-- Fill in: install dependencies, generate the tokens, run `dev`, open the dev server's address. -->
 
 ```bash
 # 1. Install dependencies: <fill in>
-# 2. Generate tokens:      <tokens>
+# 2. Generate tokens:      npx uxagent design-tokens
 # 3. Start the dev server: <dev>
 ```
 
 ## Commands
 
-Docs, skills, and CI name commands by **role**, never by tool. `commands` in
-`.uxagent/config.json` maps each role to this project's real command; keep it current when the
-stack changes. `null` means the role isn't wired yet, and `"n/a"` means the project will
-never have it.
+Two commands are the same in every project:
+
+| Command | What it does |
+| --- | --- |
+| `npx uxagent design-tokens` | Unpack the token source (a Figma variables export, by default), regenerate the token CSS and the token manifest, and check that no translucent color lost its alpha. |
+| `npx uxagent design-validator` | Run design-system validation on every app and rewrite `design-system/deviations-backlog.md`. Exits 0 with deviations present, 1 on a scoping error; `--strict` also exits 1 on any deviation (local only). `--app <name>` checks one app. |
+
+Every other command belongs to an app. Docs, skills, and CI name those by **role**, never
+by tool. Each app under `apps` in `.uxagent/config.json` maps the roles to its real
+commands in `commands`; keep it current when the stack changes. `null` means the role
+isn't wired yet, and `"n/a"` means the app will never have it.
 
 | Role | What it must do |
 | --- | --- |
 | `dev` | Start the local dev server. Say how to pass a different port. |
-| `build` | Produce the production build. Runs `tokens` first, then the alpha regression guard. |
-| `lint` | Formatting check, code lint, and CSS validity. Technical only; design-system findings belong to `validate`. |
+| `build` | Produce the production build. Regenerates the tokens first with `npx uxagent design-tokens`. |
+| `lint` | Formatting check, code lint, and CSS validity. Technical only; design-system findings belong to the validator. |
 | `check` | Type or template check, if the stack has one. |
-| `tokens` | Unpack the token source (a Figma variables export, by default) and regenerate the token CSS. |
-| `validate` | Run design-system validation and rewrite `design-system/deviations-backlog.md`. Exits 0 with deviations present, 1 on a scoping error; `validate --strict` also exits 1 on any deviation (local only). The default is `npx uxagent design-validator`. |
 | `stories` | Start the component workbench (Storybook by default) locally. Like `dev`, the only place it renders. |
 | `stories-build` | Build the workbench to its static folder and check every story renders. |
 | `connect` | Validate the Figma Code Connect files without publishing. `connect --publish` publishes them to Figma: local only, needs `FIGMA_ACCESS_TOKEN` in the project's root `.env`. |

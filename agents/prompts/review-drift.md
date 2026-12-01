@@ -17,7 +17,8 @@ today.
 1. Load [`repo-structure.md`](../context/repo-structure.md) and the project's `AGENTS.md`
    for orientation.
 2. Read "In this codebase" in `design-system/README.md`, the root `ARCHITECTURE.md` if
-   the project has one, and `commands` in `.uxagent/config.json`. For every command, path,
+   the project has one, and `apps` in `.uxagent/config.json` (each app's `path`, `stack`,
+   and `commands`). For every command, path,
    script name, and rule they state, confirm it exists in the project and behaves as
    described. Confirm each path in `.uxagent/config.json` (including those under `validate`)
    exists.

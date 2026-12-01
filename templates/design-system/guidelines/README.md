@@ -26,7 +26,7 @@ extended.
   Guidelines say *when* and *why*.
 - **Checkable rules also go in the usage map.** When a "Not for" or a Don't can be stated
   as a token pattern plus a property, selector, or pairing, add it to
-  [`../token-usage.json`](../token-usage.json) too, so `validate` enforces it. The
+  [`../token-usage.json`](../token-usage.json) too, so the validator enforces it. The
   guideline keeps the reason.
 - **Front matter** carries `title` and a one-line `description` of when to load the file,
   so an agent can pick files without opening them all.

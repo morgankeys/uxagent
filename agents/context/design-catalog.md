@@ -81,11 +81,11 @@ from.
 
 ## Without Storybook
 
-The workbench is a role; Storybook is its default. A stack where Storybook doesn't fit can
-use a single gallery page that only the local dev server renders instead: one section
-per registry component, every variant shown. Record the choice under "Component catalog"
-in `design-system/README.md` and point `stories` at the dev server route. The rules above still
-apply.
+The workbench is a job, not a tool; Storybook is its default. A stack where Storybook
+doesn't fit can use a single gallery page that only the local dev server renders instead:
+one section per registry component, every variant shown. Record the choice under
+"Component catalog" in `design-system/README.md` and point the app's `stories` command at
+the dev server route. The rules above still apply.
 
 ## Not using Figma?
 
@@ -98,7 +98,7 @@ To also remove the Code Connect leftovers from the project, delete:
 
 | Place | What to remove |
 | --- | --- |
-| `commands` in `.uxagent/config.json` | Set `connect` to `"n/a"` |
+| `commands` of each app under `apps` in `.uxagent/config.json` | Set `connect` to `"n/a"` |
 | `design-system/README.md` | The Code Connect notes under "Component catalog" |
 | The project's CI workflow | The `connect` step |
 | `.env.example` | The `FIGMA_ACCESS_TOKEN` block |

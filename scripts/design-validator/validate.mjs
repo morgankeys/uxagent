@@ -31,7 +31,7 @@ export async function validate({ root, cwd = process.cwd(), strict = false, app,
     config = designSystemConfig({ root: settings.root });
   } catch (err) {
     if (err instanceof ConfigError) {
-      log(`validate: ${err.message}`);
+      log(`design-validator: ${err.message}`);
       return { code: 2 };
     }
     throw err;
@@ -69,7 +69,7 @@ export async function validate({ root, cwd = process.cwd(), strict = false, app,
   }
 
   if (broken.length) {
-    log('validate: some styles could not be parsed. Fix them (run `lint`), then validate again:');
+    log('design-validator: some styles could not be parsed. Fix them (run `lint`), then run it again:');
     for (const b of broken) log(`  ${b}`);
     return { code: 2, deviations, scopingErrors };
   }
@@ -83,7 +83,7 @@ export async function validate({ root, cwd = process.cwd(), strict = false, app,
   const counts = {};
   for (const d of deviations) counts[d.rule] = (counts[d.rule] ?? 0) + 1;
   const where = settings.scope ? ` in the app \`${settings.scope.app}\`` : '';
-  log(`validate: ${deviations.length} deviation${deviations.length === 1 ? '' : 's'}${where}.`);
+  log(`design-validator: ${deviations.length} deviation${deviations.length === 1 ? '' : 's'}${where}.`);
   for (const [rule, n] of Object.entries(counts).sort()) log(`  ${rule}: ${n}`);
   log(`  Backlog ${changed ? 'updated' : 'unchanged'}: ${rel(settings.backlogPath)}`);
   if (settings.scope) log('  Entries for files outside that app were kept as they were.');
@@ -96,7 +96,7 @@ export async function validate({ root, cwd = process.cwd(), strict = false, app,
   logUnregistered(settings, components, log, rel);
 
   if (scopingErrors.length) {
-    log(`validate: ${scopingErrors.length} scoping error${scopingErrors.length === 1 ? '' : 's'}. Move each style to its home`);
+    log(`design-validator: ${scopingErrors.length} scoping error${scopingErrors.length === 1 ? '' : 's'}. Move each style to its home`);
     log(`  (see "Scoping: global or component" in ${CONTRACT}):`);
     for (const e of scopingErrors.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line)) {
       log(`  ${e.file}:${e.line}  ${e.rule}  ${e.detail}`);
@@ -112,9 +112,9 @@ function logUnregistered(settings, { unregistered, registryFound }, log, rel) {
   if (!unregistered.length) return;
   const registry = rel(settings.registryPath);
   const n = unregistered.length;
-  log(`validate: ${n} local component${n === 1 ? ' is' : 's are'} not in the component registry (${registry}).`);
+  log(`design-validator: ${n} local component${n === 1 ? ' is' : 's are'} not in the component registry (${registry}).`);
   if (!registryFound) log(`  There is no registry at ${registry} yet.`);
-  log('  Add a row for each, as the registry\'s own rules say (this does not fail validate):');
+  log('  Add a row for each, as the registry\'s own rules say (this does not fail the run):');
   for (const u of unregistered) log(`  ${u.file}  ${u.name}`);
 }
 

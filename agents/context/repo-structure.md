@@ -6,12 +6,13 @@ and before editing any file you did not create.
 ## What uxagent adds
 
 uxagent adds three folders, a block in `AGENTS.md`, and some generated stubs. The
-project's code stays where it was; `paths.source` in `.uxagent/config.json` says where its
-styles and components live.
+project's code stays where it was. `apps` in `.uxagent/config.json` lists each app that
+uses the design system, and an app's `path` says where its styles and components live.
 
 - `.uxagent/`: how this project uses uxagent. It does not move.
-  - `config.json`: paths, the command for each role, Figma links, modules, and validator
-    settings.
+  - `config.json`: the mode, the two content folders, the apps (each with its folder,
+    its stack, and its command for each role), Figma links, modules, and the token and
+    validator settings.
   - `setup-status.md`: setup progress, written by `/uxagent-setup`.
   - `context/learned/`: conventions this project has learned, in a folder per subject
     (`design-system/`, `ux/`, `codebase/`). Read these along with the packaged context.
@@ -25,8 +26,8 @@ styles and components live.
 - `design-system/`: the design system's sources and records (`paths.designSystem` can
   move it): `README.md` (including "In this codebase", how this codebase implements the
   system), `tokens/`, `assets/`, `supplemental/`,
-  `guidelines/`, `token-usage.json`, the backlog and review files that `validate` and the
-  token usage review write, `platform-components/`, and `export/`.
+  `guidelines/`, `token-usage.json`, the backlog and review files that the validator and
+  the token usage review write, `platform-components/`, and `export/`.
 - `AGENTS.md`: has a marked uxagent block. The rest of the file belongs to the project.
 - `.claude/skills/`, `.cursor/skills/`, `.cursor/rules/`: generated stubs that point into
   the package.
@@ -56,9 +57,11 @@ project.
 
 | Fact | Home |
 | --- | --- |
-| Paths, the command for each role, Figma links or `false`, modules, validator settings | `.uxagent/config.json` |
-| What the design system is, its token namespace and groups | `design-system/README.md`, `design-system/token-usage.json` |
-| The stack, styling rules, how checks and the component catalog are wired | "In this codebase" in `design-system/README.md` <!-- TODO(WP3): the stack moves to `apps[].stack` in the config. --> |
+| The mode, the content folders, Figma links or `false`, modules, validator settings | `.uxagent/config.json` |
+| Each app: its folder, its stack (framework, language, styling approach), and its command for each role | `apps` in `.uxagent/config.json` |
+| The token prefix | `tokens.namespace` in `.uxagent/config.json` |
+| What the design system is, and its token groups | `design-system/README.md`, `design-system/token-usage.json` |
+| Styling rules, how checks and the component catalog are wired | "In this codebase" in `design-system/README.md` |
 | Conventions learned while working, including stack quirks that cost someone time | `.uxagent/context/learned/` |
 
 When you learn something the next agent should know, add a file to
