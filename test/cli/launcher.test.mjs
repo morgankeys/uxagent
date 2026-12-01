@@ -15,7 +15,7 @@ const VALIDATOR = '.uxagent/scripts/design-validator/index.mjs';
 
 test('the commands are `setup` and one per skill with a script, each with a line of help', () => {
   const list = commands();
-  assert.deepEqual(list.map((c) => c.name), ['setup', 'design-tokens', 'design-validator', 'design-export']);
+  assert.deepEqual(list.map((c) => c.name), ['setup', 'create-prototype', 'design-tokens', 'design-validator', 'design-export']);
   for (const command of list) assert.ok(command.summary.length > 20, command.name);
   for (const gone of ['init', 'sync', 'doctor', 'eject', 'restore']) assert.ok(!list.some((c) => c.name === gone), gone);
   // A command is a skill's script: scripts/<skill name>/index.mjs.

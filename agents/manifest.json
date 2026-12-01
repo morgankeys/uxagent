@@ -9,6 +9,10 @@
   "skills": [
     { "name": "uxagent-setup", "module": "core", "command": "setup" },
     {
+      "name": "uxagent-create-prototype", "module": "core", "command": "create-prototype",
+      "summary": "Make a new folder and set it up as a prototype workspace: `create-prototype <name>`. With no name, sets up the folder it is run in, and writes nothing if anything is in its way."
+    },
+    {
       "name": "design-tokens", "module": "tokens", "command": "design-tokens",
       "summary": "Turn Figma token exports into CSS variables and the token manifest. `design-tokens review` lists changed token uses; `design-tokens rename-namespace` changes the prefix."
     },
@@ -28,6 +32,7 @@
   "routes": [
     { "when": "`/uxagent-setup`, setting uxagent up, what is left to install or fill in, or skipping a tool", "read": "skills/uxagent-setup/SKILL.md", "module": "core", "skill": "uxagent-setup" },
     { "when": "What a fully set-up project needs", "read": "skills/uxagent-setup/checklist.md", "module": "core" },
+    { "when": "`/uxagent-create-prototype`, or a new, separate workspace to prototype in, made in a new folder", "read": "skills/uxagent-create-prototype/SKILL.md", "module": "core", "skill": "uxagent-create-prototype" },
     { "when": "Any work in the code (editing, adding, or debugging)", "read": "project:design-system/README.md", "note": "\"In this codebase\"", "module": "core" },
     { "when": "Which real command a role (`dev`, `build`, `lint`, …) maps to in an app", "read": "project:.uxagent/config.json", "note": "`commands` of the app, under `apps`", "module": "core" },
     { "when": "A convention this project has learned", "read": "project:.uxagent/context/learned/", "module": "core" },
