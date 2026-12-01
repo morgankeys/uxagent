@@ -401,6 +401,7 @@ Side packages run beside the spine and own files the spine does not touch.
 | WP4 | Copy model and the setup command | WP3 | spine | Fable |
 | WP5 | Upgrade through git | WP4 | spine | Fable |
 | WP6 | Token pipeline script | none (integrates after WP4) | side | Opus |
+| WP6b | Token script against a real export | WP6 | side | Opus |
 | WP7 | Export consolidation | WP2 | side | Sonnet |
 | WP8 | Component checks | WP1 | side | Opus |
 | WP9 | Prototype mode | WP4 | after spine | Fable |
@@ -527,7 +528,8 @@ lock and status paths, config mentions across `agents/` and `templates/`.
    this project has learned" route at it.
 6. Connect the token script to the config: replace the `DEFAULTS` marked `TODO(WP3)` in
    `scripts/design-tokens/index.mjs` (options still win over config), and add a
-   `tokens.css` key for the generated stylesheet. Rewrite the pipeline part of the
+   `tokens.css` key for the generated stylesheet, and read the settings object WP6b
+   defines from the config's `tokens` key. Rewrite the pipeline part of the
    `design-tokens` skill around `npx uxagent design-tokens`: the command now unpacks,
    builds, and runs the alpha guard, so the skill no longer has an agent install a
    converter. Document modes, `--default-mode`, the unit table, and that the review
@@ -661,6 +663,53 @@ pipeline and the alpha rule), and "Figma variables export" and "Style Dictionary
 **Done when:** both checks pass; the script runs end to end on a fixture; the alpha
 assertion is tested in both directions.
 
+### WP6b. Token script against a real export
+
+**Goal:** the token script handles what a real Figma export contains. WP6 was written
+from descriptions of the format; the owner has since shared a real one.
+
+**Owns:** `scripts/design-tokens/**` and `test/design-tokens/**` only.
+
+**Reference:** a real export and an older, project-specific pipeline are in the clone at
+`/home/user/morgankeys/morgankeysdotcomv3` (`Docs/Design system/Figma tokens/` holds the
+zips and their unpacked JSON; `Code/tokens/build.mjs` is the old Style Dictionary build).
+It is older work: use it to learn the format and what a real project needed, not as a
+design to copy. Do not copy its token data into tests; build small fixtures with the
+same shapes.
+
+**What the real export has that the script does not handle yet:**
+
+1. `$extensions["com.figma.codeSyntax"].WEB`, for example `var(--dune-sys-spacing-ui-xxs)`.
+   When a variable declares a web name, that is its CSS name. The derived kebab name is
+   the fallback.
+2. `$extensions["com.figma.aliasData"]` on a token whose `$value` is already resolved:
+   `targetVariableName` and `targetVariableSetName` name the variable it aliases in
+   another collection. Write `var()` when the target is in the export, and record the
+   alias in the manifest. Today these are written as literal values.
+3. A root-level `$extensions["com.figma.modeName"]` in each mode file. Prefer it to the
+   file name.
+4. `components` as an array, `com.figma.type`, and `com.figma.hiddenFromPublishing`.
+   Decide what a hidden variable means for the output and say so.
+5. Names. The old project needed a prefix per collection and dropped some leading groups
+   (`Schemes/On Primary` in the Color collection became `--dune-sys-color-on-primary`).
+   Add settings for this so a project does not have to edit the script: a prefix per
+   collection, and leading groups to drop.
+6. Modes. The old project wrote one mode on `:root` and switched the others with media
+   queries (window size for spacing and type; colour scheme for colour). Add a setting
+   that maps a collection's modes to a selector or a media query. The data-attribute
+   selectors stay the default.
+7. Font weights given as names (`SemiBold`) and other string values a browser needs as
+   numbers. Keep the mapping in the unit table's file.
+
+Settings are a plain object the build takes. Until the config lands, read them from a
+JSON file given with `--settings <file>`, and mark where the config's `tokens` key will
+plug in with `TODO(WP3)`. Run the finished script on the real zips, compare the result
+with the old project's generated CSS, and report the differences that remain and why.
+
+**Done when:** both checks pass; the script runs on the real zips with a settings file
+you write for that project, and the hand-back lists what still differs from the old
+output.
+
 ### WP7. Export consolidation
 
 **Goal:** one export script with six targets, DESIGN.md among them, writing to
@@ -764,6 +813,7 @@ the README; do not edit the README.
 | WP4 | not started | | |
 | WP5 | not started | | |
 | WP6 | merged | `e717272` | Command registered. Still to do: config defaults (`TODO(WP3)`), skill text, a test against the real validator |
+| WP6b | not started | | |
 | WP7 | not started | | |
 | WP8 | not started | | |
 | WP9 | not started | | |
