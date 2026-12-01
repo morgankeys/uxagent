@@ -1,7 +1,7 @@
 // `npx uxagent design-export ...`: the script for the design-export skill. DESIGN.md helpers,
 // the platform packages, and the port report. The launcher calls `cli(argv)`, which returns
 // the exit code.
-import { loadConfig } from "../../src/config/load.mjs"; // TODO(WP3): import from "uxagent/config".
+import { loadConfig } from "uxagent/config";
 
 const USAGE = `Usage: uxagent design-export <subcommand>
        uxagent design-export [targets...] [--list] [options]   (same as platforms)

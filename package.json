@@ -11,6 +11,7 @@
   },
   "exports": {
     ".": "./src/index.mjs",
+    "./config": "./src/config/load.mjs",
     "./stylelint": "./scripts/design-validator/editor-config.mjs",
     "./package.json": "./package.json"
   },

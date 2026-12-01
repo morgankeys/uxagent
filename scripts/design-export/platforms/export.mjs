@@ -9,7 +9,7 @@
 
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { loadConfig } from "../../../src/config/load.mjs"; // TODO(WP3): import from "uxagent/config".
+import { loadConfig } from "uxagent/config";
 import { loadComponents } from "./components.mjs";
 import { buildModel } from "./model.mjs";
 import { TARGETS, renderArchives } from "./targets.mjs";

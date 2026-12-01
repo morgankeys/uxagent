@@ -3,7 +3,7 @@
 // loads it.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { findRoot, loadConfig, ConfigError } from '../../src/config/load.mjs'; // TODO(WP3): import from 'uxagent/config'.
+import { findRoot, loadConfig, ConfigError } from 'uxagent/config';
 import { GATE_RULES, STYLE_RULES, resolveComponentExtensions } from './settings.mjs';
 
 const pluginPath = fileURLToPath(new URL('./plugin.mjs', import.meta.url));

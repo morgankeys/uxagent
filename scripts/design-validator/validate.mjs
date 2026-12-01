@@ -10,7 +10,7 @@ import { writeBacklog } from './backlog.mjs';
 import { scanComponents } from './components.mjs';
 import { designSystemConfig } from './stylelint-config.mjs';
 import { ConfigError, GATE_RULES, loadSettings } from './settings.mjs';
-import { findRoot } from '../../src/config/load.mjs'; // TODO(WP3): import from 'uxagent/config'.
+import { findRoot } from 'uxagent/config';
 
 const RULE_SUFFIX = / \(ds\/[a-z0-9-]+\)$/;
 const CONTRACT = "the validator contract (design-in-code.md in uxagent's reference docs)";

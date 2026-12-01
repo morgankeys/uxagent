@@ -3,7 +3,7 @@
 // run shares one copy.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ConfigError, loadConfig } from '../../src/config/load.mjs'; // TODO(WP3): import from 'uxagent/config'.
+import { ConfigError, loadConfig } from 'uxagent/config';
 import { propertyList, tokenPattern } from './lib/patterns.mjs';
 
 export { ConfigError };

@@ -3,7 +3,7 @@ import { gunzipSync } from "node:zlib";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { resolveConfig } from "../../../src/config/load.mjs"; // TODO(WP3): import from "uxagent/config".
+import { resolveConfig } from "uxagent/config";
 import { exportDesignSystem } from "./export.mjs";
 
 function assert(cond, message) {

@@ -100,7 +100,7 @@ test/                       node --test; fixtures are built in temp folders
 
 - ES modules, Node 22.22 or later, no build step, no dependencies beyond those in
   `package.json`.
-- A command module exports `async function cli(argv)` and returns an exit code. It finds
+  the project with `loadConfig()` (`src/config/load.mjs`; scripts import it as `uxagent/config`), which searches upward from the
   the project with `loadConfig()` from `src/config/load.mjs`, which searches upward from the
   current folder for `.uxagent/config.json`.
 - **No hardcoded project paths.** Use `config.paths.*` (relative to the project root,
