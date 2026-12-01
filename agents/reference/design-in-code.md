@@ -224,6 +224,7 @@ property is not known there.
 | `token-wrong-context` | A token whose group sets `selectors`, in a rule whose selector contains none of them. |
 | `token-unpaired` | A rule block whose tokens break a group's `pairs`, such as `on-primary` text on a `surface` background. Only declarations in the same block are compared. |
 | `token-unclassified` | A token with no restricting scope and no usage-map group: nothing records what it is for. |
+| `style-partial` | A rule block that sets one of a compound style's properties from that style's token, but not all of the style's other properties from theirs. See [Compound styles](#compound-styles). |
 
 Detail strings name the token, the property, and the group or scopes, and nothing that
 changes when unrelated map entries change, so rationale carries forward. For example:
@@ -237,6 +238,35 @@ The usage map is held to the same standard as the validator's rules: **never wid
 property, a selector, or a pair) to make a deviation disappear. Widening is a design-system
 decision for the owner. Until it is made, the deviation stays in the backlog with its
 rationale.
+
+### Compound styles
+
+A Figma variable is one value. A saved style in Figma, such as a type style, fixes several
+settings together (size, weight, line height), and nothing in the variables says which of
+them belong together. `design-system/tokens/styles.json` records that: each style by name,
+with the CSS properties it sets and the token each one takes, written after the prefix.
+The `figma-styles` skill writes it from the Figma file,
+and people correct it by hand. It is the one home for compound styles; values that are not
+variables at all go in `design-system/supplemental/`.
+
+`npx uxagent design-tokens` writes a utility class per style into the token CSS,
+`.<prefix>-<style>` (`.ds-body-md`), that sets every property of the style through
+`var()`. Code applies the class instead of setting those properties one by one.
+
+`style-partial` flags a block that uses a style in part: it sets a property from the
+style's own token and leaves out one or more of the style's other properties (or sets
+them from other tokens). Only declarations in the same block are compared. A property
+whose token is shared by several styles (a font family used by every body style, say)
+does not tie the block to any one style; only a property that one style alone sets from
+that token does. The fix is to use the class, or the full set of the style's tokens;
+when a block really needs one setting on its own, that is a design question and the
+deviation keeps its rationale.
+
+`style-partial` and `token-unpaired` check different things. `token-unpaired` reads the
+usage map's `pairs` and fires when two properties are **both** set and the second token is
+the wrong partner (`on-primary` text on a `surface` background). `style-partial` reads
+`styles.json` and fires when properties that belong together are **missing**. Neither
+looks at the other's file.
 
 ### Layer 3: semantic review
 
