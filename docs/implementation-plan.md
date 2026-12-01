@@ -980,7 +980,7 @@ the README; do not edit the README.
 | WP9 | merged | `9170a5b` | Prototype mode in setup; `create-prototype` and `stack-setup` (React default, Vue, plain; create-vite 9.4.0); three `ARCHITECTURE.md` stubs live in Prototype mode |
 | WP10 | merged | `d4b34e2` | `figma-connect` (skill and script), `design-catalog` Storybook only with an inventory script, `figma-import` and `figma-styles` skills, style classes in the token build, `style-partial` rule |
 | WP11 | merged | `e0e8650` | `design-add-components` and the `editor-setup` script; the validator gains `--components-json` |
-| WP12 | merged | this merge | Architecture doc, `AGENTS.md`, and `docs/configuration.md` describe the build, with a docs check against the schema; leftovers swept; checked end to end from a packed tarball |
+| WP12 | merged | `7ba6d33` | Architecture doc, `AGENTS.md`, and `docs/configuration.md` describe the build, with a docs check against the schema; leftovers swept; checked end to end from a packed tarball |
 | WP13 | merged | `926ef25` | One shared registry reader, uxagent/registry |
 
 ---
