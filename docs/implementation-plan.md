@@ -850,8 +850,8 @@ the README; do not edit the README.
 | WP6 | merged | `e717272` | Command registered. Still to do: config defaults (`TODO(WP3)`), skill text, a test against the real validator |
 | WP6b | merged | this merge | Real export shapes, settings, `ds` default, `rename-namespace` |
 | WP6c | not started | | |
-| WP7 | in progress | | |
-| WP8 | merged | `f2e170e` | Component checks in the validator |
+| WP6c | not started | | |
+| WP7 | merged | this merge | One export script, six targets; the script writes and lints DESIGN.md |
 | WP9 | not started | | |
 | WP10 | not started | | |
 | WP11 | not started | | |
@@ -995,6 +995,59 @@ Add a line when you settle something the plan left open: date, package, decision
   build uses another one, it says so and names `design-tokens rename-namespace --from
   <old> --to <new> [--dry-run] <folder>...`, which rewrites whole `--<old>-` names only and
   skips generated token files, `node_modules`, and dot folders.
+- 2026-12-01, WP7: `design-export [targets...]` takes six targets (`design-md`, `lovable`,
+  `replit`, `bolt`, `v0`, `figma-make`); none means all six. Options: `--list`, `--out`,
+  `--repo`, `--components`, `--lint`, `--no-lint`, `--force`, `--self-test`, `--help`. The one
+  subcommand is `port-report <file>`. `platforms`, `design-md collect`, `design-md lint`, and
+  `inventory` are gone: the script writes DESIGN.md itself, and a run lists the registry rows
+  that are ready to port. The `design-md` pointer package under `platforms/` is gone too.
+- 2026-12-01, WP7: exit codes are 0 done, 1 a package failed or the lint found errors,
+  2 the command could not do what was asked (bad options, no project, a DESIGN.md it will
+  not replace, or `--lint` when the linter cannot run), 2 nothing to export. A usage error is
+  2, not 1.
+- 2026-12-01, WP7: when the pinned linter cannot run (no network, no `npx`, a timeout), the
+  run writes DESIGN.md, says "Lint did not run" with the reason and `design-export --lint`,
+  and exits 0, because the file is correct by construction. Only `--lint` on its own exits 2
+  then, since lint is all it was asked to do. Lint errors, or a failed repo check (marker,
+  Components section, project paths), exit 1.
+- 2026-12-01, WP7: DESIGN.md has no date or commit, so the same input gives the same bytes.
+  Its marker carries a checksum of the file. The script replaces DESIGN.md only when it is
+  missing or still matches its checksum; an edited file (a polish) or one without the marker
+  is left alone with exit 2 and a `--force` hint, while the other targets are still written.
+  Reason: rule 6 (never overwrite a file the tool did not write) extends to a file the tool
+  wrote and a person then changed.
+- 2026-12-01, WP7: DESIGN.md sections follow the format's order (Overview, Colors, Typography,
+  Layout, Elevation & Depth, Shapes), then Motion, Voice & Content Strategy (the content
+  guideline), Accessibility, any other guideline, Other tokens, Do's and Don'ts. Components
+  are listed under `omitted`. No `motion` front-matter key: the pinned linter (0.4.0)
+  ignores it and warns, so motion tokens are tables only. Token groups also appear as tables
+  under "Design tokens" in their section. The `name` is "Design system", as in the platform
+  packages.
+- 2026-12-01, WP7: tokens map to DESIGN.md groups by type and path: color tokens to
+  `colors` (alpha as 8-digit hex, default mode, aliases resolved); a path segment named
+  radius/rounded/corner to `rounded`, space/spacing to `spacing`, duration/easing/motion to
+  the motion table; Figma-style atoms (`<style>/size`, `weight`, `line-height`, `tracking`,
+  `family`) and composite `typography` tokens to `typography`. Anything else goes in "Other
+  tokens". A unitless line height above 4 is read as pixels.
+- 2026-12-01, WP7: what stays out of DESIGN.md is in `design-md/portable.mjs`: sections about
+  components, validation, lint, commands, the workflow, deviations, and "In this codebase";
+  and lines naming a project folder, `uxagent`, an `npm`/`npx`/`git` command, a linter, the
+  validator, the backlog, or a `ds/` rule id.
+- 2026-12-01, WP7: a platform run replaces only the target folders it writes, not the whole
+  platforms folder. `--out <dir>` is now the export folder: `<dir>/DESIGN.md` and
+  `<dir>/platforms/<target>/`.
+- 2026-12-01, WP7: the skill treats polishing DESIGN.md as optional and says first that the
+  next export replaces it. It prefers fixing the wording in the guideline, which survives
+  every run, and otherwise polishing once as a snapshot.
+
+- 2026-12-01, coordinator: exit code 3 is reserved for "a decision is needed" (3.6).
+  `design-export` used 3 for "nothing to export yet"; it now exits 2 for that.
+- 2026-12-01, coordinator: docs outside WP7's files still name the removed commands
+  (`design-export platforms`, `design-md collect`, `design-md lint`, `design-export
+  inventory`). They are fixed when WP3 merges, to avoid colliding with it: the
+  `.gitignore` text in `src/install/core.mjs`, the two platform context docs, three
+  READMEs under `templates/design-system/`, and the command table in
+  `docs/architecture.md`.
 
 ---
 

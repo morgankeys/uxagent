@@ -33,6 +33,18 @@ export function readInventory(config) {
   return rows;
 }
 
+// Where each registry row stands: "ported" (a port passed the checks), "ready" (the code path
+// exists, so an agent can port it), "missing" (the code path is gone), or "no code path".
+// Rows come in registry order.
+export function componentStatus(config, ported) {
+  const done = new Set(ported.map((component) => component.name));
+  return readInventory(config).map(({ name, code }) => ({
+    name,
+    code,
+    state: done.has(name) ? "ported" : !code ? "no code path" : existsSync(config.abs(code)) ? "ready" : "missing",
+  }));
+}
+
 export function extractContract(text) {
   const classes = new Set();
   const dataAttrs = new Set();
