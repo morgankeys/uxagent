@@ -6,7 +6,7 @@ import { loadConfig } from "../../src/config/load.mjs"; // TODO(WP3): import fro
 const USAGE = `Usage: uxagent design-export <subcommand>
        uxagent design-export [targets...] [--list] [options]   (same as platforms)
 
-  design-md collect                 Print the bundle /export-design-md writes DESIGN.md from.
+  design-md collect                 Print the bundle /design-export writes DESIGN.md from.
   design-md lint [file]             Lint DESIGN.md (default: the configured path) with Google's linter.
   platforms [targets...]            Write the platform packages (default: all targets).
         --list                      List the targets.

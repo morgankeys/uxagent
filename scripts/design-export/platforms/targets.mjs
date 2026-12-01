@@ -21,7 +21,7 @@ function designMd(model) {
 
 ${model.marker}
 
-This export does not write a second DESIGN.md. Run \`/export-design-md\` and use \`${model.designMdPath}\`. That file is the portable summary of the same design-system docs.
+This export does not write a second DESIGN.md. Run \`/design-export\` and use \`${model.designMdPath}\`. That file is the portable summary of the same design-system docs.
 
 - AI Studio: attach it in Build mode, or paste it into System instructions.
 - Stitch: import it as the project's design system.
@@ -120,7 +120,7 @@ ${model.marker}
 | \`replit.md\` | Block to append to a project's \`replit.md\` |
 | \`custom-instructions.md\` | Workspace custom instructions |
 
-Unzip the skill into \`.agents/skills/\` for one project, or add the zip in **Workspace Settings**. For Replit Design, attach \`${model.designMdPath}\` from \`/export-design-md\` as the seed. Replit Design re-derives tokens, so the skill is the copy that carries this project's CSS.
+Unzip the skill into \`.agents/skills/\` for one project, or add the zip in **Workspace Settings**. For Replit Design, attach \`${model.designMdPath}\` from \`/design-export\` as the seed. Replit Design re-derives tokens, so the skill is the copy that carries this project's CSS.
 
 ${model.components.length ? "Component source is under `assets/components/` because the manifest validated." : "No component source is included."}
 `,

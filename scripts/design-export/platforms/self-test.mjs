@@ -118,7 +118,7 @@ export function selfTest() {
     assert(instructions.includes("chrome recedes"), "guideline text missing");
     assert(!existsSync(join(out, "lovable/project/src/components/Button.tsx")), "component shipped without a manifest");
     const designReadme = readFileSync(join(out, "design-md/README.md"), "utf8");
-    assert(designReadme.includes("/export-design-md"), "DESIGN.md target did not point at the existing export");
+    assert(designReadme.includes("/design-export"), "DESIGN.md target did not point at the existing export");
     assert(!existsSync(join(out, "design-md/DESIGN.md")), "a second DESIGN.md was written");
 
     write(join(components, "Button.tsx"), port);

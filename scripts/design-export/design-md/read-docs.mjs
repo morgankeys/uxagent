@@ -1,4 +1,4 @@
-// Shared reader for the project's design-system folder. /export-design-md and the platform export
+// Shared reader for the project's design-system folder. The DESIGN.md helpers and the platform export
 // both use this so the two cannot drift. No dependencies beyond Node 18+.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, relative, sep } from "node:path";

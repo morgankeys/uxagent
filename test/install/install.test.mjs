@@ -161,8 +161,8 @@ test('opting out of a skill or a module removes what it added', () => {
   sync({ root, log: logger() });
   assert.ok(!exists(root, '.claude/skills/uxagent-pr'));
   assert.ok(!exists(root, '.cursor/skills/uxagent-pr'));
-  assert.ok(!exists(root, '.claude/skills/export-design-md'));
-  assert.doesNotMatch(read(root, 'AGENTS.md'), /skills\/uxagent-pr\/|export-design-md/);
+  assert.ok(!exists(root, '.claude/skills/design-export'));
+  assert.doesNotMatch(read(root, 'AGENTS.md'), /skills\/uxagent-pr\/|skills\/design-export\//);
   assert.ok(exists(root, '.claude/skills/uxagent-setup/SKILL.md'));
 
   setConfig(root, (c) => { delete c.skills['uxagent-pr']; c.agents = ['claude']; });

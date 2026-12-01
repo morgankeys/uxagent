@@ -40,7 +40,7 @@ All under `design-system/`:
   building UI, so you reuse a component instead of recreating it.
 
 `design-system/exports/DESIGN.md` is a generated, portable summary of all this for other AI tools. Don't
-read it as a source or edit it; regenerate it with `/export-design-md` after changing
+read it as a source or edit it; regenerate it with `/design-export` after changing
 guidelines or tokens.
 
 When a guideline and a token disagree on a value, the token wins. Guidelines say when and

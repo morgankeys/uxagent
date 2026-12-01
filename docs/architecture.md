@@ -167,7 +167,7 @@ test/                       node --test; fixtures are built in temp folders
 | `npx uxagent eject <file>` / `restore <file>` | Overrides a packaged skill or context file, or drops the override. |
 | `npx uxagent design-validator [--strict]` | The validator. The default command for the `validate` role. |
 | `npx uxagent setup` | Scans setup progress. `--sync` creates or updates `ux/setup-status.md`. |
-| `npx uxagent design-export design-md collect` / `lint [file]` | Helpers for `/export-design-md`. |
+| `npx uxagent design-export design-md collect` / `lint [file]` | Helpers for `/design-export`. |
 | `npx uxagent design-export platforms [targets…] [--list] [--self-test] [--out <dir>]` | The platform packages. |
 | `npx uxagent design-export port-report <component file>` | The port report for one component. |
 | `npx uxagent design-export inventory` | The registry's components and whether each one's source file exists. |

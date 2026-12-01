@@ -47,11 +47,11 @@ How the design system is implemented and validated in code is described in uxage
 design-in-code reference, listed in the uxagent section of `AGENTS.md`. How this project
 does it is in `ux/architecture.md`.
 
-To hand the system to another AI tool as a DESIGN.md, run `/export-design-md`. It writes
-`design-system/exports/DESIGN.md` from this folder.
-To package the same docs for Lovable, Replit, Bolt.new, v0, and Figma Make, run
-`npx uxagent design-export platforms`, or ask for the `design-system-export` skill. The packages
-land in `design-system/exports/platforms/`. How those platforms ingest a system is in
-uxagent's design-system platforms notes, listed in the uxagent section of `AGENTS.md`.
+To hand the system to another AI tool, run `/design-export` and pick the targets: a
+portable DESIGN.md (written to `design-system/exports/DESIGN.md`), or packages for Lovable,
+Replit, Bolt.new, v0, and Figma Make (written to `design-system/exports/platforms/`;
+`npx uxagent design-export platforms` writes them without an agent). How those platforms
+ingest a system is in uxagent's design-system platforms notes, listed in the uxagent
+section of `AGENTS.md`.
 
 After a new Figma export, use the `design-tokens` skill.
