@@ -96,16 +96,59 @@ they say yes.
 
 ### 4. Publishing is the user's step
 
-Agents and CI never publish. Tell the user, in this order:
+Publishing sends the mappings to Figma. From then on, everyone who opens those components
+in Dev Mode sees this project's code beside the design. It is done with the user's own
+Figma token, which acts as them in Figma. So agents and CI never publish, and you never
+ask for the token or let it be pasted into the chat.
 
-1. Check the plan requirement in
-   [`tooling.md`](../../reference/tooling.md#figma-code-connect). If their plan does
-   not include Code Connect, offer `@storybook/addon-designs` instead (the
+Say that to the user in two sentences, then walk them through it one step at a time. Wait
+for each step, and ask them to paste what a command printed (never the token) so you can
+read it with them.
+
+1. **Check the plan.** Code Connect needs the seat and plan that
+   [`tooling.md`](../../reference/tooling.md#figma-code-connect) names. If theirs does not
+   include it, stop here and offer `@storybook/addon-designs` instead (the
    `figma-addon-designs` setup item).
-2. Create a Figma personal access token with the scopes `tooling.md` names, and put it in
-   the project's root `.env` as `FIGMA_ACCESS_TOKEN=…`.
-3. From the project root, run `npx figma connect publish`. When it works, it lists each
-   published component; Dev Mode then shows the project's code for those components.
+2. **Create a token.** In Figma, in their account settings, they create a personal access
+   token ([Figma's steps](https://help.figma.com/hc/en-us/articles/8085703771159)) with the
+   two scopes `tooling.md` names: Code Connect, write, and File content, read. Figma shows
+   the token once, so they copy it then. It expires on the date they choose.
+3. **Put it where the command looks.** They add one line to the `.env` file at the
+   project root, creating the file if it is not there:
+
+   ```
+   FIGMA_ACCESS_TOKEN=<the token>
+   ```
+
+   Check first that `.env` is ignored by git (step 2 set that up), and say why it matters:
+   the token is a password, and a committed password is public.
+4. **Try it without publishing.** From the project root:
+
+   ```bash
+   npx figma connect publish --dry-run
+   ```
+
+   It checks every mapping against Figma and publishes nothing. Help them fix whatever it
+   reports (the Troubleshooting table below covers the usual causes), and run it again
+   until it is clean.
+5. **Publish.**
+
+   ```bash
+   npx figma connect publish
+   ```
+
+   It lists each component it published.
+6. **See it.** They open one of those components in Figma, switch to Dev Mode, and select
+   it. The code panel shows this project's component with its props, where it used to show
+   generic CSS.
+
+To take it back: `npx figma connect unpublish --dry-run` shows what would be removed, and
+`npx figma connect unpublish` removes every mapping these files published. To remove one
+component only, the command takes that component's Figma link (`--node`) and its label
+(`--label`); `npx figma connect unpublish --help` lists them.
+
+When they publish again later, after a mapping changes, only step 5 is needed until the
+token expires.
 
 ### 5. Report
 
