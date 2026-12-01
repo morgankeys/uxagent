@@ -387,8 +387,8 @@ A feature script lives in `scripts/<skill name>/` with an `index.mjs` that expor
 
 - `node:` built-ins;
 - files inside its own folder;
-- `uxagent/config` (the loader) and `uxagent/ask` (the asking helper), and nothing else
-  from the package;
+- `uxagent/config` (the loader), `uxagent/ask` (the asking helper), and `uxagent/registry`
+  (the component registry reader), and nothing else from the package;
 - packages it declares under `requires` in the manifest, which the project owns.
 
 A script that needs the installer runs it as a command (`uxagent setup`), through the bin
