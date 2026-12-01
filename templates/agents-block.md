@@ -1,11 +1,14 @@
 ## uxagent
 
 This repo uses [uxagent](https://github.com/morgankeys/uxagent): design-system guardrails
-and skills for building UI with AI agents. This section is written by `npx uxagent sync`;
+and skills for building UI with AI agents. This section is written by `npx uxagent setup`;
 don't edit it by hand. Settings are in `.uxagent/config.json`.
 
-- `.uxagent/` holds the config, setup progress, and the conventions this project has
-  learned (`.uxagent/context/learned/`).
+- `.uxagent/` holds everything uxagent runs and reads here: the config, setup progress,
+  its skills (`skills/`), scripts (`scripts/`), and docs (`context/`, `reference/`,
+  `prompts/`), and the conventions this project has learned (`context/learned/`). The
+  skills, scripts, and docs are this project's copies: read and run these, not the ones
+  inside `node_modules/`. If one is missing, run `npx uxagent setup`.
 - `{{ux}}/` holds example users and organizations, flows, patterns, and the content
   guidelines.
 - `{{designSystem}}/` holds the design system: token sources, guidelines, the component
@@ -14,8 +17,6 @@ don't edit it by hand. Settings are in `.uxagent/config.json`.
 <!-- if:hasApps -->
 - The code that uses the design system is under {{sourceFolders}}.
 <!-- endif -->
-- uxagent's own skills and reference docs are in `{{pkg}}/agents/`. If that folder is
-  missing, install the project's dependencies first.
 <!-- if:customDesignSystem -->
 - uxagent's docs write `design-system/` for the design-system folder. In this repo it is
   `{{designSystem}}/`.
@@ -48,8 +49,8 @@ These apply to every task.
   by hand`, regenerate it with the documented command. The one carve-out: where a
   generated file reserves fields for human and agent notes, those fields are meant to be
   edited and are read back on the next run (for example, the `Rationale:` lines in the
-  deviations backlog). Files uxagent manages (this section, its skill stubs, its Cursor
-  rules) change through `.uxagent/config.json` and `npx uxagent sync`.
+  deviations backlog). What uxagent writes outside `.uxagent/` (this section, its skill
+  stubs, its Cursor rules) changes through `.uxagent/config.json` and `npx uxagent setup`.
 <!-- if:validator -->
 - **Never weaken lint or validation rules to suppress design-system deviations.**
   The validator reports them. Fix the root cause or log the deviation in the backlog. Do not

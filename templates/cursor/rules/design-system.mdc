@@ -14,4 +14,4 @@ read:
 - Token pipeline and the alpha regression guard: `{{doc:skills/design-tokens/SKILL.md}}`
 <!-- endif -->
 
-Managed by uxagent; `npx uxagent sync` rewrites this file.
+Written by `npx uxagent setup`, which rewrites this file while it is unchanged.

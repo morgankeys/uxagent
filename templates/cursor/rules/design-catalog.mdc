@@ -8,4 +8,4 @@ Auto-attaches when editing stories, Code Connect files, or their config. Before 
 read `{{doc:context/design-catalog.md}}`: each story or mapping must match its
 component's row and property mapping in `{{designSystem}}/guidelines/components.md`.
 
-Managed by uxagent; `npx uxagent sync` rewrites this file.
+Written by `npx uxagent setup`, which rewrites this file while it is unchanged.

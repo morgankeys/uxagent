@@ -1,5 +1,6 @@
-// The setup scan reads the checklist the way the checklist is written, and the checklist
-// agrees with the seeded templates. Projects are built in temp folders.
+// `npx uxagent setup --status` reads the checklist the way the checklist is written, the
+// checklist agrees with the seeded templates, and a setup run keeps the status file's rows
+// in step with it. Projects are built in temp folders.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -9,7 +10,7 @@ import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { initialApp, initialConfig } from '../../src/config/defaults.mjs';
 import { resolveConfig } from '../../src/config/load.mjs';
-import { KNOWN_MODULES, NOT_SEEDED, parseChecklist } from '../../src/setup/scan.mjs';
+import { KNOWN_MODULES, NOT_SEEDED, parseChecklist } from '../../src/setup/status.mjs';
 
 const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const BIN = path.join(PKG, 'bin/uxagent.mjs');
@@ -43,6 +44,10 @@ const run = (root, ...args) => {
   const result = spawnSync('node', [BIN, 'setup', ...args], { cwd: root, encoding: 'utf8' });
   return { code: result.status, out: result.stdout, err: result.stderr };
 };
+// The report, which changes nothing; and a setup run, which adds the status rows. A temp
+// project has no packages installed, so that question is answered up front.
+const scan = (root) => run(root, '--status');
+const update = (root) => run(root, '--packages', 'skip');
 
 const statusRows = (root) => {
   const rows = new Map();
@@ -81,7 +86,7 @@ describe('the checklist', () => {
     for (const stub of stubs) assert.ok(ids.has(stub.item), `${stub.id} -> ${stub.item}`);
   });
 
-  test('config stubs name a key that init writes as null', () => {
+  test('config stubs name a key that setup writes as null', () => {
     const config = initialConfig();
     const configStubs = stubs.filter((s) => s.kind === 'config');
     for (const stub of configStubs) {
@@ -90,7 +95,7 @@ describe('the checklist', () => {
       const value = stub.where.replace(/^apps\[\]\./, '').split('.').reduce((v, key) => v?.[key], from);
       assert.equal(value, null, `${stub.id}: ${stub.where}`);
     }
-    // Every question init leaves open in an app has a stub, and the gone roles have none.
+    // Every question setup leaves open in an app has a stub, and the gone roles have none.
     const perApp = configStubs.map((s) => s.where).filter((where) => where.startsWith('apps[].')).sort();
     const app = initialApp();
     assert.deepEqual(perApp, [
@@ -138,10 +143,10 @@ describe('the checklist', () => {
   });
 });
 
-describe('npx uxagent setup', () => {
+describe('npx uxagent setup --status', () => {
   test('scans a fresh prototype project', () => {
     const root = makeProject();
-    const { code, out } = run(root);
+    const { code, out } = scan(root);
     assert.equal(code, 0);
     assert.match(out, /\(mode: prototype\)/);
     assert.match(out, /Modules off: none/);
@@ -160,32 +165,59 @@ describe('npx uxagent setup', () => {
     assert.equal(summary.slice(1, 5).reduce((a, n) => a + Number(n), 0), stubs.length);
   });
 
-  test('scan is read-only', () => {
+  test('--status is read-only', () => {
     const root = makeProject();
-    run(root);
-    assert.ok(!fs.existsSync(path.join(root, '.uxagent/setup-status.md')));
+    const before = fs.readdirSync(root, { recursive: true }).sort();
+    assert.match(scan(root).out, /Missing\. \d+ checklist items, none tracked yet\. Run `npx uxagent setup` to create it\./);
+    assert.deepEqual(fs.readdirSync(root, { recursive: true }).sort(), before);
   });
 
-  test('--sync writes one row per item, and rerunning changes nothing', () => {
+  test('it reads the project\'s copy of the checklist, once setup has copied it in', () => {
     const root = makeProject();
-    assert.equal(run(root, '--sync').code, 0);
+    update(root);
+    const own = path.join(root, '.uxagent/skills/uxagent-setup/checklist.md');
+    const extra = '| `project-own-item` | Something this project added. | agent | optional | core | | *Ask.* |';
+    fs.writeFileSync(own, fs.readFileSync(own, 'utf8').replace(/(\| `repo-suggestions` [^\n]*\n)/, `$1${extra}\n`));
+    assert.match(scan(root).out, /New in the checklist, not tracked yet: project-own-item \(`npx uxagent setup` adds the rows\)/);
+    // A checklist that no longer parses is an error with the reason, not a stack trace.
+    fs.writeFileSync(own, fs.readFileSync(own, 'utf8').replace(extra, '| `project-own-item` | too few columns |'));
+    const broken = scan(root);
+    assert.equal(broken.code, 2);
+    assert.equal(broken.err.trim(), 'uxagent setup: checklist: item row `project-own-item` needs 7 columns');
+  });
+
+  test('the packages the scripts need are reported', () => {
+    const root = makeProject();
+    assert.match(scan(root).out, /Packages the scripts need: not installed: uxagent@\S+, stylelint@\S+, .* \(`npx uxagent setup --packages add` adds them\)/);
+  });
+
+  test('a setup run writes one row per item, and rerunning changes nothing', () => {
+    const root = makeProject();
+    const first = update(root);
+    assert.equal(first.code, 0, first.out + first.err);
+    assert.match(first.out, /Created \.uxagent\/setup-status\.md/);
     const rows = statusRows(root);
     assert.deepEqual([...rows.keys()], items.map((item) => item.id));
     for (const row of rows.values()) assert.equal(row.status, 'todo');
     const before = fs.readFileSync(path.join(root, '.uxagent/setup-status.md'), 'utf8');
-    assert.match(run(root, '--sync').out, /already has a row for every checklist item/);
+    assert.match(before, /`\.uxagent\/skills\/uxagent-setup\/checklist\.md`/);
+    assert.match(update(root).out, /Nothing to change/);
     assert.equal(fs.readFileSync(path.join(root, '.uxagent/setup-status.md'), 'utf8'), before);
   });
 
-  test('--sync adds only missing rows and keeps edits', () => {
+  test('a setup run adds only missing rows and keeps edits', () => {
     const root = makeProject();
-    run(root, '--sync');
+    update(root);
     const file = path.join(root, '.uxagent/setup-status.md');
     let text = fs.readFileSync(file, 'utf8');
     text = text.replace('| `stack-ci` | todo | | |\n', '').replace('| `project-install` | todo | | |', '| `project-install` | done | 2026-01-01 | ok |');
     fs.writeFileSync(file, text + '\nA note below the table.\n');
-    const { out } = run(root, '--sync');
-    assert.match(out, /Added 1 rows .*stack-ci/);
+    assert.match(scan(root).out, /New in the checklist, not tracked yet: stack-ci /);
+    const check = run(root, '--check');
+    assert.equal(check.code, 1);
+    assert.match(check.out, /Would add 1 row to \.uxagent\/setup-status\.md: stack-ci/);
+    const { out } = update(root);
+    assert.match(out, /Added 1 row to \.uxagent\/setup-status\.md: stack-ci/);
     const rows = statusRows(root);
     assert.equal(rows.get('project-install').status, 'done');
     assert.equal(rows.size, items.length);
@@ -194,8 +226,8 @@ describe('npx uxagent setup', () => {
 
   test('items of a disabled module are n/a, with the reason', () => {
     const root = makeProject({ mode: 'production', modules: { export: false, catalog: false } });
-    assert.match(run(root).out, /Modules off: catalog, export, workflow, lint, ci\n/);
-    run(root, '--sync');
+    assert.match(scan(root).out, /Modules off: catalog, export, workflow, lint, ci\n/);
+    update(root);
     const rows = statusRows(root);
     for (const item of items) {
       const off = ['workflow', 'lint', 'ci', 'export', 'catalog'].includes(item.module);
@@ -213,8 +245,8 @@ describe('npx uxagent setup', () => {
 
   test('production mode turns on one module at a time', () => {
     const root = makeProject({ mode: 'production', modules: { ci: true } });
-    assert.match(run(root).out, /Modules off: workflow, lint\n/);
-    run(root, '--sync');
+    assert.match(scan(root).out, /Modules off: workflow, lint\n/);
+    update(root);
     const rows = statusRows(root);
     assert.equal(rows.get('stack-ci').status, 'todo');
     assert.equal(rows.get('lint-role').status, 'n/a');
@@ -223,7 +255,7 @@ describe('npx uxagent setup', () => {
 
   test('stubs of a disabled module are not open', () => {
     const root = makeProject({ mode: 'production' });
-    const { out } = run(root);
+    const { out } = scan(root);
     assert.doesNotMatch(out, /open  stub-ci /);
     assert.doesNotMatch(out, /open  stub-cmd-lint /);
     assert.match(out, /open  stub-cmd-dev /);
@@ -231,11 +263,11 @@ describe('npx uxagent setup', () => {
 
   test('figma: false makes every figma item n/a and closes the figma stubs', () => {
     const root = makeProject({ figma: false });
-    const { out } = run(root);
+    const { out } = scan(root);
     assert.match(out, /Figma: not used/);
     assert.doesNotMatch(out, /open  stub-figma-/);
     assert.doesNotMatch(out, /open  stub-registry-row/);
-    run(root, '--sync');
+    update(root);
     const rows = statusRows(root);
     for (const item of items.filter((i) => i.module === 'figma')) {
       assert.equal(rows.get(item.id).status, 'n/a', item.id);
@@ -246,7 +278,7 @@ describe('npx uxagent setup', () => {
 
   test('a config stub closes when its command is set or n/a', () => {
     const root = makeProject({ commands: { dev: 'npm run dev', check: 'n/a' } });
-    const { out } = run(root);
+    const { out } = scan(root);
     assert.doesNotMatch(out, /open  stub-cmd-dev /);
     assert.doesNotMatch(out, /open  stub-cmd-check /);
     assert.match(out, /open  stub-cmd-build /);
@@ -255,7 +287,7 @@ describe('npx uxagent setup', () => {
 
   test('the stack is read from the config, and its stubs close as it is recorded', () => {
     const root = makeProject({ stack: { framework: 'sveltekit', language: 'typescript' } });
-    const { out } = run(root);
+    const { out } = scan(root);
     assert.match(out, /Stack: framework sveltekit, language typescript, styling not recorded/);
     assert.doesNotMatch(out, /open  stub-stack-framework /);
     assert.doesNotMatch(out, /open  stub-stack-language /);
@@ -264,7 +296,7 @@ describe('npx uxagent setup', () => {
 
   test('the namespace stub closes when the prefix is written down, even as the default', () => {
     for (const namespace of ['ds', 'acme']) {
-      const { out } = run(makeProject({ tokens: { namespace } }));
+      const { out } = scan(makeProject({ tokens: { namespace } }));
       assert.match(out, new RegExp(`Token prefix: --${namespace}-\n`));
       assert.doesNotMatch(out, /stub-namespace-map/);
     }
@@ -274,7 +306,7 @@ describe('npx uxagent setup', () => {
     const config = JSON.parse(fs.readFileSync(file, 'utf8'));
     delete config.tokens;
     fs.writeFileSync(file, JSON.stringify(config));
-    assert.match(run(root).out, /open  stub-namespace-map  config tokens\.namespace/);
+    assert.match(scan(root).out, /open  stub-namespace-map  config tokens\.namespace/);
   });
 
   test('two apps: each is reported, and a stub names the apps that still need it', () => {
@@ -284,7 +316,7 @@ describe('npx uxagent setup', () => {
     Object.assign(web.stack, { framework: 'sveltekit', language: 'typescript', styling: 'svelte style blocks' });
     Object.assign(docs.commands, { dev: 'pnpm --filter docs dev' });
     const root = makeProject({ apps: [web, docs] });
-    const { code, out } = run(root);
+    const { code, out } = scan(root);
     assert.equal(code, 0);
     assert.match(out, /App `web` \(apps\/web\/\)\n  Stack: framework sveltekit, language typescript, styling svelte style blocks\n  Commands wired: dev, build; not wired: lint, stories, stories-build, connect; n\/a: check/);
     assert.match(out, /App `docs` \(apps\/docs\/\)\n  Stack: framework not recorded, language not recorded, styling not recorded\n  Commands wired: dev; not wired: build, lint, check, stories, stories-build, connect; n\/a: none/);
@@ -301,7 +333,7 @@ describe('npx uxagent setup', () => {
 
   test('no app yet: the scan says so, and the per-app stubs are open', () => {
     const root = makeProject({ apps: [] });
-    const { code, out } = run(root);
+    const { code, out } = scan(root);
     assert.equal(code, 0);
     assert.match(out, /Apps: none in `\.uxagent\/config\.json` yet/);
     assert.match(out, /open  stub-stack-framework  config apps\[\]\.stack\.framework \(no app in the config yet\)/);
@@ -313,7 +345,7 @@ describe('npx uxagent setup', () => {
     const color = path.join(root, 'design-system/guidelines/color.md');
     fs.writeFileSync(color, fs.readFileSync(color, 'utf8').replaceAll('- **Do** …', '- **Do** use the primary role.'));
     fs.rmSync(path.join(root, 'design-system/guidelines/motion.md'));
-    const { out } = run(root);
+    const { out } = scan(root);
     assert.doesNotMatch(out, /open  stub-guideline-color /);
     assert.doesNotMatch(out, /open  stub-guideline-motion /);
     assert.match(out, /stub-guideline-motion  design-system\/guidelines\/motion\.md/);
@@ -324,7 +356,7 @@ describe('npx uxagent setup', () => {
     const root = makeProject();
     // A root ARCHITECTURE.md the project wrote itself, even one with the markers, is not ours.
     fs.copyFileSync(path.join(PKG, 'templates/prototype/ARCHITECTURE.md'), path.join(root, 'ARCHITECTURE.md'));
-    const { out } = run(root);
+    const { out } = scan(root);
     for (const id of ['stub-arch-styling', 'stub-arch-validation', 'stub-arch-catalog', 'stub-arch-maintenance']) {
       assert.match(out, new RegExp(`open  ${id}  design-system/README\\.md:\\d+`), id);
     }
@@ -337,52 +369,54 @@ describe('npx uxagent setup', () => {
   test('a non-default paths.designSystem is honoured', () => {
     const root = makeProject({ paths: { designSystem: 'docs/ds' } });
     assert.ok(!fs.existsSync(path.join(root, 'design-system')));
-    const { out } = run(root);
+    const { out } = scan(root);
     assert.match(out, /open  stub-guideline-color  docs\/ds\/guidelines\/color\.md:/);
     assert.match(out, /open  stub-usage-map-example  docs\/ds\/token-usage\.json:/);
     assert.match(out, /, 0 file gone,/);
-    run(root, '--sync');
+    update(root);
     assert.equal(statusRows(root).size, items.length);
   });
 
   test('a non-default paths.ux is honoured, and the status file stays in .uxagent/', () => {
     const root = makeProject({ paths: { ux: 'docs/ux' } });
-    const { out } = run(root);
+    const { out } = scan(root);
     assert.match(out, /open  stub-persona-user  docs\/ux\/users\/users\/example-user\/example-user\.md:/);
     assert.match(out, /, 0 file gone,/);
-    run(root, '--sync');
+    update(root);
     assert.ok(fs.existsSync(path.join(root, '.uxagent/setup-status.md')));
     assert.ok(!fs.existsSync(path.join(root, 'docs/ux/setup-status.md')));
   });
 
   test('rows that should be n/a are reported', () => {
     const root = makeProject({ mode: 'production' });
-    run(root, '--sync');
+    update(root);
     const file = path.join(root, '.uxagent/setup-status.md');
     fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/\| `stack-ci` \| n\/a \|[^\n]*/, '| `stack-ci` | todo | | |'));
-    assert.match(run(root).out, /Rows that should be n\/a: stack-ci \(module `ci` is off\)/);
+    assert.match(scan(root).out, /Rows that should be n\/a: stack-ci \(module `ci` is off\)/);
   });
 
   test('outside a project it fails with a hint', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'uxagent-none-'));
     temps.push(dir);
-    const result = spawnSync('node', [BIN, 'setup'], { cwd: dir, encoding: 'utf8' });
+    const result = spawnSync('node', [BIN, 'setup', '--status'], { cwd: dir, encoding: 'utf8' });
     assert.equal(result.status, 2);
-    assert.match(result.stderr, /npx uxagent init/);
+    assert.equal(result.stderr.trim(), 'uxagent setup: No .uxagent/config.json found here or in a parent folder. Run `npx uxagent setup` first.');
   });
 
   test('a version 1 config fails with the one error', () => {
     const root = makeProject();
     fs.writeFileSync(path.join(root, '.uxagent/config.json'), JSON.stringify({ version: 1, preset: 'greenfield', commands: {} }));
-    const result = run(root);
+    const result = scan(root);
     assert.equal(result.code, 2);
     assert.equal(result.err.trim(), 'uxagent setup: .uxagent/config.json is version 1. This uxagent reads version 2 and does not convert older configs. Set uxagent up again in a clean checkout.');
   });
 
   test('an unknown argument is an error', () => {
     const root = makeProject();
-    const result = run(root, '--bogus');
-    assert.equal(result.code, 1);
-    assert.match(result.err, /unknown argument/);
+    for (const arg of ['--bogus', '--sync']) {
+      const result = run(root, arg);
+      assert.equal(result.code, 2);
+      assert.match(result.err, new RegExp(`Unknown option \`${arg}\`\\. See \`npx uxagent setup --help\`\\.`));
+    }
   });
 });

@@ -25,7 +25,7 @@ export async function validate({ root, cwd = process.cwd(), strict = false, app,
   let config;
   try {
     const projectRoot = root ?? findRoot(cwd);
-    if (!projectRoot) throw new ConfigError('No .uxagent/config.json found here or in a parent folder. Run `npx uxagent init` first.');
+    if (!projectRoot) throw new ConfigError('No .uxagent/config.json found here or in a parent folder. Run `npx uxagent setup` first.');
     settings = loadSettings(projectRoot);
     if (app !== undefined) settings = settings.forApp(app);
     config = designSystemConfig({ root: settings.root });
