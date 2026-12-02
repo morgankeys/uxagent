@@ -308,9 +308,9 @@ and the project's linters shown as underlines. The
 id below was confirmed on both the Visual Studio Marketplace and Open VSX on 2026-11-19;
 ids can change, so confirm again before adding one.
 
-### VS Code and Cursor
+### VS Code, Cursor, and Antigravity
 
-Cursor is built on VS Code and reads the same project files.
+Cursor and Google's Antigravity are built on VS Code and read the same project files.
 
 - **Project files.** `.vscode/extensions.json` lists `recommendations`, which the editor
   offers to install when the folder is opened. `.vscode/settings.json` holds workspace
@@ -331,9 +331,11 @@ Cursor is built on VS Code and reads the same project files.
   editor config directly. A path in this setting is not documented to take variables, so the
   script writes a plain one; if underlines do not appear, check it first.
 - **Where extensions come from.** VS Code uses the
-  [Visual Studio Marketplace](https://marketplace.visualstudio.com/vscode); Cursor uses
-  [Open VSX](https://open-vsx.org/), so confirm an id is published there too. Each has a
-  command-line installer: `code --install-extension <id>`, `cursor --install-extension <id>`.
+  [Visual Studio Marketplace](https://marketplace.visualstudio.com/vscode); Cursor and
+  Antigravity use [Open VSX](https://open-vsx.org/), so confirm an id is published there
+  too. VS Code and Cursor have a command-line installer: `code --install-extension <id>`,
+  `cursor --install-extension <id>`. Google's docs name none for Antigravity, so there the
+  user installs from the editor's Extensions panel.
 - **Built in:** HTML, CSS, JavaScript, TypeScript (including JSX and TSX), JSON, Markdown.
 - **Language extensions:** Svelte `svelte.svelte-vscode`, Vue `Vue.volar`, Astro
   `astro-build.astro-vscode`, MDX `unifiedjs.vscode-mdx`, Tailwind CSS

@@ -46,7 +46,8 @@ ${STACKS.map((s) => `                      ${s.id.padEnd(6)} ${s.name}, styled w
   -h, --help        Show this help.
 
 Then it scaffolds the code with ${SCAFFOLDER.name} ${SCAFFOLDER.version}, replaces the scaffolder's demo page
-with a blank starter page, installs the prototype's packages, records the prototype under
+with a blank starter page (the demo is styled without the design system, so it fails the
+design check; the starter passes it), installs the prototype's packages, records the prototype under
 \`apps\` in ${CONFIG} (its stack, and its dev, build, and check commands), and loads
 the design tokens in its global stylesheet. It needs npm and an internet connection.
 
@@ -332,7 +333,7 @@ export async function cli(argv = [], io = {}) {
   say('');
   say('What it did:');
   say(`  Scaffolded ${appPath}/ with ${SCAFFOLDER.name} ${SCAFFOLDER.version} (template ${stack.template})`);
-  say(`  Replaced the scaffolder's demo page with a blank starter page`);
+  say(`  Replaced the scaffolder's demo page with a blank starter page. The demo is styled without the design system, so it fails the design check; the starter passes it`);
   if (installed.ok) say(`  Installed its packages into ${appPath}/node_modules/`);
   const wired = Object.entries(commands).filter(([, command]) => command).map(([role]) => role);
   say(`  Recorded it under \`apps\` in ${CONFIG}: its stack, and its ${sentence(wired)} command${wired.length === 1 ? '' : 's'}`);

@@ -23,7 +23,7 @@ test('a bare folder with --mode production gets the whole layout', async () => {
   const config = loadConfig({ root });
   assert.equal(config.raw.version, 2);
   assert.equal(config.mode, 'production');
-  assert.deepEqual(config.agents, ['claude', 'cursor', 'copilot', 'gemini']);
+  assert.deepEqual(config.agents, ['claude', 'cursor', 'copilot', 'gemini', 'antigravity']);
   assert.deepEqual(config.apps.map((app) => [app.name, app.path]), [['app', 'src']]);
   assert.deepEqual(config.raw.tokens, { namespace: null });
 
@@ -79,7 +79,7 @@ test('a bare folder with --mode production gets the whole layout', async () => {
   assert.ok(!('.uxagent/config.json' in lock.copied) && !('.uxagent/setup-status.md' in lock.copied));
 
   // What it says: what it did, and what to do next, with and without an agent.
-  assert.match(out, /setting up uxagent .* in Production mode, for Claude Code, Cursor, Copilot, and Gemini/);
+  assert.match(out, /setting up uxagent .* in Production mode, for Claude Code, Cursor, Copilot, Gemini, and Antigravity/);
   assert.match(out, /Created \.uxagent\/config\.json/);
   assert.match(out, /Copied \d+ files into \.uxagent\//);
   assert.match(out, /`workflow`, `lint`, and `ci` modules are off/);
@@ -233,12 +233,26 @@ test('an existing codebase is installed around in Production mode, with no quest
   assert.match(block, /under `app\/`/);
 });
 
+test('Antigravity alone: skills in .agents/skills/ and AGENTS.md, with no entry file of its own', async () => {
+  // A repo that already uses Antigravity shows it with a rules folder.
+  const root = tempRepo({ ...CODEBASE, '.agents/rules/house.md': '---\ntrigger: always_on\n---\n\nUse pnpm.\n' });
+  assert.deepEqual(detect(root).agents, ['antigravity']);
+  const { code, out } = await setup(root);
+  assert.equal(code, 0, out);
+  assert.match(out, /in Production mode, for Antigravity\./);
+  assert.deepEqual(loadConfig({ root }).agents, ['antigravity']);
+  assert.ok(exists(root, '.agents/skills/design-tokens/SKILL.md'));
+  assert.match(read(root, 'AGENTS.md'), /<!-- uxagent:start -->/);
+  assert.equal(read(root, '.agents/rules/house.md'), '---\ntrigger: always_on\n---\n\nUse pnpm.\n');
+  for (const rel of ['.claude', '.cursor', 'CLAUDE.md', 'GEMINI.md', '.github/copilot-instructions.md']) assert.ok(!exists(root, rel), rel);
+});
+
 test('a project skill of the same name wins in each skills folder', async () => {
   const mine = '---\nname: design-export\n---\nOurs.\n';
   const root = tempRepo({ '.agents/skills/design-export/SKILL.md': mine });
   const { out } = await setup(root, ['--mode', 'production']);
   assert.equal(read(root, '.agents/skills/design-export/SKILL.md'), mine);
-  assert.match(out, /\.agents\/skills\/design-export\/SKILL\.md: the project has its own `design-export` skill, so uxagent's is not offered to copilot and gemini\./);
+  assert.match(out, /\.agents\/skills\/design-export\/SKILL\.md: the project has its own `design-export` skill, so uxagent's is not offered to copilot, gemini, and antigravity\./);
   assert.doesNotMatch(read(root, 'AGENTS.md'), /skills\/design-export\/SKILL\.md/);
   assert.match(read(root, 'AGENTS.md'), /design-system-platforms\.md/, 'the rest of the module stays');
   // The other tools still get uxagent's, and the copy it points at.

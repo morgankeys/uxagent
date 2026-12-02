@@ -17,16 +17,18 @@ export const markersFor = (rel) => (rel.endsWith('.gitignore') ? HASH_MARKERS : 
 
 // Where each agent tool finds project skills. Verified against each tool's own docs on
 // 2026-12-01: Claude Code reads only
-// `.claude/skills/`; Cursor reads `.cursor/skills/` and `.agents/skills/`; Copilot and
-// Gemini CLI both read `.agents/skills/`, the folder the tools share.
+// `.claude/skills/`; Cursor reads `.cursor/skills/` and `.agents/skills/`; Copilot,
+// Gemini CLI, and Antigravity all read `.agents/skills/`, the folder the tools share.
 export const SKILL_DIRS = {
   claude: '.claude/skills',
   cursor: '.cursor/skills',
   copilot: '.agents/skills',
   gemini: '.agents/skills',
+  antigravity: '.agents/skills',
 };
 
-// Files for tools that need to be pointed at AGENTS.md. Cursor reads it on its own.
+// Files for tools that need to be pointed at AGENTS.md. Cursor and Antigravity read it on
+// their own.
 export const ENTRY_FILES = { claude: 'CLAUDE.md', gemini: 'GEMINI.md', copilot: '.github/copilot-instructions.md' };
 // How a tool's own instruction file pulls another file in, where it can.
 const IMPORTS = { claude: '@AGENTS.md', gemini: '@./AGENTS.md' };

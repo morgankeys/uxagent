@@ -11,6 +11,7 @@ const AGENT_SIGNS = {
   cursor: ['.cursor', '.cursorrules'],
   copilot: ['.github/copilot-instructions.md'],
   gemini: ['GEMINI.md', '.gemini'],
+  antigravity: ['.agents/rules', '.agent'],
 };
 
 // The folders an old prototyping-kit workspace has.

@@ -1,6 +1,7 @@
 // `npx uxagent editor-setup`: the mechanical part of the uxagent-editor-setup skill. It
 // finds the file types and linters in the apps' folders and writes the committed project
-// files VS Code and Cursor read (`.vscode/extensions.json` and `.vscode/settings.json`):
+// files VS Code, Cursor, and Antigravity read (`.vscode/extensions.json` and
+// `.vscode/settings.json`):
 // the extensions to recommend, and the settings that make the Stylelint extension check
 // every file type `lint` checks, with the validator's design-system rules.
 //
@@ -29,15 +30,18 @@ files that belong in the repo:
   .vscode/settings.json     the Stylelint settings: which file types it checks, and the
                             design-system rules from the validator
 
-VS Code and Cursor read the same files. Files that exist are merged into: nothing the
-project already has is removed or changed, and comments stay. A file that cannot be read
-as JSON is left alone and the reason is printed. Nothing is installed: the editor offers
-to install the recommended extensions when the project's root folder is opened.
+VS Code, Cursor, and Antigravity read the same files. Files that exist are merged into:
+nothing the project already has is removed or changed, and comments stay. A file that
+cannot be read as JSON is left alone and the reason is printed. Nothing is installed: the
+editor offers to install the recommended extensions when the project's root folder is
+opened.
 
-  --editor <vscode|cursor>  Which editor the files are for (default: vscode). Both
-                            read the same files.
-  --dry-run                 Show what would change, and write nothing.
-  -h, --help                Show this help.
+  --editor <vscode|cursor|antigravity>
+                    Which editor the files are for (default: vscode). All three read
+                    the same files; the answer only changes the last line printed,
+                    which says how to install the extensions.
+  --dry-run         Show what would change, and write nothing.
+  -h, --help        Show this help.
 `;
 
 // Extension ids, as confirmed on the Visual Studio Marketplace and Open VSX
@@ -61,6 +65,16 @@ const STYLE_LANGUAGES = [['.scss', 'scss'], ['.less', 'less'], ['.svelte', 'svel
 const EDITOR_CONFIG = '.uxagent/scripts/design-validator/editor-config.mjs';
 const OWN_STYLELINT_CONFIG = 'stylelint.editor.config.mjs';
 const EXTENDABLE = /\.(mjs|cjs|js|json|ya?ml)$|\/?\.stylelintrc$/;
+
+// The editors this command covers. All are built on VS Code and read the same project files.
+// `command` is the editor's own command for installing an extension by id. Antigravity has
+// none here: Google's docs name no such command for it, so the message points at the editor
+// instead. It installs extensions from Open VSX, where every id above is confirmed.
+const EDITORS = {
+  vscode: { name: 'VS Code', command: 'code' },
+  cursor: { name: 'Cursor', command: 'cursor' },
+  antigravity: { name: 'Antigravity', command: null },
+};
 
 const EXTENSIONS_FILE = '.vscode/extensions.json';
 const SETTINGS_FILE = '.vscode/settings.json';
@@ -114,8 +128,8 @@ export async function cli(argv = [], io = {}) {
     return 0;
   }
   const editor = (v.editor ?? 'vscode').toLowerCase();
-  if (!['vscode', 'cursor'].includes(editor)) {
-    warn(`editor-setup: this command writes the files VS Code and Cursor read, and \`${v.editor}\` is neither. For another editor, follow "Editor" in .uxagent/reference/tooling.md.`);
+  if (!(editor in EDITORS)) {
+    warn(`editor-setup: this command writes the files VS Code, Cursor, and Antigravity read, and \`${v.editor}\` is none of them. For another editor, follow "Editor" in .uxagent/reference/tooling.md.`);
     return 2;
   }
 
@@ -265,7 +279,11 @@ export async function cli(argv = [], io = {}) {
   if (dry) say('This was a dry run. Nothing was written.');
   else if (report.length) {
     const ids = recommendations(found, stylelintActive).map((r) => r.id);
-    say(`Nothing was installed. Open this project's root folder in ${editor === 'cursor' ? 'Cursor' : 'VS Code'} and accept the offer to install the recommended extensions${ids.length ? `, or run: ${ids.map((id) => `${editor === 'cursor' ? 'cursor' : 'code'} --install-extension ${id}`).join(' && ')}` : ''}.`);
+    const { name, command } = EDITORS[editor];
+    const other = !ids.length ? '' : command
+      ? `, or run: ${ids.map((id) => `${command} --install-extension ${id}`).join(' && ')}`
+      : `, or search for each in its Extensions panel: ${ids.join(', ')}`;
+    say(`Nothing was installed. Open this project's root folder in ${name} and accept the offer to install the recommended extensions${other}.`);
     say(`Commit ${plural(report.length, 'file')} with the rest of the change, so the setup travels with the repo.`);
   }
   return problems.length ? 1 : 0;

@@ -17,8 +17,8 @@
     "agents": {
       "type": "array",
       "uniqueItems": true,
-      "items": { "enum": ["claude", "cursor", "copilot", "gemini"] },
-      "default": ["claude", "cursor", "copilot", "gemini"],
+      "items": { "enum": ["claude", "cursor", "copilot", "gemini", "antigravity"] },
+      "default": ["claude", "cursor", "copilot", "gemini", "antigravity"],
       "description": "Agent tools uxagent writes entry files, skill stubs, and rules for. AGENTS.md is always written."
     },
     "paths": {

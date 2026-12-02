@@ -45,7 +45,7 @@
     { "name": "figma-styles", "module": "figma", "command": null },
     {
       "name": "uxagent-editor-setup", "module": "core", "command": "editor-setup",
-      "summary": "Write the committed editor files (VS Code and Cursor): recommended extensions and the Stylelint settings. Merges into what is there. --dry-run shows the change."
+      "summary": "Write the committed editor files (VS Code, Cursor, and Antigravity): recommended extensions and the Stylelint settings. Merges into what is there. --dry-run shows the change."
     },
     { "name": "uxagent-pr", "module": "workflow", "command": null }
   ],

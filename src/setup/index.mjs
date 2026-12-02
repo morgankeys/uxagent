@@ -75,7 +75,7 @@ tarball, a folder, or a git URL). Setup then installs uxagent itself from there.
 class UsageError extends Error {}
 
 const MODE_LABELS = { prototype: 'Prototype', production: 'Production' };
-const TOOL_NAMES = { claude: 'Claude Code', cursor: 'Cursor', copilot: 'Copilot', gemini: 'Gemini' };
+const TOOL_NAMES = { claude: 'Claude Code', cursor: 'Cursor', copilot: 'Copilot', gemini: 'Gemini', antigravity: 'Antigravity' };
 
 function parse(argv) {
   const opts = { action: null, targets: [], answers: [] };

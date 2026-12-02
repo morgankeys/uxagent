@@ -81,7 +81,9 @@ prints, then act on it:
 
 - **Show it running.** Start the prototype with the command under "Start it", and give the
   user the address to open. Say in a sentence what they are looking at: a blank starter
-  page, which the first screen will replace.
+  page, which the first screen will replace. It is blank on purpose. The scaffolder's own
+  demo page is styled without the design system and fails the design check, so the
+  command swaps it for a page that passes.
 - **The design tokens.** If it printed "Design tokens: not loaded yet", the token
   stylesheet did not exist. Once the tokens are built
   ([`design-tokens`](../design-tokens/SKILL.md)), open the stylesheet it named and remove

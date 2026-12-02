@@ -79,6 +79,17 @@ test('without a Stylelint config of its own, the setting points at the validator
   assert.match(r.out, /cursor --install-extension stylelint\.vscode-stylelint/);
 });
 
+test('Antigravity gets the same files, and is pointed at its Extensions panel, not a command', async () => {
+  const a = project({ files: { 'src/a.css': 'a {}\n' }, pkg: { devDependencies: { stylelint: '18.0.0' } } });
+  const b = project({ files: { 'src/a.css': 'a {}\n' }, pkg: { devDependencies: { stylelint: '18.0.0' } } });
+  const r = await a.run(['--editor', 'Antigravity']);
+  assert.equal(r.code, 0, r.err);
+  await b.run(['--editor', 'vscode']);
+  for (const file of ['.vscode/settings.json', '.vscode/extensions.json']) assert.equal(a.read(file), b.read(file), file);
+  assert.match(r.out, /in Antigravity and accept the offer to install the recommended extensions, or search for each in its Extensions panel: stylelint\.vscode-stylelint\./);
+  assert.doesNotMatch(r.out, /--install-extension/);
+});
+
 test('existing editor files are merged into: nothing is removed or changed, comments stay', async () => {
   const extensions = [
     '{',
@@ -228,7 +239,7 @@ test('no app yet, an unsupported editor, and no project each say so and write no
 
   const jb = await project(SVELTE).run(['--editor', 'webstorm']);
   assert.equal(jb.code, 2);
-  assert.match(jb.err, /neither/);
+  assert.match(jb.err, /`webstorm` is none of them/);
 
   const out = await cli([], { cwd: fs.mkdtempSync(path.join(os.tmpdir(), 'ds-editor-none-')), out() {}, err() {} });
   assert.equal(out, 2);

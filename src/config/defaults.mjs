@@ -9,7 +9,7 @@ export const LOCK_REL = `${STATE_DIR}/lock.json`;
 export const CONFIG_VERSION = 2;
 
 // Agent tools uxagent can write entry files and skill stubs for.
-export const AGENT_TOOLS = ['claude', 'cursor', 'copilot', 'gemini'];
+export const AGENT_TOOLS = ['claude', 'cursor', 'copilot', 'gemini', 'antigravity'];
 
 // `core` is always on and is not listed in the config.
 export const MODULES = ['tokens', 'validator', 'figma', 'catalog', 'export', 'workflow', 'lint', 'ci'];

@@ -22,7 +22,7 @@ test('a bare folder with the Prototype answer becomes a prototype workspace', as
   assert.equal(config.mode, 'prototype');
   assert.deepEqual(config.raw.apps, []);
   assert.deepEqual(config.apps, []);
-  assert.deepEqual(config.agents, ['claude', 'cursor', 'copilot', 'gemini']);
+  assert.deepEqual(config.agents, ['claude', 'cursor', 'copilot', 'gemini', 'antigravity']);
   assert.deepEqual(config.raw.paths, { designSystem: 'design-system', ux: 'ux' });
   for (const [name, on] of Object.entries(config.modules)) assert.equal(on, true, name);
 
@@ -71,7 +71,7 @@ test('a bare folder with the Prototype answer becomes a prototype workspace', as
   ].join('\n'));
 
   // What it says.
-  assert.match(out, /^uxagent setup: setting up a prototype workspace with uxagent \S+, for Claude Code, Cursor, Copilot, and Gemini\.$/m);
+  assert.match(out, /^uxagent setup: setting up a prototype workspace with uxagent \S+, for Claude Code, Cursor, Copilot, Gemini, and Antigravity\.$/m);
   assert.match(out, /The design system goes in design-system\/, users and content in ux\/, and the prototypes in Code\/, one folder each\. There is no prototype yet\./);
   assert.match(out, /Added \d+ starter files in ux\/, \.uxagent\/, design-system\/, \.github\/, ARCHITECTURE\.md, Code\/, README\.md$/m);
   assert.match(out, /1\. Create the first prototype: `npx uxagent stack-setup`\./);

@@ -32,7 +32,7 @@ an editor check it as you type.
 | `$schema` | text | written by setup | Points editors at the schema in the installed package, so they can check the file. | Editors |
 | `version` | `2` | required | The format of the file. | Every command |
 | `mode` | `"production"` or `"prototype"` | `"production"` | What the project is. `production`: uxagent is installed around a codebase, whose own git workflow, linters, and CI stay in charge, so the `workflow`, `lint`, and `ci` modules start off. `prototype`: a workspace for prototypes that uxagent set up from nothing; every module is on, the code lives in `Code/`, one folder per prototype, and `stack-setup` adds prototypes. | `setup`, `stack-setup`, `create-prototype`, and the messages of the other commands |
-| `agents` | list of `"claude"`, `"cursor"`, `"copilot"`, `"gemini"` | all four | The agent tools setup wires up: skill stubs in each tool's skills folder, Cursor rules, and the entry files `CLAUDE.md`, `GEMINI.md`, and `.github/copilot-instructions.md`. `AGENTS.md` is always written. On a first run in an existing codebase, setup lists only the tools the repo already shows signs of, or all four when it shows none. | `setup` |
+| `agents` | list of `"claude"`, `"cursor"`, `"copilot"`, `"gemini"`, `"antigravity"` | all five | The agent tools setup wires up: skill stubs in each tool's skills folder, Cursor rules, and the entry files `CLAUDE.md`, `GEMINI.md`, and `.github/copilot-instructions.md`. `AGENTS.md` is always written; Cursor and Antigravity read it on their own, so they have no entry file. On a first run in an existing codebase, setup lists only the tools the repo already shows signs of, or all five when it shows none. | `setup` |
 
 `mode` cannot be changed by setup's `--mode` flag once a project is set up. Edit it here
 and run `npx uxagent setup`.
@@ -256,7 +256,7 @@ A prototype workspace with one prototype, `shop`, added by `npx uxagent stack-se
   "$schema": "../node_modules/uxagent/schema/config.schema.json",
   "version": 2,
   "mode": "prototype",
-  "agents": ["claude", "cursor", "copilot", "gemini"],
+  "agents": ["claude", "cursor", "copilot", "gemini", "antigravity"],
   "paths": { "designSystem": "design-system", "ux": "ux" },
   "apps": [
     {

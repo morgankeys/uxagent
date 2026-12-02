@@ -10,8 +10,8 @@ file type in the apps' folders, and the project's linters shown as underlines wh
 problem is visible before `lint` or the validator runs. It changes no code and adds no check:
 what `lint` and the validator decide stays the same with or without it.
 
-For VS Code and Cursor, `npx uxagent editor-setup` does the mechanical part: it finds the
-file types and linters and writes the committed editor files. This skill is the
+For VS Code, Cursor, and Antigravity, `npx uxagent editor-setup` does the mechanical part:
+it finds the file types and linters and writes the committed editor files. This skill is the
 conversation around it, and the setup for every other editor. Safe to rerun. A run with
 nothing to do says so (step 5).
 
@@ -45,7 +45,8 @@ what it can't see:
 ### 2. Find out which editor
 
 - **Hints, never proof.** Look at the environment and the repo: `TERM_PROGRAM=vscode`
-  (VS Code and editors built on it, Cursor included), `TERMINAL_EMULATOR=JetBrains-JediTerm`
+  (VS Code and editors built on it, Cursor included; it does not say which one, so ask),
+  `TERMINAL_EMULATOR=JetBrains-JediTerm`
   (a JetBrains IDE), `ZED_TERM` (Zed), and project folders such as `.vscode/`, `.idea/`,
   or `.zed/`. A folder can be left over from someone else, so confirm with the user before
   you change anything based on it.
@@ -59,7 +60,7 @@ what it can't see:
 
 ### 3. Compare and plan
 
-For VS Code and Cursor, the dry run is the plan: it lists the extensions to recommend and
+For VS Code, Cursor, and Antigravity, the dry run is the plan: it lists the extensions to recommend and
 the settings it would add, each with its reason. Check it against what the user told you,
 and look for the gaps it can't:
 
@@ -76,14 +77,15 @@ and look for the gaps it can't:
 - **Formatting:** the project's formatter is the editor's formatter for these file types.
   The script recommends the Prettier extension and sets nothing more. Ask before turning
   on format on save, because it rewrites files as they are saved.
-- **Another editor** than VS Code or Cursor: the script does not cover it. Use the
+- **Another editor** than VS Code, Cursor, or Antigravity: the script does not cover it. Use the
   matching section of [`tooling.md`](../../reference/tooling.md#editor).
 
 If there are no gaps, go to step 5.
 
 ### 4. Set it up
 
-- **VS Code and Cursor: run `npx uxagent editor-setup`.** It merges into
+- **VS Code, Cursor, and Antigravity: run `npx uxagent editor-setup`,** with
+  `--editor cursor` or `--editor antigravity` when it is one of those. It merges into
   `.vscode/extensions.json` and `.vscode/settings.json` and never removes what the project
   already has. If it says a file was left untouched, read why: a file with a syntax error
   needs fixing first. Only project settings go in these files: which extensions to

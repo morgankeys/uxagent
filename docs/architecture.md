@@ -140,7 +140,7 @@ node_modules/uxagent/       the setup command, the launcher, and every reference
 
 Skill stubs go where each agent tool reads skills (`SKILL_DIRS` in `src/setup/desired.mjs`):
 `.claude/skills/` for Claude Code, `.cursor/skills/` for Cursor, and `.agents/skills/` for
-Copilot and Gemini, which share it. Only the tools listed under `agents` in the config
+Copilot, Gemini, and Antigravity, which share it. Only the tools listed under `agents` in the config
 get stubs, rules, and entry files; `AGENTS.md` is always written.
 
 The `workflow`, `lint`, and `ci` modules are off in this mode, so there is no pull request
