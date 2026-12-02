@@ -2,7 +2,7 @@
   "$comment": [
     "Intended use of each token, in a form the validator can check. Hand-maintained: the design-system owner decides what goes here.",
     "Contract: 'Token usage' in uxagent's design-in-code reference, listed in the uxagent section of AGENTS.md. Keys starting with '$' are notes; validators ignore them.",
-    "The groups below are a starting example for a Material-style system. Replace them with this project's groups once the first export is in."
+    "No groups yet. A group says what a set of this project's tokens is for. Write them once the first export is in, from the tokens the manifest lists: 'Token usage' in the reference gives the format."
   ],
 
   "propertySets": {
@@ -42,63 +42,5 @@
     "TEXT_CONTENT": ["content"]
   },
 
-  "groups": [
-    {
-      "id": "primitive",
-      "match": "ref-*",
-      "intent": "Palette and scale primitives. Reach them through a semantic token, never directly.",
-      "direct": false
-    },
-    {
-      "id": "state-layer",
-      "match": "color-state-layers-*",
-      "intent": "Translucent overlay that shows hover, focus, and pressed states.",
-      "properties": ["@fill"],
-      "selectors": [":hover", ":focus", ":focus-visible", ":focus-within", ":active", "[data-state", "::before", "::after"]
-    },
-    {
-      "id": "on-surface",
-      "match": "color-on-surface*",
-      "intent": "Text and icons on any surface or surface container.",
-      "properties": ["@text-color", "@stroke-color"],
-      "pairs": [{ "properties": ["@fill"], "tokens": ["color-surface", "color-surface-*", "color-background"] }]
-    },
-    {
-      "id": "on-color",
-      "match": "color-on-{role}",
-      "intent": "Text and icons drawn on the {role} color.",
-      "properties": ["@text-color", "@stroke-color"],
-      "pairs": [{ "properties": ["@fill"], "tokens": ["color-{role}"] }]
-    },
-    {
-      "id": "outline",
-      "match": "color-outline*",
-      "intent": "Borders, dividers, and focus outlines.",
-      "properties": ["@stroke-color"]
-    },
-    {
-      "id": "color",
-      "match": "color-*",
-      "intent": "Color roles: containers, surfaces, and accents. Text on them uses the matching on-* token.",
-      "properties": ["@fill", "@text-color", "@stroke-color", "@effect-color"]
-    },
-    {
-      "id": "spacing",
-      "match": "spacing-*",
-      "intent": "Space between and inside elements.",
-      "properties": ["@spacing"]
-    },
-    {
-      "id": "radius",
-      "match": "shape-*",
-      "intent": "Corner radius.",
-      "properties": ["@radius"]
-    },
-    {
-      "id": "typography",
-      "match": "typescale-*",
-      "intent": "One role in the type scale. Set family, size, weight, line-height, and tracking from the same role.",
-      "properties": ["font", "font-family", "font-size", "font-weight", "font-style", "line-height", "letter-spacing"]
-    }
-  ]
+  "groups": []
 }

@@ -185,8 +185,11 @@ scope can express the rule.
 
 `design-system/token-usage.json` records intent that scopes can't: which selectors a
 token belongs in, which tokens pair with which, and which tokens are not for direct use. It
-is authored by the design-system owner. `npx uxagent setup` seeds an example for a
-Material-style system; replace it with the project's own groups.
+is authored by the design-system owner. `npx uxagent setup` seeds it with the property sets
+and the Figma scope table and no groups: the groups are the project's to write, from the
+tokens it has. Nothing here assumes how a design system names or groups its tokens. The
+examples below borrow one system's names (`on-primary`, `surface`); a project's own will
+differ.
 
 - **The token prefix is not in the map.** It is `tokens.namespace` in
   `.uxagent/config.json`, the one place it is set. Patterns below are written after

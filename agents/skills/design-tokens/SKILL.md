@@ -255,9 +255,9 @@ A Figma color token looks like this:
 ### What breaks
 
 A conversion that reads only `hex` emits a fully opaque color for every translucent token.
-In a typical Material-style export that is around 150 tokens: every **state layer** (each
-color role by each hover, focus, and pressed opacity) and every **surface tint** step.
-Hover states, focus rings, scrims, and surface tints vanish or turn solid. Nothing errors.
+In a system that keeps its hover, focus, and pressed overlays and its tints as translucent
+colors, that can be well over a hundred tokens. Hover states, focus rings, scrims, and
+tints vanish or turn solid. Nothing errors.
 
 ### Where the rule lives
 
@@ -431,22 +431,26 @@ subsection.
 #### 3. Review each token reference in scope
 
 Check each one against the element it styles, as rendered, not only the rule block it is
-in. Questions to ask:
+in. Design systems differ: one has paired foreground colors, state overlays, or surface
+levels, and another has none of them. Ask a question below only where this project's
+guidelines, usage map, or token names define the idea, and never hold the code to a
+convention from another system. Questions to ask:
 
-- **Role.** Does the color role match the element's meaning? Primary for the main action,
-  not decoration; error, warning, and success only for those states.
+- **Role.** Does the color role match the element's meaning, as the color guideline gives
+  it? A role for the main action is not decoration; error, warning, and success roles are
+  only for those states.
 - **Emphasis.** Does the region keep the system's hierarchy: one primary action, quieter
   roles for the rest?
 - **Pairing across elements.** The validator compares only one rule block. Is the foreground
-  token the `on-*` match for the background the element actually sits on, including a
-  background set on an ancestor?
+  token the one the system pairs with the background the element actually sits on,
+  including a background set on an ancestor?
 - **Contrast.** Does the pair hold up in every theme the tokens define, not only the
   default?
-- **State.** Is the state layer the one for the content color it overlays, at the opacity
-  the guideline gives for that state?
-- **Type role.** Does the type-scale role match the content (display, headline, title,
-  body, label), and do family, size, weight, line-height, and tracking come from the same
-  role?
+- **State.** Where the system has overlay tokens for hover, focus, and pressed states, is
+  this the one for the color it overlays, at the opacity the guideline gives for that state?
+- **Type role.** Does the type role match the content, by the roles the typography
+  guideline names, and do family, size, weight, line-height, and tracking come from the
+  same role?
 - **Relationship tokens.** Is a spacing, elevation, or shape token named for a relationship
   (`card-to-card`, `container-high`) used for that relationship?
 - **Surface order.** Do nested containers step through surface or elevation levels in the
