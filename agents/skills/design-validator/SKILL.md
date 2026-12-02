@@ -31,10 +31,14 @@ are meant to be global, and any exemption. Ask them in design terms.
   `design-system/tokens/`, or the file `validate.manifest` names. Optional.
 - **Imports in each app's folder**, for the component checks, and the component registry
   `design-system/guidelines/components.md`.
+- **Inline styles in each app's `.jsx` and `.tsx` files**, written as `style={{ … }}`.
 - **Writes:** `design-system/deviations-backlog.md`.
 
 It handles Svelte, Vue, and Astro components, CSS modules, and plain stylesheets that
-scope with `@scope`. It runs on Node 22.22 or later as a dev tool, whatever the stack.
+scope with `@scope`. In `.jsx` and `.tsx` files it also checks inline styles written as
+`style={{ … }}`
+([Inline styles in JSX](../../reference/design-in-code.md#inline-styles-in-jsx)). It runs
+on Node 22.22 or later as a dev tool, whatever the stack.
 
 ## Steps
 
@@ -64,7 +68,7 @@ Edit the `validate` key in `.uxagent/config.json`:
 
 | Key | Set it to |
 | --- | --- |
-| `include` | Where styles live: component files and stylesheets. Leave it out to check the `.css`, `.svelte`, `.vue`, and `.astro` files in every app's folder. |
+| `include` | Where styles live: component files and stylesheets. Leave it out to check the `.css`, `.svelte`, `.vue`, and `.astro` files in every app's folder. Inline styles in `.jsx` and `.tsx` files are read from every app's folder whatever this says. |
 | `ignore` | Build output and anything generated besides tokens. Defaults to `**/node_modules/**`. |
 | `tokenFiles` | Generated token CSS other than the stylesheet `tokens.css` names, which is never scanned anyway. Usually left out. |
 | `manifest` | The token manifest, when it is not `manifest.json` in `design-system/tokens/`. |
@@ -100,6 +104,10 @@ Run `npx uxagent design-validator`.
   as [Components from packages](#components-from-packages) says.
 - **Local components not in the registry** are listed after the summary. They don't fail
   the run; handle them as [Unregistered components](#unregistered-components) says.
+- **A line that says inline style values were not checked** means some `style={{ … }}`
+  entries are computed in JavaScript, so no rule could read them. It is not a finding and
+  does not fail the run. When you work in such a file, check those values by hand: a color
+  or a size held in a variable is still hardcoded.
 
 ### 4. Put it where people will run it
 
@@ -178,14 +186,23 @@ errors too. The project root is found from the current folder; pass `root` to na
 Pointing the editor at this file is covered by [`/uxagent-editor-setup`](../uxagent-editor-setup/SKILL.md).
 `lint` never loads it.
 
+The editor shows findings in stylesheets and style blocks only. Findings in JSX inline
+styles (`style={{ … }}`) do not show there, because the extension does not read JSX. They
+appear when the validator runs.
+
 ## Limits
 
 - **Other frameworks.** A component file type that is not Svelte, Vue, or Astro is read
   only if its `<style>` blocks follow one of those three frameworks' scoping rules; map it
   with `componentExtensions`. A framework with different rules is not supported yet; open
   an issue on uxagent and note it in `design-system/README.md`.
-- **CSS-in-JS** is not CSS Stylelint can read without a custom syntax, and the validator
-  does not check it.
+- **CSS-in-JS.** The validator checks one kind: inline styles written as `style={{ … }}`
+  in `.jsx` and `.tsx` files, and in them only the values written out as strings or
+  numbers. Computed values and spreads are counted and not checked. styled-components,
+  Emotion, an `sx` prop, and a `style` passed through a variable are not read at all. The
+  full list is in
+  [the contract](../../reference/design-in-code.md#what-is-not-checked); record what
+  matters for this stack in `design-system/README.md`.
 - **Utility classes written in markup** (Tailwind and the like) are not CSS the validator
   sees. Say so in `design-system/README.md` rather than implying they are checked.
 - **The component checks** read static imports only. What they miss is listed in

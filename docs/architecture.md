@@ -453,8 +453,8 @@ and the command that adds them. A config error from any script exits 2 with the 
 message.
 
 Reference scripts are written for one stack: a Node project styled with CSS, CSS modules,
-or Svelte, Vue, or Astro style blocks. A project on another stack adapts its copy and
-marks it with `setup --adapted`.
+or Svelte, Vue, or Astro style blocks (the validator also reads inline styles in JSX). A
+project on another stack adapts its copy and marks it with `setup --adapted`.
 
 ## The parts
 
@@ -504,6 +504,16 @@ matched by file, rule id, and detail. Scoping
 errors (`unscoped-style`, `global-component-leak`) fail the run; deviations fail it only
 with `--strict`. Exit codes: 0, 1 a scoping error (or any deviation with `--strict`), 2
 could not run. `editor-config.mjs` is the Stylelint config editors load.
+
+Stylelint reads stylesheets and the style blocks of `.svelte`, `.vue`, and `.astro` files.
+An inline style in JSX is a JavaScript object, which Stylelint does not read, so
+`inline-styles.mjs` handles those. It finds every `style={{ … }}` in the apps' `.jsx` and
+`.tsx` files with a scanner (no parser package), writes the entries whose key and value
+are literals as CSS, one rule per style object, and lints that CSS with the same plugin
+under the JSX file's name. The scoping rules are left out (`INLINE_RULES` in
+`settings.mjs`), and each finding gets the line of its entry. Entries it cannot read
+(computed values, spreads) are never evaluated: they are counted, and the summary says
+how many. The contract is "Inline styles in JSX" in `agents/reference/design-in-code.md`.
 
 ### Component checks
 

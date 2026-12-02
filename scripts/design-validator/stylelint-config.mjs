@@ -4,7 +4,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findRoot, loadConfig, ConfigError } from 'uxagent/config';
-import { GATE_RULES, STYLE_RULES, resolveComponentExtensions } from './settings.mjs';
+import { GATE_RULES, INLINE_RULES, STYLE_RULES, resolveComponentExtensions } from './settings.mjs';
 
 const pluginPath = fileURLToPath(new URL('./plugin.mjs', import.meta.url));
 
@@ -27,4 +27,13 @@ export function designSystemConfig({ root, extends: base } = {}) {
     rules,
     overrides: [{ files: [`**/*.{${[...new Set([...extensions, 'html'])].join(',')}}`], customSyntax: 'postcss-html' }],
   };
+}
+
+// The config for the CSS the validator builds from inline styles in JSX (inline-styles.mjs):
+// the deviation rules alone, each told that what it reads is an inline style. An editor
+// never loads it, because the editor's Stylelint does not read JSX.
+export function inlineStyleConfig({ root }) {
+  const rules = {};
+  for (const id of INLINE_RULES) rules[`ds/${id}`] = [true, { root: path.resolve(root), inline: true, severity: 'warning' }];
+  return { plugins: [pluginPath], rules };
 }

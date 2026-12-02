@@ -266,19 +266,25 @@ settings and checks that it runs.
   only when it changes, and sets the exit code itself: 0 with deviations present, 1 on any
   scoping error, 1 on any deviation under `--strict`. Stylelint's own exit code never
   decides it.
+- **Inline styles in JSX.** Stylelint does not read a `style={{ … }}` object, so the
+  wrapper does: it writes the entries whose values are written out as CSS and runs the
+  same rules on them. What it reads and what it skips:
+  [Inline styles in JSX](design-in-code.md#inline-styles-in-jsx).
 - **`unscoped-style` depends on the framework.** Whether a style block is scoped depends
   on the framework (a `scoped` attribute, CSS modules, a compiler default), and the parser
   for component files may not expose it. Where a rule can't see it, the wrapper does that
   check. `global-component-leak` reads the allowed global classes list from `validate` in
   `.uxagent/config.json`.
 - **Editor hints, optional.** Point the editor's Stylelint extension at the validator's
-  config to see CSS errors and the validator's findings while editing. Nothing in `lint`
+  config to see CSS errors and the validator's findings while editing. Findings in JSX
+  inline styles do not show there; they appear when the validator runs. Nothing in `lint`
   changes. [`/uxagent-editor-setup`](../skills/uxagent-editor-setup/SKILL.md) offers this when it applies.
 - **Needs Node.** Node 22.22 or later. A project on a stack without Node can write a
   validator in the stack's language against the same contract and run that in its
   place.
 - **What it can't see:** utility classes written in markup (Tailwind and the like), and
-  styles written in JavaScript unless a Stylelint custom syntax reads them.
+  styles written in JavaScript other than `style={{ … }}` objects in `.jsx` and `.tsx`
+  files: styled-components, Emotion, an `sx` prop, and any value that is computed.
 
 ### Prettier + ESLint
 

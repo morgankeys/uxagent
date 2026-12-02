@@ -159,7 +159,7 @@
       "properties": {
         "include": {
           "type": ["array", "null"], "items": { "type": "string" },
-          "description": "Globs of the style and component files to check. Default: **/*.{css,svelte,vue,astro} under each app's `path`."
+          "description": "Globs of the style and component files to check. Default: **/*.{css,svelte,vue,astro} under each app's `path`. Inline styles in .jsx and .tsx files are read from every app's folder whatever this says."
         },
         "ignore": { "type": "array", "items": { "type": "string" }, "default": ["**/node_modules/**"], "description": "Globs never checked." },
         "tokenFiles": { "type": "array", "items": { "type": "string" }, "description": "Other generated token CSS, besides `tokens.css`, which is always treated as one. Never checked." },

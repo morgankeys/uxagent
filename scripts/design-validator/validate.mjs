@@ -4,12 +4,14 @@
 // design-in-code.md (agents/reference/). Run as
 // `npx uxagent design-validator [--strict] [--app <name>]`. It checks every app in the
 // config; `--app` checks one and leaves the other apps' backlog entries as they are.
-// The style rules run on Stylelint (plugin.mjs); the component checks read imports
-// (components.mjs). Both feed the same backlog.
+// The style rules run on Stylelint (plugin.mjs), on stylesheets and style blocks, and on
+// the inline styles of JSX files as inline-styles.mjs writes them out; the component checks
+// read imports (components.mjs). All feed the same backlog.
 import path from 'node:path';
 import stylelint from 'stylelint';
 import { writeBacklog } from './backlog.mjs';
 import { componentReport, scanComponents } from './components.mjs';
+import { checkInlineStyles } from './inline-styles.mjs';
 import { designSystemConfig } from './stylelint-config.mjs';
 import { ConfigError, GATE_RULES, inScope, loadSettings } from './settings.mjs';
 import { findRoot } from 'uxagent/config';
@@ -51,19 +53,20 @@ export async function validate({ root, cwd = process.cwd(), strict = false, app,
   const deviations = [];
   const scopingErrors = [];
   const broken = [];
+  // One finding per file, line, rule, and detail, wherever it came from.
+  const add = (file, w) => {
+    if (!w.rule?.startsWith('ds/')) return;
+    const finding = { file, line: w.line, rule: w.rule.slice(3), detail: w.text.replace(RULE_SUFFIX, '') };
+    const k = `${finding.file}|${finding.line}|${finding.rule}|${finding.detail}`;
+    if (seen.has(k)) return;
+    seen.add(k);
+    (GATE_RULES.includes(finding.rule) ? scopingErrors : deviations).push(finding);
+  };
   for (const r of result.results) {
     if (!r.source || !inScope(settings, rel(r.source))) continue;
     for (const w of r.warnings) {
-      if (w.rule === 'CssSyntaxError') {
-        broken.push(`${rel(r.source)}:${w.line}  ${w.text}`);
-        continue;
-      }
-      if (!w.rule?.startsWith('ds/')) continue;
-      const finding = { file: rel(r.source), line: w.line, rule: w.rule.slice(3), detail: w.text.replace(RULE_SUFFIX, '') };
-      const k = `${finding.file}|${finding.line}|${finding.rule}|${finding.detail}`;
-      if (seen.has(k)) continue;
-      seen.add(k);
-      (GATE_RULES.includes(finding.rule) ? scopingErrors : deviations).push(finding);
+      if (w.rule === 'CssSyntaxError') broken.push(`${rel(r.source)}:${w.line}  ${w.text}`);
+      else add(rel(r.source), w);
     }
     for (const w of r.invalidOptionWarnings ?? []) broken.push(`${rel(r.source)}  ${w.text}`);
   }
@@ -73,6 +76,10 @@ export async function validate({ root, cwd = process.cwd(), strict = false, app,
     for (const b of broken) log(`  ${b}`);
     return { code: 2, deviations, scopingErrors };
   }
+
+  // Inline styles in JSX: the same rules, on the entries written out as literals.
+  const inline = await checkInlineStyles(settings);
+  for (const w of inline.warnings) add(w.file, w);
 
   const components = scanComponents(settings);
   deviations.push(...components.deviations);
@@ -96,6 +103,15 @@ export async function validate({ root, cwd = process.cwd(), strict = false, app,
     log(`  For each third-party-component, check whether a component in this codebase does the job; see "Working a deviation" in ${CONTRACT}.`);
   }
 
+  if (inline.unchecked.length) {
+    const values = inline.unchecked.reduce((sum, f) => sum + f.count, 0);
+    const files = inline.unchecked.length;
+    log(
+      `  ${values} inline style value${values === 1 ? '' : 's'} in ${files} file${files === 1 ? '' : 's'} ${values === 1 ? 'was' : 'were'} not checked, because ${values === 1 ? 'it is' : 'they are'} computed (a variable, an expression, a spread). Check ${values === 1 ? 'it' : 'them'} by hand; see "Inline styles in JSX" in ${CONTRACT}.`,
+    );
+  }
+
+  for (const file of inline.unreadable) log(`warning: ${file} is nested too deeply to read, so its inline styles were not checked.`);
   for (const w of usageMapWarnings(settings)) log(`warning: ${w}`);
   logUnregistered(settings, components, log, rel);
 
@@ -108,7 +124,7 @@ export async function validate({ root, cwd = process.cwd(), strict = false, app,
   }
 
   const code = scopingErrors.length || (strict && deviations.length) ? 1 : 0;
-  return { code, deviations, scopingErrors, changed, unregistered: components.unregistered };
+  return { code, deviations, scopingErrors, changed, unregistered: components.unregistered, inlineUnchecked: inline.unchecked };
 }
 
 // Local components with no registry row: input for the skill, never a failure.
@@ -141,9 +157,11 @@ const USAGE = 'Usage: npx uxagent design-validator [--strict] [--app <name>] [--
 const HELP = `${USAGE}
 
 Checks every app's styles and components against the design system: the style rules
-run on Stylelint, and the component checks read imports. Writes the deviations backlog
-(design-system/deviations-backlog.md) and prints a summary. Settings are under
-\`validate\` in ${CONFIG}; the token prefix is \`tokens.namespace\`.
+run on Stylelint, and the component checks read imports. The style rules read
+stylesheets, style blocks, and inline styles written as style={{ ... }} in .jsx and
+.tsx files. Writes the deviations backlog (design-system/deviations-backlog.md) and
+prints a summary. Settings are under \`validate\` in ${CONFIG}; the token prefix is
+\`tokens.namespace\`.
 
   --strict            Exit 1 on any deviation, not only on scoping errors.
   --app <name>        Check one app. The other apps' backlog entries are kept as they are.

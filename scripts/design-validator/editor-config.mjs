@@ -10,6 +10,9 @@
 // file. The project root is found from the current folder (the nearest `.uxagent/config.json`);
 // pass `root` to name it. `lint` never uses this, and the validator builds the same config
 // itself. See /uxagent-editor-setup.
+//
+// The editor shows findings in stylesheets and style blocks only. Inline styles in JSX
+// (`style={{ … }}`) are checked when the validator runs (inline-styles.mjs), not here.
 import { findRoot } from 'uxagent/config';
 import { designSystemConfig } from './stylelint-config.mjs';
 

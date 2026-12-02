@@ -174,7 +174,7 @@ to the project root.
 | Option | Type | Default | What it does | Read by |
 | --- | --- | --- | --- | --- |
 | `validate` | object | see each option | The validator's settings. | `design-validator` |
-| `validate.include` | list of globs, or `null` | `null`: `**/*.{css,svelte,vue,astro}` under each app's `path` | The style and component files the style rules check. Set it only when the default misses files. With `--app`, the findings are narrowed to that app's folder. | `design-validator` |
+| `validate.include` | list of globs, or `null` | `null`: `**/*.{css,svelte,vue,astro}` under each app's `path` | The style and component files the style rules check. Set it only when the default misses files. With `--app`, the findings are narrowed to that app's folder. Inline styles in `.jsx` and `.tsx` files are read from every app's folder whatever this says. | `design-validator` |
 | `validate.ignore` | list of globs | `["**/node_modules/**"]` | Files never checked. Setting it replaces the default, so keep `**/node_modules/**` in the list. `stack-setup` adds each prototype's build output. | `design-validator`, `design-catalog`, the component checks |
 | `validate.tokenFiles` | list of paths | `[]` | Generated token CSS besides `tokens.css`, which is always one. Never checked. | `design-validator` |
 | `validate.globalStylesheets` | list of paths | `[]` | The global stylesheet: element defaults, type settings, resets, `:root`. Usually one file. Styles outside a scope are allowed only here. `stack-setup` records each prototype's. | `design-validator`, `stack-setup` |

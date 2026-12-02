@@ -1,11 +1,14 @@
 // The validator contract's rules as Stylelint rules (`ds/<rule id>`). Each rule takes
-// `[true, { root: '<absolute path of the project root>' }]`. Contract: design-in-code.md in
-// agents/reference/ ("Validator contract", "Token usage", "Scoping: global or component").
+// `[true, { root: '<absolute path of the project root>' }]`, and `inline: true` when the
+// CSS it reads was built from an inline style in JSX (inline-styles.mjs). Contract:
+// design-in-code.md in agents/reference/ ("Validator contract", "Token usage",
+// "Scoping: global or component", "Inline styles in JSX").
 // Rule ids are matched by the backlog's rationale
 // carry-forward: never rename one.
 import stylelint from 'stylelint';
 import selectorParser from 'postcss-selector-parser';
 import {
+  INLINE_OPEN_SELECTOR,
   classify,
   groupFor,
   isAllowedVariable,
@@ -27,14 +30,16 @@ import {
 const plugins = [];
 const code = (s) => `\`${s}\``;
 
-function defineRule(id, check, { kinds = ['global', 'component', 'stylesheet'] } = {}) {
+// `kinds` are the kinds of file a rule runs on (see `classify` in settings.mjs), plus
+// `inline`: CSS built from an inline style in JSX, where the file is the JSX file.
+function defineRule(id, check, { kinds = ['global', 'component', 'stylesheet', 'inline'] } = {}) {
   const ruleName = `ds/${id}`;
   const rule = (primary, secondary) => (root, result) => {
     if (!primary || !secondary?.root) return;
     const settings = loadSettings(secondary.root);
     const file = root.source?.input?.file;
     if (!file) return;
-    const info = classify(settings, file);
+    const info = secondary.inline ? { rel: classify(settings, file).rel, kind: 'inline' } : classify(settings, file);
     if (!kinds.includes(info.kind) || isExempt(settings, info.rel, id)) return;
     const report = (node, detail) =>
       stylelint.utils.report({ ruleName, result, node, message: `${detail} (${ruleName})` });
@@ -147,7 +152,7 @@ defineRule(
       if (varNames(decl.value).length) return;
       report(decl, `${code(decl.prop)} redefines a namespace token with a literal value: ${code(normalize(decl.value))}.`);
     }),
-  { kinds: ['component', 'stylesheet'] },
+  { kinds: ['component', 'stylesheet', 'inline'] },
 );
 
 // ---- Token usage ------------------------------------------------------------------------
@@ -195,9 +200,11 @@ defineRule('token-not-for-direct-use', (root, { settings, report }) =>
   }),
 );
 
-defineRule('token-wrong-context', (root, { settings, report }) =>
+// An inline style has no selector, so there a token whose group sets `selectors` is always
+// outside them.
+defineRule('token-wrong-context', (root, { settings, info, report }) =>
   eachDecl(root, (decl, prop) => {
-    const chain = selectorChain(decl);
+    const chain = info.kind === 'inline' ? '' : selectorChain(decl);
     for (const token of tokensIn(settings, decl)) {
       const g = groupFor(settings, token)?.group;
       if (g?.selectors && !g.selectors.some((s) => chain.includes(s))) {
@@ -246,9 +253,12 @@ defineRule('token-unpaired', (root, { settings, report }) => {
 
 // A compound style (design-system/tokens/styles.json) used in part: a block sets one of a
 // style's properties from the style's own token, and not all of the others.
-defineRule('style-partial', (root, { settings, report }) => {
+// It reports what a block leaves out, so an inline style with entries that could not be
+// read is skipped: what looks missing may be among them.
+defineRule('style-partial', (root, { settings, info, report }) => {
   if (!settings.styles.length) return;
   for (const block of [root, ...collectRules(root)]) {
+    if (info.kind === 'inline' && block.selector === INLINE_OPEN_SELECTOR) continue;
     const uses = (block.nodes ?? [])
       .filter((n) => n.type === 'decl')
       .map((d) => ({ decl: d, prop: d.prop.toLowerCase(), tokens: tokensIn(settings, d) }));

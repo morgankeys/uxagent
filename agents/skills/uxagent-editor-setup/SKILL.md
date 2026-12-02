@@ -73,6 +73,8 @@ and look for the gaps it can't:
   findings. Say what the second kind means: a hint to use a token, never an error to fix
   before carrying on (see
   ["Validation and linting"](../../reference/design-in-code.md#validation-and-linting)).
+  The editor shows these for stylesheets and style blocks only. Findings in JSX inline
+  styles (`style={{ … }}`) appear when the validator runs, not in the editor.
   If the validator runs some other way, skip this.
 - **Formatting:** the project's formatter is the editor's formatter for these file types.
   The script recommends the Prettier extension and sets nothing more. Ask before turning

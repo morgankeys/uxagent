@@ -80,6 +80,10 @@ them stable once chosen, because rationale is matched on them.
 | `global-component-leak` | **Scoping error.** A rule in the global stylesheet whose selector targets a component: a class, an id, or a `data-component` or variant attribute, unless the class is on the allowed global classes list. |
 | `third-party-component` | A component a file renders from a package that is not on the components allowlist. Read from imports, not styles: see [Component checks](#component-checks). |
 
+The style rules read CSS: stylesheets, CSS modules, the style blocks of component files,
+and `style="…"` attributes in their markup. In `.jsx` and `.tsx` files they also read
+inline styles written as `style={{ … }}`; see [Inline styles in JSX](#inline-styles-in-jsx).
+
 Allowed values the rules ignore (`0`, `inherit`, `auto`, `transparent`, `currentcolor`, and
 so on), explicit exemptions (a file that defines primitives the export lacks), how the
 validator finds component style blocks, which file is the global stylesheet, and where the
@@ -217,7 +221,7 @@ differ.
 The validator implements these alongside the rules in the [validator contract](#validator-contract).
 They apply to every namespace token referenced in a declaration's value, including inside
 `calc()` and as a `var()` fallback, in every file the validator scans except the generated
-token files. A declaration that defines a custom property is skipped, because its target
+token files, and in [inline styles in JSX](#inline-styles-in-jsx). A declaration that defines a custom property is skipped, because its target
 property is not known there.
 
 | Rule | Flags |
@@ -297,6 +301,97 @@ What has been reviewed is recorded apart from the findings, in
 A file is owed a review when it has never had one, when it changed since its last one, or
 when a token it uses has another value, scope, description, alias, or usage-map group
 now. `npx uxagent design-tokens review --status` shows where each file stands.
+
+## Inline styles in JSX
+
+In a `.jsx` or `.tsx` file an inline style is a JavaScript object,
+`style={{ padding: 8, color: '#fff' }}`, which is not CSS. The validator reads those
+objects itself, writes the entries it can read as CSS declarations, and runs the style
+rules on them. Each finding is an ordinary deviation under the same rule id, with the
+JSX file's path and the line of the entry. So the backlog, its rationale, exemptions, and
+the exit codes work as they do for a stylesheet.
+
+This does not make inline styles the way to style a component. Component styles belong
+in the component's scoped styles
+([Styling rules](../context/design-system.md#styling-rules)); this check covers the
+inline styles a codebase has anyway.
+
+### What is read
+
+Every `.jsx` and `.tsx` file in an app's folder, skipping `validate.ignore`: the same
+folders the [component checks](#component-checks) read. `validate.include` names style
+files and does not change which JSX files are read.
+
+In those files, every attribute named `style` whose value is an object literal written
+in place. An entry of the object is checked when its key is a name or a quoted string,
+and its value is a string or a number written out:
+
+| Written in the object | Checked as |
+| --- | --- |
+| `color: '#fff'`, or a template literal with no `${…}` | `color: #fff`. A string is used as it is. |
+| `padding: 8`, `marginTop: -4`, `gap: 0.5` | `padding: 8px`. A number gets `px`, as React adds it. |
+| `opacity: 0.5`, `zIndex: 2`, `fontWeight: 600`, `lineHeight: 1.4`, `flex: 1` | `opacity: 0.5`. No `px` for the properties React treats as unitless, for `0`, or for a custom property. |
+| `backgroundColor`, `WebkitLineClamp`, `msTransform` | `background-color`, `-webkit-line-clamp`, `-ms-transform`. |
+| `'--<prefix>-gap'`, `'background-color'` | The key as written. |
+
+A TypeScript `as` or `satisfies` after a value is ignored
+(`position: 'absolute' as const`). A value of `undefined`, `null`, `true`, `false`, or an
+empty string sets no style and is skipped. A finding's detail quotes the declaration as
+CSS: `` `padding: 8px` uses a raw length. ``
+
+### Which rules apply
+
+One style object is one rule block.
+
+| Rules | On an inline style |
+| --- | --- |
+| `hardcoded-color`, `raw-spacing`, `raw-border-radius`, `non-token-font-family`, `raw-font-size`, `raw-typography`, `non-token-variable`, `local-token-override` | Apply as written. |
+| `token-wrong-property`, `token-not-for-direct-use`, `token-unclassified` | Apply as written. |
+| `token-wrong-context` | Applies. An inline style has no selector, so a token whose group sets `selectors` is always flagged in one. |
+| `token-unpaired` | Applies. It compares the entries of one style object. |
+| `style-partial` | Applies. It compares the entries of one style object, and skips an object with an entry that was not checked (see below), because the properties that look missing may be among them. |
+| `unscoped-style`, `global-component-leak` | Do not apply. An inline style reaches only the element it is written on, and it has no selector. |
+| `third-party-component` | Does not apply. It reads imports, not styles. |
+
+### What is not checked
+
+The validator never runs or evaluates JavaScript. In a style object it skips these
+entries and counts them:
+
+- **A computed value:** a variable, a property of an object, a function call, a
+  conditional (`active ? '#fff' : brand`), arithmetic, or a template literal with `${…}`.
+- **A spread** (`...base`), a computed key (`[name]: 4`), and a shorthand property
+  (`{ color }`).
+- **A string that is not one CSS value**, such as one with an unclosed bracket, and a key
+  that is not a property name.
+
+When there are any, the summary has one line with the count and the number of files:
+
+```text
+  3 inline style values in 2 files were not checked, because they are computed (a variable, an expression, a spread). Check them by hand; see "Inline styles in JSX" in the validator contract (design-in-code.md in uxagent's reference docs).
+```
+
+The count is not a finding. It never goes to the backlog and never changes the exit
+code. A hardcoded color held in a variable is still a hardcoded color: whoever works in
+the file checks those values by hand.
+
+These are not read at all, and not counted:
+
+- **A `style` that is not an object literal written in place:** `style={styles}`,
+  `style={active ? { … } : { … }}`, `style={merge(a, b)}`. The validator does not follow
+  a variable to where its object is defined.
+- **Other CSS-in-JS:** styled-components, Emotion (`styled` and the `css` prop), an `sx`
+  prop, and style objects passed to a helper or a hook.
+- **Other files:** JSX in a `.js` or `.ts` file, and an object passed to `style` in a
+  component file such as `.astro`.
+- **In the editor.** An editor that shows the validator's rules through its Stylelint
+  extension does not show these findings, because the extension does not read JSX. They
+  appear when the validator runs.
+- **Unusual source text.** The files are read with a scanner, not a parser. It knows
+  strings, template literals, comments, regular expressions, and JSX tags and text. A
+  file that is not valid JSX, or a regular expression right after a closing bracket, can
+  be misread, and a style object in it missed. A file with brackets nested thousands
+  deep is not read; the validator names it in a warning.
 
 ## Component checks
 

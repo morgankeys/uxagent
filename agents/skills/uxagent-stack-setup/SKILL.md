@@ -147,6 +147,7 @@ When the user needs a stack the command does not offer, in Prototype mode:
 4. Run `npx uxagent setup`, so `AGENTS.md` and the editor rules name the new folder.
 
 uxagent's scripts read CSS, CSS modules, and Svelte, Vue, and Astro style blocks as they
-are. A stack styled another way (utility classes, styles written in code) needs the
-validator adapted first: see [`/design-validator`](../design-validator/SKILL.md), and tell
+are, and inline styles written as `style={{ … }}` in `.jsx` and `.tsx` files. A stack
+styled another way (utility classes, styled-components or another CSS-in-JS library) needs
+the validator adapted first: see [`/design-validator`](../design-validator/SKILL.md), and tell
 the user that cost before they choose.

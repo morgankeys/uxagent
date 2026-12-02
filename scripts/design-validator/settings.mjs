@@ -33,6 +33,16 @@ export const GATE_RULES = ['unscoped-style', 'global-component-leak'];
 export const ALL_RULES = [...DEVIATION_RULES, ...GATE_RULES];
 // The rules Stylelint runs (plugin.mjs).
 export const STYLE_RULES = ALL_RULES.filter((r) => !COMPONENT_RULES.includes(r));
+// The rules that run on an inline style in JSX (inline-styles.mjs): every style rule but
+// the scoping errors. An inline style reaches its own element only, and has no selector.
+export const INLINE_RULES = STYLE_RULES.filter((r) => !GATE_RULES.includes(r));
+
+// An inline style in JSX is checked as CSS built from it: one rule per style object, under
+// one of these selectors. The second marks an object with entries that could not be read
+// (a spread, a computed value), so a rule that reports what a block leaves out skips it.
+// The selectors are never matched against anything.
+export const INLINE_SELECTOR = 'inline-style';
+export const INLINE_OPEN_SELECTOR = 'inline-style[open]';
 
 const DEFAULT_ALLOWED_VALUES = [
   '0', 'auto', 'inherit', 'initial', 'unset', 'revert', 'revert-layer', 'transparent', 'currentcolor', 'none',

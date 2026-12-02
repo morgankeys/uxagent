@@ -17,8 +17,9 @@ export const COMPONENT_RULE = 'third-party-component';
 // `.astro`, and any `validate.componentExtensions`).
 export const SCRIPT_EXTENSIONS = ['.js', '.jsx', '.mjs', '.cjs', '.ts', '.tsx', '.mts', '.cts'];
 
-// Script files that can hold a component of their own (the rest hold logic).
-const JSX_EXTENSIONS = ['.jsx', '.tsx'];
+// Script files that can hold a component of their own (the rest hold logic). These are
+// also the files whose inline styles are read (inline-styles.mjs).
+export const JSX_EXTENSIONS = ['.jsx', '.tsx'];
 
 // The framework a project is built on is not a design-system choice. Its packages, and
 // any subpath of them (`next/link`, `svelte/transition`), are never flagged.
@@ -40,9 +41,10 @@ const lineAt = (text, index) => {
   return n;
 };
 
-// Every file under the source folders the scan reads, as absolute paths.
-export function listSourceFiles(settings) {
-  const wanted = new Set([...SCRIPT_EXTENSIONS, ...Object.keys(settings.componentExtensions)]);
+// Every file under the source folders the scan reads, as absolute paths. `extensions`
+// narrows it to some file types.
+export function listSourceFiles(settings, extensions = [...SCRIPT_EXTENSIONS, ...Object.keys(settings.componentExtensions)]) {
+  const wanted = new Set(extensions);
   const out = [];
   const walk = (dir) => {
     let entries;
