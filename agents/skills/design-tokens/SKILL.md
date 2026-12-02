@@ -106,6 +106,13 @@ before working around a name that looks wrong.
 If a project does not want the names Figma declares for code, `webNames: false` ignores
 them. `webNamePrefix` says which prefix those names carry when the script guesses wrong.
 
+**Two variables with one web name.** When more than one variable declares the same web
+name, the build does not stop and does not pick one. Each of them is named from its path,
+and a note names them. No token is lost, but the declared name is not written, so code
+that uses it finds no variable. Tell the user, and settle it one of two ways: the designer
+gives each variable its own web name in Figma, or `exclude` leaves out the one the code
+does not need, and the other then gets the declared name.
+
 ### 5. Place the modes
 
 A collection's default mode goes under `:root`. Every other mode goes in a data attribute

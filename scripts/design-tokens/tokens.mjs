@@ -187,11 +187,25 @@ export function collect(sources, namespace, settings = {}) {
     namespace,
     settings.webNamePrefix,
   );
+  // A web name that more than one variable declares does not say which of them it means.
+  // None of them gets it: each is named from its path, so no token is lost and none is
+  // picked by guesswork. The build says which, and how to settle it.
+  const claims = new Map(); // declared web name → the variables that declare it
+  for (const t of raw) {
+    if (!t.web) continue;
+    if (!claims.has(t.web)) claims.set(t.web, new Set());
+    claims.get(t.web).add(`${t.collection}/${t.path.join('/')}`);
+  }
+  const shared = new Map(); // the CSS name nobody got → the variables that declared it
   for (const t of raw) {
     let rest;
     if (t.web) {
       const p = webPrefix.prefix;
       rest = p && t.web.startsWith(`${p}-`) ? t.web.slice(p.length + 1) : t.web;
+      if (claims.get(t.web).size > 1) {
+        shared.set(`--${namespace}-${rest}`, [...claims.get(t.web)]);
+        rest = undefined;
+      }
     }
     if (rest) {
       t.name = `--${namespace}-${rest}`;
@@ -202,6 +216,12 @@ export function collect(sources, namespace, settings = {}) {
       t.named = 'derived';
     }
     t.unitName = joinKebab(t.path);
+  }
+
+  if (shared.size) {
+    const [name, who] = [...shared][0];
+    const count = [...shared.values()].reduce((n, list) => n + list.length, 0);
+    notes.push(`${shared.size === 1 ? 'One web name is' : `${shared.size} web names are each`} declared by more than one variable${shared.size === 1 ? '' : ', for example'}: ${name}, by ${who.join(' and ')}. A name can only belong to one, so ${count === 2 ? 'both' : `all ${count}`} were named from their path instead. To use the declared name, give each variable its own web name (code syntax) in Figma, or leave out the one you do not need with \`exclude\` in the settings.`);
   }
 
   // Clashes: one name from two collections, or from two variables in one mode.
@@ -218,7 +238,7 @@ export function collect(sources, namespace, settings = {}) {
     const key = `${t.collection}|${t.mode}|${t.name}`;
     const other = perMode.get(key);
     if (other !== undefined && other !== label) {
-      problems.push(`${t.collection}/${other} and ${t.collection}/${label} both become ${t.name}. Give one its own web name (code syntax) in Figma, or exclude one in the settings.`);
+      problems.push(`${t.collection}/${other} and ${t.collection}/${label} both become ${t.name}. Rename one in Figma, give one its own web name (code syntax) there, or exclude one in the settings.`);
       continue;
     }
     owner.set(t.name, t.collection);

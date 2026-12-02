@@ -155,15 +155,23 @@ test('a web name that is not a CSS variable is noted, and the name is derived', 
   assert.match(p.read(CSS), /--ds-gap: 4px;/);
 });
 
-test('two variables with one web name stop the build until one is excluded', async () => {
+test('two variables with one web name are both named from their path, and the build says so', async () => {
   const p = project({ ...SETTINGS, collections: { ...SETTINGS.collections, Sys: { ...SETTINGS.collections.Sys, exclude: [] } } });
   const r = await p.run(withSettings());
-  assert.equal(r.code, 1);
-  assert.match(r.err, /Sys\/Type\/Body\/Line Height \(percent\) and Sys\/Type\/Body\/Line Height \(px\) both become --ds-sys-type-body-line-height\. Give one its own web name/);
-  assert.equal(r.err.match(/both become/g).length, 1, 'reported once, not once per mode');
-  assert.equal(p.exists(CSS), false);
-  const ok = await project().run(withSettings());
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /Note: One web name is declared by more than one variable: --ds-sys-type-body-line-height, by Sys\/Type\/Body\/Line Height \(percent\) and Sys\/Type\/Body\/Line Height \(px\)\. A name can only belong to one, so both were named from their path instead\./);
+  assert.equal(r.out.match(/declared by more than one variable/g).length, 1, 'reported once, not once per mode');
+  const css = p.read(CSS);
+  assert.doesNotMatch(css, /--ds-sys-type-body-line-height:/, 'neither variable is given the shared name');
+  assert.match(css, /--ds-sys-body-line-height-percent: 1\.45;/);
+  assert.match(css, /--ds-sys-body-line-height-px: 23\.2px;/);
+
+  // Leaving one out settles it: the other gets the declared name.
+  const q = project();
+  const ok = await q.run(withSettings());
   assert.match(ok.out, /1 left out by the settings, e.g\. Sys\/Type\/Body\/Line Height \(px\)/);
+  assert.doesNotMatch(ok.out, /declared by more than one variable/);
+  assert.match(q.read(CSS), /--ds-sys-type-body-line-height: /);
 });
 
 test('alias data: a target in the export becomes var(), one outside keeps its value', async () => {

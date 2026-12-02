@@ -10,7 +10,7 @@
 // holds:
 //   scopes  the token's Figma scopes include one of these (`com.figma.scopes`)
 //   name    the token's Figma path, kebab-cased and joined with `-`, matches this pattern
-//           (`Editorial/Body/Line Height (percent)` → `editorial-body-line-height-percent`).
+//           (`Body/Large/Line Height (percent)` → `body-large-line-height-percent`).
 //           It is the path in Figma, not the CSS name, so prefixes and web names in the
 //           settings do not change which rule applies.
 //   test    a function of the number, for rules that depend on the value
