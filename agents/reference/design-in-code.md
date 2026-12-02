@@ -26,27 +26,30 @@ code, whatever the stack. These principles are enforced by the design-system val
 
 The one place this split is written down; other files link here.
 
-- **`validate` owns every design-system finding**: hardcoded values, tokens used outside
-  their purpose, and unscoped or leaking styles. Most findings are deviations: each is
-  written to the backlog, and none fails `validate` or CI. The exception is a **scoping
+- **The validator owns every design-system finding**: hardcoded values, tokens used outside
+  their purpose, unscoped or leaking styles, and components from packages. It runs as
+  `npx uxagent design-validator`, the same command in every project. Most findings are
+  deviations: each is written to the backlog, and none fails the validator or CI. The
+  exception is a **scoping
   error** (a style in the wrong place, global or component), which fails both (see
   [Scoping: global or component](#scoping-global-or-component) and
   [Exit codes and CI](#exit-codes-and-ci)).
 - **`lint` owns technical correctness only**: formatting, code lint, and CSS validity
-  (syntax errors, unknown properties, invalid values). Its findings are errors, they fail
-  CI, and the agent fixes them. No rule in `lint` requires a token or forbids a literal
-  value.
+  (syntax errors, unknown properties, invalid values). `lint` is a role: each app's real
+  command for it is in the app's `commands` in `.uxagent/config.json`. Its findings are
+  errors, they fail CI, and the agent fixes them. No rule in `lint` requires a token or
+  forbids a literal value.
 
 Why one owner: a deviation logged with its rationale is handled. If `lint` flagged the
 same value as an error, it would fail CI with no legitimate way through.
 
 The validator uxagent ships runs on Stylelint, so the two share an engine, not a config or
-an exit code: `lint`'s config never loads the design-system rules, and
-`validate` decides its own exit code.
+an exit code: `lint`'s config never loads the design-system rules, and the validator
+decides its own exit code.
 
 Both always run. The hard failures that protect the design system are the alpha
-regression guard and the dev-only pages guard, both in `build`; scoping errors, in
-`validate`; and the stale-backlog check in CI.
+regression guard, in the token build; scoping errors, in the validator; and the
+stale-backlog check in CI.
 
 Which linters a project can use, and why the token-only Stylelint plugin is not one of them:
 [`tooling.md`](tooling.md#stylelint).
@@ -54,7 +57,7 @@ Which linters a project can use, and why the token-only Stylelint plugin is not 
 ## Validator contract
 
 Any validator, in any language or on any engine, implements these rules. uxagent ships a
-tested implementation, custom Stylelint rules behind `npx uxagent validate`, so a project
+tested implementation, custom Stylelint rules behind `npx uxagent design-validator`, so a project
 does not copy or adapt it
 ([`/design-validator`](../skills/design-validator/SKILL.md) wires it to the project; tool
 notes: [`tooling.md`](tooling.md#design-system-validator)). A project that cannot use it
@@ -75,15 +78,20 @@ them stable once chosen, because rationale is matched on them.
 | `local-token-override` | A component redefining a namespace token with a literal value. |
 | `unscoped-style` | **Scoping error.** A style block in a component file that is not scoped, or an escape to global scope (`:global()` and the like) that is not nested under one of the component's own selectors. |
 | `global-component-leak` | **Scoping error.** A rule in the global stylesheet whose selector targets a component: a class, an id, or a `data-component` or variant attribute, unless the class is on the allowed global classes list. |
+| `third-party-component` | A component a file renders from a package that is not on the components allowlist. Read from imports, not styles: see [Component checks](#component-checks). |
+
+The style rules read CSS: stylesheets, CSS modules, the style blocks of component files,
+and `style="…"` attributes in their markup. In `.jsx` and `.tsx` files they also read
+inline styles written as `style={{ … }}`; see [Inline styles in JSX](#inline-styles-in-jsx).
 
 Allowed values the rules ignore (`0`, `inherit`, `auto`, `transparent`, `currentcolor`, and
 so on), explicit exemptions (a file that defines primitives the export lacks), how the
 validator finds component style blocks, which file is the global stylesheet, and where the
 allowed global classes list lives are project decisions. They are set under `validate` in
-`ux/config.json` (`exemptions`, `globalStylesheets`, `allowedGlobalClasses`, and so on) and
-explained in `ux/architecture.md`.
+`.uxagent/config.json` (`exemptions`, `globalStylesheets`, `allowedGlobalClasses`, and so on) and
+explained in `design-system/README.md`.
 
-The two rules marked **scoping error** are not deviations. `validate` reports them
+The two rules marked **scoping error** are not deviations. The validator reports them
 separately, never writes them to the backlog, and exits 1 when any exists.
 
 ### Scoping: global or component
@@ -132,19 +140,19 @@ what the one before it cannot.
 
 | Layer | Source of intent | Checked by | Findings go to |
 | --- | --- | --- | --- |
-| 1. Token source | Figma variable scopes (`$extensions` → `com.figma.scopes`) and `$description` | `validate` | The deviations backlog |
-| 2. Usage map | `design-system/token-usage.json`, hand-maintained | `validate` | The deviations backlog |
-| 3. Semantic review | Token names, descriptions, the usage map's `intent` lines, and `design-system/guidelines/` | An agent, with the [`token-usage-review`](../skills/token-usage-review/SKILL.md) skill | `design-system/token-usage-review.md` |
+| 1. Token source | Figma variable scopes (`$extensions` → `com.figma.scopes`) and `$description` | The validator | The deviations backlog |
+| 2. Usage map | `design-system/token-usage.json`, hand-maintained | The validator | The deviations backlog |
+| 3. Semantic review | Token names, descriptions, the usage map's `intent` lines, and `design-system/guidelines/` | An agent, with the token use review in the [`design-tokens`](../skills/design-tokens/SKILL.md#review-token-use) skill | `design-system/token-usage-review.md` |
 
 When the agent review keeps finding the same kind of misuse, the fix is to encode it in
-layer 1 or 2 so `validate` catches it from then on. The review exists for what can't be
+layer 1 or 2 so the validator catches it from then on. The review exists for what can't be
 expressed as a pattern.
 
 ### Layer 1: the token source
 
 A Figma variable records where it may be applied: its scopes (`TEXT_FILL`, `GAP`,
 `CORNER_RADIUS`, …) are set by the designer in the variable's settings and exported with it.
-`tokens` writes a generated **token manifest** next to the token CSS, one entry per CSS
+`npx uxagent design-tokens` writes a generated **token manifest**, one entry per CSS
 variable:
 
 ```json
@@ -154,14 +162,21 @@ variable:
     "collection": "Color",
     "scopes": ["TEXT_FILL", "STROKE_COLOR"],
     "description": "Text and icons on primary.",
-    "aliasOf": "--<prefix>-ref-palette-primary-100"
+    "aliasOf": "--<prefix>-ref-palette-primary-100",
+    "hidden": true
   }
 }
 ```
 
 `scopes` and `description` come straight from the export; omit what the source lacks.
-`aliasOf` is set when the token's value references another token. Tokens from outside
-Figma can supply the same fields. Where the manifest lives is set by `validate.manifest` in `ux/config.json`. It is generated: never hand-edit it.
+`aliasOf` is set when the token's value references another token. `hidden` is `true` for a
+variable the designer hid from publishing in Figma, and left out otherwise. A hidden
+variable is still written to the token CSS, because other variables alias it. It is not
+for direct use: Figma keeps designers in other files from picking it, and the validator
+holds code to the same rule with `token-not-for-direct-use`. Reach it through a published
+token that points at it. Tokens from outside Figma can supply the same fields. The manifest is `manifest.json` in
+`design-system/tokens/`, unless `validate.manifest` in `.uxagent/config.json` names another
+file. It is generated: never hand-edit it.
 
 The usage map's `figmaScopes` table translates each scope into CSS properties. A token
 whose scopes are `ALL_SCOPES`, or empty, has no restriction from this layer.
@@ -174,10 +189,14 @@ scope can express the rule.
 
 `design-system/token-usage.json` records intent that scopes can't: which selectors a
 token belongs in, which tokens pair with which, and which tokens are not for direct use. It
-is authored by the design-system owner. `init` seeds an example for a Material-style
-system; replace it with the project's own groups.
+is authored by the design-system owner. `npx uxagent setup` seeds it with the property sets
+and the Figma scope table and no groups: the groups are the project's to write, from the
+tokens it has. Nothing here assumes how a design system names or groups its tokens. The
+examples below borrow one system's names (`on-primary`, `surface`); a project's own will
+differ.
 
-- **`namespace`**: the token prefix, without dashes. Patterns below are written after
+- **The token prefix is not in the map.** It is `tokens.namespace` in
+  `.uxagent/config.json`, the one place it is set. Patterns below are written after
   `--<namespace>-`.
 - **`propertySets`**: named property lists, referenced as `@name`. A trailing `*` in a
   property matches any longhand (`padding*` matches `padding-inline-start`), and a `*`
@@ -199,25 +218,26 @@ system; replace it with the project's own groups.
 
 ### Usage rules
 
-`validate` implements these alongside the rules in the [validator contract](#validator-contract).
+The validator implements these alongside the rules in the [validator contract](#validator-contract).
 They apply to every namespace token referenced in a declaration's value, including inside
 `calc()` and as a `var()` fallback, in every file the validator scans except the generated
-token files. A declaration that defines a custom property is skipped, because its target
+token files, and in [inline styles in JSX](#inline-styles-in-jsx). A declaration that defines a custom property is skipped, because its target
 property is not known there.
 
 | Rule | Flags |
 | --- | --- |
 | `token-wrong-property` | A token in a property outside its Figma scopes, or outside its usage-map group's `properties`. A token must pass both when both apply. |
-| `token-not-for-direct-use` | A token whose group sets `direct: false`. |
+| `token-not-for-direct-use` | A token whose group sets `direct: false`, or that the manifest marks `hidden` (hidden from publishing in Figma). The detail says which. |
 | `token-wrong-context` | A token whose group sets `selectors`, in a rule whose selector contains none of them. |
 | `token-unpaired` | A rule block whose tokens break a group's `pairs`, such as `on-primary` text on a `surface` background. Only declarations in the same block are compared. |
 | `token-unclassified` | A token with no restricting scope and no usage-map group: nothing records what it is for. |
+| `style-partial` | A rule block that sets one of a compound style's properties from that style's token, but not all of the style's other properties from theirs. See [Compound styles](#compound-styles). |
 
 Detail strings name the token, the property, and the group or scopes, and nothing that
 changes when unrelated map entries change, so rationale carries forward. For example:
 `` `--<prefix>-spacing-md` in `font-size` is outside group `spacing`. ``
 
-`validate` also prints, without adding to the backlog, a warning for each usage-map group
+The validator also prints, without adding to the backlog, a warning for each usage-map group
 that matches no token in the manifest. After an export renames tokens, that is the sign the
 map needs updating.
 
@@ -226,26 +246,261 @@ property, a selector, or a pair) to make a deviation disappear. Widening is a de
 decision for the owner. Until it is made, the deviation stays in the backlog with its
 rationale.
 
+### Compound styles
+
+A Figma variable is one value. A saved style in Figma, such as a type style, fixes several
+settings together (size, weight, line height), and nothing in the variables says which of
+them belong together. `design-system/tokens/styles.json` records that: each style by name,
+with the CSS properties it sets and the token each one takes, written after the prefix.
+The [`figma-styles`](../skills/figma-styles/SKILL.md) skill writes it from the Figma file,
+and people correct it by hand. It is the one home for compound styles; values that are not
+variables at all go in `design-system/supplemental/`.
+
+`npx uxagent design-tokens` writes a utility class per style into the token CSS,
+`.<prefix>-<style>` (`.ds-body-md`), that sets every property of the style through
+`var()`. Code applies the class instead of setting those properties one by one.
+
+`style-partial` flags a block that uses a style in part: it sets a property from the
+style's own token and leaves out one or more of the style's other properties (or sets
+them from other tokens). Only declarations in the same block are compared. A property
+whose token is shared by several styles (a font family used by every body style, say)
+does not tie the block to any one style; only a property that one style alone sets from
+that token does. The fix is to use the class, or the full set of the style's tokens;
+when a block really needs one setting on its own, that is a design question and the
+deviation keeps its rationale.
+
+`style-partial` and `token-unpaired` check different things. `token-unpaired` reads the
+usage map's `pairs` and fires when two properties are **both** set and the second token is
+the wrong partner (`on-primary` text on a `surface` background). `style-partial` reads
+`styles.json` and fires when properties that belong together are **missing**. Neither
+looks at the other's file.
+
 ### Layer 3: semantic review
 
 Some misuse depends on meaning no pattern captures: the primary color on a decorative
 element, a `display` type role on body copy, `on-surface` text inside a child of a
 `primary` container, a spacing token named for one relationship used for another. An agent
 reviews this with the
-[`token-usage-review`](../skills/token-usage-review/SKILL.md) skill.
+token use review in the [`design-tokens`](../skills/design-tokens/SKILL.md#review-token-use) skill.
 
 By default the review covers only **recently changed tokens**. That means token uses in
 rule blocks or markup the change touches, and every use of a token whose value, scopes,
 description, usage-map group, or guideline changed. A `full` option reviews every token
 reference in the codebase, for first adoption, after an overhaul of the guidelines or usage
 map, and before a promotion to production. Layers 1 and 2 always scan everything: they are
-cheap, and `validate` rewrites the whole backlog on each run, so a partial scan would drop
+cheap, and the validator rewrites the backlog on each run, so a partial scan would drop
 entries and fail the CI check for a stale backlog.
 
 Its findings are advisory and never gate CI. They live in
 `design-system/token-usage-review.md`, which the agent maintains by hand (it is not
 generated). Each entry is keyed by file, token, and property, with a `Rationale:` line in
 the same form as the backlog.
+
+What has been reviewed is recorded apart from the findings, in
+`.uxagent/token-review-log.json`, which `npx uxagent design-tokens review --mark` writes.
+A file is owed a review when it has never had one, when it changed since its last one, or
+when a token it uses has another value, scope, description, alias, or usage-map group
+now. `npx uxagent design-tokens review --status` shows where each file stands.
+
+## Inline styles in JSX
+
+In a `.jsx` or `.tsx` file an inline style is a JavaScript object,
+`style={{ padding: 8, color: '#fff' }}`, which is not CSS. The validator reads those
+objects itself, writes the entries it can read as CSS declarations, and runs the style
+rules on them. Each finding is an ordinary deviation under the same rule id, with the
+JSX file's path and the line of the entry. So the backlog, its rationale, exemptions, and
+the exit codes work as they do for a stylesheet.
+
+This does not make inline styles the way to style a component. Component styles belong
+in the component's scoped styles
+([Styling rules](../context/design-system.md#styling-rules)); this check covers the
+inline styles a codebase has anyway.
+
+### What is read
+
+Every `.jsx` and `.tsx` file in an app's folder, skipping `validate.ignore`: the same
+folders the [component checks](#component-checks) read. `validate.include` names style
+files and does not change which JSX files are read.
+
+In those files, every attribute named `style` whose value is an object literal written
+in place. An entry of the object is checked when its key is a name or a quoted string,
+and its value is a string or a number written out:
+
+| Written in the object | Checked as |
+| --- | --- |
+| `color: '#fff'`, or a template literal with no `${…}` | `color: #fff`. A string is used as it is. |
+| `padding: 8`, `marginTop: -4`, `gap: 0.5` | `padding: 8px`. A number gets `px`, as React adds it. |
+| `opacity: 0.5`, `zIndex: 2`, `fontWeight: 600`, `lineHeight: 1.4`, `flex: 1` | `opacity: 0.5`. No `px` for the properties React treats as unitless, for `0`, or for a custom property. |
+| `backgroundColor`, `WebkitLineClamp`, `msTransform` | `background-color`, `-webkit-line-clamp`, `-ms-transform`. |
+| `'--<prefix>-gap'`, `'background-color'` | The key as written. |
+
+A TypeScript `as` or `satisfies` after a value is ignored
+(`position: 'absolute' as const`). A value of `undefined`, `null`, `true`, `false`, or an
+empty string sets no style and is skipped. A finding's detail quotes the declaration as
+CSS: `` `padding: 8px` uses a raw length. ``
+
+### Which rules apply
+
+One style object is one rule block.
+
+| Rules | On an inline style |
+| --- | --- |
+| `hardcoded-color`, `raw-spacing`, `raw-border-radius`, `non-token-font-family`, `raw-font-size`, `raw-typography`, `non-token-variable`, `local-token-override` | Apply as written. |
+| `token-wrong-property`, `token-not-for-direct-use`, `token-unclassified` | Apply as written. |
+| `token-wrong-context` | Applies. An inline style has no selector, so a token whose group sets `selectors` is always flagged in one. |
+| `token-unpaired` | Applies. It compares the entries of one style object. |
+| `style-partial` | Applies. It compares the entries of one style object, and skips an object with an entry that was not checked (see below), because the properties that look missing may be among them. |
+| `unscoped-style`, `global-component-leak` | Do not apply. An inline style reaches only the element it is written on, and it has no selector. |
+| `third-party-component` | Does not apply. It reads imports, not styles. |
+
+### What is not checked
+
+The validator never runs or evaluates JavaScript. In a style object it skips these
+entries and counts them:
+
+- **A computed value:** a variable, a property of an object, a function call, a
+  conditional (`active ? '#fff' : brand`), arithmetic, or a template literal with `${…}`.
+- **A spread** (`...base`), a computed key (`[name]: 4`), and a shorthand property
+  (`{ color }`).
+- **A string that is not one CSS value**, such as one with an unclosed bracket, and a key
+  that is not a property name.
+
+When there are any, the summary has one line with the count and the number of files:
+
+```text
+  3 inline style values in 2 files were not checked, because they are computed (a variable, an expression, a spread). Check them by hand; see "Inline styles in JSX" in the validator contract (design-in-code.md in uxagent's reference docs).
+```
+
+The count is not a finding. It never goes to the backlog and never changes the exit
+code. A hardcoded color held in a variable is still a hardcoded color: whoever works in
+the file checks those values by hand.
+
+These are not read at all, and not counted:
+
+- **A `style` that is not an object literal written in place:** `style={styles}`,
+  `style={active ? { … } : { … }}`, `style={merge(a, b)}`. The validator does not follow
+  a variable to where its object is defined.
+- **Other CSS-in-JS:** styled-components, Emotion (`styled` and the `css` prop), an `sx`
+  prop, and style objects passed to a helper or a hook.
+- **Other files:** JSX in a `.js` or `.ts` file, and an object passed to `style` in a
+  component file such as `.astro`.
+- **In the editor.** An editor that shows the validator's rules through its Stylelint
+  extension does not show these findings, because the extension does not read JSX. They
+  appear when the validator runs.
+- **Unusual source text.** The files are read with a scanner, not a parser. It knows
+  strings, template literals, comments, regular expressions, and JSX tags and text. A
+  file that is not valid JSX, or a regular expression right after a closing bracket, can
+  be misread, and a style object in it missed. A file with brackets nested thousands
+  deep is not read; the validator names it in a warning.
+
+## Component checks
+
+The rules above read styles. The component checks read **imports**: which components a
+file renders and where they come from. They never read styles, and the style rules do not
+change because of them.
+
+They read every app's folder (the `path` of each app under `apps` in
+`.uxagent/config.json`): JavaScript and TypeScript files (`.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx`, `.mts`, `.cts`; not
+`.d.ts`) and component files (`.svelte`, `.vue`, `.astro`, and any `componentExtensions`),
+skipping `validate.ignore`. There are two checks.
+
+### Components from packages
+
+`third-party-component` flags a component that comes from a package instead of from this
+codebase, unless the package is on the allowlist. An import is flagged only when all
+three of these hold.
+
+1. **It names a package.** These are this codebase, never a package:
+   - a relative or absolute path (`./Card.svelte`, `../ui`);
+   - a path alias: one starting `$` (`$lib/`), `@/`, `~/`, or `#`, or one listed under
+     `compilerOptions.paths` in `tsconfig.json` or `jsconfig.json` at the project root;
+   - a package that the root `package.json` declares with a `workspace:`, `file:`,
+     `link:`, or `portal:` version, and the project's own package name.
+
+   The framework is not a design-system choice, so these are never flagged either:
+   `react`, `react-dom`, `preact`, `solid-js`, `vue`, `svelte`, `astro`, `next`, `nuxt`,
+   `@sveltejs/kit` and their subpaths (`next/link`), and specifiers with a scheme
+   (`astro:assets`, `node:fs`).
+2. **The file renders it as an element.** A capitalized binding used as a tag
+   (`<Button>`, `<Dialog.Root>`), any binding used as a member tag (`<motion.div>`), or, in
+   a Vue file, the kebab-case form of a two-word name (`<date-picker>` for `DatePicker`).
+   Frameworks treat a lowercase tag as an HTML element, so this is what tells rendered UI
+   apart from a function, a hook, a class, or a constant. Type-only imports never count,
+   and neither does a name ending in `Provider`, which supplies context and renders no UI.
+3. **The package is not on `validate.components.allow`** in `.uxagent/config.json`.
+
+| Import and use | Flagged? |
+| --- | --- |
+| `import { Button } from '@mui/material'`, then `<Button>` | Yes |
+| `import * as Dialog from '@radix-ui/react-dialog'`, then `<Dialog.Root>` | Yes, as `Dialog` |
+| `import { ChevronDown } from 'lucide-react'`, then `<ChevronDown />` | Yes: an icon set is part of the design system |
+| `import { motion } from 'framer-motion'`, then `<motion.div>` | Yes: it renders and animates UI |
+| `import { Button } from '@mui/material'`, with `@mui/material` on the allowlist | No |
+| `import Card from '$lib/Card.svelte'` or `from './Card'` | No: this codebase |
+| `import { debounce } from 'lodash'`, `import clsx from 'clsx'` | No: not rendered |
+| `import { useForm } from 'react-hook-form'` | No: a hook, not rendered |
+| `import { DateTime } from 'luxon'`, used as `DateTime.now()` | No: capitalized, but not rendered |
+| `import type { ButtonProps } from '@mui/material'` | No: type only |
+| `<QueryClientProvider>` from `@tanstack/react-query` | No: a provider |
+| `<Suspense>` from `react`, `<Link>` from `next/link` | No: the framework |
+
+**The allowlist** is a list of package names. A name covers the package and every subpath
+import of it: `@mui/material` covers `@mui/material/Button`. A name ending in `/*` covers a
+family: `@radix-ui/*` covers every package in the scope. There are no other wildcards.
+Putting a package on the list is a design-system decision for the owner, held to the same
+standard as the usage map: never add one to make a deviation disappear.
+
+**Each finding is an ordinary deviation**, not a scoping error. A package component is a
+choice to record and review; unlike a style in the wrong place, it changes no page it was
+not written for. So it goes to the backlog, the validator exits 0, and only `--strict` fails
+on it. Exemptions cover it like any other deviation rule. There is one entry per component
+per file, on the line of its import, and the detail names the binding and the import, so
+its rationale carries forward:
+
+```markdown
+- **L3 · third-party-component** — `DatePicker` from `@mui/x-date-pickers` is a component from a package that is not on `validate.components.allow`.
+  - Rationale: Our design system has no date picker yet; the registry lists none.
+```
+
+The rationale records a judgment the script cannot make: whether a component already in
+this codebase could have been used. See [Working a deviation](#working-a-deviation).
+
+### Local components not in the registry
+
+A local component is a file in an app's folder of a component file type, or a `.jsx` or
+`.tsx` file, named in PascalCase (`Card.svelte`, `PrimaryButton.tsx`). A file named
+`index` takes its folder's name (`Modal/index.tsx` is `Modal`). Route files such as
+`+page.svelte` or `index.astro`, and stories and tests (`Card.stories.tsx`), are not
+components by this rule.
+
+A local component is registered when the registry, `design-system/guidelines/components.md`,
+has a row whose Component cell is its name (any case) or whose Code cell is its path from
+the project root. The validator prints every unregistered component after its summary. This
+is input for whoever maintains the registry, not a finding: it never goes to the backlog
+and never changes the exit code.
+
+### What the component checks cannot see
+
+They read source text with patterns, not a parser, so they see only static imports and
+tags written out in the same file. They do not see:
+
+- **Dynamic and indirect imports:** `import()`, `require()`, `React.lazy`,
+  `defineAsyncComponent`.
+- **Re-exports through a barrel file.** If a file in this codebase does
+  `export { Button } from 'some-ui'`, every file that imports `Button` from it sees a local
+  import, and the barrel renders nothing, so nothing is flagged.
+- **A component used as a value instead of a tag:** `component={Button}`,
+  `<svelte:component this={Button}>`, `h(Button)`, `createElement(Button)`, or wrapped
+  first (`styled(Button)`).
+- **Components with no import in the file:** Vue components registered globally or by an
+  auto-import plugin, and web components a side-effect import defines
+  (`import 'some-ui/button.js'`, then `<some-button>`).
+- **Aliases set only in the bundler** (`resolve.alias` in a Vite config) or inherited
+  through `extends` in `tsconfig.json`. Imports through them look like packages; list the
+  alias under `compilerOptions.paths` in the root `tsconfig.json` or `jsconfig.json`.
+- **Files outside every app's folder**, and file types it does not read, such as MDX.
+- **Unusual source text:** an import written inside a string, or code just after a regular
+  expression that contains a quote, can be misread.
 
 ## Handling deviations
 
@@ -256,10 +511,14 @@ not a place to hide violations.
 
 ### The backlog and its rationale contract
 
-- **Regenerated on every run.** The `validate` command (`npx uxagent validate`) rewrites the
-  backlog from scratch: grouped by file (paths relative to the project root), one entry per deviation giving its line, rule, and detail, with a
-  `Rationale:` line under it. A short header says it is generated and gives counts by
-  rule.
+- **Regenerated on every run.** `npx uxagent design-validator` rewrites the backlog from
+  scratch: grouped by file (paths relative to the project root), one entry per deviation
+  giving its line, rule, and detail, with a `Rationale:` line under it. A short header
+  says it is generated and gives counts by rule.
+- **One app at a time, when asked.** The validator checks every app in the config.
+  `--app <name>` checks one: it rewrites the entries for files in that app's folder and
+  keeps every other entry as it was, so the backlog stays whole. CI runs it without
+  `--app`.
 - **`Rationale:` lines are the one editable part.** Everything else is generated. Before
   rewriting, the validator parses the previous backlog and carries each rationale forward
   by matching **file + rule + detail**. Line numbers are not part of the match, so they
@@ -287,15 +546,18 @@ Example entry:
 
 ### Exit codes and CI
 
-- `validate` (`npx uxagent validate`) prints a summary and **exits 0 with deviations present**. Deviations are a
-  warning, not a failure.
-- `validate` **exits 1 when any scoping error exists**, with or without `--strict`, and
-  lists each one with its file, line, and rule.
-- `validate --strict` (`npx uxagent validate --strict`) also exits 1 when any deviation exists, on count alone. It is a
-  local-only flag; CI does not use it.
+- `npx uxagent design-validator` prints a summary and **exits 0 with deviations present**.
+  Deviations are a warning, not a failure.
+- It **exits 1 when any scoping error exists**, with or without `--strict`, and lists each
+  one with its file, line, and rule.
+- `npx uxagent design-validator --strict` also exits 1 when any deviation exists, on count
+  alone. It is a local-only flag; CI does not use it. With `--app <name>`, only that
+  app's deviations and scoping errors count.
+- It **exits 2 when it could not run**: no config, a setting it cannot use, an app name
+  that is not in the config, or styles it cannot parse.
 - **Rationale never gates.** A deviation with no rationale is reported the same way as one
   with a full explanation, in both modes.
-- CI runs `validate`, then `git diff --exit-code`. Validation fails CI in two ways only: a
+- CI runs `npx uxagent design-validator`, then `git diff --exit-code`. Validation fails CI in two ways only: a
   **scoping error**, or a **stale backlog** (code changed, the backlog it produces
   changed, and the committed copy was not updated).
 
@@ -310,6 +572,12 @@ The one place these steps are written down; other files link here.
    its `Rationale:` line. Leave the sentinel `Unknown — needs review` only if the reason
    is genuinely unclear; that flags it for the owner.
 4. If it is technical debt, log it the same way and add a TODO comment in the code.
+
+For a `third-party-component` deviation, the same steps apply with a component in place of
+a token: check the component registry and the apps' folders for a component in this
+codebase that does the job. If one does, use it (extend it with a variant if needed). If
+none does, the rationale says so and why, naming the closest local component if there is
+one.
 
 The backlog is a transparent record of legitimate exceptions and work in progress, not a
 place to hide violations.

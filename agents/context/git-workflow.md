@@ -2,7 +2,7 @@
 
 How a track of work becomes commits and a pull request. Read this before creating a branch or committing.
 
-> This applies when the project uses uxagent's git workflow (the `repo` module). In a
+> This applies when the project uses uxagent's git workflow (the `workflow` module). In a
 > project with its own git conventions, those win and this file is reference only.
 
 Each track stays recognizable in its branch, its commits, and its pull request.
@@ -58,7 +58,7 @@ If the repo is already dirty with work this chat did not create, ask what to do 
 
 Use `git push -u origin HEAD` the first time, then `git push` after later commits. Do not force-push.
 
-Opening a pull request is separate. Do not run `gh pr create` or any other command that opens a pull request unless the user asks in that turn. Invoking `/pr` is that ask — follow [`pr`](../skills/pr/SKILL.md). Without `/pr`, report the branch name and the commits so the user can open the pull request.
+Opening a pull request is separate. Do not run `gh pr create` or any other command that opens a pull request unless the user asks in that turn. Invoking `/uxagent-pr` is that ask — follow [`uxagent-pr`](../skills/uxagent-pr/SKILL.md). Without `/uxagent-pr`, report the branch name and the commits so the user can open the pull request.
 
 ## Commit style
 
@@ -86,7 +86,7 @@ cd ../<repo>-<slug>
 # install dependencies, then run `dev` on the next free port
 ```
 
-Dependency folders are not shared between worktrees; install them in each one. The main checkout owns `<dev port>`; the next worktree uses `<dev port> + 1`, then `+ 2`. `ux/architecture.md` says how to pass a port to `dev`.
+Dependency folders are not shared between worktrees; install them in each one. The main checkout owns `<dev port>`; the next worktree uses `<dev port> + 1`, then `+ 2`. How to pass a port to `dev` is in Quick Start in the root `ARCHITECTURE.md`, when the project has one, or in the stack's own docs.
 
 After the branch is merged:
 
@@ -99,4 +99,4 @@ git branch -d <type>/<slug>
 
 - Rebase onto `main`, or onto the base the user specified. Do not merge that base into a feature branch.
 - Never commit generated output: build output and dependency folders belong in the project's `.gitignore`. If generated files show up in `git status`, fix the ignore rules.
-  Exception: unpacked Figma token JSON under `design-system/figma/tokens/` is tracked on purpose, even though the `tokens` command regenerates it, so token diffs are reviewable in pull requests.
+  Exception: unpacked Figma token JSON under `design-system/tokens/` is tracked on purpose, even though `npx uxagent design-tokens` regenerates it, so token diffs are reviewable in pull requests.

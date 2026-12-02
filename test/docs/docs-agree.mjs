@@ -3,8 +3,9 @@
 //   node test/docs/docs-agree.mjs
 import fs from 'node:fs';
 import path from 'node:path';
+import { commands } from '../../src/cli/index.mjs';
 import { MODULES, ROLES } from '../../src/config/defaults.mjs';
-import { ROOT, codeIn, exists, read, report, tableRows, trackedFiles } from './lib.mjs';
+import { ROOT, codeIn, exists, passages, read, report, tableRows, trackedFiles } from './lib.mjs';
 
 const problems = [];
 const manifest = JSON.parse(read('agents/manifest.json'));
@@ -35,8 +36,8 @@ for (const skill of listed) {
 // 2. Every manifest entry names a known module and a file that exists; every skill has a
 //    routing row and a line in the index.
 const seededPath = (rel) => {
-  if (rel === 'ux/config.json') return 'src/config/defaults.mjs'; // written by init, not seeded
-  for (const [prefix, dir] of [['ux/', 'templates/ux/'], ['design-system/', 'templates/design-system/']]) {
+  if (rel === '.uxagent/config.json') return 'src/config/defaults.mjs'; // written by setup, not seeded
+  for (const [prefix, dir] of [['.uxagent/', 'templates/uxagent/'], ['ux/', 'templates/ux/'], ['design-system/', 'templates/design-system/']]) {
     if (rel.startsWith(prefix)) return dir + rel.slice(prefix.length);
   }
   return null;
@@ -60,6 +61,50 @@ for (const rule of manifest.cursorRules) {
   if (!exists(`templates/cursor/rules/${rule.name}.mdc`)) problems.push(`templates/cursor/rules/${rule.name}.mdc is missing.`);
 }
 
+// 2b. Every skill names its command, or null when it has no script. A command is the
+//     skill's script, scripts/<skill name>/index.mjs (`setup` alone runs from src/setup/),
+//     and it is the skill's name without a `uxagent-` prefix. Every script folder belongs
+//     to a skill, so every command the launcher runs has a skill and a line of help.
+const launcher = commands(manifest).map((c) => c.name);
+const scriptDirs = fs
+  .readdirSync(path.join(ROOT, 'scripts'), { withFileTypes: true })
+  .filter((d) => d.isDirectory())
+  .map((d) => d.name);
+for (const skill of manifest.skills) {
+  if (!('command' in skill)) {
+    problems.push(`agents/manifest.json: the skill \`${skill.name}\` has no \`command\` (use null when it has no script).`);
+    continue;
+  }
+  const hasScript = exists(`scripts/${skill.name}/index.mjs`);
+  if (skill.command === null) {
+    if (hasScript) problems.push(`scripts/${skill.name}/ exists, but the skill's \`command\` in agents/manifest.json is null.`);
+    if (skill.requires) problems.push(`agents/manifest.json: \`${skill.name}\` has \`requires\` but no script.`);
+    continue;
+  }
+  if (skill.command !== skill.name.replace(/^uxagent-/, '')) problems.push(`agents/manifest.json: the command of \`${skill.name}\` is \`${skill.command}\`; it should be the skill's name without \`uxagent-\`.`);
+  if (skill.command === 'setup') continue;
+  if (!hasScript) problems.push(`agents/manifest.json: the skill \`${skill.name}\` names the command \`${skill.command}\`, but scripts/${skill.name}/index.mjs doesn't exist.`);
+  if (!skill.summary) problems.push(`agents/manifest.json: the skill \`${skill.name}\` has a command but no \`summary\` for \`npx uxagent --help\`.`);
+  if (!launcher.includes(skill.command)) problems.push(`The launcher doesn't list the command \`${skill.command}\`.`);
+}
+for (const dir of scriptDirs) {
+  if (!manifest.skills.some((s) => s.name === dir && s.command)) problems.push(`scripts/${dir}/ has no skill of that name with a \`command\` in agents/manifest.json.`);
+}
+const claimed = manifest.skills.map((s) => s.command).filter(Boolean);
+for (const name of new Set(claimed)) {
+  if (claimed.filter((c) => c === name).length > 1) problems.push(`agents/manifest.json: more than one skill names the command \`${name}\`.`);
+}
+
+// 2c. What is copied into a project. `agents/context/learned/` is a project's own folder
+//     there, so the package never ships one; and only skills/, context/, reference/, and
+//     prompts/ are copied, so nothing else under agents/ may be a folder.
+if (exists('agents/context/learned')) problems.push('agents/context/learned/ must not exist: in a project that folder is the project\'s own.');
+for (const entry of fs.readdirSync(path.join(ROOT, 'agents'), { withFileTypes: true })) {
+  if (entry.isDirectory() && !['skills', 'context', 'reference', 'prompts'].includes(entry.name)) {
+    problems.push(`agents/${entry.name}/ is not one of the folders setup copies into .uxagent/ (skills, context, reference, prompts).`);
+  }
+}
+
 // 3. Every `{{doc:…}}` in a template names a packaged file.
 for (const file of ['templates/agents-block.md', ...trackedFiles('templates/cursor/rules/*.mdc')]) {
   for (const m of read(file).matchAll(/\{\{doc:([^}]+)\}\}/g)) {
@@ -73,11 +118,11 @@ const contract = read('agents/reference/design-in-code.md');
 const contractRules = [...tableRows(contract, '## Validator contract'), ...tableRows(contract, '### Usage rules')]
   .map(([rule, flags]) => ({ id: codeIn(rule), gate: /\*\*Scoping error\.\*\*/.test(flags ?? '') }))
   .filter((r) => r.id);
-const settings = read('src/validate/settings.mjs');
+const settings = read('scripts/design-validator/settings.mjs');
 const listOf = (name) => [...(new RegExp(`export const ${name} = \\[([\\s\\S]*?)\\];`).exec(settings)?.[1] ?? '').matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
 const built = new Set([...listOf('DEVIATION_RULES'), ...listOf('GATE_RULES')]);
 const builtGates = new Set(listOf('GATE_RULES'));
-if (!contractRules.length || !built.size) problems.push('Could not read the rules from the contract or from src/validate/settings.mjs.');
+if (!contractRules.length || !built.size) problems.push('Could not read the rules from the contract or from scripts/design-validator/settings.mjs.');
 for (const r of contractRules) {
   if (!built.has(r.id)) problems.push(`Rule \`${r.id}\` is in the contract but not in the validator.`);
   if (r.gate !== builtGates.has(r.id)) problems.push(`Rule \`${r.id}\`: the contract and the validator disagree on whether it is a scoping error.`);
@@ -88,7 +133,7 @@ for (const id of built) {
 
 // 5. The setup checklist is self-consistent. (test/setup/ checks it against the scan and
 //    the templates.) Columns: Item, What, Who, Level, Module, Needs, Done when.
-const checklist = read('agents/skills/ux-setup/checklist.md');
+const checklist = read('agents/skills/uxagent-setup/checklist.md');
 const sections = checklist.split('\n').filter((l) => /^## \d+\. /.test(l));
 const items = sections.flatMap((h) => tableRows(checklist, h)).map((row) => ({ id: codeIn(row[0]), module: codeIn(row[4]) ?? row[4], needs: row[5] ?? '' }));
 const ids = new Set();
@@ -107,18 +152,42 @@ for (const row of tableRows(checklist, '## Stubs')) {
   if (item && !ids.has(item)) problems.push(`Stub ${codeIn(row[0])} belongs to \`${item}\`, which is not an item.`);
 }
 
-// 6. Every role the seeded CI workflow runs is a known role.
+// 6. Every step the seeded CI workflow names is a role or a uxagent command. `tokens` and
+//    `validate` are neither: they are `design-tokens` and `design-validator`.
 const ci = read('templates/github/workflows/ci.yml');
 for (const m of ci.matchAll(/^\s*- name: ([a-z-]+)\s*$/gm)) {
-  if (m[1] !== 'setup' && !ROLES.includes(m[1])) problems.push(`templates/github/workflows/ci.yml runs \`${m[1]}\`, which is not a role.`);
+  if (m[1] !== 'setup' && !ROLES.includes(m[1]) && !launcher.includes(m[1])) {
+    problems.push(`templates/github/workflows/ci.yml runs \`${m[1]}\`, which is not a role or a uxagent command.`);
+  }
 }
 
-// 7. Nothing shipped still describes the old template layout.
-const stale = /\b(Code|Docs|Agents|Export)\/|new-prototype|template-only|prototyping-kit|ds-validate\.config/;
-for (const file of trackedFiles('agents', 'templates')) {
-  read(file).split('\n').forEach((line, i) => {
+// 7. Nothing shipped still describes the layout of the template this package replaced
+//    (the prototyping kit), or the installer commands that `npx uxagent setup` replaced.
+//    - `Docs/`, `Agents/`, and `Export/` were that template's folders. No project has them.
+//    - `Code/` was where that template kept its one codebase, and its docs took every
+//      project to have it. Now only a prototype workspace has it, as the folder its
+//      prototypes go in. So the files that are only about a prototype workspace may name
+//      it; anywhere else, the passage that names it (a paragraph, list item, or table
+//      row; a line, outside Markdown) must say it is about Prototype mode.
+//    - The template itself is named only as something old that setup detects ("old
+//      prototyping-kit"). Nothing is cloned from it, and nothing tells an agent to use it.
+const stale = /\b(Docs|Agents|Export)\/|new-prototype|template-only|(?<!\bold )prototyping-kit|ds-validate\.config/;
+const gone = /uxagent (init|sync|doctor|eject|restore)\b|setup --sync|\.uxagent\/overrides/;
+const PROTOTYPE_ONLY = ['templates/prototype/', 'agents/skills/uxagent-create-prototype/', 'agents/skills/uxagent-stack-setup/', 'scripts/uxagent-create-prototype/', 'scripts/uxagent-stack-setup/'];
+const aboutPrototypeMode = /Prototype mode|prototype workspace|mode: "prototype"/i;
+for (const file of trackedFiles('agents', 'templates', 'scripts', 'schema')) {
+  const text = read(file);
+  text.split('\n').forEach((line, i) => {
     if (stale.test(line)) problems.push(`${file}:${i + 1} still names the old template layout: ${line.trim().slice(0, 80)}`);
+    if (gone.test(line)) problems.push(`${file}:${i + 1} names a command or folder that is gone (setup does all installing and updating): ${line.trim().slice(0, 80)}`);
   });
+  if (PROTOTYPE_ONLY.some((dir) => file.startsWith(dir))) continue;
+  const units = /\.mdc?$/.test(file) ? passages(text) : text.split('\n').map((line, i) => ({ text: line, line: i + 1 }));
+  for (const unit of units) {
+    if (/\bCode\//.test(unit.text) && !aboutPrototypeMode.test(unit.text)) {
+      problems.push(`${file}:${unit.line} names \`Code/\` without saying it is about Prototype mode; no other project has that folder: ${unit.text.trim().slice(0, 80)}`);
+    }
+  }
 }
 
 report('docs agree', problems);

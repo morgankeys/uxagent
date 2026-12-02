@@ -24,6 +24,13 @@ function anchors(markdown) {
 const cache = new Map();
 const anchorsOf = (rel) => cache.get(rel) ?? cache.set(rel, anchors(read(rel))).get(rel);
 
+// Setup copies agents/{skills,context,reference,prompts}/ and scripts/ into a project's
+// .uxagent/ folder, keeping the structure under each. A relative link resolves in both
+// places only when it stays inside what is copied with it: among those four agents/
+// folders, or inside scripts/.
+const COPIED = [['agents/skills/', 'agents/context/', 'agents/reference/', 'agents/prompts/'], ['scripts/']];
+const copiedWith = (rel) => COPIED.find((group) => group.some((dir) => rel.startsWith(dir)));
+
 const problems = [];
 let count = 0;
 for (const file of trackedFiles('*.md', '*.mdc')) {
@@ -41,6 +48,11 @@ for (const file of trackedFiles('*.md', '*.mdc')) {
         rel = path.posix.normalize(path.posix.join(path.posix.dirname(file), decodeURIComponent(target)));
         if (!exists(rel)) {
           problems.push(`${file}:${i + 1}  ${url}  (no such file)`);
+          continue;
+        }
+        const group = copiedWith(file);
+        if (group && !group.some((dir) => `${rel}/`.startsWith(dir))) {
+          problems.push(`${file}:${i + 1}  ${url}  (leaves the folders copied into a project's .uxagent/, so it would not resolve there)`);
           continue;
         }
       }

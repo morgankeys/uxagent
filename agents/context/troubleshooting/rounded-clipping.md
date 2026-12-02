@@ -169,4 +169,4 @@ Two fixes in the project this entry was distilled from, both resolved with the r
   from the card, so a sliver of photo showed beside the gradient where it meets the card
   edge. It only appeared at a fractional DPR (1.5x).
 
-When you fix a new case in a project, record it under `ux/context/` with the commit or PR that fixed it.
+When you fix a new case in a project, record it under `.uxagent/context/learned/` with the commit or PR that fixed it.

@@ -19,7 +19,7 @@ Add one when a fix took real digging and the cause would bite again. A one-off t
 fact the docs state plainly doesn't need an entry.
 
 A project can't write into this folder (it belongs to the uxagent package). Add the entry
-under `ux/context/` instead, following the steps below. A general entry, one that holds
+under `.uxagent/context/learned/` instead, following the steps below. A general entry, one that holds
 for any stack, can be proposed upstream to uxagent.
 
 1. Create `<topic>.md`, lowercase and hyphenated, named after the cause or the area
@@ -38,6 +38,6 @@ for any stack, can be proposed upstream to uxagent.
 3. Keep it portable: plain HTML, CSS, JS, or shell in examples, and no framework syntax.
    Name project files only in "Where this came from".
 4. In the package, add a row to the index above, phrased as the symptom someone would
-   notice. In a project, name the entry in a note under `ux/context/`.
+   notice. In a project, name the entry in a note under `.uxagent/context/learned/`.
 5. If the entry applies to a whole kind of task, also add a row to the routing table in
    the project's `AGENTS.md`, outside the uxagent block.

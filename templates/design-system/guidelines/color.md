@@ -7,7 +7,7 @@ description: Color roles, contrast, and when to use each role. Load when choosin
 
 ## Sources
 
-- Tokens: `../figma/tokens/unpacked/<collection>/`
+- Tokens: `../tokens/unpacked/<collection>/`
 - Supplemental: `../supplemental/` — <file, if any>
 - Figma: `<link to the library page or frame>`
 

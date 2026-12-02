@@ -1,7 +1,18 @@
 {
   "name": "uxagent",
   "version": "0.1.0",
-  "description": "Design-system guardrails and agent skills for prototyping with AI agents, installed into any repo.",
+  "description": "Design-system guardrails and agent skills for AI agents, installed into any repo: an existing codebase or a new prototype workspace.",
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "figma",
+    "stylelint",
+    "ai-agents",
+    "agent-skills",
+    "claude-code",
+    "cursor",
+    "prototyping"
+  ],
   "type": "module",
   "engines": {
     "node": ">=22.22"
@@ -11,12 +22,15 @@
   },
   "exports": {
     ".": "./src/index.mjs",
-    "./stylelint": "./src/validate/editor-config.mjs",
+    "./config": "./src/config/load.mjs",
+    "./ask": "./src/cli/ask.mjs",
+    "./registry": "./src/registry/registry.mjs",
     "./package.json": "./package.json"
   },
   "files": [
     "bin",
     "src",
+    "scripts",
     "agents",
     "templates",
     "schema",
@@ -24,9 +38,9 @@
   ],
   "scripts": {
     "test": "node --test \"test/**/*.test.mjs\"",
-    "test:docs": "node test/docs/links.mjs && node test/docs/docs-agree.mjs"
+    "test:docs": "node test/docs/links.mjs && node test/docs/docs-agree.mjs && node test/docs/configuration.mjs"
   },
-  "dependencies": {
+  "devDependencies": {
     "postcss-html": "2.0.0",
     "postcss-selector-parser": "7.1.0",
     "postcss-value-parser": "4.2.0",

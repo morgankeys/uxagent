@@ -1,0 +1,128 @@
+// Throwaway projects in temp folders, and `npx uxagent setup` run in them in-process.
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { PassThrough } from 'node:stream';
+import { fileURLToPath } from 'node:url';
+import { cli } from '../../src/setup/index.mjs';
+
+export const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+export const BIN = path.join(PKG, 'bin/uxagent.mjs');
+export const manifest = JSON.parse(fs.readFileSync(path.join(PKG, 'agents/manifest.json'), 'utf8'));
+
+export function tempRepo(files = {}) {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'uxagent-setup-')));
+  for (const [rel, content] of Object.entries(files)) write(root, rel, content);
+  return root;
+}
+
+export function write(root, rel, content) {
+  const file = path.join(root, rel);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, content);
+}
+
+export const read = (root, rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+export const exists = (root, rel) => fs.existsSync(path.join(root, rel));
+export const readJson = (root, rel) => JSON.parse(read(root, rel));
+export const remove = (root, rel) => fs.rmSync(path.join(root, rel), { recursive: true });
+
+export function setConfig(root, mutate) {
+  const config = readJson(root, '.uxagent/config.json');
+  mutate(config);
+  write(root, '.uxagent/config.json', `${JSON.stringify(config, null, 2)}\n`);
+}
+
+export function setLock(root, mutate) {
+  const lock = readJson(root, '.uxagent/lock.json');
+  mutate(lock);
+  write(root, '.uxagent/lock.json', JSON.stringify(lock));
+}
+
+// Every file in the repo with its content, for comparing two states.
+export function snapshot(root) {
+  const out = {};
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isSymbolicLink()) out[path.relative(root, full)] = '-> link';
+      else if (entry.isDirectory()) walk(full);
+      else out[path.relative(root, full)] = fs.readFileSync(full, 'utf8');
+    }
+  };
+  walk(root);
+  return out;
+}
+
+// Runs `npx uxagent setup <args>` in `root`, with no terminal unless `typed` gives the
+// lines a person types. `packages` answers the packages question up front (a temp project
+// has none installed); pass null to leave it open. `modified` answers the question about
+// files that were modified in the project the same way: `merge` is what a person gets by
+// pressing Enter. Returns { code, out, err, spawned }.
+export async function setup(root, args = [], { packages = 'skip', modified = 'merge', typed = null, spawn } = {}) {
+  const out = [];
+  const err = [];
+  const spawned = [];
+  const input = new PassThrough();
+  const output = new PassThrough();
+  output.on('data', (chunk) => out.push(String(chunk).replace(/\n$/, '')));
+  if (typed) input.end(typed.map((line) => `${line}\n`).join(''));
+  // Only an update of an installed project can have the question to answer.
+  const update = fs.existsSync(path.join(root, '.uxagent/lock.json')) && !args.some((arg) => ['--reset', '--check', '--status', '--adapted', '--merged', '--modified', '--help'].includes(arg));
+  const code = await cli([...(packages ? ['--packages', packages] : []), ...(modified && update ? ['--modified', modified] : []), ...args], {
+    cwd: root,
+    log: (line = '') => out.push(line),
+    error: (line = '') => err.push(line),
+    input,
+    output,
+    interactive: typed !== null,
+    spawn: (command, commandArgs, options) => {
+      spawned.push([command, ...commandArgs].join(' '));
+      return spawn ? spawn(command, commandArgs, options) : { status: 1 };
+    },
+  });
+  return { code, out: out.join('\n'), err: err.join('\n'), spawned };
+}
+
+// A Production install in a temp folder, ready for an update test.
+export async function installed(files = {}, args = ['--mode', 'production']) {
+  const root = tempRepo(files);
+  const result = await setup(root, args);
+  if (result.code !== 0) throw new Error(`setup failed (${result.code}):\n${result.out}\n${result.err}`);
+  return root;
+}
+
+// Stands in for `npm install`: links uxagent and the packages its scripts need into the
+// project's node_modules, from this checkout.
+export function linkPackages(root, names = ['uxagent', ...manifest.skills.flatMap((s) => Object.keys(s.requires ?? {}))]) {
+  fs.mkdirSync(path.join(root, 'node_modules'), { recursive: true });
+  for (const name of names) {
+    const target = name === 'uxagent' ? PKG : path.join(PKG, 'node_modules', name);
+    if (!fs.existsSync(path.join(root, 'node_modules', name))) fs.symlinkSync(target, path.join(root, 'node_modules', name), 'dir');
+  }
+}
+
+// The environment for running git as a person with a name and email set, or (`identity:
+// false`) as one who has never told git who they are. Neither reads this machine's own
+// git settings.
+export function gitEnv({ identity = true } = {}) {
+  const empty = path.join(os.tmpdir(), 'uxagent-test-empty-gitconfig');
+  if (!fs.existsSync(empty)) fs.writeFileSync(empty, '');
+  const who = identity
+    ? { GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.com', GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.com' }
+    : { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'user.useConfigOnly', GIT_CONFIG_VALUE_0: 'true' };
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
+  return { ...env, GIT_CONFIG_GLOBAL: empty, GIT_CONFIG_NOSYSTEM: '1', ...who };
+}
+
+// A `spawn` for setup that runs git for real and nothing else (no package is installed).
+export const realGit = (options = {}) => (command, args, spawnOptions) => (command === 'git'
+  ? spawnSync('git', args, { ...spawnOptions, env: gitEnv(options) })
+  : { status: 1 });
+
+// git in a temp project, for looking at what a run left: { ok, out }.
+export function git(root, ...args) {
+  const result = spawnSync('git', args, { cwd: root, encoding: 'utf8', env: gitEnv() });
+  return { ok: result.status === 0, out: result.stdout.trim() };
+}

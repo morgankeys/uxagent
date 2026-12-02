@@ -12,4 +12,4 @@ Keep each track of work recognizable in its branch, commits, and pull request.
 
 Branch naming, commit style, and worktrees live in `{{doc:context/git-workflow.md}}`. Read it before creating a branch or committing.
 
-Managed by uxagent; `npx uxagent sync` rewrites this file.
+Written by `npx uxagent setup`, which rewrites this file while it is unchanged.

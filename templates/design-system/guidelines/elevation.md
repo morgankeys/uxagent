@@ -7,7 +7,7 @@ description: Depth, shadows, surface tint, and layering. Load when stacking surf
 
 ## Sources
 
-- Tokens: `../figma/tokens/unpacked/<collection>/`
+- Tokens: `../tokens/unpacked/<collection>/`
 - Supplemental: `../supplemental/` — <file, if any>
 - Figma: `<link to the library page or frame>`
 

@@ -1,16 +1,16 @@
 # Design-system platforms
 
 How Lovable, Replit, Bolt.new, v0, Figma Make, and DESIGN.md ingest a design system, and
-what [`design-system-export`](../skills/design-system-export/SKILL.md) hands them.
+what [`design-export`](../skills/design-export/SKILL.md) hands them.
 
-The design system lives in `design-system/`. `npx uxagent export platforms` reads that
-folder and writes `design-system/exports/platforms/`. The project's code is not an input
+The design system lives in `design-system/`. `npx uxagent design-export` reads that
+folder and writes `design-system/export/platforms/`. The project's code is not an input
 to the command. The skill ports a component from the project's code to
 `design-system/platform-components/` only when `design-system/guidelines/components.md`
 lists it and the file exists, and the command packages the port only after its checks
 pass.
 
-`/export-design-md` writes `design-system/exports/DESIGN.md` from the same sources. The
+`/design-export` writes `design-system/export/DESIGN.md` from the same sources. The
 platform export does not write a second copy.
 
 File lists and import steps are in
@@ -41,7 +41,7 @@ Research notes, from each platform's own documentation (read November 2026).
   window class in the front matter and document the rest in the body. Keep translucent
   tokens' alpha (8-digit hex).
 - Source: <https://github.com/google-labs-code/design.md/blob/main/docs/spec.md>
-- `/export-design-md` already writes this format from the design-system sources. A multi-platform export
+- `/design-export` already writes this format from the design-system sources. A multi-platform export
   should reuse that output rather than invent a second `DESIGN.md`.
 
 ### Lovable

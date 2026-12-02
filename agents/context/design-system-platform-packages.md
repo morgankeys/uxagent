@@ -1,13 +1,13 @@
 # What each platform export should produce
 
 Companion to [`design-system-platforms.md`](design-system-platforms.md). Output belongs in
-`design-system/exports/platforms/` and is generated, never hand-edited.
+`design-system/export/platforms/` and is generated, never hand-edited.
 
-`npx uxagent export platforms` writes the document and token files from `design-system/`
+`npx uxagent design-export` writes the document and token files from `design-system/`
 every time. A zip, tarball, or component source file is added only when
 `design-system/platform-components/manifest.json` validates. The command does not read the
 project's code to find components; the
-[`design-system-export`](../skills/design-system-export/SKILL.md) skill writes the
+[`design-export`](../skills/design-export/SKILL.md) skill writes the
 manifest.
 
 Several targets share one guideline folder. `Guidelines.md` is the entry point and routes
@@ -28,15 +28,16 @@ characters.
 
 ## DESIGN.md
 
-`/export-design-md` writes `design-system/exports/DESIGN.md` from the design-system sources. The platform export's `design-md`
+`/design-export` writes `design-system/export/DESIGN.md` from the design-system sources. The platform export's `design-md`
 target is a README that points at that file. It does not write another one.
 
 - AI Studio: attach `DESIGN.md` to the prompt in Build mode, or paste it into System
   instructions, and ask it to follow the file.
 - Stitch: import `DESIGN.md` as the project's design system.
-- Any repo-reading agent: commit `DESIGN.md` at the repository root.
-- Validate with the version `/export-design-md` pins:
-  `npx @google/design.md@0.4.0 lint DESIGN.md`.
+- Any repo-reading agent: copy `DESIGN.md` to the root of the repository that agent works
+  in. In this project it is an export, and git ignores it.
+- To check it with Google's linter, at the version `/design-export` pins:
+  `npx uxagent design-export --lint`.
 
 ## Lovable
 

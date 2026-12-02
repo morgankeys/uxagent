@@ -1,24 +1,47 @@
 ## uxagent
 
 This repo uses [uxagent](https://github.com/morgankeys/uxagent): design-system guardrails
-and skills for building UI with AI agents. This section is written by `npx uxagent sync`;
-don't edit it by hand. Settings are in `ux/config.json`.
+and skills for building UI with AI agents. This section is written by `npx uxagent setup`;
+don't edit it by hand. Settings are in `.uxagent/config.json`.
 
-- `ux/` holds the config, setup progress, `architecture.md` (how this codebase implements
-  the design system), example users and organizations, and conventions this project has
-  learned (`ux/context/`).
+- `.uxagent/` holds everything uxagent runs and reads here: the config, setup progress,
+  its skills (`skills/`), scripts (`scripts/`), and docs (`context/`, `reference/`,
+  `prompts/`), and the conventions this project has learned (`context/learned/`). The
+  skills, scripts, and docs are this project's copies: read and run these, not the ones
+  inside `node_modules/`. If one is missing, run `npx uxagent setup`.
+- `{{ux}}/` holds example users and organizations, flows, patterns, and the content
+  guidelines.
 - `{{designSystem}}/` holds the design system: token sources, guidelines, the component
-  registry, the token usage map, and the deviations backlog.
-- The code that uses the design system is under `{{source}}/`.
-- uxagent's own skills and reference docs are in `{{pkg}}/agents/`. If that folder is
-  missing, install the project's dependencies first.
+  registry, the token usage map, and the deviations backlog. "In this codebase" in its
+  `README.md` says how this codebase implements it.
+<!-- if:hasApps -->
+- The code that uses the design system is under {{sourceFolders}}.
+<!-- endif -->
+<!-- if:prototype -->
+- This is a prototype workspace. `{{prototypes}}/` holds the code, one folder per
+  prototype, each recorded as an app under `apps` in `.uxagent/config.json`.
+  `npx uxagent stack-setup` adds one. Nothing there is a source of truth, so a prototype
+  can be deleted and built again. `ARCHITECTURE.md` describes the workspace.
+<!-- endif -->
+<!-- if:noPrototype -->
+- There is no prototype yet. Before any work in code, create one with
+  `/uxagent-stack-setup`, which helps the user choose what to build it with.
+<!-- endif -->
 <!-- if:customDesignSystem -->
 - uxagent's docs write `design-system/` for the design-system folder. In this repo it is
   `{{designSystem}}/`.
 <!-- endif -->
+<!-- if:customUx -->
+- uxagent's docs write `ux/` for the UX folder (users, flows, patterns, content). In this
+  repo it is `{{ux}}/`.
+<!-- endif -->
 
-Commands are named by role (`dev`, `build`, `lint`, `check`, `tokens`, `validate`, …).
-`commands` in `ux/config.json` maps each role to this project's real command.
+Two commands are the same in every project: `npx uxagent design-tokens` regenerates the
+token CSS, and `npx uxagent design-validator` checks the code against the design system
+(the docs call it the validator). Every other command belongs to an app and is named by
+role (`dev`, `build`, `lint`, `check`, `stories`, …): each app under `apps` in
+`.uxagent/config.json` maps the roles to its real commands in `commands`, and records what
+it is built with in `stack`.
 
 ### Read before acting
 
@@ -36,21 +59,21 @@ These apply to every task.
   by hand`, regenerate it with the documented command. The one carve-out: where a
   generated file reserves fields for human and agent notes, those fields are meant to be
   edited and are read back on the next run (for example, the `Rationale:` lines in the
-  deviations backlog). Files uxagent manages (this section, its skill stubs, its Cursor
-  rules) change through `ux/config.json` and `npx uxagent sync`.
+  deviations backlog). What uxagent writes outside `.uxagent/` (this section, its skill
+  stubs, its Cursor rules) changes through `.uxagent/config.json` and `npx uxagent setup`.
 <!-- if:validator -->
 - **Never weaken lint or validation rules to suppress design-system deviations.**
-  `validate` reports them. Fix the root cause or log the deviation in the backlog. Do not
+  The validator reports them. Fix the root cause or log the deviation in the backlog. Do not
   disable or loosen a rule, add an ignore comment, or widen the token usage map, in the
   validator or in any linter. When you log one, write your best guess of why on its
   rationale line; leave the "needs review" sentinel only when the reason is genuinely
   unclear.
 - **Component styles are scoped and token-driven.** No inline styles, no hardcoded color,
   spacing, or radius. A style is either global (in the global stylesheet) or a
-  component's (in its scoped block), never in the other's place; `validate` fails when
+  component's (in its scoped block), never in the other's place; the validator fails when
   one is. Never weaken that check or add to the allowed global classes list to clear it.
 <!-- endif -->
-<!-- if:repo -->
+<!-- if:workflow -->
 - **Keep tracks of work organized.** A new thread starts a new branch from an up-to-date
   `main`. Use another base only when the user specifies one, and stay on the current
   branch only when the user says to keep working on it. If the repo is already dirty with
@@ -58,10 +81,6 @@ These apply to every task.
   branch for this chat is clear, commit and push without a separate ask. Never commit
   directly to `main` or `staging` unless this chat was told to work on that branch.
   Opening a pull request still waits for an ask.
-<!-- endif -->
-<!-- if:dev-pages -->
-- **Sandbox, specimen, and sample pages never ship.** They render only on the local dev
-  server. Never weaken whatever build check enforces this.
 <!-- endif -->
 <!-- if:tokens -->
 - **The token pipeline must preserve alpha.** A translucent token must come out of the
@@ -76,21 +95,21 @@ These apply to every task.
   Lead them through anything they have to do themselves, in plain words, one step at a
   time, and do the technical work for them. See `{{doc:context/guiding-users.md}}`.
 <!-- if:validator -->
-- `validate` and the token usage review are never skipped or switched off. What happens
+- The validator and the token usage review are never skipped or switched off. What happens
   to a finding depends on its kind:
   - **Technical problems** (formatting, code lint, invalid CSS, type errors, a failing
     build): fix them yourself and carry on. Tell the user only when the fix is risky: it
     could change how the product looks or behaves, removes or rewrites their work, or
     needs a decision.
-  - **Design problems** (design-system deviations, token misuse) come only from `validate`
-    and the token usage review, never from `lint`, and never fail CI once recorded. Fix
+  - **Design problems** (design-system deviations, token misuse) come only from the
+    validator and the token usage review, never from `lint`, and never fail CI once recorded. Fix
     the clear ones. For the rest, tell the user what was found and ask whether to fix them
     now or carry on. Either way they stay recorded in the deviations backlog or the token
     usage review file, never dropped.
   - **Scoping errors** (a style outside its global or component home) are the one design
-    finding that fails `validate` and CI. Fix them before carrying on; ask the user only
+    finding that fails the validator and CI. Fix them before carrying on; ask the user only
     when it is unclear whether a style should apply everywhere.
 <!-- endif -->
 - Keep the code, `ux/`, and `{{designSystem}}/` in sync when a change spans them.
-- When you learn a durable convention, record it in `ux/context/` and add a row for it to
-  this file, outside this section.
+- When you learn a durable convention, record it in `.uxagent/context/learned/`, in the
+  folder for its subject, and add a row for it to this file, outside this section.
