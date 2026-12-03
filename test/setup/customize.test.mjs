@@ -8,7 +8,7 @@ import { PassThrough } from 'node:stream';
 import { test } from 'node:test';
 import { locateScript } from '../../src/cli/index.mjs';
 import { cli, relink } from '../../src/setup/customize.mjs';
-import { PKG, exists, installCopy, installed, linkPackages, read, readJson, setConfig, setup, snapshot, tempRepo, write } from './helpers.mjs';
+import { PKG, exists, installed, laterRelease, linkPackages, read, readJson, setConfig, setup, snapshot, tempRepo, write } from './helpers.mjs';
 
 // Runs `npx uxagent customize <args>` in `root`, with no terminal unless `typed` gives the
 // lines a person types.
@@ -302,20 +302,6 @@ test('--remove deletes the project\'s version after a yes, and uxagent\'s takes 
   assert.match((await customize(root)).out, /this project has no customizations/);
 });
 
-// A real copy of the package in the project, made to look like a later release: its
-// version raised, with a change-log entry for it. Returns a runner for its `bin`.
-function laterRelease(root, version, changed) {
-  const bin = installCopy(root);
-  const pkg = path.dirname(path.dirname(bin));
-  const manifest = JSON.parse(fs.readFileSync(path.join(pkg, 'package.json'), 'utf8'));
-  const earlier = JSON.parse(fs.readFileSync(path.join(pkg, `changes/${manifest.version}.json`), 'utf8'));
-  fs.writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({ ...manifest, version }));
-  fs.writeFileSync(path.join(pkg, `changes/${version}.json`), JSON.stringify({ version, previous: manifest.version, state: earlier.state, changed }));
-  return (...args) => {
-    const result = spawnSync(process.execPath, [bin, ...args], { cwd: root, encoding: 'utf8' });
-    return { code: result.status, out: result.stdout, err: result.stderr };
-  };
-}
 const DIFF = '@@ -1,3 +1,3 @@\n context\n-what it said\n+what it says now\n';
 
 test('the list marks what the installed release changed, and --changes shows it from the change log', async () => {

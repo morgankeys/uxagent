@@ -17,8 +17,9 @@ itself goes in its own `.uxagent/context/learned/`.
 - **[`skills/`](skills/)**: a repeatable capability with clear trigger conditions, one
   folder per skill with a `SKILL.md`. Load a skill when the user invokes it or the
   task matches its description. They are `uxagent-setup` (checks the project against the
-  setup checklist and walks through what is left), `uxagent-customize` (make a skill or a script the
-  project's own, and look after the ones it has), `uxagent-create-prototype` (make a
+  setup checklist and walks through what is left), `uxagent-update` (update uxagent: install the new
+  package, run setup, and go through what changed), `uxagent-customize` (make a skill or
+  a script the project's own, and look after the ones it has), `uxagent-create-prototype` (make a
   new prototype workspace in a new folder), `uxagent-stack-setup` (create a prototype in
   a workspace: choose what to build it with, scaffold its code, and record it),
   `design-tokens` (regenerate tokens

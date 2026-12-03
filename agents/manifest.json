@@ -8,6 +8,7 @@
   ],
   "skills": [
     { "name": "uxagent-setup", "module": "core", "command": "setup" },
+    { "name": "uxagent-update", "module": "core", "command": "update" },
     { "name": "uxagent-customize", "module": "core", "command": "customize" },
     {
       "name": "uxagent-create-prototype", "module": "core", "command": "create-prototype",
@@ -53,6 +54,7 @@
   "routes": [
     { "when": "`/uxagent-setup`, setting uxagent up, what is left to install or fill in, or skipping a tool", "read": "skills/uxagent-setup/SKILL.md", "module": "core", "skill": "uxagent-setup" },
     { "when": "What a fully set-up project needs", "read": "skills/uxagent-setup/checklist.md", "module": "core" },
+    { "when": "`/uxagent-update`, updating uxagent, or a uxagent command saying the installed uxagent is newer than this project's skills and docs", "read": "skills/uxagent-update/SKILL.md", "module": "core", "skill": "uxagent-update" },
     { "when": "`/uxagent-customize`, changing what a uxagent skill or command does in this project, an edit under `.uxagent/.library/` that stopped setup, or taking uxagent's changes into a customized skill or script", "read": "skills/uxagent-customize/SKILL.md", "module": "core", "skill": "uxagent-customize" },
     { "when": "`/uxagent-create-prototype`, or a new, separate workspace to prototype in, made in a new folder", "read": "skills/uxagent-create-prototype/SKILL.md", "module": "core", "skill": "uxagent-create-prototype" },
     { "when": "`/uxagent-stack-setup`, creating a prototype in a prototype workspace (the first one or another), choosing what to build it with, or removing a prototype", "read": "skills/uxagent-stack-setup/SKILL.md", "module": "core", "skill": "uxagent-stack-setup" },

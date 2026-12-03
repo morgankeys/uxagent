@@ -14,6 +14,7 @@ import path from 'node:path';
 import { AnswerError, EXIT_NEEDS_ANSWER, createAsker } from '../cli/ask.mjs';
 import { AGENT_TOOLS, CONFIG_REL, CUSTOM_DIR, MODES, initialApp, initialConfig } from '../config/defaults.mjs';
 import { ConfigError, findRoot, loadConfig, resolveConfig } from '../config/load.mjs';
+import { changedSince } from './customize.mjs';
 import { detect } from './detect.mjs';
 import { isRepo } from './git.mjs';
 import { KIT_STEPS, firstPrototypeRun } from './prototype.mjs';
@@ -67,6 +68,19 @@ To try a version of uxagent that is not on npm, set UXAGENT_PACKAGE to where it 
 tarball, a folder, or a git URL). Setup then installs uxagent itself from there.`;
 
 class UsageError extends Error {}
+
+// After uxagent was updated: the project's customizations that uxagent changed its own
+// version of since the version the project was set up with. A report, and no more: the
+// project's versions are not touched, and nothing here makes `--check` fail.
+function customizationReport(root, since, { applied }) {
+  if (!since || since === VERSION) return [];
+  const changed = changedSince(root, since);
+  if (!changed.length) return [];
+  const lines = [`Since ${since}, uxagent changed its own version of ${changed.length === 1 ? 'a script or skill' : `${changed.length} scripts or skills`} this project has customized. ${applied ? (changed.length === 1 ? 'This project\'s version was not touched' : 'This project\'s versions were not touched') : 'An update does not touch this project\'s versions'}. To see what changed:`];
+  for (const item of changed) lines.push(`  ${item.command}  (changed in ${sentence(item.versions)})`);
+  lines.push('  Bring across what you want by hand. Nothing has to be: a customization that works can stay as it is.');
+  return lines;
+}
 
 const MODE_LABELS = { prototype: 'Prototype', production: 'Production' };
 const TOOL_NAMES = { claude: 'Claude Code', cursor: 'Cursor', copilot: 'Copilot', gemini: 'Gemini', antigravity: 'Antigravity' };
@@ -353,6 +367,7 @@ async function run(opts, { cwd, log, input, output, interactive, spawn }) {
     if (did.length) log(first ? '\nWhat it did:' : 'What it did:');
     for (const line of did) log(line);
     for (const line of describeLeftAlone(result)) log(line);
+    for (const line of customizationReport(root, result.previousVersion, { applied: true })) log(line);
     for (const note of [...result.notes, ...versionNotes(root, result.scripts)]) log(`Note: ${note}`);
 
     let code = 0;
@@ -420,6 +435,7 @@ function check({ cwd, log }) {
   for (const line of would) log(line);
   if (changes && !would.length) log(`  Would update ${config.paths.lock}`);
   for (const line of describeLeftAlone(result)) log(line);
+  for (const line of customizationReport(config.root, result.previousVersion, { applied: false })) log(line);
   const missing = missingPackages(config.root, result.scripts);
   if (missing.length) log(`Not installed: ${sentence(missing.map((p) => `${p.name}@${p.version}`))}. \`npx uxagent setup --packages add\` adds them.`);
   for (const note of [...result.notes, ...versionNotes(config.root, result.scripts)]) log(`Note: ${note}`);

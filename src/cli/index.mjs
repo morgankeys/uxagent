@@ -1,6 +1,6 @@
 // The launcher: finds the command and runs its script.
 //
-// `setup` and `customize` always run from the package (src/setup/): they are
+// `setup`, `update`, and `customize` always run from the package (src/setup/): they are
 // what installs, updates, and customizes everything else, so a project cannot have its
 // own version of them. Every other command is the script of a skill (agents/manifest.json
 // names it as the skill's `command`), and runs from the package too, in
@@ -21,6 +21,10 @@ const BUILT_IN = {
   setup: {
     module: '../setup/index.mjs',
     summary: 'Set uxagent up in this folder, or bring its skills and docs up to date after uxagent was updated. --check reports what would change, --status shows setup progress, --reset <file> puts a file back. `setup --help` lists every option.',
+  },
+  update: {
+    module: '../setup/update.mjs',
+    summary: 'Update uxagent: install the newest version with the project\'s package manager (asks first), run setup, and say which of this project\'s customizations uxagent changed.',
   },
   customize: {
     module: '../setup/customize.mjs',
@@ -103,7 +107,7 @@ export async function main(argv, { cwd = process.cwd(), log = console.log, error
     return 1;
   }
   try {
-    // `setup` is what the notice asks for, so it does not get it.
+    // `setup` and `update` are what the notice asks for, so they do not get it.
     if (command.module && command.name !== 'customize') return await (await import(command.module)).cli(rest, { cwd });
     // Before the command runs, and on stderr, so it never mixes with what the command prints.
     const notice = await updateNotice(cwd);

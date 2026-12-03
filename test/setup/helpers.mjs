@@ -117,6 +117,24 @@ export function installCopy(root) {
   return path.join(to, 'bin/uxagent.mjs');
 }
 
+// Makes the project's uxagent a later release: a real copy of the package (installCopy)
+// with its version raised and a change-log entry for that version. `changed` is the
+// entry's `changed`; `edit(pkgDir)` changes files of the copy, as the release would have.
+// Returns a runner for its `bin`: run(...args) -> { code, out, err }.
+export function laterRelease(root, version, changed = {}, edit = () => {}) {
+  const bin = installCopy(root);
+  const pkg = path.dirname(path.dirname(bin));
+  const manifest = JSON.parse(fs.readFileSync(path.join(pkg, 'package.json'), 'utf8'));
+  const earlier = JSON.parse(fs.readFileSync(path.join(pkg, `changes/${manifest.version}.json`), 'utf8'));
+  fs.writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({ ...manifest, version }));
+  fs.writeFileSync(path.join(pkg, `changes/${version}.json`), JSON.stringify({ version, previous: manifest.version, state: earlier.state, changed }));
+  edit(pkg);
+  return (...args) => {
+    const result = spawnSync(process.execPath, [bin, ...args], { cwd: root, encoding: 'utf8' });
+    return { code: result.status, out: result.stdout, err: result.stderr };
+  };
+}
+
 // The environment for running git as a person with a name and email set, or (`identity:
 // false`) as one who has never told git who they are. Neither reads this machine's own
 // git settings.
