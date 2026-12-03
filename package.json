@@ -34,11 +34,13 @@
     "agents",
     "templates",
     "schema",
+    "changes",
     "README.md"
   ],
   "scripts": {
     "test": "node --test \"test/**/*.test.mjs\"",
-    "test:docs": "node test/docs/links.mjs && node test/docs/docs-agree.mjs && node test/docs/configuration.mjs"
+    "test:docs": "node test/docs/links.mjs && node test/docs/docs-agree.mjs && node test/docs/configuration.mjs",
+    "changes": "node tools/changes.mjs"
   },
   "peerDependencies": {
     "postcss-html": "^2.0.0",

@@ -30,6 +30,10 @@ const hasCrlf = (bytes) => bytes.includes('\r\n');
 const swap = (bytes, from, to) => Buffer.from(bytes.toString('latin1').replace(from, to), 'latin1');
 const toLf = (bytes) => (hasCrlf(bytes) ? swap(bytes, /\r\n/g, '\n') : bytes);
 
+// The id of a file's content whatever its line endings: what a CRLF checkout of a text
+// file and an LF one have in common.
+export const contentId = (bytes) => blobHash(isBinary(bytes) ? bytes : toLf(bytes));
+
 // Is this content the one with the given id, give or take line endings?
 export function matches(bytes, ref) {
   if (blobHash(bytes) === ref) return true;
