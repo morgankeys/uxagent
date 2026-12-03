@@ -1,6 +1,6 @@
 ---
 name: uxagent-setup
-description: Install, update, check, or reset uxagent in this project, then review how far the project is set up and walk the user through what's left, in a new repo or an existing codebase. Runs `npx uxagent setup` first and acts on what it reports (questions it needs answered, files it left alone, packages to add), then checks the project against the setup checklist (stack, token pipeline, validator, linters, Figma tools, component catalog, unfilled stubs), records progress in .uxagent/setup-status.md, and respects opt-outs. Use when the user invokes /uxagent-setup, has just installed or updated uxagent, asks what still needs setting up or installing, wants to skip or re-enable a tool, wants a uxagent file put back as shipped, or when a uxagent file or command is missing.
+description: Install, check, or reset uxagent in this project, then review how far the project is set up and walk the user through what's left, in a new repo or an existing codebase. Runs `npx uxagent setup` first and acts on what it reports (questions it needs answered, files it left alone, packages to add), then checks the project against the setup checklist (stack, token pipeline, validator, linters, Figma tools, component catalog, unfilled stubs), records progress in .uxagent/setup-status.md, and respects opt-outs. Use when the user invokes /uxagent-setup, has just installed uxagent, asks what still needs setting up or installing, wants to skip or re-enable a tool, wants a uxagent file put back as shipped, or when a uxagent file or command is missing. To update uxagent use /uxagent-update, and to change what a skill or command does here use /uxagent-customize.
 ---
 
 # /uxagent-setup
@@ -10,9 +10,10 @@ the setup checklist and walks the user through what is left, one step at a time.
 
 Three things, kept apart on purpose:
 
-- **`npx uxagent setup`**: the command that does all installing, updating, checking, and
-  resetting. It says what it did, what it left alone and why, and what to do next.
-  `npx uxagent setup --help` lists its options; this skill does not repeat them.
+- **`npx uxagent setup`**: the command that does all installing, checking, and
+  resetting, and the second half of every update. It says what it did, what it left alone
+  and why, and what to do next. `npx uxagent setup --help` lists its options; this skill
+  does not repeat them.
 - **[`checklist.md`](checklist.md)**: the canonical definitions: every item, who does it,
   which module it belongs to, what it needs first, and how to tell it is done. Never
   record progress in it.
@@ -46,20 +47,22 @@ npx uxagent setup
 ```
 
 Run it from the project root, exactly like this, with no options of your own. It installs
-uxagent when the project does not have it yet, and otherwise brings the project's copies
-up to date. With `/uxagent-setup status`, skip this step.
+uxagent when the project does not have it yet, and otherwise brings the skills and docs
+in `.uxagent/.library/` in line with the installed uxagent package. With
+`/uxagent-setup status`, skip this step.
 
-If the command is not found, the `uxagent` package is not installed here. Add it as a dev
-dependency with the project's package manager, then run the command.
+It does not install a newer uxagent: that is [`/uxagent-update`](../uxagent-update/SKILL.md).
 
 Read everything it prints, then act on it before going further:
 
 | It printed | What to do |
 | --- | --- |
 | `Question:` blocks, and it exited with code 3 | It changed nothing and is waiting for answers. See "When setup asks" below. |
-| "Modified vs source: N file(s)" | Copied files that were changed in this project. See "When files were modified here" below. |
-| "stopped before changing anything", "Merged ...", "conflicts for you to settle", or "What changed in uxagent's version" | The project is being updated. See "Updating uxagent" below. |
+| "stopped before changing anything", with files in `.uxagent/.library/` | A file in uxagent's library was edited in this project. Setup does not overwrite it, and changed nothing. See "When a library file was edited" below. |
+| "updated from uxagent X to Y", or "Since X, uxagent changed its own version of …" | A newer uxagent was installed and setup has just brought the project along. Carry on with [`/uxagent-update`](../uxagent-update/SKILL.md) from its step 3. |
+| "Changed in this project, and left as it is" | A stub, a Cursor rule, or an entry file setup wrote was edited here. Setup left it alone. Mention it; `npx uxagent setup --reset <file>` takes uxagent's version back if the user wants that. |
 | "Left alone: … the project has its own … skill" | Nothing. The project's skill of that name wins; uxagent's is not offered to that tool. Mention it once if the user may not know. |
+| "uxagent setup: stopped. Nothing was changed.", with an install command | uxagent itself is not installed in this project and adding it was declined. Nothing can be set up without it: see the question about it below. |
 | "Not installed: …" | Some packages the scripts need are missing. The commands it names will not run until they are added; see the packages question below. |
 | "a prototype workspace needs these places to itself", or "Prototype mode needs a folder with no code in it" | A prototype workspace was asked for in a folder that cannot be one. Nothing was written. Read the user what it listed, and offer what it offers: a new folder ([`/uxagent-create-prototype`](../uxagent-create-prototype/SKILL.md)), or Production mode here. Never move or delete their files to make room unless they ask. |
 | "is moved across by hand" | The user chose to migrate an old prototyping-kit workspace. Nothing was changed; the numbered steps say what goes where. Offer to do them with the user. |
@@ -101,32 +104,24 @@ again with their answers, as the last lines of the output show. How to put each 
   workspace by hand.
 - *Replacing files with a reset.* Read them the list. Those files hold changes made in
   this project; make sure the user wants them gone before you answer yes.
-- *Files that were modified here.* See the next part.
 
-**When files were modified here.** Setup lists every copied file that differs from
-uxagent's under "Modified vs source", with its state. It never replaces one without being
-told to. For the ones marked "undecided" it asks once what to do (`--modified`), and
-remembers the answer until uxagent's version of that file changes again.
+**When a library file was edited.** `.uxagent/.library/` is uxagent's: setup rewrites it
+on every update, so it does not let an edit there pass. It names each edited file and
+the two ways out, and changes nothing until one is taken:
 
-1. Look at what changed in each undecided file (its diff and history in git), and at
-   "What changed in uxagent's version" when `npx uxagent setup --check` prints it.
-2. Tell the user which files were changed here and what each answer does, then put the
-   question to them:
-   - **merge**: uxagent's changes are merged in with git and the project's edits stay.
-     Where both changed the same lines, the file gets conflict markers to settle. Offered
-     only when uxagent's version has changed and the file can be merged. Recommend it
-     when it is offered.
-   - **keep**: nothing is written. Right when the change is deliberate and uxagent's
-     version has not changed, or when the user wants to bring uxagent's changes across by
-     hand.
-   - **overwrite**: uxagent's version replaces the project's. Right when nobody meant to
-     change the file. What was committed can be brought back with git.
-3. One answer covers every undecided file. When the files need different answers, settle
-   the exceptions first, one file at a time: `npx uxagent setup --reset <file>` takes
-   uxagent's version of one, and `npx uxagent setup --adapted <file>` records a script
-   that was rewritten for this project's stack, which setup then never writes to or asks
-   about. Then answer the question for the rest.
-4. After a merge, carry on with "Updating uxagent" below.
+- **A skill.** To keep the edit, make the skill the project's own:
+  `npx uxagent customize skills/<name>`. The project's version starts with the edit, and
+  agents read it from then on. To drop the edit, run the `npx uxagent setup --reset`
+  command setup printed.
+- **A doc** (context, reference, or a prompt). Docs are added to, not edited. Move what
+  was added into a file of its own under `.uxagent/customizations/` (the folder of the
+  same name as the doc's), give it a row in the project's part of `AGENTS.md`, then
+  reset the doc.
+
+Look at the edit first (`git diff` on the file, when it is committed), tell the user what
+it changes, and ask which they want. Never choose for them: one answer keeps their work
+and the other deletes it. [`/uxagent-customize`](../uxagent-customize/SKILL.md) has the
+rest. Then run `npx uxagent setup` again.
 
 ### 2. See where setup stands
 
@@ -226,8 +221,9 @@ tool by name ("skip Storybook") at any point, including in answer to the report.
   [`design-catalog.md`](../../context/design-catalog.md#not-using-figma) lists the
   placeholders that can then be deleted.
 - Turning off a whole module (`modules` in `.uxagent/config.json`) is the user's call; run
-  `npx uxagent setup` afterwards, which removes that module's skills, scripts, and stubs
-  (never a file that was changed in this project), then mark its items `n/a`. Opting out
+  `npx uxagent setup` afterwards, which removes that module's skills and stubs (never a
+  file that was changed in this project), and with them its commands, then mark its items
+  `n/a`. Opting out
   of one skill works the same way: set it to `false` under `skills`.
 - After an opt-out, offer to delete the placeholders that piece left behind (the status report
   shows them as open stubs), so they don't read as unfilled work. Where the checklist
@@ -285,11 +281,13 @@ after each. Before each one, say in a sentence what it is for; after it, say wha
 - **Optional tools:** offer each once, with what it adds and what skipping costs.
 - **Required items:** set them up without asking the user to decide, and say in a
   sentence what each guards against.
-- **A script that does not fit the stack:** the scripts in `.uxagent/scripts/` are this
-  project's copies, written for a Node project styled with CSS, CSS modules, or Svelte,
-  Vue, or Astro style blocks. Where a skill says its script needs adapting, change the
-  copy, never the one inside `node_modules/`, then record it:
-  `npx uxagent setup --adapted <file>`.
+- **A script that does not fit the stack:** uxagent's scripts run from the installed
+  package, and are written for a Node project styled with CSS, CSS modules, or Svelte,
+  Vue, or Astro style blocks. Where a skill says its script needs changing for this
+  stack, make the script the project's own first
+  (`npx uxagent customize scripts/<name>`, see
+  [`/uxagent-customize`](../uxagent-customize/SKILL.md)), and change that version, never
+  the one inside `node_modules/`.
 - **Tools in general:** before installing one, read its entry in
   [`tooling.md`](../../reference/tooling.md) for where to get it and its gotchas. Pin
   the version. If the user would rather use a different tool for the same job, use it and
@@ -324,8 +322,8 @@ project asks for them, each on its own:
 | `ci` | The CI workflow skeleton and its setup item |
 
 While a module is off its items are `n/a`: don't set them up. Existing skills and files
-are never replaced. A skill of a module that is off is not in `.uxagent/skills/`; to read
-one for the comparison below, use the copy inside the package
+are never replaced. A skill of a module that is off is not in `.uxagent/.library/skills/`;
+to read one for the comparison below, use the one inside the package
 (`node_modules/uxagent/agents/skills/`).
 
 Offer `repo-suggestions` once, after the stack and the validator are in place:
@@ -343,118 +341,14 @@ Offer `repo-suggestions` once, after the stack and the validator are in place:
    project's existing CI, so scoping errors fail a build. Show the exact step for their CI
    system before adding it.
 
-## Updating uxagent
+## Updating uxagent, and changing what it provides
 
-An update goes through git: the command changes files, and git shows what it did and can
-undo it. The command decides what happens to each file. This section is how to act on
-what it reports.
+Both have their own skill:
 
-Before you start, tell the user in a sentence what is about to happen: uxagent's files
-get the new version, their own changes to those files are kept, and where the two cannot
-be combined you will ask.
-
-### Run the update
-
-1. Commit what is uncommitted, following the project's commit habits. Ask first if the
-   changes are not yours. Setup stops, and names the files, when one it would change is
-   not committed.
-2. Update the `uxagent` package with the project's package manager.
-3. Run `npx uxagent setup` (step 1 of this skill).
-
-Any uxagent command prints one line when the installed package is newer than the
-project's copies. That line is the cue to do this.
-
-### Read the report
-
-| It printed | What it means | What to do |
-| --- | --- | --- |
-| "stopped before changing anything" | A file it would change is not committed, so git could not give it back. Nothing was changed. | Commit the files it lists, then run it again. |
-| "Updated ..." | Files nobody changed here now hold the new version. | Nothing. |
-| "Modified vs source", with files marked "undecided", and a `Question:` | Files changed here that nothing has been decided about. Nothing was changed. | "When files were modified here", in step 1. |
-| "Merged uxagent's changes into ..." | The file had edits made in this project, and the answer was merge. uxagent's changes went in around them. | "Check each merged file" below. |
-| "Merged, with conflicts for you to settle" | The project and uxagent changed the same lines. The file holds both versions, marked. | "Settle each conflict" below. |
-| A file under "Modified vs source" with "uxagent's version has changed since", then "What changed in uxagent's version" | The file was kept as it is: by the user's answer, or because it was rewritten here and cannot be merged. Setup shows what changed in uxagent's version instead. | "Bring a change into a kept file" below. |
-| A file under "Modified vs source" marked "(edited)" and nothing more | It was changed here, and uxagent's version did not change. | Nothing. |
-| "Put back ..., which was missing" | A copied file had been deleted here. | Nothing, unless it was deleted on purpose: then turn its skill off in the config instead (step 5, "Opt-outs"). |
-
-### Check each merged file
-
-1. Read `git diff <file>`. It shows what the update added around the project's edits.
-2. Check that each edit made here still does what it was for, now that the text around it
-   changed. A merge can be clean line by line and still wrong: the project calls
-   something that uxagent renamed, or adds a step to a list that uxagent reordered.
-3. Fix what no longer fits. For a script, run its command once to see that it loads.
-
-### Settle each conflict
-
-A file with conflict markers is unfinished: a script does not run, and a skill misleads.
-The report names each file and how many places it has.
-
-1. Open the file and find each marked place. It begins at a line that says
-   `<<<<<<< your version`. The project's lines come first. After a line of `=======` come
-   uxagent's new lines, down to a line that begins `>>>>>>> uxagent`.
-2. Work out why each side changed. `git log -p -- <file>` shows the project's change and
-   the commit message that explains it.
-3. Write the lines the file should have. Usually that is uxagent's new lines with the
-   project's change made again on top. Keep a change that records a decision made in this
-   project. Take uxagent's when it fixes a bug in the same lines.
-4. If you cannot tell which is right, ask the user. Show both versions in plain words,
-   say what each would do, and recommend one.
-5. Delete the three marker lines of that place. When you are done, search the file for
-   `<<<<<<<` to be sure none is left.
-6. For a script, run its command once to see that it loads.
-
-There is nothing to record afterwards. Setup sees that the markers are gone.
-
-### Bring a change into a kept file
-
-Setup does not merge into a file the user chose to keep, and cannot merge into one that
-was rewritten here: one marked with `--adapted`, one that keeps under half of uxagent's
-version, or one where too many places overlap.
-
-1. Read the diff under "What changed in uxagent's version". It runs from the version the
-   project's file started from to the new one. When it is cut short, or you need it
-   again, run the `git diff --no-index` command printed below it.
-2. For each change, decide whether it applies to the project's version. A fix in logic
-   the project kept does. A change to code the project replaced often does not.
-3. Make the changes that apply in the project's file, in that file's own style. Never
-   copy the package's file over it.
-4. For a script, run its command once to see that it still works.
-5. Record that the file is up to date with this version, so setup stops showing the
-   change:
-
-   ```bash
-   npx uxagent setup --merged <file>
-   ```
-
-   Run it when nothing applied, too. Do not run it before you have read the diff: setup
-   takes your word for it and does not check the file.
-
-Under the file's name the report may say why it was not merged:
-
-- *The version it started from could not be found.* There is no diff to show. Compare the
-  project's file with uxagent's new version using the command it prints, bring across
-  what is new, then record it with `--merged` as above.
-- *This folder is not a git repository.* Offer to set git up (`git init`, then a first
-  commit) and run the update again. The file is then merged like any other.
-
-### Confirm, and commit
-
-1. Run `npx uxagent setup --check`. It is done when it exits 0 and the output has no
-   "undecided", no "conflict markers", and no "What changed in uxagent's version".
-2. Tell the user what the update brought, which of their changes were kept, and anything
-   you decided for them. Offer to show the diff.
-3. Commit the update as one change, with `.uxagent/lock.json` and `.uxagent/base/` in it.
-   `.uxagent/base/` holds the uxagent version each changed file started from; setup needs
-   it to merge the next update. Never edit it.
-4. The new checklist arrived with the update. A new item shows up as a new row in
-   `.uxagent/setup-status.md`; existing rows are never changed. Carry on with step 2,
-   "See where setup stands".
-
-To back out of an update before it is committed, discard all of its changes together,
-`.uxagent/lock.json` and `.uxagent/base/` included. Do not put back one file on its own:
-the lock would then be wrong about that file. To give up the project's version of one
-file and take uxagent's, use `npx uxagent setup --reset <file>`.
+- [`/uxagent-update`](../uxagent-update/SKILL.md) updates uxagent: it installs the new
+  package, runs this command, and goes through what changed.
+- [`/uxagent-customize`](../uxagent-customize/SKILL.md) makes one of uxagent's skills or
+  scripts the project's own, so it can be changed here.
 
 ## Notes
 

@@ -1,6 +1,6 @@
 # Review ux and design-system for drift against the code
 
-Find places where `ux/`, `design-system/`, and anything in `.uxagent/context/learned/` no longer describe
+Find places where `ux/`, `design-system/`, and anything in `.uxagent/customizations/context/` no longer describe
 what the project's code actually does, and fix the docs.
 
 ## Goal
@@ -22,7 +22,7 @@ today.
    script name, and rule they state, confirm it exists in the project and behaves as
    described. Confirm each path in `.uxagent/config.json` (including those under `validate`)
    exists.
-3. Do the same for each file in `.uxagent/context/learned/` and each project-owned entry in the
+3. Do the same for each file in `.uxagent/customizations/context/` and each project-owned entry in the
    `AGENTS.md` routing table that touches `<scope>`, plus the `.cursor/rules/*.mdc` globs
    (do they still match real paths?).
 4. Check the component registry in `design-system/guidelines/components.md` against the
@@ -30,11 +30,11 @@ today.
    file behind it.
 5. Check that each project rule or fact is stated in one place and linked from the others:
    facts in `design-system/` (and the root `ARCHITECTURE.md`, if any), learned conventions in
-   `.uxagent/context/learned/`. Do not restate what the packaged context, skills, or reference already
+   `.uxagent/customizations/context/`. Do not restate what the packaged context, skills, or reference already
    say; link to it. Entry points (`README.md`, guideline files, `.cursor/rules/`) may keep
    a one-line reminder plus a link. Replace any fuller restatement with a link.
 6. Run `npx uxagent setup --check`. It should report nothing to change. Every stub in
-   `.claude/skills/`, `.cursor/skills/`, `.agents/skills/`, and `.cursor/rules/` should
+   `.claude/skills/`, `.agents/skills/`, and `.cursor/rules/` should
    point at a file that exists; if one does not, run `npx uxagent setup` rather than
    editing it by hand.
 7. Run `npx uxagent setup --status` and check `.uxagent/setup-status.md` against the

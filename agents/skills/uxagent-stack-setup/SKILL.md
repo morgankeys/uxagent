@@ -149,5 +149,6 @@ When the user needs a stack the command does not offer, in Prototype mode:
 uxagent's scripts read CSS, CSS modules, and Svelte, Vue, and Astro style blocks as they
 are, and inline styles written as `style={{ … }}` in `.jsx` and `.tsx` files. A stack
 styled another way (utility classes, styled-components or another CSS-in-JS library) needs
-the validator adapted first: see [`/design-validator`](../design-validator/SKILL.md), and tell
+the validator's script changed first (see [`/design-validator`](../design-validator/SKILL.md) and
+[`/uxagent-customize`](../uxagent-customize/SKILL.md)), and tell
 the user that cost before they choose.

@@ -1,16 +1,15 @@
 # Agents
 
-The agent material that ships with uxagent. `npx uxagent setup` copies the four folders
-below into a project's `.uxagent/` folder, and agents there reach the copies through the
-uxagent section of the project's `AGENTS.md`, which routes each kind of task to the right
-file. The list of everything shipped, with the module each item belongs to, is
+The agent material that ships with uxagent. `npx uxagent setup` writes the four folders
+below into a project's `.uxagent/.library/` folder, and agents there reach them through
+the uxagent section of the project's `AGENTS.md`, which routes each kind of task to the
+right file. The list of everything shipped, with the module each item belongs to, is
 [`manifest.json`](manifest.json).
 
-The files here are the reference copies. A project changes its own copy by editing it;
-setup never replaces a file the project changed without asking: an update offers to merge
-into it, keep it, or overwrite it. See
-[`context/repo-structure.md`](context/repo-structure.md). What a project learns for
-itself goes in its own `.uxagent/context/learned/`.
+A project does not edit them there: setup rewrites that folder on every update. A project
+that wants a skill to work differently makes it its own with `npx uxagent customize`, and
+adds its own docs, and what it learns for itself, under `.uxagent/customizations/`. See
+[`context/repo-structure.md`](context/repo-structure.md).
 
 ## What is here
 

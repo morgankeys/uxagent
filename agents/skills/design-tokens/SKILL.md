@@ -207,18 +207,21 @@ It rewrites whole `--<old>-` names only. It skips the token folder (rebuild it) 
 export folder (export again), `node_modules`, and folders that start with a dot. The rebuild after a prefix change prints this same
 command and tells you to run it.
 
-### When to adapt the script instead
+### When to change the script instead
 
 The script is a reference for a Node project styled with CSS, CSS modules, or style
-blocks. Try settings first. Adapt the script, in `.uxagent/scripts/design-tokens/`, only
-for what settings cannot say:
+blocks. It runs from the uxagent package, and is not edited there. Try settings first.
+For what settings cannot say, make the script this project's own with
+`npx uxagent customize scripts/design-tokens`
+([`/uxagent-customize`](../uxagent-customize/SKILL.md)), then change the project's version
+in `.uxagent/customizations/scripts/design-tokens/`:
 
 - **A unit that depends on another variable**, such as `em`, or a ratio of the font size.
 - **`rem`** for sizes: change one row of the unit table (below), not the script.
 - **Extra checks for this project**, run after the build.
 - **Several output files**, such as one stylesheet per collection.
 
-**The unit table** is `UNIT_RULES` in `.uxagent/scripts/design-tokens/units.mjs`. Figma
+**The unit table** is `UNIT_RULES` in `units.mjs`, in the script's folder. Figma
 exports every size as a plain number, and the table says what each becomes. The first row
 that matches wins. A row matches on the variable's Figma scopes, its Figma path (not its
 CSS name, so settings never change a unit), or its value, and gives a `unit` and, when
@@ -226,10 +229,9 @@ wanted, a `factor` that multiplies the number first. For `rem`, change the last 
 `{ unit: 'rem', factor: 1 / 16 }`. The file also maps font-weight names such as
 `SemiBold` to numbers.
 
-After you adapt a file, tell setup it is adapted
-(`npx uxagent setup --adapted <the file you changed>`), so an upgrade brings the package's
-changes across instead of overwriting yours. Never change `guard.mjs`, and keep the alpha
-handling in `formatColor`.
+uxagent's later changes to the script do not reach the project's version: after an
+update, setup says when uxagent changed its own, and `/uxagent-customize` shows how.
+Never change `guard.mjs`, and keep the alpha handling in `formatColor`.
 
 ## Critical: the alpha gotcha
 
@@ -261,8 +263,9 @@ tints vanish or turn solid. Nothing errors.
 
 ### Where the rule lives
 
-- `formatColor` in `scripts/design-tokens/tokens.mjs` (in a project,
-  `.uxagent/scripts/design-tokens/tokens.mjs`) writes `alpha === 1` as the hex, and
+- `formatColor` in `tokens.mjs`, in the script's folder (`scripts/design-tokens/` in the
+  uxagent package, or `.uxagent/customizations/scripts/design-tokens/` when the project
+  has customized the script), writes `alpha === 1` as the hex, and
   `alpha < 1` as `rgb(r g b / a)`, with the channels from `components` and the raw alpha
   after the slash: `rgb(43 99 139 / 0.08)`.
 - The guard, `guard.mjs` in the same folder, runs after every build. It reads the written

@@ -252,7 +252,7 @@ function printBuild(r, { say, warn, config }) {
     warn(`\nAlpha check FAILED: ${plural(r.alphaFailures.length, 'translucent colour')} lost the alpha channel in ${r.out}:`);
     for (const f of r.alphaFailures) warn(`  - ${f.name} (${f.collection}, ${f.mode}) under ${f.where}: alpha ${f.expected} in the export, written as ${f.found}`);
     warn('\nThe colour conversion dropped alpha. This script writes translucent colours as rgb(r g b / a);');
-    warn('if it was adapted for this project, a change to `formatColor` in tokens.mjs broke that (see "the alpha gotcha" in the design-tokens skill).');
+    warn('if the script was customized for this project, a change to `formatColor` in tokens.mjs broke that (see "the alpha gotcha" in the design-tokens skill).');
     warn(`Do not commit ${r.out}. Restore the alpha handling, then run this again.`);
     return 1;
   }

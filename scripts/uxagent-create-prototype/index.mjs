@@ -46,7 +46,8 @@ To try a version of uxagent that is not on npm, set UXAGENT_PACKAGE to where it 
 tarball, a folder, or a git URL).`;
 
 // The command that runs setup: the `uxagent` this script's own imports come from, whether
-// that is the package it ships in or the one installed beside a project's copy.
+// that is the package it ships in or, for a customized script, the one the project has
+// installed.
 const uxagentBin = () => path.join(path.dirname(fileURLToPath(import.meta.resolve('uxagent/package.json'))), 'bin/uxagent.mjs');
 
 // `io` is for tests: { cwd, out(line), err(line), run, input, output, interactive }.

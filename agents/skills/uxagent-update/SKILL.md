@@ -9,8 +9,8 @@ An update has two steps, and it is not done until both have run:
 
 1. **Install the new uxagent package.** That updates the scripts at once: every
    `npx uxagent` command runs from the installed package.
-2. **Run setup.** That rewrites the skills and docs in `.uxagent/.library/`, which are
-   this project's copy of what the package ships, and points the agent tools at them.
+2. **Run setup.** That rewrites the skills and docs in `.uxagent/.library/`, which is
+   where this project reads what the package ships, and points the agent tools at them.
 
 Between the two, the scripts are new and the skills and docs are old. Every uxagent
 command says so on its first line until setup has run: "uxagent X is installed, but this

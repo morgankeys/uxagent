@@ -1,10 +1,10 @@
 {
   "$comment": [
-    "Everything uxagent ships for agents, with the module that carries it. `npx uxagent setup` copies the skills, docs, and scripts into a project's .uxagent/ folder, and renders the project's AGENTS.md block, skill stubs, and Cursor rules from this file.",
-    "`read` is a path under agents/ (in a project, the same path under .uxagent/), or `project:<path>` for a file in the project (written with the default layout; setup substitutes the configured folders).",
+    "Everything uxagent ships for agents, with the module that carries it. `npx uxagent setup` writes the skills and docs into a project's .uxagent/.library/ folder, and renders the project's AGENTS.md block, skill stubs, and Cursor rules from this file.",
+    "`read` is a path under agents/ (in a project, the same path under .uxagent/.library/, or under .uxagent/customizations/ for a skill the project has customized), or `project:<path>` for a file in the project (written with the default layout; setup substitutes the configured folders).",
     "A route with `skill` is dropped when that skill is opted out, its module is off, or the project has its own skill of that name.",
-    "A skill's `command` is the uxagent command that runs its script (`npx uxagent <command>`), or null when the skill has no script. The script is scripts/<skill name>/, copied to .uxagent/scripts/<skill name>/ with the skill; `setup` is the one command that runs from the package. `summary` is the command's line in `npx uxagent --help`.",
-    "`requires` lists the packages a skill's script imports, each with the version it is tested with. The project owns them as dev dependencies: setup offers to add them, and the launcher names any that are missing."
+    "A skill's `command` is the uxagent command that runs its script (`npx uxagent <command>`), or null when the skill has no script. The script is scripts/<skill name>/, and runs from the installed package unless the project has customized it. `setup`, `update`, and `customize` run from src/setup/ instead and cannot be customized; their line in `npx uxagent --help` is in the launcher. `summary` is that line for every other command.",
+    "`requires` lists the packages a skill's script imports, each with the version it is tested with. The project owns them as dev dependencies, and uxagent declares them as optional peer dependencies: setup offers to add them, and the launcher names any that are missing."
   ],
   "skills": [
     { "name": "uxagent-setup", "module": "core", "command": "setup" },

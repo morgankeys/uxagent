@@ -148,7 +148,7 @@ export async function cli(argv = [], io = {}) {
   }
   const editor = (v.editor ?? 'vscode').toLowerCase();
   if (!(editor in EDITORS)) {
-    warn(`editor-setup: this command writes the files VS Code, Cursor, and Antigravity read, and \`${v.editor}\` is none of them. For another editor, follow "Editor" in .uxagent/reference/tooling.md.`);
+    warn(`editor-setup: this command writes the files VS Code, Cursor, and Antigravity read, and \`${v.editor}\` is none of them. For another editor, follow "Editor" in .uxagent/.library/reference/tooling.md.`);
     return 2;
   }
 
