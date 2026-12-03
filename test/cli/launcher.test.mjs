@@ -128,6 +128,7 @@ test('a script whose packages are missing says which and how to add them, with n
   // has not installed it: the packages can only reach the script through the project, so
   // uxagent is one of the things to add.
   const bare = await installed();
+  fs.rmSync(path.join(bare, 'node_modules'), { recursive: true });
   const elsewhere = installCopy(tempRepo());
   const away = runBin(elsewhere, bare, 'design-validator');
   assert.equal(away.code, 2);

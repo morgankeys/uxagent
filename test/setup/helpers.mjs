@@ -56,9 +56,14 @@ export function snapshot(root) {
 }
 
 // Runs `npx uxagent setup <args>` in `root`, with no terminal unless `typed` gives the
-// lines a person types. `packages` answers the packages question up front (a temp project
-// has none installed); pass null to leave it open. Returns { code, out, err, spawned }.
-export async function setup(root, args = [], { packages = 'skip', typed = null, spawn } = {}) {
+// lines a person types. uxagent itself is linked into the project first, as after `npm
+// install -D uxagent` (`uxagent: false` leaves it out, as on a bare `npx uxagent setup`).
+// `packages` answers the packages question up front (a temp project has none of the
+// others installed), and `git` the question about starting a repository, on a first run;
+// pass null to leave either open. Returns { code, out, err, spawned }.
+export async function setup(root, args = [], { packages = 'skip', git = 'skip', uxagent = true, typed = null, spawn } = {}) {
+  if (uxagent) linkPackages(root, ['uxagent']);
+  const firstRun = !fs.existsSync(path.join(root, '.uxagent/config.json')) && !args.some((arg) => ['--check', '--status', '--help', '--reset', '--git'].includes(arg));
   const out = [];
   const err = [];
   const spawned = [];
@@ -66,7 +71,7 @@ export async function setup(root, args = [], { packages = 'skip', typed = null, 
   const output = new PassThrough();
   output.on('data', (chunk) => out.push(String(chunk).replace(/\n$/, '')));
   if (typed) input.end(typed.map((line) => `${line}\n`).join(''));
-  const code = await cli([...(packages ? ['--packages', packages] : []), ...args], {
+  const code = await cli([...(packages ? ['--packages', packages] : []), ...(git && firstRun ? ['--git', git] : []), ...args], {
     cwd: root,
     log: (line = '') => out.push(line),
     error: (line = '') => err.push(line),
@@ -104,6 +109,7 @@ export function linkPackages(root, names = ['uxagent', ...manifest.skills.flatMa
 // script in it finds only the packages the project has. Returns the path of its `bin`.
 export function installCopy(root) {
   const to = path.join(root, 'node_modules/uxagent');
+  fs.rmSync(to, { recursive: true, force: true }); // a link `setup()` made
   const pkg = JSON.parse(fs.readFileSync(path.join(PKG, 'package.json'), 'utf8'));
   for (const rel of ['package.json', ...pkg.files.filter((file) => file !== 'README.md')]) {
     fs.cpSync(path.join(PKG, rel), path.join(to, rel), { recursive: true });

@@ -8,12 +8,14 @@
 // An update rewrites the library and asks nothing. Scripts are not part of it: they run
 // from the installed package. What the project made its own is in
 // `.uxagent/customizations/`, which setup never writes.
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { AnswerError, EXIT_NEEDS_ANSWER, createAsker } from '../cli/ask.mjs';
 import { AGENT_TOOLS, CONFIG_REL, CUSTOM_DIR, MODES, initialApp, initialConfig } from '../config/defaults.mjs';
 import { ConfigError, findRoot, loadConfig, resolveConfig } from '../config/load.mjs';
 import { detect } from './detect.mjs';
+import { isRepo } from './git.mjs';
 import { KIT_STEPS, firstPrototypeRun } from './prototype.mjs';
 import { addCommand, addPackages, findPackage, missingPackages, versionNotes } from './packages.mjs';
 import { apply, describe, describeEdited, describeLeftAlone, pending, plan, planReset } from './plan.mjs';
@@ -48,7 +50,12 @@ What is whose:
 
 Answers, for when setup has a question and cannot ask (it then exits with code 3):
   --mode <prototype|production>   What a new folder is for.
-  --packages <add|skip>           Add the packages the scripts need as dev dependencies.
+  --packages <add|skip>           Add the packages the scripts need as dev dependencies,
+                                  and uxagent itself when it is not installed in the
+                                  project (without it, setup stops). A prototype
+                                  workspace gets them without being asked.
+  --git <init|skip>               Start a git repository, when setting up around a
+                                  codebase in a folder that is not one.
   --design-system <folder>        Where the design-system sources go, when design-system/
                                   is already taken.
   --kit <migrate|keep>            What to do in an old prototyping-kit workspace.
@@ -89,6 +96,7 @@ function parse(argv) {
     else if (arg === '--packages') opts.packages = value();
     else if (arg === '--design-system') opts.designSystem = value();
     else if (arg === '--kit') opts.kit = value();
+    else if (arg === '--git') opts.git = value();
     else if (arg === '--yes') { opts.yes = true; opts.answers.push(arg); }
     else throw new UsageError(`Unknown option \`${argv[i]}\`.`);
   }
@@ -187,7 +195,6 @@ async function firstRun(root, opts, asker, log) {
     `uxagent setup: setting up uxagent ${VERSION} in ${MODE_LABELS[mode]} mode, for ${sentence(agents.map((a) => TOOL_NAMES[a]))}.`,
     `  The app's code is taken to be under ${found.source}/. If it is somewhere else, change \`path\` under \`apps\` in ${CONFIG_REL} and run \`npx uxagent setup\` again.`,
   ];
-  if (!fs.existsSync(path.join(root, '.git'))) lines.push('  Note: this folder is not a git repository yet. Run `git init` so changes can be reviewed and undone.');
   return { config, lines, configWrite: { path: CONFIG_REL, kind: 'config', action: 'create', bytes: `${JSON.stringify(raw, null, 2)}\n` } };
 }
 
@@ -240,14 +247,40 @@ async function run(opts, { cwd, log, input, output, interactive, spawn }) {
       }
     }
 
-    // The packages the scripts import. The project owns them, so adding is asked.
+    // The packages the scripts import, and uxagent itself. The project owns them.
+    // A prototype workspace is uxagent's to set up, so there they are added without a
+    // question. Around a codebase, adding to its dependencies is asked.
     const missing = missingPackages(root, result.scripts);
+    // Not in the project: this run comes from somewhere else (a bare `npx uxagent`, or a
+    // global install). A project needs its own uxagent, so that its commands run the
+    // version that wrote its skills and docs.
+    const self = missing.some((p) => p.name === PKG_NAME);
+    const others = missing.filter((p) => p.name !== PKG_NAME);
+    const choices = ['add', 'skip'];
     let packages = 'none';
-    if (missing.length) {
+    if (opts.packages !== undefined && !choices.includes(opts.packages)) {
+      throw new AnswerError(`\`--packages\` takes \`add\` or \`skip\`, not \`${opts.packages}\`.`);
+    }
+    if (missing.length && config.mode === 'prototype') {
+      packages = opts.packages ?? 'add';
+    } else if (self) {
+      packages = await asker.ask({
+        id: 'packages',
+        question: `uxagent is not installed in this project: this run comes from somewhere else (a bare \`npx uxagent\`, or a global install). A project needs its own, so that every command runs the version its skills and docs were written by. Setup will add uxagent as a dev dependency${others.length ? `, with the ${others.length === 1 ? 'package' : `${others.length} packages`} its scripts need` : ''}:`,
+        detail: [addCommand(root, missing).join(' '), ...others.map((p) => `${p.name}@${p.version}  (for ${sentence(p.for)})`)],
+        flag: '--packages',
+        choices: [
+          { value: 'add', label: 'Add it now, and set the project up.' },
+          { value: 'skip', label: 'Stop here. Nothing is changed.' },
+        ],
+        answer: opts.packages,
+        fallback: 'add',
+      });
+    } else if (missing.length) {
       packages = await asker.ask({
         id: 'packages',
         question: `${missing.length === 1 ? 'A package' : `${missing.length} packages`} that uxagent's scripts need ${missing.length === 1 ? 'is' : 'are'} not installed in this project. Add ${missing.length === 1 ? 'it as a dev dependency' : 'them as dev dependencies'}?`,
-        detail: missing.map((p) => `${p.name}@${p.version}  (${p.name === PKG_NAME ? 'uxagent itself: every command runs from it' : `for ${sentence(p.for)}`})`),
+        detail: missing.map((p) => `${p.name}@${p.version}  (for ${sentence(p.for)})`),
         flag: '--packages',
         choices: [
           { value: 'add', label: `Add them now: ${addCommand(root, missing).join(' ')}` },
@@ -256,13 +289,45 @@ async function run(opts, { cwd, log, input, output, interactive, spawn }) {
         answer: opts.packages,
         fallback: 'add',
       });
-    } else if (opts.packages !== undefined && !['add', 'skip'].includes(opts.packages)) {
-      throw new AnswerError(`\`--packages\` takes \`add\` or \`skip\`, not \`${opts.packages}\`.`);
+    }
+
+    // Around a codebase that is not in git yet, on a first run: offer to start a
+    // repository. A prototype workspace gets one without asking (see prototype.mjs).
+    let startGit = 'none';
+    if (opts.git !== undefined && !['init', 'skip'].includes(opts.git)) {
+      throw new AnswerError(`\`--git\` takes \`init\` or \`skip\`, not \`${opts.git}\`.`);
+    }
+    if (first && config.mode === 'production' && !isRepo(root)) {
+      startGit = await asker.ask({
+        id: 'git',
+        question: 'This folder is not a git repository. Start one here?',
+        detail: [
+          'With git, every change an agent makes can be reviewed before it is kept, and undone after.',
+          'Setup only runs `git init`: it commits nothing. /uxagent-setup can then manage branches and commits for you (the `workflow` module), if you want that.',
+        ],
+        flag: '--git',
+        choices: [
+          { value: 'init', label: 'Start a repository here: git init' },
+          { value: 'skip', label: 'Not now.' },
+        ],
+        answer: opts.git,
+        fallback: 'init',
+      });
     }
 
     if (asker.pending.length) {
       asker.report(log);
       return EXIT_NEEDS_ANSWER;
+    }
+
+    // uxagent itself is not in the project, and adding it was declined: there is nothing
+    // to set up with.
+    if (self && packages === 'skip') {
+      log('uxagent setup: stopped. Nothing was changed.');
+      log(`  uxagent has to be installed in this project before it can be set up. To add it yourself${others.length ? ', with the packages its scripts need' : ''}:`);
+      log(`    ${addCommand(root, missing).join(' ')}`);
+      log('  Then run `npx uxagent setup` again.');
+      return 1;
     }
 
     // Everything is answered. From here on, things change.
@@ -305,6 +370,14 @@ async function run(opts, { cwd, log, input, output, interactive, spawn }) {
     } else if (packages === 'skip') {
       log(`Not installed: ${sentence(missing.map((p) => `${p.name}@${p.version}`))}.`);
       log(`  ${sentence([...new Set(missing.flatMap((p) => p.for))].map((name) => `\`npx uxagent ${result.scripts.find((s) => s.name === name)?.command ?? name}\``))} will not run until they are added: \`npx uxagent setup --packages add\`, or \`${addCommand(root, missing).join(' ')}\`.`);
+    }
+
+    if (startGit === 'init') {
+      const made = (spawn ?? spawnSync)('git', ['init'], { cwd: root, stdio: 'pipe' });
+      if (made.status === 0) log('Started a git repository here (`git init`). Nothing is committed yet: review what setup wrote with `git status`, then make the first commit.');
+      else log('Could not start a git repository: `git init` did not work. If git is not installed, get it from https://git-scm.com/downloads, then run `git init` here.');
+    } else if (startGit === 'skip') {
+      log('Not a git repository. To start one later: `git init`.');
     }
 
     // A prototype workspace ends its own first run: the first commit, and its next steps.

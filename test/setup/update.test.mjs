@@ -321,7 +321,7 @@ test('a module turned off after install takes its skills, stubs, and rows with i
   const { code, out } = await setup(root);
   assert.equal(code, 0);
   assert.ok(!exists(root, '.uxagent/.library/skills/design-export'));
-  for (const dir of ['.claude', '.cursor', '.agents']) assert.ok(!exists(root, `${dir}/skills/design-export`), dir);
+  for (const dir of ['.claude', '.agents']) assert.ok(!exists(root, `${dir}/skills/design-export`), dir);
   assert.doesNotMatch(read(root, 'AGENTS.md'), /skills\/design-export\//);
   assert.match(out, /Removed \.uxagent\/\.library\/skills\/design-export\/SKILL\.md/);
   // The docs stay: they are written whole, whatever the modules.
@@ -360,7 +360,8 @@ test('workflow, lint, and ci each carry their own files and can be turned on one
     gitRoute: /git-workflow\.md/.test(read(root, 'AGENTS.md')),
   });
   assert.deepEqual(has(), { pr: false, prStub: false, gitRule: false, prTemplate: false, ciWorkflow: false, gitRoute: false });
-  assert.ok(!exists(root, '.agents') && !exists(root, 'GEMINI.md'), 'only the configured agent tools are wired');
+  assert.ok(!exists(root, 'GEMINI.md') && !exists(root, '.github/copilot-instructions.md'), 'only the configured agent tools are wired');
+  assert.ok(exists(root, '.agents/skills/design-tokens/SKILL.md') && !exists(root, '.cursor/skills'), 'Cursor reads the shared skills folder');
 
   setConfig(root, (c) => { c.modules.ci = true; });
   await setup(root);
@@ -389,14 +390,34 @@ test('a skill that is opted out is not written, and what its script needs is not
   assert.doesNotMatch(read(root, 'AGENTS.md'), /skills\/design-validator\//);
   assert.ok(exists(root, '.uxagent/.library/skills/design-tokens/SKILL.md'));
   // Stylelint is the validator's. With the validator out, nobody asks for it.
-  assert.match(out, /^Not installed: uxagent@\d+\.\d+\.\d+\.$/m);
-  assert.doesNotMatch(out, /stylelint/);
+  assert.doesNotMatch(out, /Not installed|stylelint/);
   // Dropping agent tools removes their stubs and entry files.
   for (const rel of ['.cursor', '.agents', 'GEMINI.md', '.github/copilot-instructions.md']) assert.ok(!exists(root, rel), rel);
 
   setConfig(root, (c) => { delete c.skills['design-validator']; });
   await setup(root);
   assert.ok(exists(root, '.uxagent/.library/skills/design-validator/SKILL.md') && exists(root, '.claude/skills/design-validator/SKILL.md'));
+});
+
+test('skill stubs an earlier setup wrote for Cursor are removed: it reads .agents/skills/', async () => {
+  const root = await installed();
+  // As that setup left them: a stub per skill in .cursor/skills/, recorded in the lock.
+  const stub = read(root, '.agents/skills/design-tokens/SKILL.md');
+  const old = '.cursor/skills/design-tokens/SKILL.md';
+  const edited = '.cursor/skills/design-export/SKILL.md';
+  write(root, old, stub);
+  write(root, edited, `${stub}\nOur note.\n`);
+  setLock(root, (lock) => { for (const rel of [old, edited]) lock.generated[rel] = { ref: blobHash(stub) }; });
+  const { code, out } = await setup(root);
+  assert.equal(code, 0, out);
+  assert.ok(!exists(root, old));
+  assert.match(out, /Removed \.cursor\/skills\/design-tokens\/SKILL\.md/);
+  // One that was changed is left, and said.
+  assert.match(read(root, edited), /Our note\./);
+  assert.match(out, /\.cursor\/skills\/design-export\/SKILL\.md: uxagent no longer installs it/);
+  // Cursor's rules are not skills, and stay.
+  assert.ok(exists(root, '.cursor/rules/ux-design-system.mdc'));
+  assert.equal((await setup(root, ['--check'])).code, 0);
 });
 
 test('a file that is already where a library file would go, and that uxagent did not write, is left alone', async () => {

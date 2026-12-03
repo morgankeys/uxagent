@@ -38,6 +38,9 @@ function makeProject({ mode = 'prototype', paths = {}, modules, figma, commands,
   if (tokens) config.tokens = tokens;
   fs.mkdirSync(path.join(root, '.uxagent'), { recursive: true });
   fs.writeFileSync(path.join(root, '.uxagent/config.json'), JSON.stringify(config, null, 2));
+  // uxagent itself, as after `npm install -D uxagent`. Without it setup stops.
+  fs.mkdirSync(path.join(root, 'node_modules'));
+  fs.symlinkSync(PKG, path.join(root, 'node_modules/uxagent'), 'dir');
   fs.cpSync(path.join(PKG, 'templates/ux'), path.join(root, config.paths.ux), { recursive: true });
   fs.cpSync(path.join(PKG, 'templates/design-system'), path.join(root, config.paths.designSystem), { recursive: true });
   fs.mkdirSync(path.join(root, '.github/workflows'), { recursive: true });
@@ -217,7 +220,7 @@ describe('npx uxagent setup --status', () => {
 
   test('the packages the scripts need are reported', () => {
     const root = makeProject();
-    assert.match(scan(root).out, /Packages the scripts need: not installed: uxagent@\S+, stylelint@\S+, .* \(`npx uxagent setup --packages add` adds them\)/);
+    assert.match(scan(root).out, /Packages the scripts need: not installed: stylelint@\S+, .* \(`npx uxagent setup --packages add` adds them\)/);
   });
 
   test('a setup run writes one row per item, and rerunning changes nothing', () => {

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { loadConfig } from '../../src/config/load.mjs';
 import { prototypeSeeds } from '../../src/setup/desired.mjs';
-import { PKG, exists, git, manifest, read, readJson, realGit, setup, snapshot, tempRepo, write } from './helpers.mjs';
+import { PKG, exists, git, linkPackages, manifest, read, readJson, realGit, setup, snapshot, tempRepo, write } from './helpers.mjs';
 
 const PROTOTYPE = ['--mode', 'prototype'];
 const CODEBASE = { 'package.json': JSON.stringify({ name: 'app', dependencies: { react: '^19.0.0' } }), 'src/main.tsx': '' };
@@ -147,6 +147,7 @@ test('anything already where the workspace goes stops it: every collision is lis
     'README.md': 'Mine.\n',
     '.gitignore': 'tmp/\n',
   });
+  linkPackages(root, ['uxagent']);
   const before = snapshot(root);
   const { code, out } = await setup(root, PROTOTYPE, withGit);
   assert.equal(code, 1);
@@ -189,6 +190,7 @@ test('files the workspace does not write are left where they are, and .gitignore
 
 test('Prototype mode needs a folder with no code in it', async () => {
   const root = tempRepo(CODEBASE);
+  linkPackages(root, ['uxagent']);
   const before = snapshot(root);
   const { code, out } = await setup(root, PROTOTYPE);
   assert.equal(code, 1);
@@ -199,18 +201,36 @@ test('Prototype mode needs a folder with no code in it', async () => {
 
   // The design-system folder is not a question here: the layout is fixed.
   const bare = tempRepo();
-  const moved = await setup(bare, [...PROTOTYPE, '--design-system', 'docs/ds']);
+  const moved = await setup(bare, [...PROTOTYPE, '--design-system', 'docs/ds'], { uxagent: false });
   assert.equal(moved.code, 2);
   assert.match(moved.err, /`--design-system` does not apply in Prototype mode/);
   assert.deepEqual(fs.readdirSync(bare), []);
 });
 
-test('with no terminal, the packages question is still asked before anything is written', async () => {
+test('a prototype workspace gets its packages without a question, uxagent itself among them', async () => {
   const root = tempRepo();
-  const { code, out } = await setup(root, PROTOTYPE, { packages: null });
-  assert.equal(code, 3);
-  assert.deepEqual(fs.readdirSync(root), []);
-  assert.match(out, /^ {2}npx uxagent setup --mode prototype --packages <add\|skip>$/m);
+  // Stands in for `npm install`.
+  const spawn = (command, args, options) => {
+    if (command === 'git') return realGit()(command, args, options);
+    for (const spec of args.filter((arg) => arg.includes('@'))) write(root, `node_modules/${spec.slice(0, spec.lastIndexOf('@'))}/package.json`, '{}');
+    return { status: 0 };
+  };
+  const { code, out, spawned } = await setup(root, PROTOTYPE, { packages: null, uxagent: false, spawn });
+  assert.equal(code, 0, out);
+  assert.doesNotMatch(out, /Question:|Answer with:/);
+  assert.match(spawned.find((line) => line.startsWith('npm')), /^npm install -D -E uxagent@\S+ stylelint@\S+ postcss-html@\S+ postcss-selector-parser@\S+ postcss-value-parser@\S+$/);
+  assert.match(out, /Adding 5 packages: npm install -D -E uxagent@/);
+  assert.match(out, /Added uxagent, stylelint, postcss-html, postcss-selector-parser, and postcss-value-parser as dev dependencies/);
+
+  // A later run adds what is missing the same way, and `--packages skip` still leaves them out.
+  fs.rmSync(path.join(root, 'node_modules/stylelint'), { recursive: true });
+  const later = await setup(root, [], { packages: null, uxagent: false, spawn });
+  assert.equal(later.code, 0, later.out);
+  assert.match(later.out, /Adding a package: npm install -D -E stylelint@/);
+  fs.rmSync(path.join(root, 'node_modules/stylelint'), { recursive: true });
+  const skipped = await setup(root, [], { packages: 'skip', uxagent: false, spawn });
+  assert.match(skipped.out, /Not installed: stylelint@/);
+  assert.ok(!skipped.spawned.some((line) => line.startsWith('npm')));
 });
 
 test('adding the packages: package.json and the lockfile are part of the first commit', async () => {
@@ -222,7 +242,7 @@ test('adding the packages: package.json and the lockfile are part of the first c
     for (const spec of args.filter((arg) => arg.includes('@'))) write(root, `node_modules/${spec.slice(0, spec.lastIndexOf('@'))}/package.json`, '{}');
     return { status: 0 };
   };
-  const { code, out, spawned } = await setup(root, PROTOTYPE, { packages: 'add', spawn });
+  const { code, out, spawned } = await setup(root, PROTOTYPE, { packages: 'add', uxagent: false, spawn });
   assert.equal(code, 0, out);
   assert.match(spawned.find((line) => line.startsWith('npm')), /^npm install -D -E uxagent@\S+ stylelint@\S+ /);
   assert.match(out, /as dev dependencies, and created package\.json to record them\./);
@@ -237,7 +257,7 @@ test('UXAGENT_PACKAGE says where to install uxagent itself from', async () => {
   const tarball = path.join(tempRepo({ 'uxagent-0.0.0.tgz': '' }), 'uxagent-0.0.0.tgz');
   process.env.UXAGENT_PACKAGE = path.relative(process.cwd(), tarball);
   try {
-    const { out, spawned } = await setup(root, PROTOTYPE, { packages: 'add' });
+    const { out, spawned } = await setup(root, PROTOTYPE, { packages: 'add', uxagent: false });
     assert.equal(spawned.find((line) => line.startsWith('npm')).split(' ').slice(0, 6).join(' '), `npm install -D -E ${tarball} stylelint@18.0.0`);
     assert.match(out, new RegExp(`Adding 5 packages: npm install -D -E ${tarball.replace(/[.\\/]/g, '\\$&')} `));
   } finally {

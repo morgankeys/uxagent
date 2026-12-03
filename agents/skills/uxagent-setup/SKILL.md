@@ -80,7 +80,19 @@ again with their answers, as the last lines of the output show. How to put each 
 - *Adding packages.* Say what they are for: the design-system check runs on a small set
   of standard CSS tools, added as development-only dependencies, which never ship with
   their product. Recommend adding them. If they decline, carry on; the check stays
-  unavailable until they change their mind.
+  unavailable until they change their mind. A prototype workspace is not asked: setup
+  adds them there.
+- *uxagent is not installed in this project.* Setup was started from somewhere else (a
+  bare `npx uxagent`, or a copy installed for the whole computer), and the project needs
+  its own copy, so that its commands always run the version its skills and docs were
+  written by. Read the user the command setup shows, and say it adds uxagent as a
+  development-only dependency. If they say no, setup stops and changes nothing; there is
+  no setting up without it.
+- *Starting a git repository.* The folder is not one yet. Say what git gives them: every
+  change you make can be looked at before it is kept, and undone afterwards. Setup only
+  runs `git init`; it commits nothing. Recommend yes. Say that you can look after branches
+  and commits for them later (the `workflow` module, which step 6 offers). If they say
+  no, carry on, and record `project-git` as `opted out`.
 - *Where the design-system files go.* Their repo already has a `design-system/` folder in
   use. Suggest a folder beside their docs, and say it can be moved later.
 - *An old prototyping-kit workspace.* Say what you see, and what each answer does.

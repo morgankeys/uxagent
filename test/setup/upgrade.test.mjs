@@ -195,7 +195,7 @@ test('customized: the project\'s own version of a skill is never written, and ev
     + 'Written by `npx uxagent setup`. To go back to uxagent\'s version: `npx uxagent customize skills/design-tokens --remove`.\n');
   assert.ok(exists(root, path.join(path.dirname(SKILL), '../../../customizations/skills/design-tokens/SKILL.md')), 'the pointer\'s link resolves');
   // So do the stubs and the routing table.
-  for (const dir of ['.claude', '.cursor', '.agents']) {
+  for (const dir of ['.claude', '.agents']) {
     assert.match(read(root, `${dir}/skills/design-tokens/SKILL.md`), /Read and follow `\.uxagent\/customizations\/skills\/design-tokens\/SKILL\.md`\./, dir);
   }
   assert.match(read(root, 'AGENTS.md'), /`\.uxagent\/customizations\/skills\/design-tokens\/SKILL\.md`/);
