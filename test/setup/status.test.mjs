@@ -199,10 +199,12 @@ describe('npx uxagent setup --status', () => {
     assert.deepEqual(fs.readdirSync(root, { recursive: true }).sort(), before);
   });
 
-  test('it reads the project\'s copy of the checklist, once setup has copied it in', () => {
+  test('it reads the project\'s own checklist, when the project has customized the setup skill', () => {
     const root = makeProject();
     update(root);
-    const own = path.join(root, '.uxagent/skills/uxagent-setup/checklist.md');
+    const own = path.join(root, '.uxagent/customizations/skills/uxagent-setup/checklist.md');
+    fs.mkdirSync(path.dirname(own), { recursive: true });
+    fs.copyFileSync(path.join(root, '.uxagent/.library/skills/uxagent-setup/checklist.md'), own);
     const extra = '| `project-own-item` | Something this project added. | agent | optional | core | | *Ask.* |';
     fs.writeFileSync(own, fs.readFileSync(own, 'utf8').replace(/(\| `repo-suggestions` [^\n]*\n)/, `$1${extra}\n`));
     assert.match(scan(root).out, /New in the checklist, not tracked yet: project-own-item \(`npx uxagent setup` adds the rows\)/);
@@ -227,7 +229,7 @@ describe('npx uxagent setup --status', () => {
     assert.deepEqual([...rows.keys()], items.map((item) => item.id));
     for (const row of rows.values()) assert.equal(row.status, 'todo');
     const before = fs.readFileSync(path.join(root, '.uxagent/setup-status.md'), 'utf8');
-    assert.match(before, /`\.uxagent\/skills\/uxagent-setup\/checklist\.md`/);
+    assert.match(before, /`\.uxagent\/\.library\/skills\/uxagent-setup\/checklist\.md`/);
     assert.match(update(root).out, /Nothing to change/);
     assert.equal(fs.readFileSync(path.join(root, '.uxagent/setup-status.md'), 'utf8'), before);
   });

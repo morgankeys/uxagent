@@ -1,8 +1,9 @@
 # Learned context
 
 Conventions people and agents have learned while working in this project, one topic per
-file. This folder is the project's own: uxagent wrote this README once and never writes
-here again, so updating or resetting uxagent leaves every note alone.
+file. This folder is the project's own, like everything in `.uxagent/customizations/`:
+uxagent wrote this README once and never writes here again, so updating or resetting
+uxagent leaves every note alone.
 
 Put each note in the folder for its subject:
 

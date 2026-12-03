@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { initialApp, loadConfig, updateConfig } from 'uxagent/config';
-import { addCommand, findPackage, missingPackages, requirements } from '../../src/setup/packages.mjs';
+import { addCommand, findPackage, missingPackages, packageManager, requirements } from '../../src/setup/packages.mjs';
 import { PKG, exists, installed, linkPackages, manifest, read, readJson, setup, tempRepo, write } from './helpers.mjs';
 
 const validator = manifest.skills.find((s) => s.name === 'design-validator');
@@ -41,6 +41,27 @@ test('a package is found the way Node finds it: in node_modules here or above', 
   assert.deepEqual(missingPackages(root, []), [], 'no script, nothing needed');
   write(root, 'yarn.lock', '');
   assert.deepEqual(addCommand(root, [{ name: 'stylelint', version: '18.0.0' }]), ['yarn', 'add', '-D', '-E', 'stylelint@18.0.0']);
+});
+
+test('the package manager is told by the nearest lockfile, up to the root of the repository', () => {
+  const repo = tempRepo({ 'apps/web/package.json': '{}', '.git/HEAD': 'ref: refs/heads/main\n' });
+  const web = path.join(repo, 'apps/web');
+  assert.equal(packageManager(web).name, 'npm', 'no lockfile anywhere');
+  // A workspace keeps its lockfile at its root, above the project.
+  write(repo, 'pnpm-lock.yaml', '');
+  assert.equal(packageManager(web).name, 'pnpm');
+  assert.deepEqual(addCommand(web, [{ name: 'stylelint', version: '18.0.0' }]), ['pnpm', 'add', '-D', '-E', 'stylelint@18.0.0']);
+  // The project's own lockfile is nearer.
+  write(repo, 'apps/web/package-lock.json', '{}');
+  assert.equal(packageManager(web).name, 'npm');
+  for (const [file, name] of [['yarn.lock', 'yarn'], ['bun.lock', 'bun'], ['bun.lockb', 'bun'], ['pnpm-workspace.yaml', 'pnpm']]) {
+    assert.equal(packageManager(tempRepo({ [file]: '' })).name, name, file);
+  }
+  // A lockfile above the repository, or above a folder that is in no repository, is some
+  // other project's.
+  const outer = tempRepo({ 'yarn.lock': '', 'inner/.git/HEAD': '', 'inner/app/package.json': '{}', 'loose/package.json': '{}' });
+  assert.equal(packageManager(path.join(outer, 'inner/app')).name, 'npm');
+  assert.equal(packageManager(path.join(outer, 'loose')).name, 'npm');
 });
 
 test('setup asks before adding packages, and adds nothing without a yes', async () => {
@@ -96,7 +117,7 @@ test('an install that fails is reported with the command to run, and the exit co
   assert.equal(spawned.length, 1);
   assert.match(out, /That did not work: uxagent, stylelint, .* are still not installed\. Run it yourself and read what it prints:\n {4}npm install -D -E uxagent@/);
   // The rest of setup is done all the same.
-  assert.ok(exists(root, '.uxagent/scripts/design-validator/index.mjs'));
+  assert.ok(exists(root, '.uxagent/.library/skills/design-validator/SKILL.md'));
 });
 
 test('a package installed at another major version is noted', async () => {

@@ -41,8 +41,8 @@ test('a bare folder with the Prototype answer becomes a prototype workspace', as
   for (const rel of ['ARCHITECTURE.md', 'README.md', 'Code/README.md']) assert.ok(lock.seeded.includes(rel), rel);
 
   // Every module is on: git workflow, the PR skill and template, and the CI skeleton.
-  for (const rel of ['.uxagent/skills/uxagent-pr/SKILL.md', '.claude/skills/uxagent-pr/SKILL.md', '.github/pull_request_template.md',
-    '.github/workflows/ci.yml', '.cursor/rules/ux-git-workflow.mdc', '.uxagent/skills/uxagent-setup/checklist.md']) {
+  for (const rel of ['.uxagent/.library/skills/uxagent-pr/SKILL.md', '.claude/skills/uxagent-pr/SKILL.md', '.github/pull_request_template.md',
+    '.github/workflows/ci.yml', '.cursor/rules/ux-git-workflow.mdc', '.uxagent/.library/skills/uxagent-setup/checklist.md']) {
     assert.ok(exists(root, rel), rel);
   }
   for (const skill of manifest.skills) assert.ok(exists(root, `.claude/skills/${skill.name}/SKILL.md`), skill.name);

@@ -1,6 +1,6 @@
 // How a uxagent command asks for a decision. Exported as `uxagent/ask`, so a script uses
-// the same file from `scripts/<name>/` in the package and from `.uxagent/scripts/<name>/`
-// in a project.
+// the same file from `scripts/<name>/` in the package and from a project's customized
+// version of it.
 //
 // A command never blocks an agent on a prompt. On a terminal it asks. Anywhere else it
 // prints each question with the flag that answers it, and the command exits with code 3

@@ -57,10 +57,8 @@ export function snapshot(root) {
 
 // Runs `npx uxagent setup <args>` in `root`, with no terminal unless `typed` gives the
 // lines a person types. `packages` answers the packages question up front (a temp project
-// has none installed); pass null to leave it open. `modified` answers the question about
-// files that were modified in the project the same way: `merge` is what a person gets by
-// pressing Enter. Returns { code, out, err, spawned }.
-export async function setup(root, args = [], { packages = 'skip', modified = 'merge', typed = null, spawn } = {}) {
+// has none installed); pass null to leave it open. Returns { code, out, err, spawned }.
+export async function setup(root, args = [], { packages = 'skip', typed = null, spawn } = {}) {
   const out = [];
   const err = [];
   const spawned = [];
@@ -68,9 +66,7 @@ export async function setup(root, args = [], { packages = 'skip', modified = 'me
   const output = new PassThrough();
   output.on('data', (chunk) => out.push(String(chunk).replace(/\n$/, '')));
   if (typed) input.end(typed.map((line) => `${line}\n`).join(''));
-  // Only an update of an installed project can have the question to answer.
-  const update = fs.existsSync(path.join(root, '.uxagent/lock.json')) && !args.some((arg) => ['--reset', '--check', '--status', '--adapted', '--merged', '--modified', '--help'].includes(arg));
-  const code = await cli([...(packages ? ['--packages', packages] : []), ...(modified && update ? ['--modified', modified] : []), ...args], {
+  const code = await cli([...(packages ? ['--packages', packages] : []), ...args], {
     cwd: root,
     log: (line = '') => out.push(line),
     error: (line = '') => err.push(line),
@@ -101,6 +97,18 @@ export function linkPackages(root, names = ['uxagent', ...manifest.skills.flatMa
     const target = name === 'uxagent' ? PKG : path.join(PKG, 'node_modules', name);
     if (!fs.existsSync(path.join(root, 'node_modules', name))) fs.symlinkSync(target, path.join(root, 'node_modules', name), 'dir');
   }
+}
+
+// Stands in for `npm install uxagent` more closely: a real copy of the package in the
+// project's node_modules, with none of this checkout's own node_modules beside it, so a
+// script in it finds only the packages the project has. Returns the path of its `bin`.
+export function installCopy(root) {
+  const to = path.join(root, 'node_modules/uxagent');
+  const pkg = JSON.parse(fs.readFileSync(path.join(PKG, 'package.json'), 'utf8'));
+  for (const rel of ['package.json', ...pkg.files.filter((file) => file !== 'README.md')]) {
+    fs.cpSync(path.join(PKG, rel), path.join(to, rel), { recursive: true });
+  }
+  return path.join(to, 'bin/uxagent.mjs');
 }
 
 // The environment for running git as a person with a name and email set, or (`identity:

@@ -447,10 +447,9 @@ test('inline styles leave the other outputs alone: --components-json, style attr
   );
 });
 
-test('in a project that was set up, the project\'s copy of the script checks inline styles', async () => {
+test('in a project that was set up, the command checks inline styles', async () => {
   const root = await installed({ 'src/Card.tsx': "export const Card = ({ c }) => <div style={{ color: '#fff', padding: c }} />;\n" });
   linkPackages(root);
-  assert.ok(fs.existsSync(path.join(root, '.uxagent/scripts/design-validator/inline-styles.mjs')));
   const result = spawnSync(process.execPath, [BIN, 'design-validator'], { cwd: root, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stderr, '');

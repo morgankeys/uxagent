@@ -1,5 +1,5 @@
 // `npx uxagent setup` in a project that is already set up: what it replaces, what it leaves
-// alone, and `--check`, `--reset`, and `--adapted`.
+// alone, what it stops on, and `--check` and `--reset`.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,16 +9,16 @@ import { plan } from '../../src/setup/plan.mjs';
 import { blobHash } from '../../src/setup/reference.mjs';
 import { PKG, exists, installed, read, readJson, remove, setConfig, setLock, setup, snapshot, write } from './helpers.mjs';
 
-const SKILL = '.uxagent/skills/design-tokens/SKILL.md';
-const SCRIPT = '.uxagent/scripts/design-tokens/units.mjs';
+const SKILL = '.uxagent/.library/skills/design-tokens/SKILL.md';
+const DOC = '.uxagent/.library/context/design-system.md';
 const STUB = '.claude/skills/design-tokens/SKILL.md';
 const reference = (rel) => fs.readFileSync(path.join(PKG, rel), 'utf8');
 
-// Makes a copied file look as if it was written from an older reference copy: untouched
-// since, but behind what the package ships now.
+// Makes a library file look as if it was written by an older uxagent: untouched since,
+// but behind what the package ships now.
 function behind(root, rel, old = 'An older version.\n') {
   write(root, rel, old);
-  setLock(root, (lock) => { lock.copied[rel] = { ...lock.copied[rel], ref: blobHash(old) }; });
+  setLock(root, (lock) => { lock.library[rel] = { ...lock.library[rel], ref: blobHash(old) }; });
 }
 
 test('--check exits 0 when nothing would change, 1 when something would, and writes nothing', async () => {
@@ -33,14 +33,14 @@ test('--check exits 0 when nothing would change, 1 when something would, and wri
   const stale = await setup(root, ['--check']);
   assert.equal(stale.code, 1);
   assert.match(stale.out, /out of date\. `npx uxagent setup` would make these changes:/);
-  assert.match(stale.out, /Would update \.uxagent\/skills\/design-tokens\/SKILL\.md/);
+  assert.match(stale.out, /Would update \.uxagent\/\.library\/skills\/design-tokens\/SKILL\.md/);
   assert.match(stale.out, /Would create \.claude\/skills\/design-tokens\/SKILL\.md/);
   assert.deepEqual(snapshot(root), before, '--check writes nothing');
 
   // The same plan, applied.
   const applied = await setup(root);
   assert.equal(applied.code, 0);
-  assert.match(applied.out, /Updated \.uxagent\/skills\/design-tokens\/SKILL\.md/);
+  assert.match(applied.out, /Updated \.uxagent\/\.library\/skills\/design-tokens\/SKILL\.md/);
   assert.match(applied.out, /Created \.claude\/skills\/design-tokens\/SKILL\.md/);
   assert.equal((await setup(root, ['--check'])).code, 0);
 
@@ -56,104 +56,150 @@ test('--check in a folder with no install says a run would install, and exits 1'
   assert.match(out, /not set up here/);
 });
 
-test('an untouched copy is replaced when the reference copy changes, and the lock follows', async () => {
+test('an untouched library file is replaced when uxagent\'s version changes, and the lock follows', async () => {
   const root = await installed();
   behind(root, SKILL);
-  behind(root, SCRIPT, '// old\n');
+  behind(root, DOC, '# old\n');
   const { code, out } = await setup(root);
   assert.equal(code, 0);
   assert.match(out, /^uxagent setup: updated\.$/m);
   assert.equal(read(root, SKILL), reference('agents/skills/design-tokens/SKILL.md'));
-  assert.equal(read(root, SCRIPT), reference('scripts/design-tokens/units.mjs'));
-  assert.deepEqual(readJson(root, '.uxagent/lock.json').copied[SKILL], { ref: blobHash(read(root, SKILL)) });
+  assert.equal(read(root, DOC), reference('agents/context/design-system.md'));
+  assert.deepEqual(readJson(root, '.uxagent/lock.json').library[SKILL], { ref: blobHash(read(root, SKILL)) });
 });
 
-test('a copied file that was edited is left alone and reported, with what the user can do', async () => {
+test('a library file that was edited stops setup, which changes nothing and says the two ways out', async () => {
   const root = await installed();
   const mine = `${read(root, SKILL)}\nOur own step.\n`;
   write(root, SKILL, mine);
-  const recorded = readJson(root, '.uxagent/lock.json').copied[SKILL];
+  remove(root, STUB); // something a run would otherwise put back
+  const before = snapshot(root);
 
   const { code, out } = await setup(root);
-  assert.equal(code, 0);
+  assert.equal(code, 1);
+  assert.deepEqual(snapshot(root), before, 'nothing is written, the edited file least of all');
+  assert.match(out, /^uxagent setup: stopped before changing anything\.$/m);
+  assert.match(out, /A file in \.uxagent\/\.library\/ was edited in this project\. That folder is uxagent's: setup rewrites it on every update, so an edit there does not last\./);
+  assert.match(out, /^ {4}\.uxagent\/\.library\/skills\/design-tokens\/SKILL\.md$/m);
+  assert.match(out, /To keep the edit: `npx uxagent customize skills\/design-tokens`\. It makes the skill this project's own, edit included, in \.uxagent\/customizations\/skills\/design-tokens\/\./);
+  assert.match(out, /To drop it: `npx uxagent setup --reset \.uxagent\/\.library\/skills\/design-tokens`\./);
+  assert.match(out, /Then run `npx uxagent setup` again\./);
+
+  // --check says the same, and what a run would do once the file is dealt with.
+  const check = await setup(root, ['--check']);
+  assert.equal(check.code, 1);
+  assert.match(check.out, /--check: `npx uxagent setup` would stop, having changed nothing\./);
+  assert.match(check.out, /npx uxagent customize skills\/design-tokens/);
+  assert.match(check.out, /After that, it would make these changes:\n {2}Would create \.claude\/skills\/design-tokens\/SKILL\.md/);
+  assert.deepEqual(snapshot(root), before);
+
+  // It makes no difference whether uxagent's version has moved on since.
+  setLock(root, (lock) => { lock.library[SKILL].ref = blobHash('what it was written from'); });
+  assert.equal((await setup(root)).code, 1);
   assert.equal(read(root, SKILL), mine);
-  assert.match(out, /Modified vs source: 1 file\n {2}\.uxagent\/skills\/design-tokens\/SKILL\.md {2}\(edited\)/);
-  assert.match(out, /To take uxagent's version of a file: `npx uxagent setup --reset <file>`\. To keep yours, do nothing\./);
-  // The lock still names the reference copy the file started from, the merge base, and
-  // records that keeping the edit was decided against this version of uxagent's file.
-  assert.deepEqual(readJson(root, '.uxagent/lock.json').copied[SKILL], { ...recorded, settled: recorded.ref });
+  const result = plan(loadConfig({ root }));
+  assert.deepEqual(result.edited, [{ path: SKILL, skill: 'design-tokens' }]);
+  assert.ok(!result.writes.some((w) => w.path === SKILL));
+
+  // Dropping the edit lets the run go ahead.
+  assert.equal((await setup(root, ['--reset', '.uxagent/.library/skills/design-tokens'])).code, 0);
+  const after = await setup(root);
+  assert.equal(after.code, 0, after.out);
+  assert.equal(read(root, SKILL), reference('agents/skills/design-tokens/SKILL.md'));
+  assert.ok(exists(root, STUB));
+});
+
+test('an edited doc is named too: docs are added to in customizations/, not edited', async () => {
+  const root = await installed();
+  write(root, DOC, `${read(root, DOC)}\nOur own rule.\n`);
+  write(root, SKILL, `${read(root, SKILL)}\nOur own step.\n`);
+  const { code, out } = await setup(root);
+  assert.equal(code, 1);
+  assert.match(out, /2 files in \.uxagent\/\.library\/ were edited in this project\./);
+  assert.match(out, /^ {4}\.uxagent\/\.library\/context\/design-system\.md$/m);
+  assert.match(out, /uxagent's docs are added to, not edited\. Put what this project adds in a file of its own under \.uxagent\/customizations\/ \(\.uxagent\/customizations\/context\/ for a convention it has learned\), with a row for it in AGENTS\.md\./);
+  assert.match(out, /Then drop the edit: `npx uxagent setup --reset \.uxagent\/\.library\/context\/design-system\.md`\./);
+  assert.match(out, /npx uxagent customize skills\/design-tokens/);
+  assert.equal((await setup(root, ['--reset', DOC, SKILL])).code, 0);
+  assert.equal((await setup(root, ['--check'])).code, 0);
+});
+
+test('a library file that differs in line endings only counts as untouched', async () => {
+  const root = await installed();
+  write(root, SKILL, read(root, SKILL).replace(/\n/g, '\r\n'));
+  assert.equal((await setup(root, ['--check'])).code, 0);
+  // An update keeps the line endings the checkout has.
+  setLock(root, (lock) => { lock.library[SKILL].ref = blobHash('An older version.\n'); });
+  write(root, SKILL, 'An older version.\r\n');
+  const { code } = await setup(root);
+  assert.equal(code, 0);
+  assert.equal(read(root, SKILL), reference('agents/skills/design-tokens/SKILL.md').replace(/\n/g, '\r\n'));
+  assert.equal((await setup(root, ['--check'])).code, 0);
+});
+
+test('an edited stub is left alone and reported, and does not stop the run', async () => {
+  const root = await installed();
+  write(root, STUB, `${read(root, STUB)}\nMy note.\n`);
+  behind(root, SKILL);
+  const { code, out } = await setup(root);
+  assert.equal(code, 0);
+  assert.match(read(root, STUB), /My note\./);
+  assert.equal(read(root, SKILL), reference('agents/skills/design-tokens/SKILL.md'), 'the rest of the update is made');
+  assert.match(out, /Changed in this project, and left as it is:\n {2}\.claude\/skills\/design-tokens\/SKILL\.md\n {2}To take uxagent's version of a file: `npx uxagent setup --reset <file>`\. To keep yours, do nothing\./);
   // Nothing would change, so --check passes; it still says what was left alone.
   const check = await setup(root, ['--check']);
   assert.equal(check.code, 0);
-  assert.match(check.out, /SKILL\.md {2}\(edited\)/);
-
-  // When the reference copy has moved on as well, it says so, and still does not touch it.
-  setLock(root, (lock) => { lock.copied[SKILL].ref = blobHash('what it was written from'); });
-  const later = await setup(root);
-  assert.match(later.out, /SKILL\.md {2}\(edited; uxagent's version has changed since\)/);
-  assert.equal(read(root, SKILL), mine);
-  // The reference copy it started from cannot be found, so nothing can be merged into it.
-  assert.match(later.out, /Not merged: the uxagent version this file started from could not be found/);
-  const result = plan(loadConfig({ root }));
-  assert.equal(result.changed.length, 1);
-  const { path: rel, kind, state, why, behind } = result.changed[0];
-  assert.deepEqual({ rel, kind, state, why, behind }, { rel: SKILL, kind: 'copy', state: 'adapted', why: 'no-base', behind: true });
-  assert.deepEqual(result.writes, []);
-});
-
-test('an edited stub is left alone and reported too', async () => {
-  const root = await installed();
-  write(root, STUB, `${read(root, STUB)}\nMy note.\n`);
-  const { out } = await setup(root);
-  assert.match(read(root, STUB), /My note\./);
-  assert.match(out, /\.claude\/skills\/design-tokens\/SKILL\.md {2}\(edited\)/);
+  assert.match(check.out, /\.claude\/skills\/design-tokens\/SKILL\.md/);
 });
 
 test('--reset <file> restores one file and nothing else', async () => {
   const root = await installed();
   write(root, SKILL, 'Mine.\n');
-  write(root, SCRIPT, '// mine\n');
+  write(root, DOC, '# mine\n');
   write(root, STUB, 'Mine.\n');
 
   const { code, out } = await setup(root, ['--reset', SKILL]);
   assert.equal(code, 0, out);
-  assert.match(out, /Restored \.uxagent\/skills\/design-tokens\/SKILL\.md/);
+  assert.match(out, /Restored \.uxagent\/\.library\/skills\/design-tokens\/SKILL\.md/);
   assert.equal(read(root, SKILL), reference('agents/skills/design-tokens/SKILL.md'));
-  assert.equal(read(root, SCRIPT), '// mine\n', 'other changed files are not touched');
+  assert.equal(read(root, DOC), '# mine\n', 'other changed files are not touched');
   assert.equal(read(root, STUB), 'Mine.\n');
-  assert.doesNotMatch((await setup(root)).out, /\.uxagent\/skills\/design-tokens\/SKILL\.md {2}\(edited/);
+  assert.doesNotMatch((await setup(root)).out, /skills\/design-tokens`/, 'the skill is no longer named as edited');
 
   // A stub, a folder, and a file that is missing all work the same way.
   assert.equal((await setup(root, ['--reset', STUB])).code, 0);
   assert.match(read(root, STUB), /Read and follow/);
-  write(root, '.uxagent/scripts/design-tokens/zip.mjs', '// mine too\n');
-  remove(root, '.uxagent/scripts/design-tokens/guard.mjs');
-  const folder = await setup(root, ['--reset', '.uxagent/scripts/design-tokens/']);
-  assert.match(folder.out, /Restored \.uxagent\/scripts\/design-tokens\/units\.mjs/);
-  assert.match(folder.out, /Restored \.uxagent\/scripts\/design-tokens\/zip\.mjs/);
-  assert.match(folder.out, /Created \.uxagent\/scripts\/design-tokens\/guard\.mjs/);
-  assert.match(folder.out, /Already uxagent's version: \.uxagent\/scripts\/design-tokens\/index\.mjs/);
+  write(root, '.uxagent/.library/context/git-workflow.md', '# mine too\n');
+  remove(root, '.uxagent/.library/context/guiding-users.md');
+  const folder = await setup(root, ['--reset', '.uxagent/.library/context/']);
+  assert.match(folder.out, /Restored \.uxagent\/\.library\/context\/design-system\.md/);
+  assert.match(folder.out, /Restored \.uxagent\/\.library\/context\/git-workflow\.md/);
+  assert.match(folder.out, /Created \.uxagent\/\.library\/context\/guiding-users\.md/);
+  assert.match(folder.out, /Already uxagent's version: \.uxagent\/\.library\/context\/repo-structure\.md/);
   assert.equal((await setup(root, ['--check'])).code, 0);
 
   // Run from a subfolder, a path may be relative to that folder or to the root.
   write(root, SKILL, 'Mine again.\n');
   const { cli } = await import('../../src/setup/index.mjs');
-  assert.equal(await cli(['--reset', 'design-tokens/SKILL.md'], { cwd: path.join(root, '.uxagent/skills'), log: () => {} }), 0);
+  assert.equal(await cli(['--reset', 'design-tokens/SKILL.md'], { cwd: path.join(root, '.uxagent/.library/skills'), log: () => {} }), 0);
   assert.equal(read(root, SKILL), reference('agents/skills/design-tokens/SKILL.md'));
 });
 
 test('--reset <file> refuses what uxagent did not write, and says what to do instead', async () => {
   const mine = '---\nname: design-export\n---\nOurs.\n';
   const root = await installed({ '.claude/skills/design-export/SKILL.md': mine });
-  write(root, '.uxagent/context/learned/codebase/ports.md', 'Port 5173.\n');
+  write(root, '.uxagent/customizations/context/codebase/ports.md', 'Port 5173.\n');
+  write(root, '.uxagent/customizations/scripts/design-tokens/index.mjs', 'export const cli = () => 0;\n');
   const before = snapshot(root);
   const cases = [
     ['.claude/skills/design-export/SKILL.md', /was not written by uxagent, so it was left alone\. To have uxagent's version, delete the file/],
-    ['.uxagent/context/learned/codebase/ports.md', /is learned context\. It is the project's own, and setup never resets it\./],
-    ['.uxagent/config.json', /is not a file that setup copies or writes in this project/],
-    ['design-system/README.md', /is not a file that setup copies or writes/],
-    ['../outside.md', /is not a file that setup copies or writes/],
-    ['.uxagent/skills/uxagent-pr/SKILL.md', /is not a file that setup copies or writes in this project/], // its module is off
+    ['.uxagent/customizations/context/codebase/ports.md', /is the project's own, and setup never resets it\./],
+    ['.uxagent/customizations/scripts/design-tokens', /is this project's own version, and setup never resets it\. To go back to uxagent's: `npx uxagent customize scripts\/design-tokens --remove`\./],
+    ['.uxagent/customizations', /is the project's own, and setup never resets it\./],
+    ['.uxagent/config.json', /is not a file that setup writes in this project/],
+    ['design-system/README.md', /is not a file that setup writes/],
+    ['../outside.md', /is not a file that setup writes/],
+    ['.uxagent/.library/skills/uxagent-pr/SKILL.md', /is not a file that setup writes in this project/], // its module is off
   ];
   for (const [target, message] of cases) {
     const { code, out } = await setup(root, ['--reset', target]);
@@ -177,13 +223,13 @@ test('--reset <file> refuses what uxagent did not write, and says what to do ins
 test('--reset with no file lists what it will overwrite and asks first', async () => {
   const root = await installed();
   write(root, SKILL, 'Mine.\n');
+  write(root, DOC, '# rewritten for us\n');
   write(root, STUB, 'Mine.\n');
-  await setup(root, ['--adapted', SCRIPT]);
-  write(root, SCRIPT, '// rewritten for our stack\n');
   // What a reset must never touch.
   setConfig(root, (c) => { c.apps[0].stack.framework = 'sveltekit'; });
-  write(root, '.uxagent/context/learned/README.md', 'Our notes.\n');
-  write(root, '.uxagent/context/learned/ux/users.md', 'What we learned.\n');
+  write(root, '.uxagent/customizations/context/README.md', 'Our notes.\n');
+  write(root, '.uxagent/customizations/context/ux/users.md', 'What we learned.\n');
+  write(root, '.uxagent/customizations/scripts/design-export/index.mjs', 'export const cli = () => 0;\n');
   write(root, 'design-system/README.md', '# Ours\n');
   write(root, 'ux/README.md', '# Ours\n');
   const statusFile = read(root, '.uxagent/setup-status.md').replace('| `project-install` | todo | | |', '| `project-install` | done | 2026-01-01 | ok |');
@@ -194,9 +240,9 @@ test('--reset with no file lists what it will overwrite and asks first', async (
   const asked = await setup(root, ['--reset']);
   assert.equal(asked.code, 3);
   assert.match(asked.out, /^Question: --reset will replace these 3 files, which were changed in this project, with uxagent's versions\./m);
-  assert.match(asked.out, /^ {2}\.uxagent\/skills\/design-tokens\/SKILL\.md {2}\(edited\)$/m);
-  assert.match(asked.out, /^ {2}\.uxagent\/scripts\/design-tokens\/units\.mjs {2}\(marked as adapted\)$/m);
-  assert.match(asked.out, /^ {2}\.claude\/skills\/design-tokens\/SKILL\.md {2}\(edited\)$/m);
+  assert.match(asked.out, /^ {2}\.uxagent\/\.library\/skills\/design-tokens\/SKILL\.md$/m);
+  assert.match(asked.out, /^ {2}\.uxagent\/\.library\/context\/design-system\.md$/m);
+  assert.match(asked.out, /^ {2}\.claude\/skills\/design-tokens\/SKILL\.md$/m);
   assert.match(asked.out, /^ {2}Answer with: --yes \(to go ahead; leave it off to change nothing\)$/m);
   assert.match(asked.out, /^ {2}npx uxagent setup --reset --packages skip --yes$/m);
   assert.deepEqual(snapshot(root), before);
@@ -208,18 +254,17 @@ test('--reset with no file lists what it will overwrite and asks first', async (
   assert.match(no.out, /nothing was changed/);
   assert.deepEqual(snapshot(root), before);
 
-  // "Yes" (or --yes) puts every skill, script, and stub back.
+  // "Yes" (or --yes) puts every skill, doc, and stub back.
   const yes = await setup(root, ['--reset'], { typed: ['y'] });
   assert.equal(yes.code, 0, yes.out);
-  assert.match(yes.out, /Restored \.uxagent\/skills\/design-tokens\/SKILL\.md/);
+  assert.match(yes.out, /Restored \.uxagent\/\.library\/skills\/design-tokens\/SKILL\.md/);
   assert.equal(read(root, SKILL), reference('agents/skills/design-tokens/SKILL.md'));
-  assert.equal(read(root, SCRIPT), reference('scripts/design-tokens/units.mjs'));
+  assert.equal(read(root, DOC), reference('agents/context/design-system.md'));
   assert.match(read(root, STUB), /Read and follow/);
-  assert.deepEqual(readJson(root, '.uxagent/lock.json').copied[SCRIPT], { ref: blobHash(read(root, SCRIPT)) }, 'the adapted mark is gone');
-  // The config, setup status, learned context, ux/, and design-system/ are as they were.
+  // The config, setup status, customizations, ux/, and design-system/ are as they were.
   const after = snapshot(root);
   for (const rel of Object.keys(before)) {
-    if ([SKILL, SCRIPT, STUB, '.uxagent/lock.json'].includes(rel)) continue;
+    if ([SKILL, DOC, STUB, '.uxagent/lock.json'].includes(rel)) continue;
     assert.equal(after[rel], before[rel], rel);
   }
   assert.deepEqual(Object.keys(after), Object.keys(before));
@@ -233,81 +278,73 @@ test('--reset with no file lists what it will overwrite and asks first', async (
   assert.equal(read(root, SKILL), reference('agents/skills/design-tokens/SKILL.md'));
 });
 
-test('--adapted <file> records the state, and setup never replaces the file', async () => {
+test('nothing in .uxagent/customizations/ is ever written, replaced, or removed by setup', async () => {
   const root = await installed();
-  const before = readJson(root, '.uxagent/lock.json').copied[SCRIPT];
-  const { code, out } = await setup(root, ['--adapted', SCRIPT]);
-  assert.equal(code, 0, out);
-  assert.match(out, /marked as adapted:\n {2}\.uxagent\/scripts\/design-tokens\/units\.mjs/);
-  // The reference id stays: it is the copy the adapted file started from.
-  assert.deepEqual(readJson(root, '.uxagent/lock.json').copied[SCRIPT], { ref: before.ref, state: 'adapted' });
+  const own = {
+    '.uxagent/customizations/scripts/design-tokens/units.mjs': '// ours\n',
+    '.uxagent/customizations/context/codebase/ports.md': 'Port 5173.\n',
+    '.uxagent/customizations/reference/our-tooling.md': '# Ours\n',
+    '.uxagent/customizations/context/README.md': 'Our notes.\n',
+  };
+  for (const [rel, text] of Object.entries(own)) write(root, rel, text);
+  const lockBefore = read(root, '.uxagent/lock.json');
+  const none = await setup(root);
+  assert.equal(none.code, 0);
+  assert.match(none.out, /up to date/, 'a customization is not a change setup has to make');
+  assert.equal(read(root, '.uxagent/lock.json'), lockBefore, 'and the lock records nothing about it');
 
-  // Even untouched, and even when the reference copy moves on, it is not replaced.
-  setLock(root, (lock) => { lock.copied[SCRIPT].ref = blobHash('older'); });
-  write(root, SCRIPT, '// ours\n');
-  const run = await setup(root);
-  assert.equal(read(root, SCRIPT), '// ours\n');
-  assert.match(run.out, /units\.mjs {2}\(marked as adapted; uxagent's version has changed since\)/);
-  assert.equal(readJson(root, '.uxagent/lock.json').copied[SCRIPT].state, 'adapted');
-  assert.equal((await setup(root, ['--check'])).code, 0);
-
-  // A folder marks every file in it. --reset <file> takes the mark away again.
-  assert.equal((await setup(root, ['--adapted', '.uxagent/scripts/design-export'])).code, 0);
-  const lock = readJson(root, '.uxagent/lock.json');
-  assert.equal(lock.copied['.uxagent/scripts/design-export/index.mjs'].state, 'adapted');
-  assert.equal(lock.copied['.uxagent/scripts/design-export/platforms/model.mjs'].state, 'adapted');
-  assert.equal(lock.copied[SKILL].state, undefined);
-  await setup(root, ['--reset', SCRIPT]);
-  assert.deepEqual(readJson(root, '.uxagent/lock.json').copied[SCRIPT], { ref: blobHash(reference('scripts/design-tokens/units.mjs')) });
+  // An update, a module turned off, and a full reset all leave every file there as it is.
+  behind(root, SKILL);
+  setLock(root, (lock) => { lock.uxagent = '0.0.1'; });
+  await setup(root);
+  setConfig(root, (c) => { c.modules.tokens = false; });
+  await setup(root);
+  await setup(root, ['--reset', '--yes']);
+  for (const [rel, text] of Object.entries(own)) assert.equal(read(root, rel), text, rel);
+  assert.ok(!Object.keys(readJson(root, '.uxagent/lock.json').library).some((rel) => rel.startsWith('.uxagent/customizations/')));
 });
 
-test('--adapted gives a clear error for anything that is not a copied file', async () => {
+test('--adapted, --merged, and --modified are gone: each is an unknown option, and nothing changes', async () => {
   const root = await installed();
   const before = snapshot(root);
-  for (const [args, where, message] of [
-    [['--adapted', STUB], 'out', /is not a file copied from the uxagent package\. `--adapted` takes a copied file, or a folder of them, relative to the project root, for example `\.uxagent\/scripts\/design-tokens\/units\.mjs`\./],
-    [['--adapted', 'src/app.css'], 'out', /`src\/app\.css` is not a file copied from the uxagent package/],
-    [['--adapted', '.uxagent/context/learned/README.md'], 'out', /is not a file copied from the uxagent package/],
-    [['--adapted'], 'err', /--adapted needs the file you adapted/],
-  ]) {
+  for (const args of [['--adapted', SKILL], ['--merged', SKILL], ['--modified', 'merge'], ['--adapted']]) {
     const result = await setup(root, args);
     assert.equal(result.code, 2, args.join(' '));
-    assert.match(result[where], message);
+    assert.match(result.err, new RegExp(`uxagent setup: Unknown option \`${args[0]}\`\\. See \`npx uxagent setup --help\`\\.`));
   }
-  remove(root, SCRIPT);
-  const gone = await setup(root, ['--adapted', SCRIPT]);
-  assert.equal(gone.code, 2);
-  assert.match(gone.out, /is not in the project, so there is nothing to mark/);
-  write(root, SCRIPT, before[SCRIPT]);
   assert.deepEqual(snapshot(root), before);
 });
 
-test('a module turned off after install takes its skills, scripts, stubs, and rows with it', async () => {
+test('a module turned off after install takes its skills, stubs, and rows with it', async () => {
   const root = await installed();
-  write(root, '.uxagent/scripts/design-export/platforms/targets.mjs', '// our own targets\n');
   setConfig(root, (c) => { c.modules.export = false; });
   const { code, out } = await setup(root);
   assert.equal(code, 0);
-  assert.ok(!exists(root, '.uxagent/skills/design-export'));
-  assert.ok(!exists(root, '.uxagent/scripts/design-export/index.mjs'));
+  assert.ok(!exists(root, '.uxagent/.library/skills/design-export'));
   for (const dir of ['.claude', '.cursor', '.agents']) assert.ok(!exists(root, `${dir}/skills/design-export`), dir);
   assert.doesNotMatch(read(root, 'AGENTS.md'), /skills\/design-export\//);
-  assert.match(out, /Removed \d+ files in /);
-  // A file the project changed is never deleted. It is reported once, then it is theirs.
-  assert.equal(read(root, '.uxagent/scripts/design-export/platforms/targets.mjs'), '// our own targets\n');
-  assert.match(out, /targets\.mjs: uxagent no longer installs it .* but it was changed here, so it was not deleted\./);
-  assert.ok(!('.uxagent/scripts/design-export/platforms/targets.mjs' in readJson(root, '.uxagent/lock.json').copied));
-  // The docs stay: they are copied whole, whatever the modules.
-  assert.ok(exists(root, '.uxagent/context/design-system-platforms.md'));
-  assert.ok(exists(root, '.uxagent/skills/uxagent-setup/SKILL.md'));
+  assert.match(out, /Removed \.uxagent\/\.library\/skills\/design-export\/SKILL\.md/);
+  // The docs stay: they are written whole, whatever the modules.
+  assert.ok(exists(root, '.uxagent/.library/context/design-system-platforms.md'));
+  assert.ok(exists(root, '.uxagent/.library/skills/uxagent-setup/SKILL.md'));
   assert.equal((await setup(root, ['--check'])).code, 0);
+  // The command goes with the skill, though its script is still in the package.
+  setConfig(root, (c) => { delete c.modules.export; });
+  await setup(root);
+  assert.ok(exists(root, '.uxagent/.library/skills/design-export/SKILL.md') && exists(root, '.claude/skills/design-export/SKILL.md'));
 
-  // Turned on again, everything comes back, except the file that is now the project's.
+  // A stub the project changed is never deleted. It is reported once, then it is theirs.
+  const stub = '.claude/skills/design-export/SKILL.md';
+  write(root, stub, 'Our own version of the stub.\n');
+  setConfig(root, (c) => { c.modules.export = false; });
+  const off = await setup(root);
+  assert.equal(read(root, stub), 'Our own version of the stub.\n');
+  assert.match(off.out, /\.claude\/skills\/design-export\/SKILL\.md: uxagent no longer installs it .* but it was changed here, so it was not deleted\./);
+  assert.ok(!(stub in readJson(root, '.uxagent/lock.json').generated));
   setConfig(root, (c) => { delete c.modules.export; });
   const back = await setup(root);
-  assert.ok(exists(root, '.uxagent/scripts/design-export/index.mjs') && exists(root, '.claude/skills/design-export/SKILL.md'));
-  assert.equal(read(root, '.uxagent/scripts/design-export/platforms/targets.mjs'), '// our own targets\n');
-  assert.match(back.out, /targets\.mjs: it was already here and uxagent did not write it\./);
+  assert.equal(read(root, stub), 'Our own version of the stub.\n');
+  assert.match(back.out, /\.claude\/skills\/design-export\/SKILL\.md: the project has its own `design-export` skill, so uxagent's is not offered to claude\./);
 });
 
 test('workflow, lint, and ci each carry their own files and can be turned on one at a time', async () => {
@@ -315,7 +352,7 @@ test('workflow, lint, and ci each carry their own files and can be turned on one
   setConfig(root, (c) => { c.agents = ['claude', 'cursor']; });
   await setup(root);
   const has = () => ({
-    pr: exists(root, '.uxagent/skills/uxagent-pr/SKILL.md'),
+    pr: exists(root, '.uxagent/.library/skills/uxagent-pr/SKILL.md'),
     prStub: exists(root, '.claude/skills/uxagent-pr/SKILL.md'),
     gitRule: exists(root, '.cursor/rules/ux-git-workflow.mdc'),
     prTemplate: exists(root, '.github/pull_request_template.md'),
@@ -343,15 +380,14 @@ test('workflow, lint, and ci each carry their own files and can be turned on one
   assert.deepEqual(after, before);
 });
 
-test('a skill that is opted out is not copied, and neither is its script or what it needs', async () => {
+test('a skill that is opted out is not written, and what its script needs is not asked for', async () => {
   const root = await installed();
   setConfig(root, (c) => { c.skills['design-validator'] = false; c.agents = ['claude']; });
   const { out } = await setup(root);
-  assert.ok(!exists(root, '.uxagent/skills/design-validator'));
-  assert.ok(!exists(root, '.uxagent/scripts/design-validator'));
+  assert.ok(!exists(root, '.uxagent/.library/skills/design-validator'));
   assert.ok(!exists(root, '.claude/skills/design-validator'));
   assert.doesNotMatch(read(root, 'AGENTS.md'), /skills\/design-validator\//);
-  assert.ok(exists(root, '.uxagent/scripts/design-tokens/index.mjs'));
+  assert.ok(exists(root, '.uxagent/.library/skills/design-tokens/SKILL.md'));
   // Stylelint is the validator's. With the validator out, nobody asks for it.
   assert.match(out, /^Not installed: uxagent@\d+\.\d+\.\d+\.$/m);
   assert.doesNotMatch(out, /stylelint/);
@@ -360,15 +396,15 @@ test('a skill that is opted out is not copied, and neither is its script or what
 
   setConfig(root, (c) => { delete c.skills['design-validator']; });
   await setup(root);
-  assert.ok(exists(root, '.uxagent/scripts/design-validator/plugin.mjs') && exists(root, '.claude/skills/design-validator/SKILL.md'));
+  assert.ok(exists(root, '.uxagent/.library/skills/design-validator/SKILL.md') && exists(root, '.claude/skills/design-validator/SKILL.md'));
 });
 
-test('a file that is already where a copy would go, and that uxagent did not write, is left alone', async () => {
-  const root = await installed({ '.uxagent/skills/design-tokens/SKILL.md': 'Somebody else wrote this.\n' });
+test('a file that is already where a library file would go, and that uxagent did not write, is left alone', async () => {
+  const root = await installed({ '.uxagent/.library/skills/design-tokens/SKILL.md': 'Somebody else wrote this.\n' });
   assert.equal(read(root, SKILL), 'Somebody else wrote this.\n');
-  assert.ok(!(SKILL in readJson(root, '.uxagent/lock.json').copied));
+  assert.ok(!(SKILL in readJson(root, '.uxagent/lock.json').library));
   const { out } = await setup(root);
-  assert.match(out, /\.uxagent\/skills\/design-tokens\/SKILL\.md: it was already here and uxagent did not write it\./);
+  assert.match(out, /\.uxagent\/\.library\/skills\/design-tokens\/SKILL\.md: it was already here and uxagent did not write it\./);
   assert.equal((await setup(root, ['--reset', '--yes'])).code, 0);
   assert.equal(read(root, SKILL), 'Somebody else wrote this.\n', 'not even a full reset replaces it');
 });
@@ -384,7 +420,7 @@ test('a lost lock file is rebuilt from the files that still match, without rewri
   assert.match(out, /set up uxagent \S+ from the config that was already here/);
   const rebuilt = readJson(root, '.uxagent/lock.json');
   const original = JSON.parse(lock);
-  delete original.copied[SKILL];
+  delete original.library[SKILL];
   assert.deepEqual(rebuilt, original);
   const after = snapshot(root);
   delete after['.uxagent/lock.json'];

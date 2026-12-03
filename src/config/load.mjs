@@ -7,7 +7,7 @@ import path from 'node:path';
 import {
   initialApp,
   AGENT_TOOLS, CONFIG_REL, CONFIG_VERSION, DEFAULT_APP, DEFAULT_MODE, DEFAULT_NAMESPACE, DEFAULT_PATHS,
-  DEFAULT_VALIDATE, LOCK_REL, MODES, MODULES, PROTOTYPES_DIR, ROLES, STACK_FACTS, STATE_DIR,
+  CUSTOM_DIR, DEFAULT_VALIDATE, LOCK_REL, MODES, MODULES, PROTOTYPES_DIR, ROLES, STACK_FACTS, STATE_DIR,
 } from './defaults.mjs';
 
 export class ConfigError extends Error {}
@@ -57,7 +57,9 @@ export function resolvePaths(rawPaths = {}) {
     config: CONFIG_REL,
     lock: LOCK_REL,
     setupStatus: `${STATE_DIR}/setup-status.md`,
-    learned: `${STATE_DIR}/context/learned`,
+    // The project's own versions of scripts and skills, and the docs it adds.
+    customizations: CUSTOM_DIR,
+    learned: `${CUSTOM_DIR}/context`,
     // Prototype mode only: the folder that holds one folder per prototype.
     prototypes: PROTOTYPES_DIR,
     ux,

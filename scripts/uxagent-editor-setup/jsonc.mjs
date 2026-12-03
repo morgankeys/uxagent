@@ -5,7 +5,9 @@
 //   applyOps(text, [{ op: 'set', key, value }, { op: 'union', key, values }])
 //     -> { text, changes: [line], notes: [line] }
 //
-// `set` adds a top-level property that is not there; one that is there is left as it is.
+// `set` adds a top-level property that is not there; one that is there is left as it is,
+// unless the op has `force: true`, which replaces its value (for a value this command
+// wrote itself on an earlier run).
 // `union` adds the values a top-level array does not have; it never removes one.
 // A file it cannot read as one JSON object throws a JsoncError, and the caller leaves it alone.
 
@@ -171,7 +173,11 @@ export function applyOps(source, ops) {
     const found = root.members.find((m) => m.key === op.key);
     if (op.op === 'set') {
       if (found && JSON.stringify(valueOf(text, found.value)) === JSON.stringify(op.value)) continue;
-      if (found) {
+      if (found && op.force) {
+        const was = render(valueOf(text, found.value));
+        text = `${text.slice(0, found.value.start)}${render(op.value)}${text.slice(found.value.end)}`;
+        changes.push(`${op.key}: ${render(op.value)} (was ${was})`);
+      } else if (found) {
         notes.push(`\`${op.key}\` is already set (${render(valueOf(text, found.value))}); left as it is.`);
       } else {
         text = addProperty(text, root, op.key, op.value);

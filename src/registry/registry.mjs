@@ -1,7 +1,7 @@
 // Reads the component registry (`design-system/guidelines/components.md` by default):
 // the inventory table and the property mappings under it. Exported as `uxagent/registry`,
 // so every script that reads the registry reads it the same way, from `scripts/<name>/`
-// in the package and from `.uxagent/scripts/<name>/` in a project. It only reads; a script
+// in the package and from a project's customized version of it. It only reads; a script
 // that edits the registry edits the file line by line itself.
 //
 // Plain text, no Markdown parser. What it follows of GitHub-flavoured Markdown:

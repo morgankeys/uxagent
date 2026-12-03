@@ -57,7 +57,7 @@ test('create-prototype <name> makes the folder and sets it up as a prototype wor
   assert.equal(config.mode, 'prototype');
   assert.deepEqual(config.apps, []);
   for (const rel of ['AGENTS.md', 'ARCHITECTURE.md', 'README.md', 'Code/README.md', 'design-system/README.md', 'ux/README.md',
-    '.uxagent/lock.json', '.uxagent/skills/uxagent-create-prototype/SKILL.md', '.claude/skills/uxagent-setup/SKILL.md']) {
+    '.uxagent/lock.json', '.uxagent/.library/skills/uxagent-create-prototype/SKILL.md', '.claude/skills/uxagent-setup/SKILL.md']) {
     assert.ok(exists(root, rel), rel);
   }
 
@@ -255,14 +255,14 @@ test('as a command: it runs from the package before uxagent is installed anywher
 
   const made = run(parent, 'create-prototype', 'from-cli', '--packages', 'skip');
   assert.equal(made.code, 0, made.out + made.err);
-  assert.equal(made.err, '', 'no note about a missing project copy: there is no project yet');
+  assert.equal(made.err, '');
   const root = path.join(parent, 'from-cli');
   assert.equal(loadConfig({ root }).mode, 'prototype');
   assert.equal(git(root, 'rev-list', '--count', 'HEAD').out, '1');
-  // The workspace has its own copy of the script, like every other.
-  assert.equal(read(root, '.uxagent/scripts/uxagent-create-prototype/index.mjs'), fs.readFileSync(path.join(path.dirname(BIN), '../scripts/uxagent-create-prototype/index.mjs'), 'utf8'));
+  // The workspace has no copy of the script: scripts run from the package.
+  assert.ok(!exists(root, '.uxagent/scripts'));
 
-  // Inside the workspace, that copy is the one that runs, and it says no.
+  // Inside the workspace, the command says no.
   linkPackages(root, ['uxagent']);
   const inside = run(root, 'create-prototype', 'nested', '--packages', 'skip');
   assert.equal(inside.code, 2);

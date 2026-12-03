@@ -1,15 +1,16 @@
 // What setup wants in a project, worked out from the config and the package. Nothing here
 // reads the lock for anything but "did uxagent write this path", and nothing is written.
 //
-//   copies     files copied from the package into `.uxagent/`, byte for byte
-//   generated  files setup renders: skill stubs, Cursor rules, agent entry files
+//   library    what goes in `.uxagent/.library/`: the package's skills and docs, byte for
+//              byte, and a pointer in place of each file of a skill the project customized
+//   generated  files setup renders outside it: skill stubs, Cursor rules, agent entry files
 //   blocks     marked sections inside files the project owns
 //   seeds      starter files, written once and then the project's
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_PATHS, PROTOTYPES_DIR, STATE_DIR } from '../config/defaults.mjs';
+import { CUSTOM_DIR, DEFAULT_PATHS, PROTOTYPES_DIR, STATE_DIR } from '../config/defaults.mjs';
 import { ConfigError, projectPath as mapPath } from '../config/load.mjs';
-import { DOC_FOLDERS, PKG_ROOT, hasScript, isLearned, listFiles, posix, readManifest, sentence } from './reference.mjs';
+import { DOC_FOLDERS, LIBRARY, PKG_ROOT, customSkill, hasScript, isCustomized, listFiles, posix, readManifest, sentence } from './reference.mjs';
 
 export const MD_MARKERS = ['<!-- uxagent:start -->', '<!-- uxagent:end -->'];
 export const HASH_MARKERS = ['# uxagent:start', '# uxagent:end'];
@@ -88,8 +89,16 @@ export function desired(config, lock) {
   const read = (rel) => (exists(rel) ? fs.readFileSync(path.join(root, rel), 'utf8') : null);
   const ours = (rel) => rel in lock.generated;
 
-  // A packaged file, as agents in the project should name it: its copy under `.uxagent/`.
-  const doc = (rel) => `${STATE_DIR}/${rel}`;
+  // The skills that are on, and which of them the project has made its own.
+  const skills = liveSkills(config, manifest);
+  const customized = new Set(skills.filter((skill) => isCustomized(root, customSkill(skill.name))).map((skill) => skill.name));
+
+  // A packaged file, as agents in the project should name it: in the library, or in the
+  // project's own version of the skill it belongs to.
+  const doc = (rel) => {
+    const [folder, name] = rel.split('/');
+    return `${folder === 'skills' && customized.has(name) ? CUSTOM_DIR : LIBRARY}/${rel}`;
+  };
   const ctx = {
     flags: {
       ...modules,
@@ -109,29 +118,40 @@ export function desired(config, lock) {
     doc,
   };
 
-  const copies = new Map(); // project path -> absolute path of the reference copy
+  const library = new Map(); // project path -> { source } (a packaged file) or { content, kind: 'pointer' }
   const generated = new Map(); // project path -> { content, kind }
   const blocks = []; // marked sections inside files the project owns
   const kept = []; // files left alone because the project has its own
 
   const copyTree = (from, to) => {
-    for (const rel of listFiles(path.join(PKG_ROOT, from))) {
-      if (!isLearned(`${to}/${rel}`)) copies.set(`${to}/${rel}`, path.join(PKG_ROOT, from, rel));
-    }
+    for (const rel of listFiles(path.join(PKG_ROOT, from))) library.set(`${to}/${rel}`, { source: path.join(PKG_ROOT, from, rel) });
   };
 
-  // Context, reference docs, and prompts are copied whole, whatever the modules: they link
+  // Context, reference docs, and prompts are written whole, whatever the modules: they link
   // to each other, and the routing table decides what an agent loads.
-  for (const dir of DOC_FOLDERS) copyTree(`agents/${dir}`, `${STATE_DIR}/${dir}`);
+  for (const dir of DOC_FOLDERS) copyTree(`agents/${dir}`, `${LIBRARY}/${dir}`);
 
-  // A skill that is off is not copied, and neither is its script.
-  const skills = liveSkills(config, manifest);
-  const scripts = [];
+  // A skill that is off is not written. A skill the project customized is read from the
+  // project's own folder, so each of its documents in the library becomes a pointer to
+  // that one: a link to the skill from any other doc still lands on something that says
+  // where to go. Scripts are never copied: they run from the installed package. `scripts`
+  // is the skills whose script the project can run.
+  const scripts = skills.filter((skill) => hasScript(skill.name));
   for (const skill of skills) {
-    copyTree(`agents/skills/${skill.name}`, `${STATE_DIR}/skills/${skill.name}`);
-    if (hasScript(skill.name)) {
-      copyTree(`scripts/${skill.name}`, `${STATE_DIR}/scripts/${skill.name}`);
-      scripts.push(skill);
+    const from = `agents/skills/${skill.name}`;
+    const to = `${LIBRARY}/skills/${skill.name}`;
+    if (!customized.has(skill.name)) {
+      copyTree(from, to);
+      continue;
+    }
+    for (const rel of listFiles(path.join(PKG_ROOT, from)).filter((file) => file.endsWith('.md'))) {
+      const own = `${customSkill(skill.name)}/${rel}`;
+      const link = posix(path.relative(path.dirname(`${to}/${rel}`), own));
+      library.set(`${to}/${rel}`, {
+        kind: 'pointer',
+        content: `This project has its own version of the \`${skill.name}\` skill. Read [\`${own}\`](${link}) instead of this file.\n\n`
+          + `Written by \`npx uxagent setup\`. To go back to uxagent's version: \`npx uxagent customize skills/${skill.name} --remove\`.\n`,
+      });
     }
   }
 
@@ -148,7 +168,7 @@ export function desired(config, lock) {
     const source = fs.readFileSync(path.join(PKG_ROOT, 'agents/skills', skill.name, 'SKILL.md'), 'utf8');
     const stub = `${frontmatter(source)}\nRead and follow \`${doc(`skills/${skill.name}/SKILL.md`)}\`.\n\n`
       + 'If that file is missing, run `npx uxagent setup` to put it back.\n\n'
-      + 'Written by `npx uxagent setup`. To change what this skill does, edit the file it points to. '
+      + `Written by \`npx uxagent setup\`. To change what this skill does in this project, run \`npx uxagent customize skills/${skill.name}\`, then edit the version that makes. `
       + `To drop the skill, set \`"${skill.name}": false\` under \`skills\` in \`.uxagent/config.json\` and run \`npx uxagent setup\`.\n`;
     for (const [dir, tools] of readers) {
       const rel = `${dir}/${skill.name}/SKILL.md`;
@@ -235,5 +255,5 @@ export function desired(config, lock) {
     }
   }
 
-  return { copies, generated, blocks, seeds, kept, skills, scripts };
+  return { library, generated, blocks, seeds, kept, skills, scripts, customized };
 }

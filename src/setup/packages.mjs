@@ -41,12 +41,16 @@ export function requirements(skills) {
   return [...out.values()];
 }
 
-// The packages those scripts need that a file in `fromDir` could not import. A copied
-// script also imports the loader as `uxagent/config`, so uxagent itself must be installed
-// in the project; `self: false` leaves that out (the package's own copy needs no install).
+// uxagent itself, as a package a project needs.
+export const selfPackage = (skills = []) => ({ name: PKG_NAME, version: VERSION, for: skills.map((s) => s.name), ...selfSpec() });
+
+// The packages those scripts need that a file in `fromDir` could not import. With `self`,
+// uxagent itself is one of them: the project runs every command from its installed
+// uxagent, and a customized script imports the loader as `uxagent/config`. `self: false`
+// leaves it out (a script inside the package imports its own package).
 export function missingPackages(fromDir, skills, { self = true } = {}) {
   const needed = requirements(skills);
-  if (self && skills.length) needed.unshift({ name: PKG_NAME, version: VERSION, for: skills.map((s) => s.name), ...selfSpec() });
+  if (self && skills.length) needed.unshift(selfPackage(skills));
   return needed.filter((p) => !findPackage(fromDir, p.name));
 }
 
@@ -72,13 +76,27 @@ export function versionNotes(fromDir, skills) {
   return notes;
 }
 
-export function packageManager(root) {
-  const has = (rel) => fs.existsSync(path.join(root, rel));
+// The package manager a project uses, told by its lockfile. In a workspace (a monorepo)
+// the lockfile is at the workspace root, above the project, so the nearest folder that
+// has one decides, up to the root of the git repository the project is in. A lockfile
+// above that is some other project's. With none, npm.
+const MANAGERS = [
   // -D: a dev dependency. -E: the exact version the script is tested with, not a range.
-  if (has('pnpm-lock.yaml')) return { name: 'pnpm', add: ['pnpm', 'add', '-D', '-E'] };
-  if (has('yarn.lock')) return { name: 'yarn', add: ['yarn', 'add', '-D', '-E'] };
-  if (has('bun.lock') || has('bun.lockb')) return { name: 'bun', add: ['bun', 'add', '-d', '-E'] };
-  return { name: 'npm', add: ['npm', 'install', '-D', '-E'] };
+  { name: 'pnpm', files: ['pnpm-lock.yaml', 'pnpm-workspace.yaml'], add: ['pnpm', 'add', '-D', '-E'] },
+  { name: 'yarn', files: ['yarn.lock'], add: ['yarn', 'add', '-D', '-E'] },
+  { name: 'bun', files: ['bun.lock', 'bun.lockb'], add: ['bun', 'add', '-d', '-E'] },
+  { name: 'npm', files: ['package-lock.json', 'npm-shrinkwrap.json'], add: ['npm', 'install', '-D', '-E'] },
+];
+export function packageManager(root) {
+  const dirs = [path.resolve(root)];
+  while (!fs.existsSync(path.join(dirs.at(-1), '.git')) && path.dirname(dirs.at(-1)) !== dirs.at(-1)) dirs.push(path.dirname(dirs.at(-1)));
+  // Not in a repository: only the project's own folder counts.
+  if (!fs.existsSync(path.join(dirs.at(-1), '.git'))) dirs.length = 1;
+  for (const dir of dirs) {
+    const found = MANAGERS.find((manager) => manager.files.some((file) => fs.existsSync(path.join(dir, file))));
+    if (found) return { name: found.name, add: found.add };
+  }
+  return { name: 'npm', add: MANAGERS.at(-1).add };
 }
 
 // The command that adds those packages as dev dependencies, as a list of words.

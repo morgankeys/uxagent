@@ -48,7 +48,7 @@ test('a bare version 2 config resolves to the defaults', () => {
   assert.equal(config.paths.config, '.uxagent/config.json');
   assert.equal(config.paths.lock, '.uxagent/lock.json');
   assert.equal(config.paths.setupStatus, '.uxagent/setup-status.md');
-  assert.equal(config.paths.learned, '.uxagent/context/learned');
+  assert.equal(config.paths.learned, '.uxagent/customizations/context');
   assert.deepEqual(config.figma, { site: null, library: null });
   assert.deepEqual(config.apps, [initialApp()]);
   assert.deepEqual(config.tokens, { namespace: 'ds', css: 'design-system/tokens/tokens.css', settings: { namespace: 'ds' } });
