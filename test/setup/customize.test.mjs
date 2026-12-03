@@ -125,6 +125,8 @@ test('a skill: copied with its links rewritten, and the library, the stubs, and 
   for (const rel of Object.keys(readJson(root, '.uxagent/lock.json').library).filter((file) => file.endsWith('.md'))) assert.deepEqual(brokenLinks(root, rel), [], rel);
   // The stubs and the routing table.
   for (const dir of ['.claude', '.agents']) assert.match(read(root, `${dir}/skills/uxagent-setup/SKILL.md`), /Read and follow `\.uxagent\/customizations\/skills\/uxagent-setup\/SKILL\.md`\./);
+  assert.match(read(root, '.claude/skills/uxagent-setup/SKILL.md'), /This project has its own version of this skill, which is the file above\. To go back to uxagent's: `npx uxagent customize skills\/uxagent-setup --remove`\./);
+  assert.match(read(root, '.claude/skills/design-tokens/SKILL.md'), /To change what this skill does in this project, run `npx uxagent customize skills\/design-tokens`, then edit the version that makes\./);
   assert.match(read(root, 'AGENTS.md'), /`\.uxagent\/customizations\/skills\/uxagent-setup\/SKILL\.md`/);
   assert.match(read(root, 'AGENTS.md'), /`\.uxagent\/customizations\/skills\/uxagent-setup\/checklist\.md`/);
   // What it says.

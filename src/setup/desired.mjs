@@ -168,7 +168,9 @@ export function desired(config, lock) {
     const source = fs.readFileSync(path.join(PKG_ROOT, 'agents/skills', skill.name, 'SKILL.md'), 'utf8');
     const stub = `${frontmatter(source)}\nRead and follow \`${doc(`skills/${skill.name}/SKILL.md`)}\`.\n\n`
       + 'If that file is missing, run `npx uxagent setup` to put it back.\n\n'
-      + `Written by \`npx uxagent setup\`. To change what this skill does in this project, run \`npx uxagent customize skills/${skill.name}\`, then edit the version that makes. `
+      + (customized.has(skill.name)
+        ? `Written by \`npx uxagent setup\`. This project has its own version of this skill, which is the file above. To go back to uxagent's: \`npx uxagent customize skills/${skill.name} --remove\`. `
+        : `Written by \`npx uxagent setup\`. To change what this skill does in this project, run \`npx uxagent customize skills/${skill.name}\`, then edit the version that makes. `)
       + `To drop the skill, set \`"${skill.name}": false\` under \`skills\` in \`.uxagent/config.json\` and run \`npx uxagent setup\`.\n`;
     for (const [dir, tools] of readers) {
       const rel = `${dir}/${skill.name}/SKILL.md`;
