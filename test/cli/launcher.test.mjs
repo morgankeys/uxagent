@@ -19,13 +19,21 @@ const CUSTOM = '.uxagent/customizations/scripts/design-validator';
 const VALIDATOR = `${CUSTOM}/index.mjs`;
 const PACKAGED = path.join(PKG, 'scripts/design-validator/index.mjs');
 
-test('the commands are `setup` and one per skill with a script, each with a line of help', () => {
+test('the commands are the package\'s own and one per skill with a script, each with a line of help', () => {
   const list = commands();
-  assert.deepEqual(list.map((c) => c.name), ['setup', 'create-prototype', 'stack-setup', 'design-tokens', 'design-validator', 'design-add-components', 'design-catalog', 'design-export', 'figma-connect', 'editor-setup']);
+  assert.deepEqual(list.map((c) => c.name), ['setup', 'customize', 'create-prototype', 'stack-setup', 'design-tokens', 'design-validator', 'design-add-components', 'design-catalog', 'design-export', 'figma-connect', 'editor-setup']);
   for (const command of list) assert.ok(command.summary.length > 20, command.name);
   for (const gone of ['init', 'sync', 'doctor', 'eject', 'restore']) assert.ok(!list.some((c) => c.name === gone), gone);
-  // A command is a skill's script: scripts/<skill name>/index.mjs.
-  for (const { name, skill } of list.slice(1)) {
+  // `setup` and `customize` are part of the package: a module in src/setup/, and no script
+  // a project could have its own version of.
+  const builtIn = list.filter((c) => c.module);
+  assert.deepEqual(builtIn.map((c) => c.name), ['setup', 'customize']);
+  for (const { name, module } of builtIn) {
+    assert.ok(fs.existsSync(path.join(PKG, 'src/cli', module)), name);
+    assert.ok(manifest.skills.some((s) => s.command === name && !fs.existsSync(path.join(PKG, 'scripts', s.name))), name);
+  }
+  // Every other command is a skill's script: scripts/<skill name>/index.mjs.
+  for (const { name, skill } of list.filter((c) => !c.module)) {
     assert.equal(skill.command, name);
     assert.ok(fs.existsSync(path.join(PKG, 'scripts', skill.name, 'index.mjs')), skill.name);
   }
@@ -82,13 +90,17 @@ test('a script the project customized runs from .uxagent/customizations/scripts/
   assert.equal(locateScript('design-tokens', root).own, false);
 });
 
-test('setup always runs from the package, whatever the project holds', async () => {
+test('setup and customize always run from the package, whatever the project holds', async () => {
   const root = await installed();
-  write(root, '.uxagent/customizations/scripts/uxagent-setup/index.mjs', "export async function cli() { console.log('hijacked'); return 0; }\n");
-  write(root, '.uxagent/customizations/scripts/setup/index.mjs', "export async function cli() { console.log('hijacked'); return 0; }\n");
+  for (const name of ['uxagent-setup', 'setup', 'uxagent-customize', 'customize']) {
+    write(root, `.uxagent/customizations/scripts/${name}/index.mjs`, "export async function cli() { console.log('hijacked'); return 0; }\n");
+  }
   const { out } = run(root, 'setup', '--check');
   assert.doesNotMatch(out, /hijacked/);
   assert.match(out, /uxagent setup --check:/);
+  const listing = run(root, 'customize');
+  assert.doesNotMatch(listing.out, /hijacked/);
+  assert.match(listing.out, /uxagent customize: 4 customizations/);
 });
 
 test('a script whose packages are missing says which and how to add them, with no stack trace', async () => {

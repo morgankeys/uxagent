@@ -1,8 +1,10 @@
 // The launcher: finds the command and runs its script.
 //
-// `setup` always runs from the package. Every other command is the script of a skill
-// (agents/manifest.json names it as the skill's `command`), and runs from the package too,
-// in `scripts/<skill name>/`, unless the project has customized it: then the project's
+// `setup` and `customize` always run from the package (src/setup/): they are
+// what installs, updates, and customizes everything else, so a project cannot have its
+// own version of them. Every other command is the script of a skill (agents/manifest.json
+// names it as the skill's `command`), and runs from the package too, in
+// `scripts/<skill name>/`, unless the project has customized it: then the project's
 // version in `.uxagent/customizations/scripts/<skill name>/` runs. A script exports
 // `cli(argv)` and returns an exit code.
 import fs from 'node:fs';
@@ -14,18 +16,27 @@ import { findPackage, missingMessage, missingPackages, selfPackage } from '../se
 import { VERSION, hasScript, readManifest, scriptEntry } from '../setup/reference.mjs';
 import { updateNotice } from './notice.mjs';
 
-const SETUP = {
-  name: 'setup',
-  summary: 'Set uxagent up in this folder, or update it. --check reports what would change, --status shows setup progress, --reset <file> puts a copied file back. `setup --help` lists every option.',
+// The commands that are part of the package itself: name -> the module that runs it.
+const BUILT_IN = {
+  setup: {
+    module: '../setup/index.mjs',
+    summary: 'Set uxagent up in this folder, or bring its skills and docs up to date after uxagent was updated. --check reports what would change, --status shows setup progress, --reset <file> puts a file back. `setup --help` lists every option.',
+  },
+  customize: {
+    module: '../setup/customize.mjs',
+    summary: 'Make a script or a skill this project\'s own: `customize scripts/<name>` or `customize skills/<name>`. With no name, lists the customizations. --changes, --compare, --take <file>, and --remove look after one.',
+  },
 };
 
-// Every command, in the order the manifest lists the skills: { name, summary, skill }.
-// `skill` is the manifest entry whose script the command runs; `setup` has none.
+// Every command: the built-in ones, then one per skill with a script, in the order the
+// manifest lists the skills: { name, summary, skill }. `skill` is the manifest entry
+// whose script the command runs; a built-in command has `module` instead.
 export function commands(manifest = readManifest()) {
+  const builtIn = Object.entries(BUILT_IN).map(([name, { module, summary }]) => ({ name, summary, module }));
   const scripts = manifest.skills
-    .filter((skill) => skill.command && skill.command !== SETUP.name && hasScript(skill.name))
+    .filter((skill) => skill.command && !(skill.command in BUILT_IN) && hasScript(skill.name))
     .map((skill) => ({ name: skill.command, summary: skill.summary ?? '', skill }));
-  return [SETUP, ...scripts];
+  return [...builtIn, ...scripts];
 }
 
 function usage(list) {
@@ -92,10 +103,12 @@ export async function main(argv, { cwd = process.cwd(), log = console.log, error
     return 1;
   }
   try {
-    if (command === SETUP) return await (await import('../setup/index.mjs')).cli(rest, { cwd });
+    // `setup` is what the notice asks for, so it does not get it.
+    if (command.module && command.name !== 'customize') return await (await import(command.module)).cli(rest, { cwd });
     // Before the command runs, and on stderr, so it never mixes with what the command prints.
     const notice = await updateNotice(cwd);
     if (notice) error(notice);
+    if (command.module) return await (await import(command.module)).cli(rest, { cwd });
     return await runScript(command, rest, { cwd, error });
   } catch (err) {
     // A project's script throws the ConfigError of the uxagent it imports, which is another
