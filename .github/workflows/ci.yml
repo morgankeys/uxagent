@@ -77,7 +77,7 @@ jobs:
           npm install -g pnpm@10
           npm pack --pack-destination "$RUNNER_TEMP"
           TGZ="$(ls "$RUNNER_TEMP"/uxagent-*.tgz)"
-          mkdir -p "$RUNNER_TEMP/workspace/packages/app" && cd "$RUNNER_TEMP/workspace"
+          mkdir -p "$RUNNER_TEMP/pnpm-workspace/packages/app" && cd "$RUNNER_TEMP/pnpm-workspace"
           git init -q
           printf 'hoist=false\npublic-hoist-pattern=\n' > .npmrc
           printf 'packages:\n  - packages/*\n' > pnpm-workspace.yaml
