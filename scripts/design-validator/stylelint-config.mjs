@@ -8,6 +8,18 @@ import { GATE_RULES, INLINE_RULES, STYLE_RULES, resolveComponentExtensions } fro
 
 const pluginPath = fileURLToPath(new URL('./plugin.mjs', import.meta.url));
 
+// Stylelint loads a custom syntax given by name from where Stylelint is, and postcss-html
+// is not one of its dependencies. Where nothing is hoisted (a pnpm workspace) Stylelint
+// cannot see it, so the path is found from here, where uxagent's peer dependencies are.
+// If it is not installed, the name is left for Stylelint to report.
+function postcssHtml() {
+  try {
+    return fileURLToPath(import.meta.resolve('postcss-html'));
+  } catch {
+    return 'postcss-html';
+  }
+}
+
 // `root` is the project root; when omitted it is found from the current folder.
 export function designSystemConfig({ root, extends: base } = {}) {
   const projectRoot = root ? path.resolve(root) : findRoot();
@@ -25,7 +37,7 @@ export function designSystemConfig({ root, extends: base } = {}) {
     ...(base ? { extends: base } : {}),
     plugins: [pluginPath],
     rules,
-    overrides: [{ files: [`**/*.{${[...new Set([...extensions, 'html'])].join(',')}}`], customSyntax: 'postcss-html' }],
+    overrides: [{ files: [`**/*.{${[...new Set([...extensions, 'html'])].join(',')}}`], customSyntax: postcssHtml() }],
   };
 }
 

@@ -2,6 +2,7 @@
 // only after a yes.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { builtinModules } from 'node:module';
 import path from 'node:path';
 import { test } from 'node:test';
 import { initialApp, loadConfig, updateConfig } from 'uxagent/config';
@@ -30,6 +31,78 @@ test('uxagent depends on nothing at runtime; what its scripts need is in the man
     }
   }
   assert.deepEqual(requirements([validator, { name: 'other', requires: { stylelint: '18.0.0' } }])[0], { name: 'stylelint', version: '18.0.0', for: ['design-validator', 'other'] });
+});
+
+// Every package a script imports must be declared, or it works only where the package
+// manager hoists: under npm the project's copy sits at the top of node_modules and a script
+// in node_modules/uxagent/ finds it by walking up, but pnpm with hoisting off shows uxagent
+// only what it declares. So a package a script imports is in its skill's `requires` (setup
+// adds it to the project) and in uxagent's optional peerDependencies (pnpm links the
+// project's copy beside uxagent). The launcher and setup import nothing but Node and uxagent.
+const IMPORTS = [
+  /^\s*(?:import|export)\s[^;'"`]*?\bfrom\s*(['"])([^'"]+)\1/gm,
+  /^\s*import\s*(['"])([^'"]+)\1/gm,
+  /\bimport\s*\(\s*(['"])([^'"]+)\1\s*\)/g,
+  /\bimport\.meta\.resolve\s*\(\s*(['"])([^'"]+)\1/g,
+  /\brequire(?:\.resolve)?\s*\(\s*(['"])([^'"]+)\1/g,
+];
+const codeFiles = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+  const file = path.join(dir, e.name);
+  if (e.isDirectory()) return codeFiles(file);
+  return /\.[mc]?js$/.test(e.name) ? [file] : [];
+});
+// The packages a file imports by name: not relative, not Node's own.
+const importedPackages = (file) => {
+  const text = fs.readFileSync(file, 'utf8');
+  const names = new Set();
+  for (const re of IMPORTS) {
+    for (const [, , spec] of text.matchAll(re)) {
+      if (spec.startsWith('.') || spec.startsWith('/') || spec.startsWith('node:') || builtinModules.includes(spec.split('/')[0])) continue;
+      names.add(spec.split('/').slice(0, spec.startsWith('@') ? 2 : 1).join('/'));
+    }
+  }
+  return names;
+};
+
+test('every package a script imports is declared, so it works without hoisting', () => {
+  const pkg = readJson(PKG, 'package.json');
+  const optionalPeer = (name) => Boolean(pkg.peerDependencies?.[name]) && pkg.peerDependenciesMeta?.[name]?.optional === true;
+  const problems = [];
+  for (const area of ['bin', 'src']) {
+    for (const file of codeFiles(path.join(PKG, area))) {
+      for (const name of importedPackages(file)) {
+        if (name !== 'uxagent') problems.push(`${path.relative(PKG, file)} imports ${name}: the launcher and setup import nothing but Node and uxagent`);
+      }
+    }
+  }
+  const seen = new Set();
+  for (const dir of fs.readdirSync(path.join(PKG, 'scripts'))) {
+    const skill = manifest.skills.find((s) => s.name === dir);
+    for (const file of codeFiles(path.join(PKG, 'scripts', dir))) {
+      for (const name of importedPackages(file)) {
+        if (name === 'uxagent') continue;
+        seen.add(name);
+        const where = `${path.relative(PKG, file)} imports ${name}`;
+        if (!skill?.requires?.[name]) problems.push(`${where}, which is not in \`${dir}\`'s requires in agents/manifest.json`);
+        if (!optionalPeer(name)) problems.push(`${where}, which is not an optional peer dependency in package.json`);
+      }
+    }
+  }
+  // A package a skill requires can be loaded without an import (Stylelint loads a custom
+  // syntax from its config), so every one is a peer dependency too.
+  for (const skill of manifest.skills) {
+    for (const name of Object.keys(skill.requires ?? {})) {
+      if (!optionalPeer(name)) problems.push(`${skill.name} requires ${name}, which is not an optional peer dependency in package.json`);
+    }
+  }
+  // And nothing is a peer dependency that no skill requires.
+  const required = new Set(manifest.skills.flatMap((s) => Object.keys(s.requires ?? {})));
+  for (const name of Object.keys(pkg.peerDependencies ?? {})) {
+    if (!required.has(name)) problems.push(`package.json has peer dependency ${name}, which no skill requires`);
+  }
+  assert.deepEqual(problems, []);
+  // The scan sees what the validator imports, so a pass means something.
+  assert.ok(['stylelint', 'postcss-selector-parser', 'postcss-value-parser'].every((n) => seen.has(n)), [...seen].join(', '));
 });
 
 test('a package is found the way Node finds it: in node_modules here or above', () => {
