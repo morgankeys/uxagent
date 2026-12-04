@@ -1,7 +1,7 @@
 // Scripts import the config loader as `uxagent/config` (and the asking helper as
 // `uxagent/ask`), never by relative path, so the
-// same file runs from scripts/<name>/ in the package and from .uxagent/scripts/<name>/ in
-// a project. Node resolves a package's own name through `exports`; these tests hold it to
+// same file runs from scripts/<name>/ in the package and from a customized copy in
+// a project (.uxagent/customizations/scripts/<name>/). Node resolves a package's own name through `exports`; these tests hold it to
 // that, from both places.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -66,9 +66,9 @@ test('uxagent/config resolves from a script copied into a project', (t) => {
   fs.mkdirSync(installed, { recursive: true });
   fs.copyFileSync(path.join(PKG, 'package.json'), path.join(installed, 'package.json'));
   fs.cpSync(path.join(PKG, 'src/config'), path.join(installed, 'src/config'), { recursive: true });
-  // A real script file, copied to where a project's copies live. The validator's settings
+  // A real script file, copied to where a project's customized scripts live. The validator's settings
   // module needs only the loader and its own folder.
-  const copy = '.uxagent/scripts/design-validator';
+  const copy = '.uxagent/customizations/scripts/design-validator';
   fs.mkdirSync(path.join(root, copy), { recursive: true });
   fs.copyFileSync(path.join(PKG, 'scripts/design-validator/settings.mjs'), path.join(root, copy, 'settings.mjs'));
   fs.cpSync(path.join(PKG, 'scripts/design-validator/lib'), path.join(root, copy, 'lib'), { recursive: true });

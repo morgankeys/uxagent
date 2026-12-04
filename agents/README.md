@@ -1,23 +1,24 @@
 # Agents
 
-The agent material that ships with uxagent. `npx uxagent setup` copies the four folders
-below into a project's `.uxagent/` folder, and agents there reach the copies through the
-uxagent section of the project's `AGENTS.md`, which routes each kind of task to the right
-file. The list of everything shipped, with the module each item belongs to, is
+The agent material that ships with uxagent. `npx uxagent setup` writes the four folders
+below into a project's `.uxagent/.library/` folder, and agents there reach them through
+the uxagent section of the project's `AGENTS.md`, which routes each kind of task to the
+right file. The list of everything shipped, with the module each item belongs to, is
 [`manifest.json`](manifest.json).
 
-The files here are the reference copies. A project changes its own copy by editing it;
-setup never replaces a file the project changed without asking: an update offers to merge
-into it, keep it, or overwrite it. See
-[`context/repo-structure.md`](context/repo-structure.md). What a project learns for
-itself goes in its own `.uxagent/context/learned/`.
+A project does not edit them there: setup rewrites that folder on every update. A project
+that wants a skill to work differently makes it its own with `npx uxagent customize`, and
+adds its own docs, and what it learns for itself, under `.uxagent/customizations/`. See
+[`context/repo-structure.md`](context/repo-structure.md).
 
 ## What is here
 
 - **[`skills/`](skills/)**: a repeatable capability with clear trigger conditions, one
   folder per skill with a `SKILL.md`. Load a skill when the user invokes it or the
   task matches its description. They are `uxagent-setup` (checks the project against the
-  setup checklist and walks through what is left), `uxagent-create-prototype` (make a
+  setup checklist and walks through what is left), `uxagent-update` (update uxagent: install the new
+  package, run setup, and go through what changed), `uxagent-customize` (make a skill or
+  a script the project's own, and look after the ones it has), `uxagent-create-prototype` (make a
   new prototype workspace in a new folder), `uxagent-stack-setup` (create a prototype in
   a workspace: choose what to build it with, scaffold its code, and record it),
   `design-tokens` (regenerate tokens

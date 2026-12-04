@@ -1,31 +1,46 @@
-// The launcher: finds the command and runs the right copy of its script.
+// The launcher: finds the command and runs its script.
 //
-// `setup` always runs from the package. Every other command is the script of a skill
-// (agents/manifest.json names it as the skill's `command`). In a project, the copy under
-// `.uxagent/scripts/<skill name>/` is the one that runs; the package's own copy runs only
-// when the project has none, and says so. A script exports `cli(argv)` and returns an exit
-// code.
+// `setup`, `update`, and `customize` always run from the package (src/setup/): they are
+// what installs, updates, and customizes everything else, so a project cannot have its
+// own version of them. Every other command is the script of a skill (agents/manifest.json
+// names it as the skill's `command`), and runs from the package too, in
+// `scripts/<skill name>/`, unless the project has customized it: then the project's
+// version in `.uxagent/customizations/scripts/<skill name>/` runs. A script exports
+// `cli(argv)` and returns an exit code.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { STATE_DIR } from '../config/defaults.mjs';
+import { CUSTOM_DIR } from '../config/defaults.mjs';
 import { ConfigError, findRoot } from '../config/load.mjs';
-import { missingMessage, missingPackages } from '../setup/packages.mjs';
+import { findPackage, missingMessage, missingPackages, selfPackage } from '../setup/packages.mjs';
 import { VERSION, hasScript, readManifest, scriptEntry } from '../setup/reference.mjs';
 import { updateNotice } from './notice.mjs';
 
-const SETUP = {
-  name: 'setup',
-  summary: 'Set uxagent up in this folder, or update it. --check reports what would change, --status shows setup progress, --reset <file> puts a copied file back. `setup --help` lists every option.',
+// The commands that are part of the package itself: name -> the module that runs it.
+const BUILT_IN = {
+  setup: {
+    module: '../setup/index.mjs',
+    summary: 'Set uxagent up in this folder, or bring its skills and docs up to date after uxagent was updated. --check reports what would change, --status shows setup progress, --reset <file> puts a file back. `setup --help` lists every option.',
+  },
+  update: {
+    module: '../setup/update.mjs',
+    summary: 'Update uxagent: install the newest version with the project\'s package manager (asks first), run setup, and say which of this project\'s customizations uxagent changed.',
+  },
+  customize: {
+    module: '../setup/customize.mjs',
+    summary: 'Make a script or a skill this project\'s own: `customize scripts/<name>` or `customize skills/<name>`. With no name, lists the customizations. --changes, --compare, --take <file>, and --remove look after one.',
+  },
 };
 
-// Every command, in the order the manifest lists the skills: { name, summary, skill }.
-// `skill` is the manifest entry whose script the command runs; `setup` has none.
+// Every command: the built-in ones, then one per skill with a script, in the order the
+// manifest lists the skills: { name, summary, skill }. `skill` is the manifest entry
+// whose script the command runs; a built-in command has `module` instead.
 export function commands(manifest = readManifest()) {
+  const builtIn = Object.entries(BUILT_IN).map(([name, { module, summary }]) => ({ name, summary, module }));
   const scripts = manifest.skills
-    .filter((skill) => skill.command && skill.command !== SETUP.name && hasScript(skill.name))
+    .filter((skill) => skill.command && !(skill.command in BUILT_IN) && hasScript(skill.name))
     .map((skill) => ({ name: skill.command, summary: skill.summary ?? '', skill }));
-  return [SETUP, ...scripts];
+  return [...builtIn, ...scripts];
 }
 
 function usage(list) {
@@ -36,11 +51,11 @@ function usage(list) {
   return lines.join('\n');
 }
 
-// Which copy of a script runs for someone standing in `cwd`.
-//   { file, root, own }  `own` is true for the project's copy
+// Which version of a script runs for someone standing in `cwd`.
+//   { file, root, own }  `own` is true for the project's customized version
 export function locateScript(skillName, cwd = process.cwd()) {
   const root = findRoot(cwd);
-  const own = root && path.join(root, STATE_DIR, 'scripts', skillName, 'index.mjs');
+  const own = root && path.join(root, CUSTOM_DIR, 'scripts', skillName, 'index.mjs');
   if (own && fs.existsSync(own)) return { file: own, root, own: true };
   return { file: scriptEntry(skillName), root, own: false };
 }
@@ -48,11 +63,13 @@ export function locateScript(skillName, cwd = process.cwd()) {
 async function runScript(command, argv, { cwd, error }) {
   const { skill } = command;
   const { file, root, own } = locateScript(skill.name, cwd);
-  if (root && !own) {
-    error(`uxagent: this project has no copy of this script (${STATE_DIR}/scripts/${skill.name}/), so the one inside the uxagent package is running. \`npx uxagent setup\` copies it in.`);
-  }
+  const folder = `${CUSTOM_DIR}/scripts/${skill.name}/`;
   // The script's packages belong to the project. Say which are missing before Node does.
+  // A customized script imports uxagent itself from the project. The package's script
+  // does not, but the packages it is missing can only reach it through the project's
+  // `node_modules`, so then uxagent has to be installed there as well.
   const missing = missingPackages(path.dirname(file), [skill], { self: own });
+  if (!own && missing.length && !findPackage(root ?? cwd, selfPackage().name)) missing.unshift(selfPackage([skill]));
   if (missing.length) {
     error(missingMessage(root ?? cwd, command.name, missing));
     return 2;
@@ -61,17 +78,13 @@ async function runScript(command, argv, { cwd, error }) {
   try {
     mod = await import(pathToFileURL(file).href);
   } catch (err) {
-    if (own && err instanceof SyntaxError) {
-      // A file of the project's copy does not parse. After an update, the usual cause is a
-      // conflict that is still marked in it.
-      error(`uxagent ${command.name}: the script in ${STATE_DIR}/scripts/${skill.name}/ could not load.`);
-      error(String(err.stack ?? err).split('\n    at ')[0]);
-      error('  If a file there has conflict markers from an update (`<<<<<<<`, `=======`, `>>>>>>>`), settle them: `npx uxagent setup --check` lists the files.');
-      return 2;
-    }
-    if (err?.code !== 'ERR_MODULE_NOT_FOUND') throw err;
-    error(`uxagent ${command.name}: the script could not load. ${err.message}`);
-    error(`  If a package is missing, add it to the project as a dev dependency. If a file of the script is missing, \`npx uxagent setup --reset ${STATE_DIR}/scripts/${skill.name}\` puts the script back.`);
+    const broken = err instanceof SyntaxError || err?.code === 'ERR_MODULE_NOT_FOUND';
+    if (!broken) throw err;
+    error(`uxagent ${command.name}: the script could not load${own ? `. It is this project's customized version, in ${folder}` : ''}.`);
+    error(String(err.stack ?? err).split('\n    at ')[0]);
+    error(own
+      ? `  If a package is missing, add it to the project as a dev dependency. To go back to uxagent's own script: \`npx uxagent customize scripts/${skill.name} --remove\`.`
+      : '  If a package is missing, add it to the project as a dev dependency. If a file of the script is missing, install uxagent again.');
     return 2;
   }
   return (await mod.cli(argv)) ?? 0;
@@ -94,10 +107,12 @@ export async function main(argv, { cwd = process.cwd(), log = console.log, error
     return 1;
   }
   try {
-    if (command === SETUP) return await (await import('../setup/index.mjs')).cli(rest, { cwd });
+    // `setup` and `update` are what the notice asks for, so they do not get it.
+    if (command.module && command.name !== 'customize') return await (await import(command.module)).cli(rest, { cwd });
     // Before the command runs, and on stderr, so it never mixes with what the command prints.
     const notice = await updateNotice(cwd);
     if (notice) error(notice);
+    if (command.module) return await (await import(command.module)).cli(rest, { cwd });
     return await runScript(command, rest, { cwd, error });
   } catch (err) {
     // A project's script throws the ConfigError of the uxagent it imports, which is another

@@ -56,11 +56,14 @@ export function snapshot(root) {
 }
 
 // Runs `npx uxagent setup <args>` in `root`, with no terminal unless `typed` gives the
-// lines a person types. `packages` answers the packages question up front (a temp project
-// has none installed); pass null to leave it open. `modified` answers the question about
-// files that were modified in the project the same way: `merge` is what a person gets by
-// pressing Enter. Returns { code, out, err, spawned }.
-export async function setup(root, args = [], { packages = 'skip', modified = 'merge', typed = null, spawn } = {}) {
+// lines a person types. uxagent itself is linked into the project first, as after `npm
+// install -D uxagent` (`uxagent: false` leaves it out, as on a bare `npx uxagent setup`).
+// `packages` answers the packages question up front (a temp project has none of the
+// others installed), and `git` the question about starting a repository, on a first run;
+// pass null to leave either open. Returns { code, out, err, spawned }.
+export async function setup(root, args = [], { packages = 'skip', git = 'skip', uxagent = true, typed = null, spawn } = {}) {
+  if (uxagent) linkPackages(root, ['uxagent']);
+  const firstRun = !fs.existsSync(path.join(root, '.uxagent/config.json')) && !args.some((arg) => ['--check', '--status', '--help', '--reset', '--git'].includes(arg));
   const out = [];
   const err = [];
   const spawned = [];
@@ -68,9 +71,7 @@ export async function setup(root, args = [], { packages = 'skip', modified = 'me
   const output = new PassThrough();
   output.on('data', (chunk) => out.push(String(chunk).replace(/\n$/, '')));
   if (typed) input.end(typed.map((line) => `${line}\n`).join(''));
-  // Only an update of an installed project can have the question to answer.
-  const update = fs.existsSync(path.join(root, '.uxagent/lock.json')) && !args.some((arg) => ['--reset', '--check', '--status', '--adapted', '--merged', '--modified', '--help'].includes(arg));
-  const code = await cli([...(packages ? ['--packages', packages] : []), ...(modified && update ? ['--modified', modified] : []), ...args], {
+  const code = await cli([...(packages ? ['--packages', packages] : []), ...(git && firstRun ? ['--git', git] : []), ...args], {
     cwd: root,
     log: (line = '') => out.push(line),
     error: (line = '') => err.push(line),
@@ -101,6 +102,37 @@ export function linkPackages(root, names = ['uxagent', ...manifest.skills.flatMa
     const target = name === 'uxagent' ? PKG : path.join(PKG, 'node_modules', name);
     if (!fs.existsSync(path.join(root, 'node_modules', name))) fs.symlinkSync(target, path.join(root, 'node_modules', name), 'dir');
   }
+}
+
+// Stands in for `npm install uxagent` more closely: a real copy of the package in the
+// project's node_modules, with none of this checkout's own node_modules beside it, so a
+// script in it finds only the packages the project has. Returns the path of its `bin`.
+export function installCopy(root) {
+  const to = path.join(root, 'node_modules/uxagent');
+  fs.rmSync(to, { recursive: true, force: true }); // a link `setup()` made
+  const pkg = JSON.parse(fs.readFileSync(path.join(PKG, 'package.json'), 'utf8'));
+  for (const rel of ['package.json', ...pkg.files.filter((file) => file !== 'README.md')]) {
+    fs.cpSync(path.join(PKG, rel), path.join(to, rel), { recursive: true });
+  }
+  return path.join(to, 'bin/uxagent.mjs');
+}
+
+// Makes the project's uxagent a later release: a real copy of the package (installCopy)
+// with its version raised and a change-log entry for that version. `changed` is the
+// entry's `changed`; `edit(pkgDir)` changes files of the copy, as the release would have.
+// Returns a runner for its `bin`: run(...args) -> { code, out, err }.
+export function laterRelease(root, version, changed = {}, edit = () => {}) {
+  const bin = installCopy(root);
+  const pkg = path.dirname(path.dirname(bin));
+  const manifest = JSON.parse(fs.readFileSync(path.join(pkg, 'package.json'), 'utf8'));
+  const earlier = JSON.parse(fs.readFileSync(path.join(pkg, `changes/${manifest.version}.json`), 'utf8'));
+  fs.writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({ ...manifest, version }));
+  fs.writeFileSync(path.join(pkg, `changes/${version}.json`), JSON.stringify({ version, previous: manifest.version, state: earlier.state, changed }));
+  edit(pkg);
+  return (...args) => {
+    const result = spawnSync(process.execPath, [bin, ...args], { cwd: root, encoding: 'utf8' });
+    return { code: result.status, out: result.stdout, err: result.stderr };
+  };
 }
 
 // The environment for running git as a person with a name and email set, or (`identity:

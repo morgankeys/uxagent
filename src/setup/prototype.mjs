@@ -15,6 +15,7 @@ import { resolveConfig } from '../config/load.mjs';
 import { ENTRY_FILES, PROTOTYPE_README, desired } from './desired.mjs';
 import { readLock } from './lock.mjs';
 import { VERSION, sentence } from './reference.mjs';
+import { PROJECT_CHECKLIST } from './status.mjs';
 
 // The Prototype answer on a first run. Returns what the Production path of `firstRun()` in
 // index.mjs returns (the config to write and the lines to print), plus `finish`, which
@@ -53,7 +54,7 @@ export function firstPrototypeRun(root, opts, { bare, schema, tools, log }) {
       'Next:',
       '  1. Create the first prototype: `npx uxagent stack-setup`. With an agent, ask it to run /uxagent-stack-setup instead: it helps you choose what to build the prototype with.',
       '  2. Then ask your agent to run /uxagent-setup. It brings in your design system and walks you through the rest.',
-      '  Without an agent: `npx uxagent setup --status` shows what is left, and .uxagent/skills/uxagent-setup/checklist.md says how to do each item.',
+      `  Without an agent: \`npx uxagent setup --status\` shows what is left, and ${PROJECT_CHECKLIST} says how to do each item.`,
     ],
   };
 }
@@ -77,7 +78,7 @@ function collisions(config) {
   const add = (rel) => {
     if (rel !== PROTOTYPE_README && exists(rel) && !folders.some((dir) => rel.startsWith(`${dir}/`))) files.add(rel);
   };
-  for (const rel of [...want.copies.keys(), ...want.generated.keys(), ...want.seeds.keys()]) add(rel);
+  for (const rel of [...want.library.keys(), ...want.generated.keys(), ...want.seeds.keys()]) add(rel);
   for (const kept of want.kept) add(kept.path); // a file found where a stub would go
   for (const block of want.blocks) if (block.path !== '.gitignore') add(block.path);
   for (const tool of config.agents) if (ENTRY_FILES[tool]) add(ENTRY_FILES[tool]);

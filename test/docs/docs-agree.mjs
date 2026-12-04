@@ -62,10 +62,19 @@ for (const rule of manifest.cursorRules) {
 }
 
 // 2b. Every skill names its command, or null when it has no script. A command is the
-//     skill's script, scripts/<skill name>/index.mjs (`setup` alone runs from src/setup/),
-//     and it is the skill's name without a `uxagent-` prefix. Every script folder belongs
-//     to a skill, so every command the launcher runs has a skill and a line of help.
-const launcher = commands(manifest).map((c) => c.name);
+//     skill's script, scripts/<skill name>/index.mjs, and it is the skill's name without a
+//     `uxagent-` prefix. The commands that are part of the package itself (`setup`,
+//     `update`, `customize`) run from a module in src/setup/ instead, which the launcher
+//     names, and have no script folder. Every script folder belongs to a skill, so every
+//     command the launcher runs has a skill and a line of help.
+const launcherCommands = commands(manifest);
+const launcher = launcherCommands.map((c) => c.name);
+const builtIn = new Map(launcherCommands.filter((c) => c.module).map((c) => [c.name, c]));
+for (const [name, command] of builtIn) {
+  if (!exists(path.posix.join('src/cli', command.module))) problems.push(`The launcher runs \`${name}\` from ${command.module}, which doesn't exist.`);
+  if (!command.summary) problems.push(`The launcher's command \`${name}\` has no summary for \`npx uxagent --help\`.`);
+  if (!manifest.skills.some((s) => s.command === name)) problems.push(`The launcher's command \`${name}\` has no skill with that \`command\` in agents/manifest.json.`);
+}
 const scriptDirs = fs
   .readdirSync(path.join(ROOT, 'scripts'), { withFileTypes: true })
   .filter((d) => d.isDirectory())
@@ -82,7 +91,11 @@ for (const skill of manifest.skills) {
     continue;
   }
   if (skill.command !== skill.name.replace(/^uxagent-/, '')) problems.push(`agents/manifest.json: the command of \`${skill.name}\` is \`${skill.command}\`; it should be the skill's name without \`uxagent-\`.`);
-  if (skill.command === 'setup') continue;
+  if (builtIn.has(skill.command)) {
+    if (hasScript) problems.push(`scripts/${skill.name}/ exists, but \`${skill.command}\` runs from the package (src/setup/).`);
+    if (skill.requires) problems.push(`agents/manifest.json: \`${skill.name}\` has \`requires\` but no script.`);
+    continue;
+  }
   if (!hasScript) problems.push(`agents/manifest.json: the skill \`${skill.name}\` names the command \`${skill.command}\`, but scripts/${skill.name}/index.mjs doesn't exist.`);
   if (!skill.summary) problems.push(`agents/manifest.json: the skill \`${skill.name}\` has a command but no \`summary\` for \`npx uxagent --help\`.`);
   if (!launcher.includes(skill.command)) problems.push(`The launcher doesn't list the command \`${skill.command}\`.`);

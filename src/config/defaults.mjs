@@ -6,6 +6,9 @@
 export const STATE_DIR = '.uxagent';
 export const CONFIG_REL = `${STATE_DIR}/config.json`;
 export const LOCK_REL = `${STATE_DIR}/lock.json`;
+// The project's own versions of uxagent's scripts and skills, and the docs it adds. Setup
+// never writes here.
+export const CUSTOM_DIR = `${STATE_DIR}/customizations`;
 export const CONFIG_VERSION = 2;
 
 // Agent tools uxagent can write entry files and skill stubs for.

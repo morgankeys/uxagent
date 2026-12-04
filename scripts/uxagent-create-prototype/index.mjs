@@ -9,19 +9,17 @@
 // state, and nothing about the workspace is decided here.
 //
 // Script contract: exports `cli(argv)` and returns an exit code. Imports only `node:`
-// built-ins, `uxagent/ask`, and `uxagent/config`. It runs `uxagent setup` as a command,
+// built-ins and `uxagent/config`. It runs `uxagent setup` as a command,
 // from the same installed package it imports those from.
 //   0  done
 //   1  setup could not finish (it says why)
 //   2  the command could not run: bad options, the folder exists, or this is already a
 //      uxagent project
-//   3  a question is open; nothing was created
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { AnswerError, EXIT_NEEDS_ANSWER, createAsker } from 'uxagent/ask';
 import { findRoot, loadConfig } from 'uxagent/config';
 
 const HELP = `Usage: npx uxagent create-prototype [name] [--packages <add|skip>]
@@ -34,8 +32,10 @@ With no name, it sets up the folder you are in. That works when nothing in the f
 where the workspace's own files go. If something is, it lists every such path and writes
 nothing: it never overwrites, and never mixes a workspace into what is there.
 
-  --packages <add|skip>   Add uxagent and the packages its design check needs to the
-                          workspace, as development tools. Asked when not given.
+  --packages <add|skip>   uxagent and the packages its design check needs are added to
+                          the workspace as development tools, with npm, which needs an
+                          internet connection. \`skip\` leaves them out; it works only
+                          where uxagent is already installed for the new folder.
   -h, --help              Show this help.
 
 It leaves a git repository with the setup as its first commit, or says why it could not.
@@ -46,7 +46,8 @@ To try a version of uxagent that is not on npm, set UXAGENT_PACKAGE to where it 
 tarball, a folder, or a git URL).`;
 
 // The command that runs setup: the `uxagent` this script's own imports come from, whether
-// that is the package it ships in or the one installed beside a project's copy.
+// that is the package it ships in or, for a customized script, the one the project has
+// installed.
 const uxagentBin = () => path.join(path.dirname(fileURLToPath(import.meta.resolve('uxagent/package.json'))), 'bin/uxagent.mjs');
 
 // `io` is for tests: { cwd, out(line), err(line), run, input, output, interactive }.
@@ -114,43 +115,17 @@ export async function cli(argv = [], io = {}) {
     );
   }
 
-  // Everything is asked before anything is created.
-  const asker = createAsker({
-    command: 'npx uxagent create-prototype',
-    args: argv.filter((arg, i) => arg !== '--packages' && argv[i - 1] !== '--packages' && !arg.startsWith('--packages=')),
-    input: io.input,
-    output: io.output,
-    interactive: io.interactive,
-  });
-  let packages;
-  try {
-    packages = await asker.ask({
-      id: 'packages',
-      question: 'The workspace runs on uxagent and a few packages its design check needs (Stylelint and its CSS parsers). They are added as development tools with npm, which needs an internet connection. Add them now?',
-      flag: '--packages',
-      choices: [
-        { value: 'add', label: 'Add them now. Recommended.' },
-        { value: 'skip', label: 'Not now. The design check will not run until `npx uxagent setup --packages add` is run in the workspace.' },
-      ],
-      answer: args.values.packages,
-      fallback: 'add',
-    });
-  } catch (err) {
-    if (!(err instanceof AnswerError)) throw err;
-    return stop(err.message);
-  } finally {
-    asker.close();
-  }
-  if (asker.pending.length) {
-    asker.report(say);
-    return EXIT_NEEDS_ANSWER;
-  }
+  // The workspace runs on uxagent and the packages its design check needs. Setup adds
+  // them without asking: the workspace is uxagent's to set up. `--packages skip` leaves
+  // them out, for a computer that is offline.
+  const packages = args.values.packages;
+  if (packages !== undefined && !['add', 'skip'].includes(packages)) return stop(`\`--packages\` takes \`add\` or \`skip\`, not \`${packages}\`.`);
 
   if (name !== undefined) fs.mkdirSync(target);
   // A local path in UXAGENT_PACKAGE is relative to here, and setup runs in the new folder.
   const from = process.env.UXAGENT_PACKAGE;
   const env = from && fs.existsSync(path.resolve(cwd, from)) ? { ...process.env, UXAGENT_PACKAGE: path.resolve(cwd, from) } : process.env;
-  const result = run(process.execPath, [uxagentBin(), 'setup', '--mode', 'prototype', '--packages', packages], { cwd: target, stdio: 'inherit', env });
+  const result = run(process.execPath, [uxagentBin(), 'setup', '--mode', 'prototype', ...(packages ? ['--packages', packages] : [])], { cwd: target, stdio: 'inherit', env });
   const code = result.status ?? 1;
 
   if (code !== 0 && !fs.existsSync(path.join(target, '.uxagent/config.json'))) {

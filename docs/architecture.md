@@ -5,15 +5,20 @@ anything. The options of `.uxagent/config.json` are in [`configuration.md`](conf
 
 uxagent is an npm package that installs design-system guardrails and agent skills into a
 repo: an existing codebase (Production mode) or a new prototype workspace (Prototype
-mode). One command, `npx uxagent setup`, installs it, updates it, checks it, and resets
-it. One skill, `/uxagent-setup`, walks a person through the rest.
+mode). Three commands look after the installation itself: `npx uxagent setup` installs
+it, checks it, resets it, and brings a project in line with the installed package;
+`npx uxagent update` installs a newer package and runs setup; `npx uxagent customize`
+makes a skill or a script the project's own. Each has a skill of the same name.
 
 ## Words
 
 - **The package:** this repo, as published to npm.
 - **The project:** a repo that has uxagent installed. Never "the prototype" or "the kit";
   a project may be a long-lived production codebase.
-- **Reference copy:** the package's copy of a file that setup copies into a project.
+- **The library:** `.uxagent/.library/` in a project: the package's skills and docs, as
+  setup wrote them there. uxagent's zone.
+- **A customization:** the project's own version of a skill or a script, in
+  `.uxagent/customizations/`. The project's zone.
 - **App:** one codebase in the project that uses the design system: an entry under `apps`
   in `.uxagent/config.json`, with a `name`, a `path`, a `stack`, and its `commands`.
 - **Role:** one of an app's commands, named by what it does (`dev`, `build`, `lint`,
@@ -21,70 +26,97 @@ it. One skill, `/uxagent-setup`, walks a person through the rest.
   not roles: they are `npx uxagent design-tokens` and `npx uxagent design-validator` in
   every project.
 
-## The copy model
+## Two zones, and scripts in the package
 
-Everything a project uses is copied into the project, under `.uxagent/`: the skills, the
-docs agents read, and the scripts behind the commands. The copies are what agents read and
-what runs. The package keeps the reference copy of every file, and setup uses it to
-install, to reset a file, and to merge an update into a file the project changed.
+What a project gets from uxagent is in three places, each with one owner.
 
-So a project can change anything uxagent gave it by editing its own copy, and nothing
-breaks when the package is updated: setup replaces what nobody touched, merges into what
-was edited, and leaves alone what was rewritten. There is no override folder, no eject,
-and no restore.
+- **Scripts run from the installed package.** `npx uxagent <command>` runs
+  `scripts/<skill name>/` inside `node_modules/uxagent/`. Nothing is copied, so
+  installing a new uxagent updates every script at once.
+- **`.uxagent/.library/` is uxagent's.** Setup writes the package's skills and docs
+  there, because agents read files in the repo, not in `node_modules/`. Setup rewrites it
+  on every update and asks nothing. Nobody edits it: an edited file there stops setup
+  until the project keeps the edit by customizing the skill, or drops it with a reset.
+- **`.uxagent/customizations/` is the project's.** Setup never writes, resets, or removes
+  anything in it. It holds the project's own version of any skill
+  (`skills/<name>/`) or script (`scripts/<name>/`) it has customized, and the docs the
+  project adds (`context/` for what it has learned, `reference/`, `prompts/`).
+
+Only skills and scripts can be customized. Docs are added to, not edited. A skill or a
+script is customized when its folder exists in `customizations/`; nothing else records
+it, in the lock or anywhere. The launcher runs a customized script in place of the
+package's, and setup points the stubs, the `AGENTS.md` routing table, and its own
+checklist lookup at a customized skill, and turns each of that skill's files in the
+library into a one-line pointer, so a link to it from another doc still leads somewhere.
+
+**Nothing is merged.** uxagent's later changes do not reach a customization. The package
+ships a change log (`changes/`, one file per release) that records what changed in every
+skill and script. After an update, setup names each customization uxagent changed its own
+version of, `customize <path> --changes` shows the changes from the log, and the project
+brings across what it wants by hand. No older version of anything is kept in a project,
+there are no states or thresholds, no conflict markers, and an update never waits for a
+commit. The git history of a customized folder is the record of what the project changed.
+
+**An update takes two steps:** install the new package, then run setup. Between them the
+scripts are new and the library is old. Every command but `setup` and `update` says so
+(`src/cli/notice.mjs`), and `setup --check` exits 1 until setup has run.
 
 ## The package
 
 ```
 bin/uxagent.mjs             entry: runs the launcher
-src/cli/index.mjs           the launcher: finds a command in the manifest and runs the right copy of its script
+src/cli/index.mjs           the launcher: the built-in commands, and each skill's script from the package or from customizations/
 src/cli/ask.mjs             how a command asks for a decision (exported as uxagent/ask)
-src/cli/notice.mjs          the update notice
+src/cli/notice.mjs          the notice that the package is newer than the project's skills and docs
 src/config/defaults.mjs     modes, modules, roles, stack facts, default paths, the config setup writes
 src/config/load.mjs         loadConfig(): the only reader of .uxagent/config.json (exported as uxagent/config)
 src/registry/registry.mjs   the only reader of the component registry (exported as uxagent/registry)
-src/setup/                  the setup command; it always runs from the package
-  index.mjs                 options, questions, and what a run prints
+src/setup/                  setup, update, and customize; they always run from the package
+  index.mjs                 the setup command: options, questions, and what a run prints
+  update.mjs                the update command: install the newest package, then run its setup
+  customize.mjs             the customize command: make, list, --changes, --compare, --take, --remove
+  changes.mjs               the change log: reading it, writing an entry, and checking the current one
   detect.mjs                what a first run finds: a bare folder, a codebase, an old prototyping-kit
-  desired.mjs               what setup wants in a project: copies, generated files, blocks, seeds
-  plan.mjs                  plan() works out every change; apply() writes it; --reset, --adapted, --merged; the report
-  lock.mjs                  the lock file, and the state of a copied file with its two thresholds
-  merge.mjs                 an update of a changed file: its base, the three-way merge, .uxagent/base/
-  git.mjs                   the few questions setup asks git; each answers "no" when there is no git
-  packages.mjs              the packages scripts need, and adding them
+  desired.mjs               what setup wants in a project: the library, generated files, blocks, seeds
+  plan.mjs                  plan() works out every change; apply() writes it; --reset; the report
+  lock.mjs                  the lock file
+  git.mjs                   whether a folder is in a git repository
+  packages.mjs              the packages scripts need, the project's package manager, and adding them
   prototype.mjs             Prototype mode's first run: collisions, the first commit, the old kit's steps
   status.mjs                the setup checklist, the status file, and setup --status
-  reference.mjs             where the package is, its version, what it ships, blob hashes
+  reference.mjs             where the package is, its version, what it ships, blob hashes, the two zones
 src/index.mjs               the package's main export: the config loader
 scripts/<skill name>/       one script per skill that has one; index.mjs exports cli
 agents/                     what agents in a project read
   manifest.json             every skill, routing row, and Cursor rule, with its module
-  README.md                 the index of what is here (not copied)
+  README.md                 the index of what is here (not written into a project)
   skills/<name>/SKILL.md    one folder per skill; checklist.md is in skills/uxagent-setup/
   context/  reference/  prompts/
+changes/<version>.json      the change log: what changed in each skill and script in that release
 templates/                  what setup seeds or renders
   design-system/  ux/       seeded into the two content folders
-  uxagent/                  seeded into .uxagent/ (the learned-context README)
+  uxagent/                  seeded into .uxagent/ (the README of customizations/context/)
   prototype/                seeded into a prototype workspace's root: ARCHITECTURE.md, README.md, Code/README.md
   github/                   the pull request template (workflow module) and the CI workflow (ci module)
   agents-block.md           the uxagent block in AGENTS.md
   cursor/rules/             Cursor rule templates
 schema/config.schema.json   the JSON schema of .uxagent/config.json
+tools/changes.mjs           npm run changes: writes the change-log entry for a release (not shipped)
 test/<area>/                node --test suites, one folder per area
 test/docs/                  the doc checks (npm run test:docs)
 docs/                       for people working on the package; not shipped
 ```
 
-The folders under `agents/` and `scripts/` are mirrored exactly in `.uxagent/`
-(`agents/skills/x` becomes `.uxagent/skills/x`, `scripts/x` becomes `.uxagent/scripts/x`),
-so a relative link between two packaged files resolves in both places.
-`agents/README.md` and `agents/manifest.json` are not copied.
+The four folders under `agents/` are mirrored exactly in the library (`agents/skills/x`
+becomes `.uxagent/.library/skills/x`), so a relative link between two packaged files
+resolves in both places. `agents/README.md` and `agents/manifest.json` are not written
+into a project.
 
 ### Code conventions
 
 - ES modules, Node 22.22 or later, no build step, and no runtime dependencies. Stylelint
-  and the PostCSS packages are dev dependencies here, for the tests. A project owns its
-  own copies (see "The script contract").
+  and the PostCSS packages are dev dependencies here, for the tests, and optional peer
+  dependencies: a project owns them (see "The script contract").
 - **No project paths in code.** Ask `loadConfig()`. Use `config.paths.*` (relative to the
   project root, forward slashes) and `config.abs(rel)`. If a path is missing, add it to
   `resolvePaths()` in `src/config/load.mjs`.
@@ -105,16 +137,19 @@ so a relative link between two packaged files resolves in both places.
 Installed around a codebase that is already there. The code stays where it is.
 
 ```
-.uxagent/                   everything uxagent runs and reads; it does not move
+.uxagent/                   what uxagent reads and records; it does not move
   config.json               the one config file
-  lock.json                 what setup wrote, at which version, from which reference copy
-  base/<blob id>            the reference copy each changed copied file started from
+  lock.json                 what setup wrote, and at which uxagent version
   token-review-log.json     which files' token uses were reviewed; written by design-tokens review --mark
   setup-status.md           setup progress: rows added by setup, filled in by /uxagent-setup
-  skills/<name>/            every skill that is on
-  scripts/<name>/           the script of every skill that is on and has one
-  context/  reference/  prompts/    the docs, copied whole whatever the modules
-  context/learned/          conventions this project has learned (the project's own)
+  .library/                 uxagent's zone: written by setup, rewritten on every update, never edited
+    skills/<name>/          every skill that is on (a pointer file for one the project customized)
+    context/  reference/  prompts/    the docs, written whole whatever the modules
+  customizations/           the project's zone: setup never writes here
+    skills/<name>/          the project's own version of a skill
+    scripts/<name>/         the project's own version of a script
+    context/                conventions this project has learned
+    reference/  prompts/    docs the project adds
 design-system/              paths.designSystem
   README.md                 what the system is, and "In this codebase": how the code implements it
   tokens/                   Figma export zips, unpacked/<collection>/, tokens.css, manifest.json, styles.json
@@ -132,16 +167,19 @@ ux/                         paths.ux
   assets/
 AGENTS.md                   a marked uxagent block; the rest is the project's
 CLAUDE.md  GEMINI.md  .github/copilot-instructions.md    entry files that point at AGENTS.md
-.claude/skills/  .cursor/skills/  .agents/skills/        a stub per skill, pointing into .uxagent/
+.claude/skills/  .agents/skills/                         a stub per skill, pointing into .uxagent/
 .cursor/rules/ux-<name>.mdc                              Cursor rules
 .gitignore                  a marked uxagent section
-node_modules/uxagent/       the setup command, the launcher, and every reference copy
+node_modules/uxagent/       the launcher, setup, update, customize, every script, and the change log
 ```
 
 Skill stubs go where each agent tool reads skills (`SKILL_DIRS` in `src/setup/desired.mjs`):
-`.claude/skills/` for Claude Code, `.cursor/skills/` for Cursor, and `.agents/skills/` for
-Copilot, Gemini, and Antigravity, which share it. Only the tools listed under `agents` in the config
-get stubs, rules, and entry files; `AGENTS.md` is always written.
+`.claude/skills/` for Claude Code, and `.agents/skills/` for Cursor, Copilot, Gemini, and
+Antigravity, which share it. Cursor also reads `.cursor/skills/`, and gets no stubs there:
+it would list every skill twice. A stub points at the skill in `.uxagent/.library/`, or in
+`.uxagent/customizations/` when the project has customized it, never into
+`node_modules/`. Only the tools listed under `agents` in the config get stubs, rules, and
+entry files; `AGENTS.md` is always written.
 
 The `workflow`, `lint`, and `ci` modules are off in this mode, so there is no pull request
 template, no CI workflow, and no `uxagent-pr` skill until the project turns them on.
@@ -171,16 +209,18 @@ Every file setup writes is one of four kinds, and the lock records which.
 
 | Kind | Examples | Owner | What a later `npx uxagent setup` does |
 | --- | --- | --- | --- |
-| **Copied** | `.uxagent/skills/*`, `.uxagent/scripts/*`, `.uxagent/context/*` | uxagent, until the project changes it | Replaces it while untouched. Changed here: lists it under "Modified vs source" and asks once whether to merge uxagent's changes in, keep it, or overwrite it. Declared adapted: never writes it, and shows what changed upstream. |
+| **Library** | `.uxagent/.library/skills/*`, `.uxagent/.library/context/*` | uxagent | Replaces it whenever uxagent's version changes. Edited here: stops before changing anything, names the file, and says how to keep the edit (customize the skill) or drop it (`--reset`). |
 | **Generated** | skill stubs, Cursor rules, the entry files setup created | uxagent | Rewrites it from the config while untouched. Changed by a person: leaves it and says so. |
-| **Seeded** | `.uxagent/config.json`, `design-system/README.md`, `design-system/guidelines/*`, the files in `ux/`, the Prototype mode root files | the project | Nothing, ever. Written once when absent and never seeded before, so a seed the project deleted stays deleted and a seed a later version adds still arrives. |
+| **Seeded** | `.uxagent/config.json`, `design-system/README.md`, `design-system/guidelines/*`, the files in `ux/`, the README in `.uxagent/customizations/context/`, the Prototype mode root files | the project | Nothing, ever. Written once when absent and never seeded before, so a seed the project deleted stays deleted and a seed a later version adds still arrives. |
 | **Marked block** | the uxagent block in `AGENTS.md`, the section in `.gitignore`, a pointer to `AGENTS.md` in an agent entry file the project already had | the project, outside the markers | Rewrites the text between `uxagent:start` and `uxagent:end` on every run. Text outside the markers is never touched. |
 
-Three promises hold for every kind:
+These promises hold for every kind:
 
 - Setup never writes outside the project root.
-- A file at a copied or generated path that uxagent did not write is never touched, by an
-  update or by any reset. That is how a project's own skill of the same name wins; its
+- Setup never writes, resets, or removes anything in `.uxagent/customizations/`, apart
+  from seeding the one README there on a first run.
+- A file at a library or generated path that uxagent did not write is never touched, by
+  an update or by any reset. That is how a project's own skill of the same name wins; its
   routing row is dropped from the `AGENTS.md` block too.
 - A recorded file that is no longer wanted (its skill opted out, its module or agent tool
   turned off, the package dropped it) is deleted when untouched. When it was changed, it is
@@ -189,96 +229,75 @@ Three promises hold for every kind:
 A fact about one project never goes in a package file. It goes in the config (mode,
 paths, apps with their stack and commands, Figma links, modules, token and validator
 settings), in `design-system/README.md` and `design-system/token-usage.json`, or in
-`.uxagent/context/learned/`.
+`.uxagent/customizations/context/`.
 
 ## The lock and updates
 
 `.uxagent/lock.json` (`src/setup/lock.mjs`) records the uxagent version that last ran
 setup and, one line per file:
 
-- `copied`: each copied file with `ref`, the git blob id of the reference copy it was
-  written from; `"state": "adapted"` when declared; and, for a file the project changed,
-  `settled`, the blob id of the uxagent version the project last decided about it against;
-- `generated`: each generated file with the blob id of the text setup wrote;
+- `library`: each file setup wrote into `.uxagent/.library/`, with `ref`, the git blob id
+  of the content it wrote;
+- `generated`: each generated file, the same way;
 - `blocks` and `seeded`: lists of paths.
 
-The id is what `git hash-object` gives, so once a project has committed its copies,
-`git cat-file -p <ref>` returns the reference copy.
+A file whose content still has its `ref` is untouched (a difference in line endings alone
+does not count), and that is the only thing setup decides about a file. Nothing about a
+customization is in the lock.
 
-### The three states of a copied file
+A lock written before the library had its own folder records its files under `copied`.
+Setup treats those as files it no longer installs: the untouched ones are removed, and
+the rest are reported and left.
 
-Only a declared `adapted` is stored. The others are worked out on each run by `classify()`
-in `src/setup/lock.mjs`, which holds the two thresholds, `MIN_REMAINING = 0.5` and
-`MAX_CONFLICTS = 3`.
+### An update
 
-| State | Means | Recognized by | On update |
-| --- | --- | --- | --- |
-| untouched (`stock`) | as setup wrote it | its content matches `ref`; a difference in line endings alone does not count | replaced; keeps its line endings |
-| `edited` | small changes | it differs, at least half of the base's lines are still in it, and the merge conflicts in at most three places | three-way merged; where both sides changed the same lines, conflict markers labelled `your version` and `uxagent <version>` |
-| `adapted` | rewritten for the project | declared with `--adapted`; or under half of the base's lines remain; or the merge would conflict in more than three places; or, for that run, its base cannot be found or it is not text | never written; setup shows up to 40 lines of what changed upstream, with the `git diff --no-index` command for the rest |
+Setup, run with a newer package installed:
 
-### The base of a changed file
+1. Replaces every library file whose content changed, removes the ones the package
+   dropped, and rewrites the generated files and marked blocks. It asks nothing, and does
+   not look at what is committed.
+2. Stops first, having changed nothing, when a library file was edited here
+   (`describeEdited()` in `src/setup/plan.mjs`).
+3. Names each customized skill or script that uxagent changed its own version of since
+   the version in the lock, with the command that shows the changes
+   (`customizationReport()` in `src/setup/index.mjs`). This is a report: it never changes
+   an exit code.
 
-The merge base is the reference copy the lock records. `.uxagent/base/<blob id>` holds it
-for every copied file that no longer matches it; setup checks each against its own hash
-on every read, removes one no file needs, and the project commits the folder. A base is
-taken from the installed package (when the file is not behind), from `.uxagent/base/`,
-or from the blobs in the project's git repository, and is never reconstructed. A merge
-records the new reference as the file's base, conflicts included.
+`npx uxagent update` (`src/setup/update.mjs`) shows the install command for
+`uxagent@latest`, asks, runs it with the project's package manager, and then runs the
+setup of the version it just installed, as a command. It belongs to the version being
+replaced, so it leaves the report to the new version's setup.
 
-### What an update needs
+### The change log
 
-- **Clean files.** Setup checks only the files the run would change in place. A file about
-  to be merged must be committed exactly as it is. When the run moves to another uxagent
-  version, every tracked file it changes must be unmodified too, so `git diff` shows the
-  upgrade alone. Otherwise setup stops with exit code 2 before changing anything and names
-  the files. A first install and `--reset` are not checked; `--check` adds a note instead.
-- **Git.** Outside a git repository nothing is merged: untouched files are replaced and
-  changed ones are left alone, with what changed upstream.
-- **Conflict markers** are unfinished work. While a file holds setup's markers, `setup` and
-  `setup --check` report it and exit 1, and setup does not merge into it again. The
-  launcher says so when a project's script does not parse.
+`changes/<version>.json` is shipped, one file per release (`src/setup/changes.mjs`):
 
-### The decision about a modified file
+- `state`: every skill and script in that release (`skills/<name>`, `scripts/<name>`),
+  with a hash of its folder;
+- `changed`: the ones that differ from the previous release. Each has `added`, `removed`,
+  or `files`: every changed file with a unified diff.
 
-A copied file the project changed is the project's to decide about, once per version of
-uxagent's file. `reconcile()` in `src/setup/plan.mjs` is where it happens.
+`npm run changes` (`tools/changes.mjs`) writes the entry for the version in
+`package.json`. It finds the previous release among the entries, compares hashes, and
+reads the old files from that release's git tag, `v<version>`, to make the diffs. So
+**every release is tagged `v<version>`**, and the entry is written again after the last
+change to a skill or script, before the release is packed. For the first release there is
+nothing to compare with, and `changed` is empty.
 
-- `setup --check` prints "Modified vs source: N file(s)" with every changed file and its
-  state, and exits 1 while one is undecided.
-- `setup` prints the same list and asks one question for all the undecided files,
-  answered with `--modified <merge|keep|overwrite>`; with no terminal it exits 3.
-  - `merge`: the three-way merge of the table above, for every file that can be merged.
-    A file that cannot be merged because of what it is (rewritten, too many conflicts,
-    not text, or nothing changed upstream) is kept. One that cannot be merged for a
-    reason that can change (no git, or its base not found) stays undecided, so the next
-    run tries again.
-  - `keep`: nothing is written, and what changed upstream is shown.
-  - `overwrite`: the shipped version replaces the file. Like a merge, it needs the file
-    committed as it is.
-- The answer is recorded as `settled` on the file's lock entry: the id of the shipped
-  version it was made against. A file is undecided when it has no `settled`, or when
-  `settled` is not the version shipped now. A merge sets it too, so a merged file is not
-  asked about again until uxagent's version changes.
-- A file declared with `--adapted` is always settled. A file with conflict markers is an
-  unfinished merge, not a new decision. A generated file a person changed (a stub, a
-  Cursor rule, an entry file) is listed and left alone; it is never merged or asked about.
-
-`setup --merged <file>` records that uxagent's current version of a file was brought
-across by hand: its `ref` becomes the shipped one, saved as its base, and the change is
-no longer shown. `setup --adapted <file>` marks a file as adapted and keeps its `ref`.
-`setup --reset <file>` puts uxagent's version back and clears the mark.
+`npm test` fails when the entry for the current version is missing, or was written before
+the last edit to a skill or script (its hashes no longer match). The check needs no git.
+When it fails, run `npm run changes` and commit the file.
 
 ### The update notice
 
-Every command but `setup` prints one line on stderr when the lock's uxagent version is not
-the installed one and a reference copy differs from the one the lock records
-(`src/cli/notice.mjs`). It compares versions first, so an ordinary run hashes nothing, and
-it never throws.
+Every command but `setup` and `update` prints one line on stderr when the lock's uxagent
+version is not the installed one (`src/cli/notice.mjs`): the package is newer than the
+project's skills and docs, and `npx uxagent setup` finishes the update. It never throws.
 
 ## The setup command
 
-`npx uxagent setup` is the only installer, and it always runs from the package.
+`npx uxagent setup` is the only installer, and it always runs from the package
+(`src/setup/index.mjs`).
 `plan()` in `src/setup/plan.mjs` compares what `desired()` wants with the project and the
 lock, and `apply()` writes the difference. Every question is asked before anything is
 written. `setup --check` is a plan that is reported and not applied.
@@ -287,30 +306,45 @@ written. `setup --check` is a plan that is reported and not applied.
 
 | It finds | It does |
 | --- | --- |
-| `.uxagent/config.json` here or in a folder above | Updates that project. `--mode` is ignored with a note. |
+| `.uxagent/config.json` here or in a folder above | Brings that project in line with the installed package. `--mode` is ignored with a note. |
 | An old prototyping-kit workspace (`Agents/skills` and `Docs/Design system`) | Asks `--kit <migrate\|keep>`. `migrate` prints the steps to move the kit into a new prototype workspace by hand and exits 1 with nothing changed. `keep` treats the folder as an existing codebase and leaves the kit's files alone. |
 | An existing codebase (a source folder, a manifest of another language, or a `package.json` with a dependency other than uxagent) | Installs in Production mode around it. `--mode prototype` is refused. The app's path is `src`, `app`, or `lib`, whichever exists. When `design-system/` is in use, asks `--design-system <folder>`. |
 | A bare folder | Asks `--mode <prototype\|production>`. Prototype sets up a prototype workspace, refusing with a list of every collision when anything is where the workspace's own files go. |
 
 Every bare run also adds rows to `.uxagent/setup-status.md` for checklist items it does not
-have, and offers to add the packages the copied scripts need.
+have, and deals with missing packages:
+
+- **The packages the scripts need.** Around a codebase (Production mode) setup asks before
+  adding them (`--packages <add|skip>`). A prototype workspace gets them without a
+  question, on every run while one is missing; `--packages skip` leaves them out.
+- **uxagent itself.** When it is not installed in the project (a bare `npx uxagent`, or a
+  global install), setup says it will add it as a dev dependency, shows the command, and
+  asks with the same flag. `skip` stops the run with nothing changed and prints the
+  command: a project needs its own uxagent, so that its commands run the version that
+  wrote its library.
+
+On a first run in Production mode, in a folder that is not in a git repository, setup
+offers to start one (`--git <init|skip>`). `init` runs `git init` and commits nothing.
+Prototype mode starts the repository and makes the first commit without asking.
+
+The package manager is told by the nearest lockfile, from the project up to the root of
+its git repository (`packageManager()` in `src/setup/packages.mjs`), so a project inside
+a pnpm or yarn workspace is not given npm.
 
 ### Options
 
 | Invocation | Does |
 | --- | --- |
-| `setup` | Detects the situation, then installs or updates |
-| `setup --check` | Reports what a run would change, and every file modified here ("Modified vs source"). Changes nothing |
+| `setup` | Detects the situation, then installs, or brings the project in line with the installed package |
+| `setup --check` | Reports what a run would change. Changes nothing |
 | `setup --status` | Shows setup progress against the checklist. Changes nothing |
-| `setup --reset <file>...` | Puts copied or generated files, or folders of them, back as shipped |
-| `setup --reset` | Puts every copied and generated file back; leaves the config, the status file, learned context, `ux/`, and `design-system/` alone; lists what it will overwrite and asks |
-| `setup --adapted <file>...` | Marks copied files as adapted |
-| `setup --merged <file>...` | Records that uxagent's current version was brought across by hand |
+| `setup --reset <file>...` | Puts library or generated files, or folders of them, back as uxagent writes them |
+| `setup --reset` | Puts every library and generated file back; leaves the config, the status file, `customizations/`, `ux/`, and `design-system/` alone; lists what it will overwrite and asks |
 | `setup --mode <prototype\|production>` | Answers the mode question |
-| `setup --packages <add\|skip>` | Answers the packages question. Asked on every run while a package is missing |
+| `setup --packages <add\|skip>` | Answers the packages question, and the one about uxagent itself. Asked on every run while a package is missing |
+| `setup --git <init\|skip>` | Answers whether to start a git repository, on a first run in Production mode |
 | `setup --design-system <folder>` | Answers where the design-system sources go. Refused in Prototype mode |
 | `setup --kit <migrate\|keep>` | Answers the old-kit question |
-| `setup --modified <merge\|keep\|overwrite>` | Answers what to do with the copied files that were modified here and are undecided |
 | `setup --yes` | Confirms `--reset` |
 | `setup --help` | Lists the options |
 
@@ -321,10 +355,30 @@ URL) when it is not the npm registry.
 
 | Code | `setup` | `setup --check` |
 | --- | --- | --- |
-| 0 | Done | Up to date. Modified files that were decided about, and packages not installed, do not count |
-| 1 | Conflict markers remain, adding packages failed, the old kit was answered `migrate`, or Prototype mode was refused (code here, or a collision) | Something would change, a modified file is undecided, a file holds conflict markers, or uxagent is not set up |
-| 2 | Nothing changed: a bad option or answer, a config the loader refuses, a path that is not a copied file, or files that must be committed first | |
+| 0 | Done | Up to date. Packages not installed, and customizations uxagent changed, do not count |
+| 1 | A library file was edited here (nothing changed), adding uxagent itself was declined (nothing changed), adding packages failed, the old kit was answered `migrate`, or Prototype mode was refused (code here, or a collision) | Something would change, a library file was edited here, the installed package is not the version in the lock, or uxagent is not set up |
+| 2 | Nothing changed: a bad option or answer, a config the loader refuses, or a path that setup does not write | |
 | 3 | A question needs an answer and there is no terminal. Nothing changed | |
+
+### The customize command
+
+`npx uxagent customize` (`src/setup/customize.mjs`) runs from the package and uses
+setup's plan.
+
+| Invocation | Does |
+| --- | --- |
+| `customize` | Lists the customizations, and marks the ones the installed release changed (its change-log entry names them) |
+| `customize scripts/<name>` | Copies the script's folder into `customizations/scripts/<name>/` |
+| `customize skills/<name>` | Copies the skill's folder into `customizations/skills/<name>/` with its relative links rewritten to reach the library (`relink()`), then applies setup's plan so the library's files of that skill become pointers and the stubs and routing table follow. An edit that was made in the library is what the new version starts with |
+| `customize <path> --changes [--since <version>]` | Shows the change log's entries for it: by default what the installed release changed |
+| `customize <path> --compare` | Shows the project's version against uxagent's current one. A skill's rewritten links are not a difference |
+| `customize <path> --take <file>` | Replaces one file with uxagent's current version. Asks (`--yes`) |
+| `customize <path> --remove` | Deletes the project's version. For a skill, setup's plan writes the full skill back. Asks (`--yes`) |
+
+A skill and its script are customized separately. `setup`, `update`, and `customize`
+have no script and cannot be customized; their skills can. Customizing or removing the
+validator's script changes where the editor's Stylelint config is, so the command says to
+run `npx uxagent editor-setup` again, which corrects the path it wrote.
 
 ## Asking
 
@@ -334,8 +388,9 @@ and exits with code 3, having changed nothing; the skill asks the user and rerun
 flags. A command asks everything before it changes anything, so with no terminal it lists
 every open question at once.
 
-The helper is `src/cli/ask.mjs`, exported as `uxagent/ask`. Every script that needs a
-decision uses it: `setup`, `create-prototype`, `stack-setup`, and `design-add-components`.
+The helper is `src/cli/ask.mjs`, exported as `uxagent/ask`. Every command that needs a
+decision uses it: `setup`, `update`, `customize`, `stack-setup`, and
+`design-add-components`.
 Exit code 3 means only this.
 
 ## Skills and scripts
@@ -344,23 +399,26 @@ Exit code 3 means only this.
 
 1. **Every script has a skill.** A command is the script of the skill it is named after:
    `scripts/<skill name>/`, run as `npx uxagent <skill name>` without the `uxagent-`
-   prefix. There is no command without a skill, so an agent always has the instructions
+   prefix. The three commands that are part of the package itself (`setup`, `update`,
+   `customize`) have a skill too, and their code is in `src/setup/`. There is no command without a skill, so an agent always has the instructions
    for what a command does, and a person always has a command for what a skill automates.
 2. **Skills use scripts.** Anything deterministic (reading files, converting, checking,
    writing a known format) is in the script. The skill adds judgment and conversation:
    what to ask, what the output means, what to decide. A skill never re-implements what its
-   script does; it runs the script and reads the result. A script can be adapted to the
-   project's stack, and the skill says when and how.
+   script does; it runs the script and reads the result. A project can customize a
+   script for its stack, and the skill says when.
 
 ### The skills
 
 Skills are named by area: `uxagent-` for setting uxagent and the project up, `design-` for
 the design system, `figma-` for work that goes through Figma, and `ux-` for UX work (none
-ships yet). There are 13 skills; 10 have a command.
+ships yet). There are 15 skills; 12 have a command.
 
 | Skill | Module | Command |
 | --- | --- | --- |
-| `uxagent-setup` | `core` | `setup` (runs from the package, not `scripts/`) |
+| `uxagent-setup` | `core` | `setup` (`src/setup/`, not `scripts/`) |
+| `uxagent-update` | `core` | `update` (`src/setup/`) |
+| `uxagent-customize` | `core` | `customize` (`src/setup/`) |
 | `uxagent-create-prototype` | `core` | `create-prototype [name]` |
 | `uxagent-stack-setup` | `core` | `stack-setup` |
 | `uxagent-editor-setup` | `core` | `editor-setup` |
@@ -390,13 +448,13 @@ Three skills have no script, and why:
 ### Modules
 
 `core` is always on. The others are on unless the mode or `modules` in the config turns
-them off. A module that is off installs none of its skills, scripts, stubs, routing rows,
-or Cursor rules, and its checklist items are `n/a`. The docs are copied whatever the
-modules, because they link to each other.
+them off. A module that is off installs none of its skills, stubs, routing rows, or
+Cursor rules, the launcher does not offer its commands, and its checklist items are
+`n/a`. The docs are written whatever the modules, because they link to each other.
 
 | Module | Carries | Production default |
 | --- | --- | --- |
-| `core` | `uxagent-setup`, `uxagent-create-prototype`, `uxagent-stack-setup`, `uxagent-editor-setup`, design-system conventions, guiding users, troubleshooting | always on |
+| `core` | `uxagent-setup`, `uxagent-update`, `uxagent-customize`, `uxagent-create-prototype`, `uxagent-stack-setup`, `uxagent-editor-setup`, design-system conventions, guiding users, troubleshooting | always on |
 | `tokens` | `design-tokens`, its token use review, the alpha guard | on |
 | `validator` | `design-validator`, `design-add-components`, the backlog, the component checks | on |
 | `figma` | `figma-connect`, `figma-import`, `figma-styles`, the Figma MCP setup | on |
@@ -419,12 +477,13 @@ finds its commands in it. A skill entry has:
 | `name` | The skill's folder under `agents/skills/`, and its script's folder under `scripts/` |
 | `module` | The module that carries it |
 | `command` | The command that runs its script, or `null` when it has no script |
-| `summary` | The command's line in `npx uxagent --help` |
-| `requires` | The packages its script imports, each pinned to the version in this package's `devDependencies`. The project owns them |
+| `summary` | The command's line in `npx uxagent --help`. The three built-in commands keep theirs in the launcher |
+| `requires` | The packages its script imports, each pinned to the version in this package's `devDependencies`, and declared as an optional peer dependency. The project owns them |
 
 A route has `when`, `read` (a path under `agents/`, or `project:<path>` for a project file
 written with the default layout), and optionally `note` and `skill`; a route with `skill`
-is dropped when that skill is off or shadowed.
+is dropped when that skill is off or shadowed. Setup writes a `read` path as the file in
+the library, or in `customizations/` for a skill the project customized.
 
 ### The script contract
 
@@ -439,22 +498,37 @@ A script lives in `scripts/<skill name>/` with an `index.mjs` that exports
 - packages listed under its skill's `requires`, which the project owns.
 
 It must run unchanged from `scripts/<name>/` in the package and from
-`.uxagent/scripts/<name>/` in a project. The package refers to itself by name, which Node
-resolves in both places. A script that needs the installer runs it as a command, through
-the bin of the package it imports `uxagent/config` from, and never imports it:
-`create-prototype` runs `uxagent setup --mode prototype`, and `stack-setup` runs
-`uxagent setup` after it records a prototype.
+`.uxagent/customizations/scripts/<name>/` in a project that customized it. The package
+refers to itself by name, which Node resolves in both places. A script that needs the
+installer runs it as a command, through the bin of the package it imports
+`uxagent/config` from, and never imports it: `create-prototype` runs
+`uxagent setup --mode prototype`, and `stack-setup` runs `uxagent setup` after it records
+a prototype.
 
-The launcher (`src/cli/index.mjs`) runs the project's copy when
-`.uxagent/scripts/<skill name>/index.mjs` exists, and the package's copy otherwise, with a
-note that the project has none. Before it loads a script it checks `requires` (and, for a
-project's copy, that `uxagent` itself is installed) and exits 2 with the missing packages
-and the command that adds them. A config error from any script exits 2 with the loader's
-message.
+The launcher (`src/cli/index.mjs`) runs the project's version when
+`.uxagent/customizations/scripts/<skill name>/index.mjs` exists, and the package's
+otherwise. Before it loads a script it checks `requires` from where the script is, and
+exits 2 with the missing packages and the command that adds them. A customized script
+also needs `uxagent` installed in the project, since it imports the loader from there. A
+config error from any script exits 2 with the loader's message.
 
-Reference scripts are written for one stack: a Node project styled with CSS, CSS modules,
-or Svelte, Vue, or Astro style blocks (the validator also reads inline styles in JSX). A
-project on another stack adapts its copy and marks it with `setup --adapted`.
+**The packages a script imports.** A script in `node_modules/uxagent/scripts/` imports
+Stylelint and the PostCSS packages from the project's `node_modules`. uxagent declares the
+four as optional peer dependencies, so a package manager that does not hoist (pnpm with
+hoisting off) still links them beside uxagent. They stay the project's own dev
+dependencies, at the versions the project chooses. Yarn Plug'n'Play is not tested.
+
+**The validator's editor config** (`scripts/design-validator/editor-config.mjs`) is loaded
+by the editor's Stylelint extension from a path in `.vscode/settings.json`, or from the
+`stylelint.editor.config.mjs` that `editor-setup` writes. That path points into the
+installed package (`node_modules/uxagent/…`, found from the project root upward, as in a
+monorepo), or into the customized validator. `editor-setup` recognizes a path it wrote on
+an earlier run and corrects it, so it is run again after the validator is customized or
+given back.
+
+Scripts are written for one stack: a Node project styled with CSS, CSS modules, or
+Svelte, Vue, or Astro style blocks (the validator also reads inline styles in JSX). A
+project on another stack customizes the script: `npx uxagent customize scripts/<name>`.
 
 ## The parts
 
@@ -584,15 +658,17 @@ which are scoping errors.
 ## Writing the docs
 
 The docs in `agents/` and `templates/` are read in two places, this repo and a project's
-`.uxagent/` folder, and they describe a project whose layout is configurable.
+`.uxagent/.library/` folder, and they describe a project whose layout is configurable.
 
 1. **Write default paths literally.** `design-system/guidelines/color.md`, `ux/users/`.
    The uxagent block in `AGENTS.md` tells agents to substitute the configured folder when
    `paths.designSystem` or `paths.ux` is not the default.
 2. **Links between packaged files are relative Markdown links**, and stay inside what is
-   copied together: among `agents/skills/`, `context/`, `reference/`, and `prompts/`, or
-   inside `scripts/`. In a project `scripts/` sits beside the other four, and in the
-   package above them, so a link across cannot work in both.
+   written together: among `agents/skills/`, `context/`, `reference/`, and `prompts/`. A
+   skill never links to a file in `scripts/`: in a project the script is in
+   `node_modules/` or in `customizations/`, so the skill names it in words ("`units.mjs`,
+   in the script's folder"). `customize skills/<name>` rewrites a skill's links for its
+   new place, which works because they are relative links and nothing else.
 3. **A packaged file names a project file as inline code, not a link:**
    `` `ux/content/guidelines.md` ``.
 4. **A seeded file never contains a package path.** It names a skill (`/uxagent-setup`,
@@ -626,8 +702,8 @@ The docs in `agents/` and `templates/` are read in two places, this repo and a p
 `npm run test:docs` runs three scripts in `test/docs/`.
 
 `links.mjs`: every relative link and `#anchor` in every tracked Markdown and Cursor rule
-file resolves (anchors as GitHub makes them; code is skipped), and a link from a copied
-file stays inside the folders copied with it (rule 2).
+file resolves (anchors as GitHub makes them; code is skipped), and a link from a packaged
+file stays inside the folders written with it (rule 2).
 
 `docs-agree.mjs`:
 
@@ -637,10 +713,12 @@ file stays inside the folders copied with it (rule 2).
   `project:` path is looked up in `templates/`); every skill has a routing row that reads
   its `SKILL.md` and is named in `agents/README.md`; every Cursor rule has a template.
 - Every skill has a `command`. A command is the skill's name without `uxagent-`, has a
-  script at `scripts/<skill name>/index.mjs` (except `setup`) and a `summary`, and is
-  listed by the launcher. A `null` command has no script and no `requires`. Every folder
+  script at `scripts/<skill name>/index.mjs` and a `summary`, and is listed by the
+  launcher. The built-in commands (`setup`, `update`, `customize`) have a module the
+  launcher names and no script folder. A `null` command has no script and no `requires`. Every folder
   in `scripts/` belongs to a skill with a command, and no command is named twice.
-- `agents/` has no folder but the four that are copied, and no `context/learned/`.
+- `agents/` has no folder but the four that are written into the library, and no
+  `context/learned/`.
 - Every `{{doc:…}}` in a template names a file under `agents/`.
 - The validator contract and `scripts/design-validator/settings.mjs` list the same rules
   and agree on which are scoping errors.
@@ -667,7 +745,8 @@ npm run test:docs
 ```
 
 `npm test` runs every suite in `test/`: the launcher, the loader, setup (install, update,
-upgrade, prototype, status, packages, asking), and each script. CI
+upgrade, customize, the update command, prototype, status, packages, asking), the change
+log (including that the entry for the current version is up to date), and each script. CI
 (`.github/workflows/ci.yml`) runs both, then packs the package, installs it in a bare repo,
 and sets it up in both modes.
 
@@ -703,6 +782,16 @@ npx uxagent design-validator --strict
 npx uxagent setup --check
 ```
 
-To try an update, change the version in `package.json` and a skill or script file, pack
-again, install the new tarball over the project, and run `npx uxagent setup`. Its report
-and `git diff` should name the same files.
+To try an update between two versions:
+
+1. Tag the current commit `v<version>` in a scratch clone, and pack it.
+2. In the clone, raise the version in `package.json`, change a skill and a script, run
+   `npm run changes`, and pack again.
+3. In a scratch project, install the first tarball and run setup. Customize the script
+   and the skill that will change (`npx uxagent customize scripts/<name>`,
+   `npx uxagent customize skills/<name>`), edit both, and commit.
+4. Run `UXAGENT_PACKAGE=<second tarball> npx uxagent update --yes`.
+
+The library and `git diff` should show the new version's files and nothing in
+`.uxagent/customizations/`; setup should name both customizations; and
+`npx uxagent customize <path> --changes` should show the diffs from step 2.

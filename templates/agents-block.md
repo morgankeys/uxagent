@@ -4,11 +4,19 @@ This repo uses [uxagent](https://github.com/morgankeys/uxagent): design-system g
 and skills for building UI with AI agents. This section is written by `npx uxagent setup`;
 don't edit it by hand. Settings are in `.uxagent/config.json`.
 
-- `.uxagent/` holds everything uxagent runs and reads here: the config, setup progress,
-  its skills (`skills/`), scripts (`scripts/`), and docs (`context/`, `reference/`,
-  `prompts/`), and the conventions this project has learned (`context/learned/`). The
-  skills, scripts, and docs are this project's copies: read and run these, not the ones
-  inside `node_modules/`. If one is missing, run `npx uxagent setup`.
+- `.uxagent/` holds what uxagent reads and records here: the config, setup progress, and
+  two folders.
+  - `.uxagent/.library/` is uxagent's: its skills (`skills/`) and docs (`context/`,
+    `reference/`, `prompts/`). `npx uxagent setup` writes it and rewrites it on every
+    update. Never edit a file there. If one is missing, run `npx uxagent setup`.
+  - `.uxagent/customizations/` is this project's: its own versions of uxagent's skills
+    and scripts, and the docs it adds, such as the conventions it has learned
+    (`context/`). uxagent never writes there. To change what a skill or a script does
+    here, make it this project's own with `npx uxagent customize` (`/uxagent-customize`),
+    then edit that version.
+- uxagent's scripts run from the installed package, as `npx uxagent <command>`. Updating
+  uxagent takes two steps: install the new version, then run `npx uxagent setup` to bring
+  the skills and docs along. `npx uxagent update` (`/uxagent-update`) does both.
 - `{{ux}}/` holds example users and organizations, flows, patterns, and the content
   guidelines.
 - `{{designSystem}}/` holds the design system: token sources, guidelines, the component
@@ -111,5 +119,5 @@ These apply to every task.
     when it is unclear whether a style should apply everywhere.
 <!-- endif -->
 - Keep the code, `ux/`, and `{{designSystem}}/` in sync when a change spans them.
-- When you learn a durable convention, record it in `.uxagent/context/learned/`, in the
-  folder for its subject, and add a row for it to this file, outside this section.
+- When you learn a durable convention, record it in `.uxagent/customizations/context/`,
+  in the folder for its subject, and add a row for it to this file, outside this section.

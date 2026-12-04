@@ -1,11 +1,10 @@
-// The package as setup sees it: where it is, what it ships, and how a file's content is
-// identified. The package's copy of a file is its "reference copy"; a project's copy under
-// `.uxagent/` is the one that runs and is read.
+// The package as setup sees it: where it is, what it ships, how a file's content is
+// identified, and where its files go in a project.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STATE_DIR } from '../config/defaults.mjs';
+import { CUSTOM_DIR, STATE_DIR } from '../config/defaults.mjs';
 
 export const PKG_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const PKG_NAME = 'uxagent';
@@ -18,12 +17,35 @@ export const sentence = (items) => (items.length < 3 ? items.join(' and ') : `${
 export const readManifest = () => JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'agents/manifest.json'), 'utf8'));
 
 // The id git gives a file with this content (`git hash-object`). The lock records it for
-// the reference copy a file was written from, so a later run can tell an untouched file
-// from a changed one, and can find that reference copy again as a blob in the project's
-// own git history.
+// each file setup wrote, so a later run can tell an untouched file from a changed one.
 export function blobHash(content) {
   const bytes = Buffer.isBuffer(content) ? content : Buffer.from(content);
   return crypto.createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
+}
+
+// Line endings alone do not make a file different: git may check a text file out with
+// CRLF (a Windows checkout, usually).
+const isBinary = (bytes) => bytes.subarray(0, 8000).includes(0);
+const hasCrlf = (bytes) => bytes.includes('\r\n');
+const swap = (bytes, from, to) => Buffer.from(bytes.toString('latin1').replace(from, to), 'latin1');
+const toLf = (bytes) => (hasCrlf(bytes) ? swap(bytes, /\r\n/g, '\n') : bytes);
+
+// The id of a file's content whatever its line endings: what a CRLF checkout of a text
+// file and an LF one have in common.
+export const contentId = (bytes) => blobHash(isBinary(bytes) ? bytes : toLf(bytes));
+
+// Is this content the one with the given id, give or take line endings?
+export function matches(bytes, ref) {
+  if (blobHash(bytes) === ref) return true;
+  return hasCrlf(bytes) && !isBinary(bytes) && blobHash(toLf(bytes)) === ref;
+}
+
+// `bytes` with the line endings of `like`, the file it replaces.
+export function withEndingsOf(like, bytes) {
+  if (isBinary(bytes) || isBinary(like)) return bytes;
+  const text = like.toString('latin1');
+  const crlf = (text.match(/\r\n/g) ?? []).length;
+  return crlf && crlf * 2 > (text.match(/\n/g) ?? []).length ? swap(toLf(bytes), /\n/g, '\r\n') : bytes;
 }
 
 // Every file under `dir`, relative to it, with forward slashes, sorted.
@@ -37,17 +59,25 @@ export function listFiles(dir, base = dir) {
     });
 }
 
-// The packaged doc folders under agents/, copied whole into `.uxagent/`. The structure
-// under each is mirrored exactly, so a relative link between two packaged files resolves
-// in both places.
+// uxagent's own zone in a project: the skills and docs agents read, written by setup and
+// rewritten on every update. Nobody edits it.
+export const LIBRARY = `${STATE_DIR}/.library`;
+
+// The packaged doc folders under agents/, written whole into the library. The structure
+// under each is mirrored exactly, and so are the skills beside them, so a relative link
+// between two packaged files resolves in both places.
 export const DOC_FOLDERS = ['context', 'reference', 'prompts'];
 
-// Learned context shares `.uxagent/context/` with the packaged context. It is the
-// project's: nothing is ever copied there, reset, or removed.
-export const LEARNED = `${STATE_DIR}/context/learned`;
-export const isLearned = (rel) => rel === LEARNED || rel.startsWith(`${LEARNED}/`);
+// The project's zone, `.uxagent/customizations/`: its own versions of scripts and skills,
+// and the docs it adds. Setup never writes, resets, or removes a file there.
+export const isCustom = (rel) => rel === CUSTOM_DIR || rel.startsWith(`${CUSTOM_DIR}/`);
+// The project's own version of a script or a skill is the folder of that name in its
+// zone. That the folder is there is the whole record: nothing else says so.
+export const customScript = (name) => `${CUSTOM_DIR}/scripts/${name}`;
+export const customSkill = (name) => `${CUSTOM_DIR}/skills/${name}`;
+export const isCustomized = (root, rel) => fs.existsSync(path.join(root, rel)) && fs.statSync(path.join(root, rel)).isDirectory();
 
-// A skill has a script when `scripts/<skill name>/index.mjs` exists. The script is copied
-// with its skill and runs as `npx uxagent <the skill's command>`.
+// A skill has a script when `scripts/<skill name>/index.mjs` exists. It runs from the
+// package, as `npx uxagent <the skill's command>`.
 export const scriptEntry = (skillName) => path.join(PKG_ROOT, 'scripts', skillName, 'index.mjs');
 export const hasScript = (skillName) => fs.existsSync(scriptEntry(skillName));

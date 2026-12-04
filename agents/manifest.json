@@ -1,13 +1,15 @@
 {
   "$comment": [
-    "Everything uxagent ships for agents, with the module that carries it. `npx uxagent setup` copies the skills, docs, and scripts into a project's .uxagent/ folder, and renders the project's AGENTS.md block, skill stubs, and Cursor rules from this file.",
-    "`read` is a path under agents/ (in a project, the same path under .uxagent/), or `project:<path>` for a file in the project (written with the default layout; setup substitutes the configured folders).",
+    "Everything uxagent ships for agents, with the module that carries it. `npx uxagent setup` writes the skills and docs into a project's .uxagent/.library/ folder, and renders the project's AGENTS.md block, skill stubs, and Cursor rules from this file.",
+    "`read` is a path under agents/ (in a project, the same path under .uxagent/.library/, or under .uxagent/customizations/ for a skill the project has customized), or `project:<path>` for a file in the project (written with the default layout; setup substitutes the configured folders).",
     "A route with `skill` is dropped when that skill is opted out, its module is off, or the project has its own skill of that name.",
-    "A skill's `command` is the uxagent command that runs its script (`npx uxagent <command>`), or null when the skill has no script. The script is scripts/<skill name>/, copied to .uxagent/scripts/<skill name>/ with the skill; `setup` is the one command that runs from the package. `summary` is the command's line in `npx uxagent --help`.",
-    "`requires` lists the packages a skill's script imports, each with the version it is tested with. The project owns them as dev dependencies: setup offers to add them, and the launcher names any that are missing."
+    "A skill's `command` is the uxagent command that runs its script (`npx uxagent <command>`), or null when the skill has no script. The script is scripts/<skill name>/, and runs from the installed package unless the project has customized it. `setup`, `update`, and `customize` run from src/setup/ instead and cannot be customized; their line in `npx uxagent --help` is in the launcher. `summary` is that line for every other command.",
+    "`requires` lists the packages a skill's script imports, each with the version it is tested with. The project owns them as dev dependencies, and uxagent declares them as optional peer dependencies: setup offers to add them, and the launcher names any that are missing."
   ],
   "skills": [
     { "name": "uxagent-setup", "module": "core", "command": "setup" },
+    { "name": "uxagent-update", "module": "core", "command": "update" },
+    { "name": "uxagent-customize", "module": "core", "command": "customize" },
     {
       "name": "uxagent-create-prototype", "module": "core", "command": "create-prototype",
       "summary": "Make a new folder and set it up as a prototype workspace: `create-prototype <name>`. With no name, sets up the folder it is run in, and writes nothing if anything is in its way."
@@ -52,11 +54,13 @@
   "routes": [
     { "when": "`/uxagent-setup`, setting uxagent up, what is left to install or fill in, or skipping a tool", "read": "skills/uxagent-setup/SKILL.md", "module": "core", "skill": "uxagent-setup" },
     { "when": "What a fully set-up project needs", "read": "skills/uxagent-setup/checklist.md", "module": "core" },
+    { "when": "`/uxagent-update`, updating uxagent, or a uxagent command saying the installed uxagent is newer than this project's skills and docs", "read": "skills/uxagent-update/SKILL.md", "module": "core", "skill": "uxagent-update" },
+    { "when": "`/uxagent-customize`, changing what a uxagent skill or command does in this project, an edit under `.uxagent/.library/` that stopped setup, or taking uxagent's changes into a customized skill or script", "read": "skills/uxagent-customize/SKILL.md", "module": "core", "skill": "uxagent-customize" },
     { "when": "`/uxagent-create-prototype`, or a new, separate workspace to prototype in, made in a new folder", "read": "skills/uxagent-create-prototype/SKILL.md", "module": "core", "skill": "uxagent-create-prototype" },
     { "when": "`/uxagent-stack-setup`, creating a prototype in a prototype workspace (the first one or another), choosing what to build it with, or removing a prototype", "read": "skills/uxagent-stack-setup/SKILL.md", "module": "core", "skill": "uxagent-stack-setup" },
     { "when": "Any work in the code (editing, adding, or debugging)", "read": "project:design-system/README.md", "note": "\"In this codebase\"", "module": "core" },
     { "when": "Which real command a role (`dev`, `build`, `lint`, …) maps to in an app", "read": "project:.uxagent/config.json", "note": "`commands` of the app, under `apps`", "module": "core" },
-    { "when": "A convention this project has learned", "read": "project:.uxagent/context/learned/", "module": "core" },
+    { "when": "A convention this project has learned", "read": "project:.uxagent/customizations/context/", "module": "core" },
     { "when": "Styling components, writing CSS, or implementing a page from a design", "read": "context/design-system.md", "module": "core" },
     { "when": "Design patterns or guidelines: color, type, layout, elevation, shape, motion, accessibility", "read": "project:design-system/guidelines/", "note": "the matching file; index in its `README.md`", "module": "core" },
     { "when": "Writing user-facing text: voice, tone, UI copy, sample content", "read": "project:ux/content/guidelines.md", "module": "core" },

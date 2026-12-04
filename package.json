@@ -34,11 +34,33 @@
     "agents",
     "templates",
     "schema",
+    "changes",
     "README.md"
   ],
   "scripts": {
     "test": "node --test \"test/**/*.test.mjs\"",
-    "test:docs": "node test/docs/links.mjs && node test/docs/docs-agree.mjs && node test/docs/configuration.mjs"
+    "test:docs": "node test/docs/links.mjs && node test/docs/docs-agree.mjs && node test/docs/configuration.mjs",
+    "changes": "node tools/changes.mjs"
+  },
+  "peerDependencies": {
+    "postcss-html": "^2.0.0",
+    "postcss-selector-parser": "^7.1.0",
+    "postcss-value-parser": "^4.2.0",
+    "stylelint": "^18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "postcss-html": {
+      "optional": true
+    },
+    "postcss-selector-parser": {
+      "optional": true
+    },
+    "postcss-value-parser": {
+      "optional": true
+    },
+    "stylelint": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "postcss-html": "2.0.0",

@@ -91,4 +91,4 @@ if the workspace doesn't use Figma.
   the prototype's `lint` and `check` commands once they are wired.
 
 Stack quirks that cost someone time are learned conventions: record them in
-`.uxagent/context/learned/`, not here.
+`.uxagent/customizations/context/`, not here.

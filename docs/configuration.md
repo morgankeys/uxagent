@@ -99,7 +99,7 @@ the Figma setup items are `n/a` and `figma-connect` has nothing to do.
 
 Turns a part of uxagent on or off. A module that is off installs none of its skills,
 scripts, stubs, routing rows, or Cursor rules, and its setup items are `n/a`. The docs in
-`.uxagent/context/`, `reference/`, and `prompts/` are copied whatever the modules.
+`.uxagent/.library/context/`, `reference/`, and `prompts/` are written whatever the modules.
 `core` (setup, design-system conventions, guiding users, troubleshooting, the prototype
 commands, and editor setup) is always on and is not listed.
 

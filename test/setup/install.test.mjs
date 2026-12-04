@@ -8,7 +8,7 @@ import { SKILL_DIRS } from '../../src/setup/desired.mjs';
 import { detect } from '../../src/setup/detect.mjs';
 import { apply } from '../../src/setup/plan.mjs';
 import { VERSION, blobHash } from '../../src/setup/reference.mjs';
-import { PKG, exists, installed, manifest, read, readJson, remove, setConfig, setLock, setup, snapshot, tempRepo, write } from './helpers.mjs';
+import { PKG, exists, installed, manifest, read, readJson, remove, setConfig, setLock, setup, snapshot, tempRepo, write, linkPackages } from './helpers.mjs';
 
 const STUB_DIRS = [...new Set(Object.values(SKILL_DIRS))];
 const production = (name) => !['workflow', 'lint', 'ci'].includes(manifest.skills.find((s) => s.name === name).module);
@@ -27,30 +27,33 @@ test('a bare folder with --mode production gets the whole layout', async () => {
   assert.deepEqual(config.apps.map((app) => [app.name, app.path]), [['app', 'src']]);
   assert.deepEqual(config.raw.tokens, { namespace: null });
 
-  // Everything a project uses is in .uxagent/, mirroring the package.
+  // The skills and docs a project reads are in .uxagent/.library/, mirroring the package.
   for (const dir of ['context', 'reference', 'prompts']) {
     for (const file of fs.readdirSync(path.join(PKG, 'agents', dir), { recursive: true, withFileTypes: true }).filter((e) => e.isFile())) {
       const rel = path.relative(path.join(PKG, 'agents'), path.join(file.parentPath, file.name));
-      assert.equal(read(root, `.uxagent/${rel}`), fs.readFileSync(path.join(PKG, 'agents', rel), 'utf8'), rel);
+      assert.equal(read(root, `.uxagent/.library/${rel}`), fs.readFileSync(path.join(PKG, 'agents', rel), 'utf8'), rel);
     }
   }
   for (const skill of liveSkills) {
-    assert.equal(read(root, `.uxagent/skills/${skill}/SKILL.md`), fs.readFileSync(path.join(PKG, 'agents/skills', skill, 'SKILL.md'), 'utf8'));
+    assert.equal(read(root, `.uxagent/.library/skills/${skill}/SKILL.md`), fs.readFileSync(path.join(PKG, 'agents/skills', skill, 'SKILL.md'), 'utf8'));
   }
-  assert.ok(exists(root, '.uxagent/skills/uxagent-setup/checklist.md'));
-  for (const script of ['design-tokens', 'design-validator', 'design-export']) {
-    assert.equal(read(root, `.uxagent/scripts/${script}/index.mjs`), fs.readFileSync(path.join(PKG, 'scripts', script, 'index.mjs'), 'utf8'));
-  }
-  assert.ok(exists(root, '.uxagent/scripts/design-validator/lib/values.mjs'), 'nested script files are copied');
-  assert.ok(!exists(root, '.uxagent/skills/uxagent-pr'), 'a skill of a module that is off is not copied');
+  assert.ok(exists(root, '.uxagent/.library/skills/uxagent-setup/checklist.md'));
+  // Scripts run from the package, and nothing but the library, the project's own zone,
+  // and uxagent's records is in .uxagent/.
+  assert.deepEqual(fs.readdirSync(path.join(root, '.uxagent')).sort(), ['.library', 'config.json', 'customizations', 'lock.json', 'setup-status.md']);
+  assert.deepEqual(fs.readdirSync(path.join(root, '.uxagent/.library')).sort(), ['context', 'prompts', 'reference', 'skills']);
+  assert.deepEqual(fs.readdirSync(path.join(root, '.uxagent/customizations'), { recursive: true }).sort(), ['context', 'context/README.md']);
+  assert.ok(!exists(root, '.uxagent/.library/skills/uxagent-pr'), 'a skill of a module that is off is not copied');
   assert.ok(!exists(root, '.uxagent/manifest.json') && !exists(root, '.uxagent/overrides'));
 
   // The stubs, in every folder a supported agent reads.
-  assert.deepEqual(STUB_DIRS.sort(), ['.agents/skills', '.claude/skills', '.cursor/skills']);
+  assert.deepEqual(STUB_DIRS.sort(), ['.agents/skills', '.claude/skills']);
+  assert.ok(!exists(root, '.cursor/skills'), 'Cursor reads .agents/skills/: stubs of its own would list every skill twice');
+  assert.ok(exists(root, '.cursor/rules/ux-design-system.mdc'), 'its rules stay');
   for (const dir of STUB_DIRS) for (const skill of liveSkills) assert.ok(exists(root, `${dir}/${skill}/SKILL.md`), `${dir}/${skill}`);
 
   for (const file of ['AGENTS.md', 'CLAUDE.md', 'GEMINI.md', '.github/copilot-instructions.md', '.gitignore',
-    '.uxagent/config.json', '.uxagent/lock.json', '.uxagent/setup-status.md', '.uxagent/context/learned/README.md',
+    '.uxagent/config.json', '.uxagent/lock.json', '.uxagent/setup-status.md', '.uxagent/customizations/context/README.md',
     'ux/content/guidelines.md', 'ux/README.md', 'ux/flows/README.md', 'ux/patterns/README.md', 'ux/users/user-list.md',
     'design-system/README.md', 'design-system/token-usage.json', 'design-system/guidelines/components.md',
     'design-system/tokens/README.md', 'design-system/assets/README.md', 'design-system/export/README.md',
@@ -69,19 +72,19 @@ test('a bare folder with --mode production gets the whole layout', async () => {
   // The lock: the version, and for every copied file the id of its reference copy.
   const lock = readJson(root, '.uxagent/lock.json');
   assert.equal(lock.uxagent, VERSION);
-  const skillFile = '.uxagent/skills/design-tokens/SKILL.md';
-  assert.deepEqual(lock.copied[skillFile], { ref: blobHash(fs.readFileSync(path.join(PKG, 'agents/skills/design-tokens/SKILL.md'))) });
-  assert.match(lock.copied[skillFile].ref, /^[0-9a-f]{40}$/);
-  for (const rel of Object.keys(lock.copied)) assert.ok(exists(root, rel) && rel.startsWith('.uxagent/') && !rel.startsWith('.uxagent/context/learned'), rel);
+  const skillFile = '.uxagent/.library/skills/design-tokens/SKILL.md';
+  assert.deepEqual(lock.library[skillFile], { ref: blobHash(fs.readFileSync(path.join(PKG, 'agents/skills/design-tokens/SKILL.md'))) });
+  assert.match(lock.library[skillFile].ref, /^[0-9a-f]{40}$/);
+  for (const rel of Object.keys(lock.library)) assert.ok(exists(root, rel) && rel.startsWith('.uxagent/') && !rel.startsWith('.uxagent/customizations/context'), rel);
   assert.ok('.claude/skills/design-tokens/SKILL.md' in lock.generated && 'CLAUDE.md' in lock.generated);
   assert.deepEqual(lock.blocks, ['.gitignore', 'AGENTS.md']);
-  assert.ok(lock.seeded.includes('design-system/README.md') && lock.seeded.includes('.uxagent/context/learned/README.md'));
-  assert.ok(!('.uxagent/config.json' in lock.copied) && !('.uxagent/setup-status.md' in lock.copied));
+  assert.ok(lock.seeded.includes('design-system/README.md') && lock.seeded.includes('.uxagent/customizations/context/README.md'));
+  assert.ok(!('.uxagent/config.json' in lock.library) && !('.uxagent/setup-status.md' in lock.library));
 
   // What it says: what it did, and what to do next, with and without an agent.
   assert.match(out, /setting up uxagent .* in Production mode, for Claude Code, Cursor, Copilot, Gemini, and Antigravity/);
   assert.match(out, /Created \.uxagent\/config\.json/);
-  assert.match(out, /Copied \d+ files into \.uxagent\//);
+  assert.match(out, /Copied \d+ files into \.uxagent\/\.library\/context\/, /);
   assert.match(out, /`workflow`, `lint`, and `ci` modules are off/);
   assert.match(out, /Next: ask your agent to run \/uxagent-setup/);
   assert.match(out, /npx uxagent setup --status/);
@@ -105,7 +108,7 @@ test('every path the AGENTS.md block, the stubs, and the rules point at exists i
       assert.match(stub, new RegExp(`^name: ${skill}$`, 'm'));
       assert.match(stub, /^description:/m);
       const target = /Read and follow `([^`]+)`/.exec(stub)[1];
-      assert.equal(target, `.uxagent/skills/${skill}/SKILL.md`);
+      assert.equal(target, `.uxagent/.library/skills/${skill}/SKILL.md`);
       assert.ok(exists(root, target));
     }
   }
@@ -143,48 +146,54 @@ test('relative links in the copied docs resolve inside .uxagent/', async () => {
 
 test('a bare folder with no terminal gets the questions, the flags that answer them, and exit code 3', async () => {
   const root = tempRepo();
-  const { code, out } = await setup(root, [], { packages: null });
+  linkPackages(root, ['uxagent']); // as after `npm install -D uxagent`
+  const before = fs.readdirSync(root);
+  const { code, out } = await setup(root, [], { packages: null, git: null });
   assert.equal(code, 3);
-  assert.deepEqual(fs.readdirSync(root), [], 'nothing was written');
-  assert.match(out, /2 answers are needed before it can go on\. Nothing was changed\./);
+  assert.deepEqual(fs.readdirSync(root), before, 'nothing was written');
+  assert.match(out, /3 answers are needed before it can go on\. Nothing was changed\./);
   assert.match(out, /^Question: This folder has no code in it yet\. What is it for\?$/m);
   assert.match(out, /^ {2}prototype {3}\S/m);
   assert.match(out, /^ {2}Answer with: --mode <prototype\|production>$/m);
   assert.match(out, /^Question: \d+ packages that uxagent's scripts need are not installed/m);
   assert.match(out, /^ {2}stylelint@\d+\.\d+\.\d+ {2}\(for design-validator\)$/m);
   assert.match(out, /^ {2}Answer with: --packages <add\|skip>$/m);
-  assert.match(out, /^ {2}npx uxagent setup --mode <prototype\|production> --packages <add\|skip>$/m);
+  assert.match(out, /^Question: This folder is not a git repository\. Start one here\?$/m);
+  assert.match(out, /^ {2}Answer with: --git <init\|skip>$/m);
+  assert.match(out, /^ {2}npx uxagent setup --mode <prototype\|production> --packages <add\|skip> --git <init\|skip>$/m);
   assert.match(out, /If you are an agent, ask the user/);
 
-  // One answer given: only the other is asked, and the rerun line keeps the first.
-  const second = await setup(root, ['--mode', 'production'], { packages: null });
+  // One answer given: only the others are asked, and the rerun line keeps the first.
+  const second = await setup(root, ['--mode', 'production'], { packages: null, git: null });
   assert.equal(second.code, 3);
-  assert.deepEqual(fs.readdirSync(root), []);
+  assert.deepEqual(fs.readdirSync(root), before);
   assert.doesNotMatch(second.out, /What is it for/);
-  assert.match(second.out, /^ {2}npx uxagent setup --mode production --packages <add\|skip>$/m);
+  assert.match(second.out, /^ {2}npx uxagent setup --mode production --packages <add\|skip> --git <init\|skip>$/m);
 });
 
 test('on a terminal the same questions are asked, and the answers typed are used', async () => {
   const root = tempRepo();
-  const { code, out } = await setup(root, [], { packages: null, typed: ['bogus', '2', 'skip'] });
+  const { code, out } = await setup(root, [], { packages: null, git: null, typed: ['bogus', '2', 'skip', 'skip'] });
   assert.equal(code, 0, out);
   assert.match(out, /This folder has no code in it yet\. What is it for\?/);
   assert.match(out, /1\. prototype/);
   assert.match(out, /That is not one of the choices: prototype, production\./);
   assert.equal(loadConfig({ root }).mode, 'production');
-  assert.match(out, /Not installed: uxagent@/);
+  assert.match(out, /Not installed: stylelint@/);
+  assert.match(out, /Not a git repository\. To start one later: `git init`\./);
 });
 
 test('an answer the question does not accept is a usage error', async () => {
-  for (const args of [['--mode', 'greenfield'], ['--mode', 'production', '--packages', 'maybe'], ['--bogus'], ['--mode'], ['--check', '--status']]) {
+  for (const args of [['--mode', 'greenfield'], ['--mode', 'production', '--packages', 'maybe'], ['--mode', 'production', '--git', 'maybe'], ['--bogus'], ['--mode'], ['--check', '--status']]) {
     const root = tempRepo();
-    const { code, err } = await setup(root, args, { packages: null });
+    const { code, err } = await setup(root, args, { packages: null, uxagent: false });
     assert.equal(code, 2, args.join(' '));
     assert.ok(err.length > 0);
     assert.deepEqual(fs.readdirSync(root), []);
   }
   const { err } = await setup(tempRepo(), ['--mode', 'greenfield']);
   assert.match(err, /`--mode` takes `prototype` or `production`, not `greenfield`\./);
+  assert.match((await setup(tempRepo(), ['--mode', 'production', '--git', 'maybe'])).err, /`--git` takes `init` or `skip`, not `maybe`\./);
   assert.equal((await setup(tempRepo(CODEBASE), ['--mode', 'greenfield'])).code, 2);
 });
 
@@ -252,12 +261,12 @@ test('a project skill of the same name wins in each skills folder', async () => 
   const root = tempRepo({ '.agents/skills/design-export/SKILL.md': mine });
   const { out } = await setup(root, ['--mode', 'production']);
   assert.equal(read(root, '.agents/skills/design-export/SKILL.md'), mine);
-  assert.match(out, /\.agents\/skills\/design-export\/SKILL\.md: the project has its own `design-export` skill, so uxagent's is not offered to copilot, gemini, and antigravity\./);
+  assert.match(out, /\.agents\/skills\/design-export\/SKILL\.md: the project has its own `design-export` skill, so uxagent's is not offered to cursor, copilot, gemini, and antigravity\./);
   assert.doesNotMatch(read(root, 'AGENTS.md'), /skills\/design-export\/SKILL\.md/);
   assert.match(read(root, 'AGENTS.md'), /design-system-platforms\.md/, 'the rest of the module stays');
   // The other tools still get uxagent's, and the copy it points at.
-  assert.match(read(root, '.claude/skills/design-export/SKILL.md'), /\.uxagent\/skills\/design-export\/SKILL\.md/);
-  assert.ok(exists(root, '.uxagent/skills/design-export/SKILL.md'));
+  assert.match(read(root, '.claude/skills/design-export/SKILL.md'), /\.uxagent\/\.library\/skills\/design-export\/SKILL\.md/);
+  assert.ok(exists(root, '.uxagent/.library/skills/design-export/SKILL.md'));
   // And it stays that way on every later run.
   await setup(root);
   assert.equal(read(root, '.agents/skills/design-export/SKILL.md'), mine);
@@ -340,7 +349,7 @@ test('a custom ux folder holds the UX content; uxagent state stays in .uxagent/'
   const block = read(root, 'AGENTS.md');
   assert.match(block, /`docs\/ux\/users\/`/);
   assert.match(block, /In this\s+repo it is `docs\/ux\/`/);
-  assert.match(block, /`\.uxagent\/context\/learned\/`/);
+  assert.match(block, /`\.uxagent\/customizations\/context\/`/);
   assert.match(read(root, '.cursor/rules/ux-design-system.mdc'), /globs: web\/src\/\*\*/);
   assert.equal(loadConfig({ root }).paths.setupStatus, '.uxagent/setup-status.md');
   assert.deepEqual(fs.readdirSync(path.join(root, 'ux')).sort(), ['README.md', 'assets', 'content', 'flows', 'patterns', 'users'], 'the first seeds stay');
@@ -377,12 +386,12 @@ test('seeded files are never rewritten, and a deleted one stays deleted', async 
   const root = await installed();
   write(root, 'design-system/guidelines/color.md', '# Our color rules\n');
   remove(root, 'ux/users');
-  write(root, '.uxagent/context/learned/README.md', 'Ours now.\n');
+  write(root, '.uxagent/customizations/context/README.md', 'Ours now.\n');
   await setup(root);
   await setup(root, ['--reset', '--yes']);
   assert.equal(read(root, 'design-system/guidelines/color.md'), '# Our color rules\n');
   assert.ok(!exists(root, 'ux/users'));
-  assert.equal(read(root, '.uxagent/context/learned/README.md'), 'Ours now.\n');
+  assert.equal(read(root, '.uxagent/customizations/context/README.md'), 'Ours now.\n');
 });
 
 test('a seed added by a later version arrives on the next run', async () => {
@@ -426,16 +435,16 @@ test('two apps: the block and the Cursor rule name both folders', async () => {
 test('a version 1 config stops setup with one clear error', async () => {
   const root = tempRepo({ '.uxagent/config.json': JSON.stringify({ version: 1, preset: 'greenfield' }) });
   const expected = /is version 1\. This uxagent reads version 2 and does not convert older configs\. Set uxagent up again in a clean checkout\./;
-  for (const args of [[], ['--check'], ['--status'], ['--reset', '--yes'], ['--adapted', '.uxagent/scripts/design-tokens']]) {
+  for (const args of [[], ['--check'], ['--status'], ['--reset', '--yes'], ['--reset', '.uxagent/.library/skills/design-tokens']]) {
     await assert.rejects(() => setup(root, args), expected, args.join(' '));
   }
 });
 
 test('--help lists every option and changes nothing', async () => {
   const root = tempRepo();
-  const { code, out } = await setup(root, ['--help'], { packages: null });
+  const { code, out } = await setup(root, ['--help'], { packages: null, uxagent: false });
   assert.equal(code, 0);
-  for (const flag of ['--check', '--status', '--reset <file>', '--reset ', '--adapted <file>', '--mode <prototype|production>', '--packages <add|skip>', '--design-system <folder>', '--kit <migrate|keep>', '--yes']) {
+  for (const flag of ['--check', '--status', '--reset <file>', '--reset ', '.uxagent/.library/', '.uxagent/customizations/', '--mode <prototype|production>', '--packages <add|skip>', '--design-system <folder>', '--kit <migrate|keep>', '--git <init|skip>', '--yes']) {
     assert.ok(out.includes(flag), flag);
   }
   assert.match(out, /exits with code 3/);

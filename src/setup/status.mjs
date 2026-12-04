@@ -10,27 +10,31 @@
 //                                  Items of a module that is off (or Figma items when Figma is not
 //                                  used) start as `n/a`. It never changes or removes a row.
 //
-// Item and stub definitions are read from the checklist (the project's copy of
-// skills/uxagent-setup/checklist.md, or the package's until that is copied); nothing is
-// listed here.
+// Item and stub definitions are read from the checklist (skills/uxagent-setup/checklist.md:
+// the package's, or the project's own version when it has customized the setup skill);
+// nothing is listed here.
 import fs from 'node:fs';
 import path from 'node:path';
-import { MODULES, STATE_DIR } from '../config/defaults.mjs';
+import { MODULES } from '../config/defaults.mjs';
 import { projectPath as mapPath } from '../config/load.mjs';
 import { liveSkills, prototypeSeeds } from './desired.mjs';
 import { missingPackages } from './packages.mjs';
-import { PKG_ROOT, hasScript } from './reference.mjs';
+import { LIBRARY, PKG_ROOT, customSkill, hasScript } from './reference.mjs';
 
-const CHECKLIST_REL = 'skills/uxagent-setup/checklist.md';
-export const CHECKLIST = path.join(PKG_ROOT, 'agents', CHECKLIST_REL);
-export const PROJECT_CHECKLIST = `${STATE_DIR}/${CHECKLIST_REL}`;
+const SETUP_SKILL = 'uxagent-setup';
+const CHECKLIST_FILE = 'checklist.md';
+export const CHECKLIST = path.join(PKG_ROOT, 'agents/skills', SETUP_SKILL, CHECKLIST_FILE);
+// Where a project reads the checklist. When the project has customized the setup skill,
+// this file points at its own version.
+export const PROJECT_CHECKLIST = `${LIBRARY}/skills/${SETUP_SKILL}/${CHECKLIST_FILE}`;
 export const KNOWN_MODULES = ['core', ...MODULES];
 
 export class ChecklistError extends Error {}
 
-// The checklist a project reads: its own copy when it has one.
+// The checklist setup works from: the project's own when it has customized the setup
+// skill, and the package's otherwise (the library's copy is that same file).
 export function checklistText(root) {
-  const own = root && path.join(root, PROJECT_CHECKLIST);
+  const own = root && path.join(root, customSkill(SETUP_SKILL), CHECKLIST_FILE);
   return fs.readFileSync(own && fs.existsSync(own) ? own : CHECKLIST, 'utf8');
 }
 

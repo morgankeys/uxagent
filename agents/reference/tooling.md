@@ -3,7 +3,7 @@
 A menu, not a manifest. uxagent installs none of these except the validator; each is a tool
 a project has found worth adding. Pick what fits your stack, wire it to a command role in
 the app's `commands` (under `apps` in `.uxagent/config.json`), and record stack-specific
-quirks in the project's `.uxagent/context/learned/`, not here.
+quirks in the project's `.uxagent/customizations/context/`, not here.
 
 Which of these a project needs, which are optional, and what each waits on is in the
 [setup checklist](../skills/uxagent-setup/checklist.md). `/uxagent-setup` walks through them and
@@ -237,8 +237,9 @@ A tool that implements the validator contract in
 check that reports design-system findings.
 
 **uxagent ships it, tested, and the project runs it as `npx uxagent design-validator`.**
-Setup copies the script into `.uxagent/scripts/design-validator/`, and that copy is the
-one that runs. It needs Stylelint and three PostCSS packages as dev dependencies of the
+The script runs from the installed uxagent package (or from
+`.uxagent/customizations/scripts/design-validator/`, when the project has customized it).
+It needs Stylelint and three PostCSS packages as dev dependencies of the
 project; setup offers to add them. The command is the same in every project and is not a
 role, so there is nothing to wire. It checks every app in the config, or one with `--app <name>`.
 It is the contract's rules as a custom Stylelint plugin, run by a small wrapper.
@@ -331,10 +332,14 @@ Cursor and Google's Antigravity are built on VS Code and read the same project f
   nothing.
 - **The Stylelint config the editor loads.** With the validator on, `stylelint.configFile`
   is a path from the project root. When the project has a Stylelint config file, the script
-  writes `stylelint.editor.config.mjs` at the root, which imports
-  `.uxagent/scripts/design-validator/editor-config.mjs` and extends that file, so the editor
-  shows `lint`'s errors and the design-system hints. Otherwise it points at the validator's
-  editor config directly. A path in this setting is not documented to take variables, so the
+  writes `stylelint.editor.config.mjs` at the root, which imports the validator's
+  `editor-config.mjs` and extends the project's file, so the editor shows `lint`'s errors
+  and the design-system hints. Otherwise it points at the validator's editor config
+  directly. That file is in the validator's script folder: inside the installed package
+  (`node_modules/uxagent/scripts/design-validator/`), or in
+  `.uxagent/customizations/scripts/design-validator/` when the project has customized the
+  validator. Run the command again after customizing the validator, or going back to
+  uxagent's: it corrects the path. A path in this setting is not documented to take variables, so the
   script writes a plain one; if underlines do not appear, check it first.
 - **Where extensions come from.** VS Code uses the
   [Visual Studio Marketplace](https://marketplace.visualstudio.com/vscode); Cursor and

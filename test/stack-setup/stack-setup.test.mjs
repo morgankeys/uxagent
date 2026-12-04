@@ -432,10 +432,9 @@ test('if Code/ was thrown away, the next prototype brings it back', async () => 
   assert.deepEqual(fs.readdirSync(path.join(root, 'Code')), ['shop']);
 });
 
-test('as a command: the workspace\'s own copy runs, and lists itself in the help', async () => {
+test('as a command: it runs in the workspace, and lists itself in the help', async () => {
   const root = await workspace();
   linkPackages(root, ['uxagent']);
-  assert.equal(read(root, '.uxagent/scripts/uxagent-stack-setup/stacks.mjs'), fs.readFileSync(path.join(path.dirname(BIN), '../scripts/uxagent-stack-setup/stacks.mjs'), 'utf8'));
   const help = uxagent(root, 'stack-setup', '--help');
   assert.equal(help.code, 0, help.err);
   assert.equal(help.err, '');

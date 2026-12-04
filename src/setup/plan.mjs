@@ -5,24 +5,23 @@
 // The rules a project relies on:
 // - Nothing is written outside the project root.
 // - A file uxagent did not write is never overwritten or deleted.
+// - Nothing in `.uxagent/customizations/` is ever written, reset, or removed.
 // - A seeded file is written once and never again.
-// - A generated file is replaced only while it is untouched (its content still matches
-//   what the lock recorded). A changed one is left alone and reported.
-// - A copied file is replaced while it is untouched. One the project edited gets uxagent's
-//   changes merged into it (merge.mjs), and only when git can give the file back as it
-//   was. One the project rewrote is never written: the plan says what changed in uxagent's
-//   version instead. Every file that is merged or left alone is named in the plan.
+// - `.uxagent/.library/` is uxagent's: a file there is replaced whenever uxagent's version
+//   changes. One that was edited in the project is not overwritten: the plan lists it
+//   under `edited`, and setup stops on it until the project keeps the edit (by customizing
+//   the skill) or drops it (a reset).
+// - A generated file outside the library (a stub, a rule, an entry file) is replaced only
+//   while it is untouched. A changed one is left alone and reported.
 // - A reset replaces a changed file, and only the files it names or lists first.
 import fs from 'node:fs';
 import path from 'node:path';
 import { LOCK_REL } from '../config/defaults.mjs';
 import { ConfigError } from '../config/load.mjs';
 import { desired, markersFor } from './desired.mjs';
-import { committedAsIs, uncommittedPaths } from './git.mjs';
-import { classify, readLock, serializeLock } from './lock.mjs';
-import { BASE_DIR, baseFinder, basePlan, hasMarkers, isBase, isBinary, matches, remaining, threeWay, upstreamChange, withEndingsOf } from './merge.mjs';
-import { VERSION, blobHash, isLearned, posix } from './reference.mjs';
-import { CHECKLIST, PROJECT_CHECKLIST, statusPlan } from './status.mjs';
+import { readLock, serializeLock } from './lock.mjs';
+import { LIBRARY, VERSION, blobHash, customSkill, isCustom, matches, withEndingsOf } from './reference.mjs';
+import { checklistText, statusPlan } from './status.mjs';
 
 const readBytes = (file) => (fs.existsSync(file) ? fs.readFileSync(file) : null);
 const readText = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null);
@@ -53,126 +52,39 @@ function removeBlock(current, [start, end]) {
 // Every file setup wants whole, with where the lock records it and its content.
 function wholeFiles(want) {
   const files = new Map();
-  for (const [rel, source] of want.copies) files.set(rel, { section: 'copied', kind: 'copy', source, bytes: () => fs.readFileSync(source) });
+  for (const [rel, { source, content, kind = 'copy' }] of want.library) {
+    files.set(rel, { section: 'library', kind, bytes: () => (source ? fs.readFileSync(source) : Buffer.from(content)) });
+  }
   for (const [rel, { content, kind }] of want.generated) files.set(rel, { section: 'generated', kind, bytes: () => Buffer.from(content) });
   return files;
 }
 
+// What a library file is part of: { skill } for a file of a skill, {} for a doc.
+export function libraryPart(rel) {
+  const [folder, name] = rel.slice(LIBRARY.length + 1).split('/');
+  return folder === 'skills' ? { skill: name } : {};
+}
+
 // Works out every change `npx uxagent setup` would make. Nothing is written.
-// `reset: 'all'` also replaces files the project changed (`setup --reset`).
-// `modified` is the answer to "what about the copied files that were changed here?", for
-// the ones nothing has been decided about yet (see `reconcile`):
-//   'merge'      merge uxagent's changes into each, where a merge is possible; keep the rest
-//   'keep'       leave each as it is
-//   'overwrite'  replace each with uxagent's version
-//   null         not answered: each is left as it is and marked `undecided`
-export function plan(config, { reset = null, today, modified = null } = {}) {
+// `reset` says which files the project changed are replaced all the same: 'all' (`setup
+// --reset`), or a function of the project path.
+export function plan(config, { reset = null, today } = {}) {
   const { root } = config;
   const lock = readLock(root);
   const want = desired(config, lock);
   const abs = (rel) => path.join(root, rel);
+  const forced = reset === 'all' ? () => true : reset ?? (() => false);
 
   const writes = []; // { path, kind, action, bytes | source }
   const deletes = []; // paths
-  const changed = []; // files the project changed, and that this plan does not write (see held)
+  const edited = []; // library files that were edited here: setup stops on these
+  const changed = []; // generated files the project changed, which this plan does not write
   const kept = [...want.kept]; // files left alone for another reason: { path, reason }
   const notes = [];
-  const next = { uxagent: VERSION, copied: {}, generated: {}, blocks: [], seeded: [...lock.seeded] };
-  const bases = baseFinder(root);
-  const needed = new Map(); // the bases `.uxagent/base/` has to hold after this plan: id -> content
-
-  // A copied file the project changed, which this plan does not write.
-  //   state    'edited' or 'adapted' (see classify in lock.mjs)
-  //   why      how setup knows it is adapted, or why an edited file was not merged:
-  //            'no-git' (nothing could undo a merge) or 'markers' (an earlier merge is
-  //            not resolved yet)
-  //   behind   uxagent's version has changed since the reference copy it started from
-  //   upstream what changed in uxagent's version, when it can be shown
-  const held = (rel, source, entry, current, theirs, base, verdict, facts) => {
-    const behind = !matches(theirs, entry.ref);
-    const item = { path: rel, kind: 'copy', state: verdict.state, behind };
-    if (verdict.why) item.why = verdict.why;
-    if (verdict.why === 'rewritten') item.remaining = facts.remaining;
-    if (verdict.why === 'conflicts') item.conflicts = facts.conflicts;
-    if (verdict.why === 'no-base' && bases.shallow()) item.shallow = true;
-    if (facts.text && hasMarkers(current)) item.markers = true;
-    const own = !matches(current, entry.ref); // Untouched, a file is its own base.
-    if (base && own) needed.set(entry.ref, base);
-    if (behind) {
-      item.theirs = posix(path.relative(root, source));
-      item.from = base && own ? `${BASE_DIR}/${entry.ref}` : base ? rel : null;
-      if (base && facts.text) item.upstream = upstreamChange(base, theirs);
-    }
-    changed.push(item);
-    next.copied[rel] = entry;
-    return item;
-  };
-
-  // A copied file the project changed. What happens to it is the project's decision, made
-  // once per version of uxagent's file: merge uxagent's changes in, keep it as it is, or
-  // overwrite it. The lock records the decision as `settled`, the id of the uxagent
-  // version it was made against, so the question comes back only when that version
-  // changes. A file declared adapted is always settled: it is never written. A file with
-  // conflict markers is an unfinished merge, not a new decision.
-  const reconcile = (rel, source, entry, current, theirs, ref) => {
-    const behind = entry.ref !== ref;
-    const base = bases.find(entry.ref, [theirs, current]);
-    const text = ![current, theirs, base].some((bytes) => bytes && isBinary(bytes));
-    const facts = { base: Boolean(base), text };
-    if (base && text) facts.remaining = remaining(base, current);
-    let verdict = classify(entry, blobHash(current), facts);
-    const markers = text && hasMarkers(current);
-
-    // Whether uxagent's changes can be merged in, and if not, why. A merge needs an
-    // edited file, a change to merge, and git, so that the merge can be undone.
-    let merged = null;
-    if (verdict.state === 'edited' && behind) {
-      if (markers) verdict = { ...verdict, why: 'markers' };
-      else if (!bases.inRepo()) verdict = { ...verdict, why: 'no-git' };
-      else {
-        merged = threeWay(current, base, theirs);
-        facts.conflicts = merged ? merged.conflicts : null;
-        verdict = classify(entry, blobHash(current), facts);
-        if (verdict.state !== 'edited') merged = null;
-      }
-    }
-
-    const settled = entry.state === 'adapted' || entry.settled === ref;
-    const open = !settled && !markers;
-    if (open && modified === 'overwrite') {
-      writes.push({ path: rel, kind: 'copy', action: 'restore', bytes: theirs, was: verdict.state, asked: true });
-      next.copied[rel] = { ref };
-      return;
-    }
-    if (open && modified === 'merge' && merged) {
-      // When the file already holds everything uxagent changed, there is nothing to write:
-      // it only counts as based on the new version from now on.
-      if (!merged.bytes.equals(current)) writes.push({ path: rel, kind: 'copy', action: 'merge', bytes: merged.bytes, conflicts: merged.conflicts });
-      next.copied[rel] = { ref, settled: ref };
-      if (!matches(merged.bytes, ref)) needed.set(ref, theirs);
-      return;
-    }
-    const item = held(rel, source, entry, current, theirs, base, verdict, facts);
-    if (merged) {
-      item.mergeable = true;
-      item.wouldConflict = merged.conflicts;
-    }
-    // A merge that was asked for and could not be done for a reason that can change (no
-    // git here, or the version the file started from not found) leaves the file open, so
-    // the next run tries again.
-    const retry = modified === 'merge' && !merged && ['no-git', 'no-base'].includes(verdict.why);
-    if (open && modified && !retry) {
-      // Kept: by choice, or because a merge was asked for and there is nothing to merge
-      // (uxagent's version did not change) or the file is too far from it to merge.
-      next.copied[rel] = { ...entry, settled: ref };
-      item.kept = true;
-    } else if (open) {
-      item.undecided = true;
-    }
-  };
+  const next = { uxagent: VERSION, library: {}, generated: {}, blocks: [], seeded: [...lock.seeded] };
 
   const files = wholeFiles(want);
-  for (const [rel, { section, kind, source, bytes: load }] of files) {
+  for (const [rel, { section, kind, bytes: load }] of files) {
     const bytes = load();
     const ref = blobHash(bytes);
     const current = readBytes(abs(rel));
@@ -182,34 +94,30 @@ export function plan(config, { reset = null, today, modified = null } = {}) {
       writes.push({ path: rel, kind, action: 'create', bytes, ...(entry ? { missing: true } : {}) });
       next[section][rel] = { ref };
     } else if (matches(current, ref)) {
-      next[section][rel] = entry?.state ? { ref, state: entry.state } : { ref };
+      next[section][rel] = { ref };
     } else if (!entry) {
       kept.push({ path: rel, reason: 'it was already here and uxagent did not write it' });
+    } else if (matches(current, entry.ref)) {
+      writes.push({ path: rel, kind, action: 'update', bytes: withEndingsOf(current, bytes) });
+      next[section][rel] = { ref };
+    } else if (forced(rel)) {
+      writes.push({ path: rel, kind, action: 'restore', bytes });
+      next[section][rel] = { ref };
     } else {
-      const { state } = classify(entry, matches(current, entry.ref) ? entry.ref : blobHash(current));
-      if (state === 'stock') {
-        writes.push({ path: rel, kind, action: 'update', bytes: withEndingsOf(current, bytes) });
-        next[section][rel] = { ref };
-      } else if (reset === 'all') {
-        writes.push({ path: rel, kind, action: 'restore', bytes, was: state });
-        next[section][rel] = { ref };
-      } else if (section === 'copied') {
-        reconcile(rel, source, entry, current, bytes, ref);
-      } else {
-        changed.push({ path: rel, kind, state, behind: entry.ref !== ref });
-        next[section][rel] = entry;
-      }
+      if (section === 'library') edited.push({ path: rel, ...libraryPart(rel) });
+      else changed.push({ path: rel, kind, behind: entry.ref !== ref });
+      next[section][rel] = entry;
     }
   }
 
   // Files the lock records that are no longer wanted (a skill opted out, a module or an
   // agent tool turned off, a file the package no longer ships).
-  for (const section of ['copied', 'generated']) {
+  for (const section of ['library', 'generated', 'retired']) {
     for (const [rel, entry] of Object.entries(lock[section])) {
-      if (files.has(rel) || isLearned(rel)) continue;
+      if (files.has(rel) || isCustom(rel)) continue;
       const current = readBytes(abs(rel));
       if (current === null) continue;
-      if (classify(entry, matches(current, entry.ref) ? entry.ref : blobHash(current)).state === 'stock') deletes.push(rel);
+      if (matches(current, entry.ref)) deletes.push(rel);
       else kept.push({ path: rel, reason: 'uxagent no longer installs it (its skill or module is off, or the package dropped it), but it was changed here, so it was not deleted' });
     }
   }
@@ -236,17 +144,10 @@ export function plan(config, { reset = null, today, modified = null } = {}) {
     if (!fs.existsSync(abs(rel))) writes.push({ path: rel, kind: 'seed', action: 'seed', source });
   }
 
-  // The status file gets a row per checklist item. It reads the checklist the project
-  // will have once this plan is applied.
-  const incoming = writes.find((w) => w.path === PROJECT_CHECKLIST);
-  const checklist = incoming ? incoming.bytes.toString('utf8') : readText(abs(PROJECT_CHECKLIST)) ?? fs.readFileSync(CHECKLIST, 'utf8');
-  const status = statusPlan(config, checklist, today);
+  // The status file gets a row per checklist item.
+  const status = statusPlan(config, checklistText(root), today);
   if (status.action) writes.push({ path: config.paths.setupStatus, kind: 'status', action: status.action, bytes: status.content, added: status.added });
   if (status.problem) notes.push(status.problem);
-
-  const store = basePlan(root, needed);
-  writes.push(...store.writes);
-  deletes.push(...store.deletes);
 
   const lockText = serializeLock(next);
   return {
@@ -254,6 +155,7 @@ export function plan(config, { reset = null, today, modified = null } = {}) {
     config,
     writes,
     deletes,
+    edited,
     changed,
     kept,
     notes,
@@ -262,37 +164,19 @@ export function plan(config, { reset = null, today, modified = null } = {}) {
     previousVersion: lock.uxagent,
     skills: want.skills,
     scripts: want.scripts,
+    customized: want.customized,
   };
 }
 
-// The files a reset, `--adapted`, or `--merged` names: each target is a file or a folder,
-// relative to the project root.
-const matching = (paths, target) => paths.filter((rel) => rel === target || rel.startsWith(`${target}/`));
-const scopedResult = (root, lock, extra) => {
-  const lockText = serializeLock({ ...lock, uxagent: lock.uxagent ?? VERSION });
-  return { root, deletes: [], changed: [], kept: [], notes: [], lockText, lockChanged: readText(path.join(root, LOCK_REL)) !== lockText, ...extra };
-};
-
-// `.uxagent/base/` after a scoped change: a base no changed file needs any more goes, and
-// the bases in `fresh` (id -> content) are added. `writes` are the files about to change.
-function storeAfter(root, lock, writes, fresh = new Map()) {
-  const after = new Map(writes.map((w) => [w.path, Buffer.from(w.bytes)]));
-  const needed = new Map();
-  for (const [rel, { ref }] of Object.entries(lock.copied)) {
-    const content = after.get(rel) ?? readBytes(path.join(root, rel));
-    if (content && !matches(content, ref)) needed.set(ref, fresh.get(ref) ?? null);
-  }
-  const store = basePlan(root, needed);
-  return { writes: store.writes.filter((w) => w.bytes), deletes: store.deletes };
-}
-
-// `setup --reset <file>`: put the named files back as uxagent ships them. Only those files
-// and their lock entries change.
+// `setup --reset <file>`: put the named files back as uxagent writes them. Each target is
+// a file or a folder, relative to the project root. Only those files and their lock
+// entries change.
 export function planReset(config, targets) {
   const { root } = config;
   const lock = readLock(root);
   const want = desired(config, lock);
   const files = wholeFiles(want);
+  const matching = (paths, target) => paths.filter((rel) => rel === target || rel.startsWith(`${target}/`));
   const writes = [];
   const unchanged = [];
   const problems = [];
@@ -309,9 +193,12 @@ export function planReset(config, targets) {
     const own = matching(want.kept.map((k) => k.path), target);
     for (const rel of own) refuse(rel, target);
     if (!matched.length && !own.length) {
-      problems.push(isLearned(target)
-        ? `\`${target}\` is learned context. It is the project's own, and setup never resets it.`
-        : `\`${target}\` is not a file that setup copies or writes in this project. \`--reset\` takes a copied file, a stub, or a folder of them, relative to the project root, for example \`.uxagent/skills/uxagent-setup/SKILL.md\`.`);
+      const [, , kind, name] = isCustom(target) ? target.split('/') : [];
+      problems.push(!isCustom(target)
+        ? `\`${target}\` is not a file that setup writes in this project. \`--reset\` takes a file in ${LIBRARY}/, a stub, or a folder of them, relative to the project root, for example \`${LIBRARY}/skills/uxagent-setup/SKILL.md\`.`
+        : ['scripts', 'skills'].includes(kind) && name
+          ? `\`${target}\` is this project's own version, and setup never resets it. To go back to uxagent's: \`npx uxagent customize ${kind}/${name} --remove\`.`
+          : `\`${target}\` is the project's own, and setup never resets it.`);
       continue;
     }
     for (const rel of matched) {
@@ -330,122 +217,9 @@ export function planReset(config, targets) {
       }
     }
   }
-  const store = storeAfter(root, lock, writes);
-  return scopedResult(root, lock, { writes: [...writes, ...store.writes], deletes: store.deletes, unchanged, skipped, problems });
+  const lockText = serializeLock({ ...lock, uxagent: lock.uxagent ?? VERSION });
+  return { root, writes, deletes: [], edited: [], changed: [], kept: [], notes: [], unchanged, skipped, problems, lockText, lockChanged: readText(path.join(root, LOCK_REL)) !== lockText };
 }
-
-// `setup --adapted <file>`: record that the project has rewritten a copied file for its
-// own stack. Setup never replaces an adapted file. The recorded reference id stays as it
-// is, so a later run still knows which reference copy the file started from, and that
-// copy is saved while it can still be had.
-export function planAdapted(config, targets) {
-  const { root } = config;
-  const lock = readLock(root);
-  const want = desired(config, lock);
-  const marked = [];
-  const problems = [];
-  const bases = baseFinder(root);
-  const fresh = new Map();
-  for (const target of targets) {
-    const matched = matching([...want.copies.keys()], target);
-    if (!matched.length) {
-      problems.push(`\`${target}\` is not a file copied from the uxagent package. \`--adapted\` takes a copied file, or a folder of them, relative to the project root, for example \`.uxagent/scripts/design-tokens/units.mjs\`.`);
-      continue;
-    }
-    for (const rel of matched) {
-      if (!fs.existsSync(path.join(root, rel))) {
-        problems.push(`\`${rel}\` is not in the project, so there is nothing to mark. Run \`npx uxagent setup\` to copy it in first.`);
-        continue;
-      }
-      const theirs = fs.readFileSync(want.copies.get(rel));
-      const ref = lock.copied[rel]?.ref ?? blobHash(theirs);
-      lock.copied[rel] = { ref, state: 'adapted' };
-      marked.push(rel);
-      const base = bases.find(ref, [theirs]);
-      if (base) fresh.set(ref, base);
-    }
-  }
-  const store = storeAfter(root, lock, [], fresh);
-  return scopedResult(root, lock, { writes: store.writes, deletes: store.deletes, marked, problems });
-}
-
-// `setup --merged <file>`: record that the project brought uxagent's current version of a
-// copied file into its own by hand. The file is not read for proof and not written. From
-// then on it counts as based on the reference copy the package ships now, so setup stops
-// showing that change, and merges or shows only what changes after it.
-export function planMerged(config, targets) {
-  const { root } = config;
-  const lock = readLock(root);
-  const want = desired(config, lock);
-  const recorded = [];
-  const unchanged = [];
-  const problems = [];
-  const fresh = new Map();
-  for (const target of targets) {
-    const matched = matching([...want.copies.keys()], target);
-    if (!matched.length) {
-      problems.push(`\`${target}\` is not a file copied from the uxagent package. \`--merged\` takes a copied file, or a folder of them, relative to the project root, for example \`.uxagent/scripts/design-tokens/units.mjs\`.`);
-      continue;
-    }
-    for (const rel of matched) {
-      const current = readBytes(path.join(root, rel));
-      const entry = lock.copied[rel];
-      const theirs = fs.readFileSync(want.copies.get(rel));
-      const ref = blobHash(theirs);
-      if (!current) {
-        problems.push(`\`${rel}\` is not in the project. Run \`npx uxagent setup\` to copy it in.`);
-      } else if (!entry) {
-        problems.push(`\`${rel}\` was not written by uxagent, so setup does not keep track of it.`);
-      } else if (hasMarkers(current)) {
-        problems.push(`\`${rel}\` still has conflict markers in it. Settle each marked place and delete the marker lines first.`);
-      } else if (entry.ref === ref || matches(current, entry.ref)) {
-        // Already based on the current version, or untouched: the next run updates it.
-        unchanged.push(rel);
-      } else {
-        lock.copied[rel] = entry.state ? { ref, state: entry.state } : { ref, settled: ref };
-        if (!matches(current, ref)) fresh.set(ref, theirs);
-        recorded.push(rel);
-      }
-    }
-  }
-  const store = storeAfter(root, lock, [], fresh);
-  return scopedResult(root, lock, { writes: store.writes, deletes: store.deletes, recorded, unchanged, problems });
-}
-
-// The files a plan would change in place that hold changes git has not committed, and
-// that stop an update: [{ path, action, git: 'modified' | 'new' }]. See `run()` in
-// index.mjs for the rule. Outside a git repository a plan merges nothing, and nothing
-// stops it; if git cannot answer where a merge is planned, the merge is what stops.
-export function uncommitted(result) {
-  const targets = new Map();
-  for (const w of result.writes) {
-    if (w.action === 'create' || ['base', 'seed', 'config'].includes(w.kind)) continue;
-    // Overwriting a file the project changed, like merging into it, discards what only
-    // the last commit can bring back.
-    targets.set(w.path, w.asked ? 'overwrite' : w.action);
-  }
-  for (const rel of result.deletes) if (!isBase(rel)) targets.set(rel, 'delete');
-  if (!targets.size) return [];
-  const found = uncommittedPaths(result.root, [...targets.keys()]);
-  const inPlace = (action) => action === 'merge' || action === 'overwrite';
-  if (!found) return [...targets].filter(([, action]) => action === 'merge').map(([rel, action]) => ({ path: rel, action, git: 'unknown' }));
-  // A merge puts uxagent's changes into a person's own: git must hold the file exactly as
-  // it is, or the merge could not be undone. Any other write replaces only what setup
-  // wrote before, so it waits for a commit only when the run is an upgrade, where the
-  // point is a diff that shows the upgrade and nothing else.
-  const upgrade = Boolean(result.previousVersion) && result.previousVersion !== VERSION;
-  const merges = [...targets].filter(([rel, action]) => inPlace(action) && !found.has(rel)).map(([rel]) => rel);
-  const exact = committedAsIs(result.root, merges);
-  return [...targets]
-    .map(([rel, action]) => ({ path: rel, action, git: found.get(rel) ?? (inPlace(action) && !exact.has(rel) ? 'modified' : undefined) }))
-    .filter(({ action, git }) => (inPlace(action) ? Boolean(git) : upgrade && git === 'modified'));
-}
-
-// The copied files that hold conflict markers once a plan is applied.
-export const conflicted = (result) => [
-  ...result.writes.filter((w) => w.action === 'merge' && w.conflicts).map((w) => w.path),
-  ...result.changed.filter((c) => c.markers).map((c) => c.path),
-];
 
 function pruneEmpty(root, rel) {
   for (let dir = path.dirname(rel); dir !== '.' && dir !== '/'; dir = path.dirname(dir)) {
@@ -510,18 +284,19 @@ export const pending = (result) => result.writes.length + result.deletes.length 
 // A short, plain account of a plan, for people and agents.
 
 const LIST_MAX = 6;
-const DIFF_MAX = 40; // Lines of one file's change that a report shows before it points at the rest.
-const folders = (list, depth) => [...new Set(list.map((w) => `${w.path.split('/').slice(0, depth).join('/')}/`))].join(', ');
-const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+// The folder a list of files is summed up by: `.uxagent/.library/skills/`, `.claude/skills/`.
+const folderOf = (rel) => `${rel.split('/').slice(0, rel.startsWith(`${LIBRARY}/`) ? 3 : 2).join('/')}/`;
+const folders = (list) => [...new Set(list.map((w) => folderOf(w.path)))].join(', ');
+const inLibrary = (w) => w.kind === 'copy' || w.kind === 'pointer';
 
 const GROUPS = [
   { test: (w) => w.kind === 'config', done: 'Created', would: 'Would create' },
-  { test: (w) => w.kind === 'copy' && w.action === 'create' && w.missing, done: 'Put back', would: 'Would put back', tail: ', which was missing', many: (l) => `files that were missing from ${folders(l, 2)}` },
-  { test: (w) => w.kind === 'copy' && w.action === 'create', done: 'Copied', would: 'Would copy', many: (l) => `files into ${folders(l, 2)}` },
-  { test: (w) => w.kind === 'copy' && w.action === 'update', done: 'Updated', would: 'Would update', many: (l) => `files in ${folders(l, 2)}` },
-  { test: (w) => w.action === 'restore', done: 'Restored', would: 'Would restore', many: (l) => `files in ${folders(l, 2)}` },
-  { test: (w) => w.kind === 'stub' && w.action === 'create', done: 'Created', would: 'Would create', many: (l) => `skill stubs in ${folders(l, 2)}` },
-  { test: (w) => w.kind === 'stub', done: 'Updated', would: 'Would update', many: (l) => `skill stubs in ${folders(l, 2)}` },
+  { test: (w) => inLibrary(w) && w.action === 'create' && w.missing, done: 'Put back', would: 'Would put back', tail: ', which was missing', many: (l) => `files that were missing from ${folders(l)}` },
+  { test: (w) => inLibrary(w) && w.action === 'create', done: 'Copied', would: 'Would copy', many: (l) => `files into ${folders(l)}` },
+  { test: (w) => inLibrary(w) && w.action === 'update', done: 'Updated', would: 'Would update', many: (l) => `files in ${folders(l)}` },
+  { test: (w) => w.action === 'restore', done: 'Restored', would: 'Would restore', many: (l) => `files in ${folders(l)}` },
+  { test: (w) => w.kind === 'stub' && w.action === 'create', done: 'Created', would: 'Would create', many: (l) => `skill stubs in ${folders(l)}` },
+  { test: (w) => w.kind === 'stub', done: 'Updated', would: 'Would update', many: (l) => `skill stubs in ${folders(l)}` },
   { test: (w) => w.kind === 'seed', done: 'Added', would: 'Would add', many: (l) => `starter files in ${[...new Set(l.map((w) => (w.path.includes('/') ? `${w.path.split('/')[0]}/` : w.path)))].join(', ')}` },
 ];
 
@@ -533,10 +308,10 @@ const VERBS = {
   'remove section from': ['Removed the uxagent section from', 'Would remove the uxagent section from'],
 };
 
-// What a plan writes and removes, apart from merges (see describeMerges).
+// What a plan writes and removes.
 export function describe(result, { applied }) {
   const lines = [];
-  const rest = result.writes.filter((w) => w.action !== 'merge' && w.kind !== 'base');
+  const rest = [...result.writes];
   const take = (test) => {
     const list = rest.filter(test);
     for (const w of list) rest.splice(rest.indexOf(w), 1);
@@ -558,111 +333,43 @@ export function describe(result, { applied }) {
     }
   }
   sayAll(later, seeds);
-  const gone = result.deletes.filter((rel) => !isBase(rel));
-  if (gone.length > LIST_MAX) lines.push(`  ${applied ? 'Removed' : 'Would remove'} ${gone.length} files in ${folders(gone.map((p) => ({ path: p })), 2)}`);
+  const gone = result.deletes;
+  if (gone.length > LIST_MAX) lines.push(`  ${applied ? 'Removed' : 'Would remove'} ${gone.length} files in ${folders(gone.map((p) => ({ path: p })))}`);
   else for (const rel of gone) lines.push(`  ${applied ? 'Removed' : 'Would remove'} ${rel}`);
-  // The bases: bookkeeping, said in one line each way.
-  const saved = result.writes.filter((w) => w.kind === 'base').length;
-  const dropped = result.deletes.length - gone.length;
-  if (saved) lines.push(`  ${applied ? 'Saved' : 'Would save'} the uxagent version that ${count(saved, 'changed file')} started from, in ${BASE_DIR}/ (setup merges later updates against it)`);
-  if (dropped) lines.push(`  ${applied ? 'Removed' : 'Would remove'} ${count(dropped, 'saved version')} from ${BASE_DIR}/ that ${dropped === 1 ? 'is' : 'are'} no longer needed`);
   return lines;
 }
 
-const MARKER_HELP = [
-  '  In each place, your lines come after `<<<<<<< your version` and uxagent\'s after `=======`, down to `>>>>>>> uxagent <version>`.',
-  '  Edit each place into what the file should say, delete those three marker lines, and save.',
-  '  Until then, a script with markers in it does not run, and a skill with markers in it misleads whoever reads it.',
-];
-
-// The files a plan merges uxagent's changes into, and the ones that hold conflict markers.
-export function describeMerges(result, { applied }) {
-  const lines = [];
-  const merges = result.writes.filter((w) => w.action === 'merge');
-  const clean = merges.filter((w) => !w.conflicts);
-  const clashed = merges.filter((w) => w.conflicts);
-  const earlier = result.changed.filter((c) => c.markers);
-  if (clean.length) {
-    const what = `uxagent's changes into ${clean.length === 1 ? 'a file' : `${clean.length} files`} that ${clean.length === 1 ? 'was' : 'were'} edited in this project`;
-    lines.push(applied ? `Merged ${what}. The edits are still there:` : `Would merge ${what}, keeping the edits:`);
-    for (const w of clean) lines.push(`  ${w.path}`);
-    if (applied) lines.push('  Look at each one before you commit it: `git diff <file>` shows what the update changed around your edits.');
+// The library files that were edited here, and the two ways out for each. Setup changes
+// nothing while there is one.
+export function describeEdited(result) {
+  const { edited } = result;
+  if (!edited.length) return [];
+  const lines = [
+    `${edited.length === 1 ? 'A file' : `${edited.length} files`} in ${LIBRARY}/ ${edited.length === 1 ? 'was' : 'were'} edited in this project. That folder is uxagent's: setup rewrites it on every update, so an edit there does not last.`,
+  ];
+  const skills = [...new Set(edited.filter((e) => e.skill).map((e) => e.skill))];
+  for (const skill of skills) {
+    for (const e of edited.filter((f) => f.skill === skill)) lines.push(`  ${e.path}`);
+    lines.push(`    To keep the edit: \`npx uxagent customize skills/${skill}\`. It makes the skill this project's own, edit included, in ${customSkillHint(skill)}.`);
+    lines.push(`    To drop it: \`npx uxagent setup --reset ${LIBRARY}/skills/${skill}\`.`);
   }
-  if (clashed.length) {
-    lines.push(applied
-      ? 'Merged, with conflicts for you to settle. You and uxagent changed the same lines:'
-      : 'Would merge, with conflicts for you to settle. You and uxagent changed the same lines:');
-    for (const w of clashed) lines.push(`  ${w.path}  (${count(w.conflicts, 'place')})`);
-    if (applied) lines.push(...MARKER_HELP);
-    else lines.push('  The run marks each place in the file. Nothing is lost: both versions of those lines are kept between the markers.');
-  }
-  if (earlier.length) {
-    lines.push('Still to settle from an earlier update. These files have conflict markers in them:');
-    for (const c of earlier) lines.push(`  ${c.path}`);
-    lines.push(...MARKER_HELP);
+  const docs = edited.filter((e) => !e.skill);
+  for (const e of docs) lines.push(`  ${e.path}`);
+  if (docs.length) {
+    lines.push(`    uxagent's docs are added to, not edited. Put what this project adds in a file of its own under ${result.config.paths.customizations}/ (${result.config.paths.learned}/ for a convention it has learned), with a row for it in AGENTS.md.`);
+    lines.push(`    Then drop the edit: \`npx uxagent setup --reset ${docs.length === 1 ? docs[0].path : '<file>'}\`.`);
   }
   return lines;
 }
+const customSkillHint = (skill) => `${customSkill(skill)}/`;
 
-// How a changed file is described, and why an edited one was not merged.
-const how = (c) => (c.why === 'declared' || (c.state === 'adapted' && !c.why) ? 'marked as adapted'
-  : c.why === 'rewritten' ? `rewritten here: ${Math.round(c.remaining * 100)}% of uxagent's version is left`
-    : 'edited');
-const NOT_MERGED = {
-  conflicts: (c) => `your changes and uxagent's overlap in ${c.conflicts} places. That is too many to mark in the file, so it is treated as rewritten here.`,
-  'no-base': (c) => `the uxagent version this file started from could not be found (it is not in ${BASE_DIR}/ or in this repository's git history${c.shallow ? ', which is a shallow clone: `git fetch --unshallow` may bring it back' : ''}), so there is nothing to merge against.`,
-  'not-text': () => 'it is not a text file.',
-  unmergeable: () => 'git could not merge it.',
-  'no-git': () => 'this folder is not a git repository, so a merge could not be undone. Run `git init`, commit your files, and run `npx uxagent setup` again.',
-  markers: () => 'it still has conflict markers from an earlier update. Settle those first.',
-};
-
-// What a plan left alone, what changed in uxagent's version of those files, and what the
-// user can do about it.
-// `hints: false` gives the list alone, for the question `setup` asks about it.
-export function describeLeftAlone(result, { applied = true, hints = true } = {}) {
+// What a plan left alone, and what the user can do about it.
+export function describeLeftAlone(result) {
   const lines = [];
-  // Every copied or generated file that differs from uxagent's: the ones this plan leaves
-  // as they are, and the ones it merges into (which keep the project's edits).
-  const merged = result.writes.filter((w) => w.action === 'merge');
-  const modified = result.changed.length + merged.length;
-  if (modified) {
-    lines.push(`Modified vs source: ${count(modified, 'file')}`);
-    for (const c of result.changed) {
-      const update = !c.behind ? '' : c.undecided && c.mergeable
-        ? `; uxagent's version has changed since, and a merge ${c.wouldConflict ? `would leave ${count(c.wouldConflict, 'place')} for you to settle` : 'would be clean'}`
-        : '; uxagent\'s version has changed since';
-      lines.push(`  ${c.path}  (${how(c)}${update}${c.undecided ? '; undecided' : ''})`);
-      if (c.behind && NOT_MERGED[c.why]) lines.push(`      Not merged: ${NOT_MERGED[c.why](c)}`);
-    }
-    for (const w of merged) lines.push(`  ${w.path}  (edited; uxagent's changes ${applied ? 'merged' : 'would be merged'} in)`);
-    if (!hints) return lines;
-    const undecided = result.changed.filter((c) => c.undecided).length;
-    if (undecided && !applied) {
-      lines.push(`  ${undecided === 1 ? 'One is' : `${undecided} are`} undecided. \`npx uxagent setup\` asks what to do with ${undecided === 1 ? 'it' : 'them'}: merge uxagent's changes in, keep yours, or overwrite. Without a terminal: \`--modified <merge|keep|overwrite>\`.`);
-    }
-    if (result.changed.length) lines.push('  To take uxagent\'s version of a file: `npx uxagent setup --reset <file>`. To keep yours, do nothing.');
-  }
-  const behind = result.changed.filter((c) => c.behind && c.kind === 'copy');
-  if (behind.length) {
-    lines.push(`What changed in uxagent's version of ${behind.length === 1 ? 'that file' : 'those files'}, since the version ${behind.length === 1 ? 'it' : 'each'} started from:`);
-    for (const c of behind) {
-      const whole = (from) => `\`git diff --no-index ${from} ${c.theirs}\``;
-      const saved = c.from && (applied || fs.existsSync(path.join(result.root, c.from)));
-      if (c.upstream) {
-        lines.push(`  ${c.path}  (${count(c.upstream.added, 'line')} added, ${c.upstream.removed} removed)`);
-        for (const line of c.upstream.lines.slice(0, DIFF_MAX)) lines.push(`    ${line}`);
-        const more = c.upstream.lines.length - DIFF_MAX;
-        if (more > 0) lines.push(`    ... ${count(more, 'more line')}.${saved ? ` All of it: ${whole(c.from)}` : ''}`);
-        else if (saved) lines.push(`    To see it again: ${whole(c.from)}`);
-      } else {
-        const reason = !c.from ? 'the version this file started from could not be found' : c.why === 'not-text' ? 'it is not a text file' : 'git is not installed';
-        lines.push(`  ${c.path}`);
-        lines.push(`    Cannot be shown: ${reason}. To compare your file with uxagent's version: ${whole(c.path)}`);
-      }
-    }
-    lines.push('  Bring what you want from these changes into each file by hand. Then record it, so setup stops showing them:');
-    lines.push('    npx uxagent setup --merged <file>');
+  if (result.changed.length) {
+    lines.push(`Changed in this project, and left as ${result.changed.length === 1 ? 'it is' : 'they are'}:`);
+    for (const c of result.changed) lines.push(`  ${c.path}${c.behind ? '  (uxagent\'s version has changed since)' : ''}`);
+    lines.push('  To take uxagent\'s version of a file: `npx uxagent setup --reset <file>`. To keep yours, do nothing.');
   }
   if (result.kept.length) {
     lines.push('Left alone:');

@@ -62,7 +62,9 @@ const TOOLS = {
 // The language ids Stylelint's extension checks, by the file extension they come from.
 const STYLE_LANGUAGES = [['.scss', 'scss'], ['.less', 'less'], ['.svelte', 'svelte'], ['.vue', 'vue'], ['.astro', 'astro'], ['.html', 'html']];
 
-const EDITOR_CONFIG = '.uxagent/scripts/design-validator/editor-config.mjs';
+// The validator's rules for the editor, inside its script folder. The editor loads the
+// file from the installed uxagent package, or from the project's customized validator.
+const EDITOR_CONFIG = 'scripts/design-validator/editor-config.mjs';
 const OWN_STYLELINT_CONFIG = 'stylelint.editor.config.mjs';
 const EXTENDABLE = /\.(mjs|cjs|js|json|ya?ml)$|\/?\.stylelintrc$/;
 
@@ -81,11 +83,28 @@ const SETTINGS_FILE = '.vscode/settings.json';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-const editorConfigFile = (extend) => `// For the editor only. The Stylelint extension loads this file (see \`stylelint.configFile\`
+// Where the editor finds that file, relative to the project root: in the project's
+// customized validator when it has one, or in the uxagent the project has installed
+// (`node_modules/uxagent` here or in a folder above, as in a monorepo). Null when uxagent
+// is not installed.
+function editorConfigPath(root, customizations) {
+  const custom = `${customizations}/${EDITOR_CONFIG}`;
+  if (fs.existsSync(path.join(root, custom))) return custom;
+  for (let dir = root; ; dir = path.dirname(dir)) {
+    const file = path.join(dir, 'node_modules/uxagent', EDITOR_CONFIG);
+    if (fs.existsSync(file)) return path.relative(root, file).split(path.sep).join('/');
+    if (path.dirname(dir) === dir) return null;
+  }
+}
+// A `stylelint.configFile` value that names that file, wherever it was when it was set.
+const namesEditorConfig = (value) => typeof value === 'string' && (value === EDITOR_CONFIG || value.endsWith(`/${EDITOR_CONFIG}`));
+const IMPORT = /(from\s+['"])[^'"]*editor-config\.mjs(['"])/;
+
+const editorConfigFile = (extend, target) => `// For the editor only. The Stylelint extension loads this file (see \`stylelint.configFile\`
 // in .vscode/settings.json) so design-system findings show next to the CSS errors that
 // \`lint\` finds. \`lint\` never loads it, and the validator builds the same rules itself.
 // Written by \`npx uxagent editor-setup\`.
-import { designSystemConfig } from './${EDITOR_CONFIG}';
+import { designSystemConfig } from './${target}';
 
 export default designSystemConfig({ extends: ['./${extend}'] });
 `;
@@ -129,7 +148,7 @@ export async function cli(argv = [], io = {}) {
   }
   const editor = (v.editor ?? 'vscode').toLowerCase();
   if (!(editor in EDITORS)) {
-    warn(`editor-setup: this command writes the files VS Code, Cursor, and Antigravity read, and \`${v.editor}\` is none of them. For another editor, follow "Editor" in .uxagent/reference/tooling.md.`);
+    warn(`editor-setup: this command writes the files VS Code, Cursor, and Antigravity read, and \`${v.editor}\` is none of them. For another editor, follow "Editor" in .uxagent/.library/reference/tooling.md.`);
     return 2;
   }
 
@@ -174,14 +193,15 @@ export async function cli(argv = [], io = {}) {
   const settingsText = readText(path.join(root, SETTINGS_FILE));
   const ops = [];
   const extraFiles = [];
+  const editorConfig = editorConfigPath(root, config.paths.customizations);
   if (stylelintActive) {
     const languages = ['css', 'postcss', ...STYLE_LANGUAGES.filter(([ext]) => found.extensions[ext]).map(([, id]) => id)];
     ops.push({ op: 'union', key: 'stylelint.validate', values: languages });
     for (const key of ['css.validate', 'less.validate', 'scss.validate']) ops.push({ op: 'set', key, value: false });
     if (!config.modules.validator) {
       notes.push('The validator module is off, so Stylelint is not pointed at the design-system rules.');
-    } else if (!fs.existsSync(path.join(root, EDITOR_CONFIG))) {
-      notes.push(`The validator's editor config (${EDITOR_CONFIG}) is not in the project, so Stylelint is not pointed at the design-system rules. Run \`npx uxagent setup\`, then this again.`);
+    } else if (!editorConfig) {
+      notes.push('uxagent is not installed in this project (no `node_modules/uxagent`), so there is no editor config to point Stylelint at, and it is not pointed at the design-system rules. Run `npx uxagent setup --packages add`, then this again.');
     } else {
       let own;
       try {
@@ -189,19 +209,25 @@ export async function cli(argv = [], io = {}) {
       } catch {
         own = undefined; // the file is reported below
       }
-      if (own === EDITOR_CONFIG || own === OWN_STYLELINT_CONFIG) {
-        // Ours from an earlier run.
+      const rootConfig = found.tools.stylelint.configs.find((c) => !c.includes('/'));
+      const existing = readText(path.join(root, OWN_STYLELINT_CONFIG));
+      if (own === OWN_STYLELINT_CONFIG && existing !== null) {
+        // Ours from an earlier run. The validator's config may have moved since: the
+        // project customized the validator, or went back to uxagent's.
+        const updated = existing.replace(IMPORT, `$1./${editorConfig}$2`);
+        if (updated !== existing) extraFiles.push({ file: OWN_STYLELINT_CONFIG, text: updated, change: `imports ${editorConfig}` });
+      } else if (namesEditorConfig(own) || own === OWN_STYLELINT_CONFIG) {
+        // Ours from an earlier run too, pointing where the config was then.
+        if (own !== editorConfig) ops.push({ op: 'set', key: 'stylelint.configFile', value: editorConfig, force: true });
       } else if (own !== undefined) {
-        notes.push(`\`stylelint.configFile\` is already set (${JSON.stringify(own)}); left as it is. To show the design-system rules, that file can import ${EDITOR_CONFIG}.`);
+        notes.push(`\`stylelint.configFile\` is already set (${JSON.stringify(own)}); left as it is. To show the design-system rules, that file can import ${editorConfig}.`);
       } else {
-        const rootConfig = found.tools.stylelint.configs.find((c) => !c.includes('/'));
-        let target = EDITOR_CONFIG;
+        let target = editorConfig;
         if (rootConfig && EXTENDABLE.test(rootConfig)) {
           target = OWN_STYLELINT_CONFIG;
-          const existing = readText(path.join(root, target));
-          if (existing === null) extraFiles.push({ file: target, text: editorConfigFile(rootConfig) });
+          if (existing === null) extraFiles.push({ file: target, text: editorConfigFile(rootConfig, editorConfig), created: true, change: `imports ${editorConfig} and extends ${rootConfig}` });
           else if (!existing.includes('editor-config.mjs')) {
-            notes.push(`${target} already exists and does not use ${EDITOR_CONFIG}; it was not changed, and \`stylelint.configFile\` was not set.`);
+            notes.push(`${target} already exists and does not use ${editorConfig}; it was not changed, and \`stylelint.configFile\` was not set.`);
             target = null;
           }
         } else if (found.tools.stylelint.configs.length || found.tools.stylelint.inPackageJson) {
@@ -252,7 +278,7 @@ export async function cli(argv = [], io = {}) {
       if (f.file === SETTINGS_FILE) extraFiles.length = 0;
     }
   }
-  for (const extra of extraFiles) report.push({ file: extra.file, created: true, changes: [`imports ${EDITOR_CONFIG} and extends ${extra.text.match(/extends: \['\.\/([^']+)'\]/)[1]}`] });
+  for (const extra of extraFiles) report.push({ file: extra.file, created: Boolean(extra.created), changes: [extra.change] });
 
   if (!report.length && !problems.length) {
     say('editor-setup: the editor files already have everything this project needs. Nothing to change.');

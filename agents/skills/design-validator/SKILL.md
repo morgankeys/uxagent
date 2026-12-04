@@ -10,9 +10,8 @@ backlog and fails on scoping errors. The rules it implements are the contract in
 [`design-in-code.md`](../../reference/design-in-code.md#validator-contract); this skill
 holds the setup steps only.
 
-The validator is part of uxagent. Setup copies its script into
-`.uxagent/scripts/design-validator/`, and that copy is what `npx uxagent design-validator`
-runs, the same command in every project. It is configured by the `validate` key of
+The validator is part of uxagent. Its script runs from the installed package as
+`npx uxagent design-validator`, the same command in every project. It is configured by the `validate` key of
 `.uxagent/config.json`. It checks every app in the config; `--app <name>` checks one. Safe
 to rerun.
 
@@ -174,16 +173,20 @@ finding.
 
 The same rules can show in the editor while the user types. In a Stylelint config at the
 project root that the editor's extension reads, import the validator's config from the
-project's copy of the script:
+script's folder in the installed package:
 
 ```js
-import { designSystemConfig } from './.uxagent/scripts/design-validator/editor-config.mjs';
+import { designSystemConfig } from './node_modules/uxagent/scripts/design-validator/editor-config.mjs';
 export default designSystemConfig({ extends: ['./stylelint.config.mjs'] });
 ```
 
 Set `extends` to the project's own Stylelint config so the editor keeps showing `lint`'s
 errors too. The project root is found from the current folder; pass `root` to name it.
-Pointing the editor at this file is covered by [`/uxagent-editor-setup`](../uxagent-editor-setup/SKILL.md).
+`npx uxagent editor-setup` writes this file and points the editor at it; see
+[`/uxagent-editor-setup`](../uxagent-editor-setup/SKILL.md). When the project has customized
+the validator's script, the import comes from
+`./.uxagent/customizations/scripts/design-validator/editor-config.mjs` instead; running
+`npx uxagent editor-setup` again corrects it either way.
 `lint` never loads it.
 
 The editor shows findings in stylesheets and style blocks only. Findings in JSX inline

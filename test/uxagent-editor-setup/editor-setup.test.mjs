@@ -8,7 +8,8 @@ import { test } from 'node:test';
 import { applyOps, JsoncError, readKey } from '../../scripts/uxagent-editor-setup/jsonc.mjs';
 import { cli } from '../../scripts/uxagent-editor-setup/index.mjs';
 
-const EDITOR_CONFIG = '.uxagent/scripts/design-validator/editor-config.mjs';
+const EDITOR_CONFIG = 'node_modules/uxagent/scripts/design-validator/editor-config.mjs';
+const CUSTOM_CONFIG = '.uxagent/customizations/scripts/design-validator/editor-config.mjs';
 
 // A temp project. `files` are written as given; `pkg` is package.json.
 function project({ files = {}, pkg, config = {}, editorConfig = true } = {}) {
@@ -63,7 +64,7 @@ test('a project with no editor files gets both, with an extension for each file 
 
   // The project has a Stylelint config, so the editor's file extends it and adds the rules.
   const editor = p.read('stylelint.editor.config.mjs');
-  assert.match(editor, /import \{ designSystemConfig \} from '\.\/\.uxagent\/scripts\/design-validator\/editor-config\.mjs';/);
+  assert.ok(editor.includes(`import { designSystemConfig } from './${EDITOR_CONFIG}';`), editor);
   assert.match(editor, /extends: \['\.\/stylelint\.config\.mjs'\]/);
   assert.match(r.out, /Nothing was installed/);
   assert.match(r.out, /code --install-extension svelte\.svelte-vscode/);
@@ -209,6 +210,56 @@ test('several apps: file types are counted per app, and an ESLint config in a su
   assert.deepEqual(readKey(p.read('.vscode/settings.json'), 'eslint.workingDirectories'), ['./web']);
   assert.equal(readKey(p.read('.vscode/settings.json'), 'stylelint.validate'), undefined, 'no Stylelint, no Stylelint settings');
   assert.match(r.out, /Stylelint is not installed/);
+});
+
+test('the editor config follows the validator: customized, then back to the package\'s', async () => {
+  // With a Stylelint config of the project's own: the import in stylelint.editor.config.mjs moves.
+  const p = project(SVELTE);
+  await p.run();
+  p.write(CUSTOM_CONFIG, 'export default {};\n');
+  const custom = await p.run();
+  assert.equal(custom.code, 0, custom.err);
+  assert.match(custom.out, /Changed stylelint\.editor\.config\.mjs:\n {2}\+ imports \.uxagent\/customizations\/scripts\/design-validator\/editor-config\.mjs/);
+  assert.ok(p.read('stylelint.editor.config.mjs').includes(`from './${CUSTOM_CONFIG}';`));
+  assert.match(p.read('stylelint.editor.config.mjs'), /extends: \['\.\/stylelint\.config\.mjs'\]/, 'the rest of the file stays');
+  assert.equal(readKey(p.read('.vscode/settings.json'), 'stylelint.configFile'), 'stylelint.editor.config.mjs');
+  assert.match((await p.run()).out, /Nothing to change/);
+
+  fs.rmSync(path.join(p.root, '.uxagent/customizations'), { recursive: true });
+  const back = await p.run();
+  assert.match(back.out, /\+ imports node_modules\/uxagent\/scripts\/design-validator\/editor-config\.mjs/);
+  assert.ok(p.read('stylelint.editor.config.mjs').includes(`from './${EDITOR_CONFIG}';`));
+
+  // Without one, the setting itself moves, and a comment in the file stays.
+  const q = project({ files: { 'src/a.css': 'a {}\n', '.vscode/settings.json': `{\n  // ours\n  "stylelint.configFile": "${EDITOR_CONFIG}"\n}\n` }, pkg: { devDependencies: { stylelint: '18.0.0' } } });
+  q.write(CUSTOM_CONFIG, 'export default {};\n');
+  const moved = await q.run();
+  assert.equal(moved.code, 0, moved.err);
+  assert.equal(readKey(q.read('.vscode/settings.json'), 'stylelint.configFile'), CUSTOM_CONFIG);
+  assert.match(q.read('.vscode/settings.json'), /\/\/ ours/);
+  assert.match(moved.out, /stylelint\.configFile: "\.uxagent\/customizations\/scripts\/design-validator\/editor-config\.mjs" \(was "node_modules\/uxagent\/scripts\/design-validator\/editor-config\.mjs"\)/);
+  assert.doesNotMatch(moved.out, /already set/);
+
+  // A setting from before scripts ran from the package named the same file somewhere else.
+  const old = project({ files: { 'src/a.css': 'a {}\n', '.vscode/settings.json': '{ "stylelint.configFile": ".uxagent/scripts/design-validator/editor-config.mjs" }\n' }, pkg: { devDependencies: { stylelint: '18.0.0' } } });
+  await old.run();
+  assert.equal(readKey(old.read('.vscode/settings.json'), 'stylelint.configFile'), EDITOR_CONFIG);
+});
+
+test('uxagent installed in a folder above (a monorepo) is found, and one installed nowhere is said', async () => {
+  const p = project({ files: { 'src/a.css': 'a {}\n' }, pkg: { devDependencies: { stylelint: '18.0.0' } }, editorConfig: false });
+  const none = await p.run();
+  assert.equal(none.code, 0, none.err);
+  assert.equal(readKey(p.read('.vscode/settings.json'), 'stylelint.configFile'), undefined);
+  assert.match(none.out, /uxagent is not installed in this project \(no `node_modules\/uxagent`\)/);
+
+  const mono = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-editor-mono-'));
+  fs.mkdirSync(path.join(mono, 'node_modules/uxagent/scripts/design-validator'), { recursive: true });
+  fs.writeFileSync(path.join(mono, EDITOR_CONFIG), 'export default {};\n');
+  fs.cpSync(p.root, path.join(mono, 'apps/web'), { recursive: true });
+  const out = [];
+  assert.equal(await cli([], { cwd: path.join(mono, 'apps/web'), out: (l) => out.push(l), err: (l) => out.push(l) }), 0, out.join('\n'));
+  assert.equal(readKey(fs.readFileSync(path.join(mono, 'apps/web/.vscode/settings.json'), 'utf8'), 'stylelint.configFile'), `../../${EDITOR_CONFIG}`);
 });
 
 test('an existing stylelint.configFile is left as it is', async () => {

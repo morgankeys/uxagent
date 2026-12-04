@@ -42,12 +42,24 @@ async function create(cwd, args = [], { run, typed = null, env = gitEnv() } = {}
   return { code, out: out.join('\n'), err: err.filter(Boolean).join('\n'), calls };
 }
 
+// A folder to make workspaces in, with uxagent installed for it in the folder above (Node
+// looks there too), as when a person keeps their prototypes under one folder that has
+// uxagent. So `--packages skip` has a uxagent to run from, and nothing needs the network.
+function workdir(files = {}) {
+  const home = tempRepo();
+  linkPackages(home, ['uxagent']);
+  const dir = path.join(home, 'work');
+  fs.mkdirSync(dir);
+  for (const [rel, content] of Object.entries(files)) write(dir, rel, content);
+  return dir;
+}
+
 // Everything in a workspace but git's own folder, which differs from run to run.
 const files = (root) => Object.fromEntries(Object.entries(snapshot(root)).filter(([rel]) => !rel.startsWith('.git/')));
 const SKIP = ['--packages', 'skip'];
 
 test('create-prototype <name> makes the folder and sets it up as a prototype workspace', async () => {
-  const parent = tempRepo();
+  const parent = workdir();
   const { code, out, err, calls } = await create(parent, ['my-idea', ...SKIP]);
   assert.equal(code, 0, out + err);
   assert.deepEqual(fs.readdirSync(parent), ['my-idea'], 'nothing is written beside the new folder');
@@ -57,7 +69,7 @@ test('create-prototype <name> makes the folder and sets it up as a prototype wor
   assert.equal(config.mode, 'prototype');
   assert.deepEqual(config.apps, []);
   for (const rel of ['AGENTS.md', 'ARCHITECTURE.md', 'README.md', 'Code/README.md', 'design-system/README.md', 'ux/README.md',
-    '.uxagent/lock.json', '.uxagent/skills/uxagent-create-prototype/SKILL.md', '.claude/skills/uxagent-setup/SKILL.md']) {
+    '.uxagent/lock.json', '.uxagent/.library/skills/uxagent-create-prototype/SKILL.md', '.claude/skills/uxagent-setup/SKILL.md']) {
     assert.ok(exists(root, rel), rel);
   }
 
@@ -76,20 +88,20 @@ test('create-prototype <name> makes the folder and sets it up as a prototype wor
 });
 
 test('it ends in the same state as `setup --mode prototype` in a bare folder', async () => {
-  const parent = tempRepo();
+  const parent = workdir();
   await create(parent, ['idea', ...SKIP]);
   const created = path.join(parent, 'idea');
 
-  const bare = path.join(tempRepo(), 'idea');
+  const bare = path.join(workdir(), 'idea');
   fs.mkdirSync(bare);
-  assert.equal((await setup(bare, ['--mode', 'prototype'], { spawn: realGit() })).code, 0);
+  assert.equal((await setup(bare, ['--mode', 'prototype'], { spawn: realGit(), uxagent: false })).code, 0);
 
   assert.deepEqual(files(created), files(bare));
   assert.deepEqual(git(created, 'ls-files').out, git(bare, 'ls-files').out);
   assert.equal(git(created, 'log', '-1', '--format=%s').out, git(bare, 'log', '-1', '--format=%s').out);
 
   // And so does running it with no name, inside a folder that is already there and empty.
-  const inPlace = path.join(tempRepo(), 'idea');
+  const inPlace = path.join(workdir(), 'idea');
   fs.mkdirSync(inPlace);
   const { code, out } = await create(inPlace, SKIP);
   assert.equal(code, 0, out);
@@ -133,36 +145,35 @@ test('run inside a folder with files in the way, it lists every collision and wr
   assert.doesNotMatch(out + err, /The workspace is in|was removed again/);
 });
 
-test('with no terminal it asks about packages first, and creates nothing', async () => {
-  const parent = tempRepo();
-  const { code, out, calls } = await create(parent, ['my-idea']);
-  assert.equal(code, 3);
-  assert.deepEqual(fs.readdirSync(parent), []);
-  assert.deepEqual(calls, []);
-  assert.match(out, /^uxagent create-prototype: one answer is needed before it can go on\. Nothing was changed\.$/m);
-  assert.match(out, /^Question: The workspace runs on uxagent and a few packages its design check needs/m);
-  assert.match(out, /^ {2}Answer with: --packages <add\|skip>$/m);
-  assert.match(out, /^ {2}npx uxagent create-prototype my-idea --packages <add\|skip>$/m);
-
-  const bad = await create(parent, ['my-idea', '--packages', 'maybe']);
-  assert.equal(bad.code, 2);
-  assert.match(bad.err, /`--packages` takes `add` or `skip`, not `maybe`\./);
-  assert.deepEqual(fs.readdirSync(parent), []);
-});
-
-test('on a terminal the answer typed is passed on to setup', async () => {
-  const parent = tempRepo();
-  // Stands in for setup, so that "add" does not reach for the network.
+test('it asks nothing: setup adds the packages a workspace needs without a question', async () => {
+  const parent = workdir();
+  // Stands in for setup, so that adding does not reach for the network.
   const run = (command, args, options) => {
     write(options.cwd, '.uxagent/config.json', '{}');
     return { status: 0 };
   };
-  const { code, out, calls } = await create(parent, ['my-idea'], { typed: [''], run });
-  assert.equal(code, 0);
-  assert.match(out, /Add them now\?/);
-  assert.match(out, /\(Enter for add\)/);
-  assert.deepEqual(calls[0].args, ['setup', '--mode', 'prototype', '--packages', 'add']);
-  assert.equal(calls[0].cwd, path.join(parent, 'my-idea'));
+  const { code, out, calls } = await create(parent, ['my-idea'], { run });
+  assert.equal(code, 0, out);
+  assert.doesNotMatch(out, /Question:|Answer with:/);
+  // No answer is passed on: in Prototype mode setup adds them itself.
+  assert.deepEqual(calls.map((call) => [call.args, call.cwd]), [[['setup', '--mode', 'prototype'], path.join(parent, 'my-idea')]]);
+
+  // `--packages` is passed on when it is given, and checked before anything is created.
+  const skipped = await create(parent, ['other', '--packages', 'skip'], { run });
+  assert.deepEqual(skipped.calls[0].args, ['setup', '--mode', 'prototype', '--packages', 'skip']);
+  const bad = await create(parent, ['third', '--packages', 'maybe']);
+  assert.equal(bad.code, 2);
+  assert.match(bad.err, /`--packages` takes `add` or `skip`, not `maybe`\./);
+  assert.deepEqual(fs.readdirSync(parent).sort(), ['my-idea', 'other']);
+});
+
+test('with uxagent installed nowhere, --packages skip stops setup, and the new folder is removed again', async () => {
+  const parent = tempRepo();
+  const { code, out, err } = await create(parent, ['my-idea', ...SKIP]);
+  assert.equal(code, 1);
+  assert.match(out, /uxagent setup: stopped\. Nothing was changed\.\n {2}uxagent has to be installed in this project before it can be set up\./);
+  assert.match(err, /the workspace was not created, and my-idea\/ was removed again/);
+  assert.deepEqual(fs.readdirSync(parent), []);
 });
 
 test('in a Production project, create-prototype does not point at stack-setup', async () => {
@@ -198,7 +209,7 @@ test('a workspace is never made inside a uxagent project', async () => {
 });
 
 test('a name is one folder name, with no spaces', async () => {
-  const parent = tempRepo();
+  const parent = workdir();
   for (const args of [['my idea'], ['../elsewhere'], ['a/b'], ['-x'], ['one', 'two'], ['ok', '--bogus']]) {
     const { code, err } = await create(parent, [...args, ...SKIP]);
     assert.equal(code, 2, args.join(' '));
@@ -210,7 +221,7 @@ test('a name is one folder name, with no spaces', async () => {
 });
 
 test('when setup stops before writing, the new folder is removed; after, it is kept and said so', async () => {
-  const parent = tempRepo();
+  const parent = workdir();
   const stopped = await create(parent, ['my-idea', ...SKIP], { run: () => ({ status: 1 }) });
   assert.equal(stopped.code, 1);
   assert.deepEqual(fs.readdirSync(parent), []);
@@ -228,7 +239,7 @@ test('when setup stops before writing, the new folder is removed; after, it is k
 });
 
 test('a local UXAGENT_PACKAGE is passed on as an absolute path, since setup runs in the new folder', async () => {
-  const parent = tempRepo({ 'uxagent-9.9.9.tgz': '' });
+  const parent = workdir({ 'uxagent-9.9.9.tgz': '' });
   const cwd = process.cwd();
   process.env.UXAGENT_PACKAGE = 'uxagent-9.9.9.tgz';
   try {
@@ -243,8 +254,8 @@ test('a local UXAGENT_PACKAGE is passed on as an absolute path, since setup runs
   }
 });
 
-test('as a command: it runs from the package before uxagent is installed anywhere', () => {
-  const parent = tempRepo();
+test('as a command: it makes a workspace from outside any project, and refuses inside one', () => {
+  const parent = workdir();
   const run = (cwd, ...args) => {
     const result = spawnSync(process.execPath, [BIN, ...args], { cwd, encoding: 'utf8', env: gitEnv() });
     return { code: result.status, out: result.stdout, err: result.stderr };
@@ -255,14 +266,14 @@ test('as a command: it runs from the package before uxagent is installed anywher
 
   const made = run(parent, 'create-prototype', 'from-cli', '--packages', 'skip');
   assert.equal(made.code, 0, made.out + made.err);
-  assert.equal(made.err, '', 'no note about a missing project copy: there is no project yet');
+  assert.equal(made.err, '');
   const root = path.join(parent, 'from-cli');
   assert.equal(loadConfig({ root }).mode, 'prototype');
   assert.equal(git(root, 'rev-list', '--count', 'HEAD').out, '1');
-  // The workspace has its own copy of the script, like every other.
-  assert.equal(read(root, '.uxagent/scripts/uxagent-create-prototype/index.mjs'), fs.readFileSync(path.join(path.dirname(BIN), '../scripts/uxagent-create-prototype/index.mjs'), 'utf8'));
+  // The workspace has no copy of the script: scripts run from the package.
+  assert.ok(!exists(root, '.uxagent/scripts'));
 
-  // Inside the workspace, that copy is the one that runs, and it says no.
+  // Inside the workspace, the command says no.
   linkPackages(root, ['uxagent']);
   const inside = run(root, 'create-prototype', 'nested', '--packages', 'skip');
   assert.equal(inside.code, 2);

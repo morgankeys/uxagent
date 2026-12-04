@@ -141,5 +141,5 @@ Check these in order, and ask the user to check only what you can't see yourself
    the editor window.
 
 When a fix took real digging, record it in
-`.uxagent/context/learned/`. Known problems and fixes are in
+`.uxagent/customizations/context/`. Known problems and fixes are in
 [`troubleshooting/`](../../context/troubleshooting/README.md).

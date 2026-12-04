@@ -5,8 +5,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { initialApp, loadConfig, updateConfig } from 'uxagent/config';
-import { addCommand, findPackage, missingPackages, requirements } from '../../src/setup/packages.mjs';
-import { PKG, exists, installed, linkPackages, manifest, read, readJson, setup, tempRepo, write } from './helpers.mjs';
+import { addCommand, findPackage, missingPackages, packageManager, requirements } from '../../src/setup/packages.mjs';
+import { PKG, exists, git, installed, linkPackages, manifest, read, readJson, realGit, setup, tempRepo, write } from './helpers.mjs';
+
+const { version } = JSON.parse(fs.readFileSync(path.join(PKG, 'package.json'), 'utf8'));
 
 const validator = manifest.skills.find((s) => s.name === 'design-validator');
 const LINT = ['stylelint', 'postcss-html', 'postcss-selector-parser', 'postcss-value-parser'];
@@ -41,6 +43,27 @@ test('a package is found the way Node finds it: in node_modules here or above', 
   assert.deepEqual(missingPackages(root, []), [], 'no script, nothing needed');
   write(root, 'yarn.lock', '');
   assert.deepEqual(addCommand(root, [{ name: 'stylelint', version: '18.0.0' }]), ['yarn', 'add', '-D', '-E', 'stylelint@18.0.0']);
+});
+
+test('the package manager is told by the nearest lockfile, up to the root of the repository', () => {
+  const repo = tempRepo({ 'apps/web/package.json': '{}', '.git/HEAD': 'ref: refs/heads/main\n' });
+  const web = path.join(repo, 'apps/web');
+  assert.equal(packageManager(web).name, 'npm', 'no lockfile anywhere');
+  // A workspace keeps its lockfile at its root, above the project.
+  write(repo, 'pnpm-lock.yaml', '');
+  assert.equal(packageManager(web).name, 'pnpm');
+  assert.deepEqual(addCommand(web, [{ name: 'stylelint', version: '18.0.0' }]), ['pnpm', 'add', '-D', '-E', 'stylelint@18.0.0']);
+  // The project's own lockfile is nearer.
+  write(repo, 'apps/web/package-lock.json', '{}');
+  assert.equal(packageManager(web).name, 'npm');
+  for (const [file, name] of [['yarn.lock', 'yarn'], ['bun.lock', 'bun'], ['bun.lockb', 'bun'], ['pnpm-workspace.yaml', 'pnpm']]) {
+    assert.equal(packageManager(tempRepo({ [file]: '' })).name, name, file);
+  }
+  // A lockfile above the repository, or above a folder that is in no repository, is some
+  // other project's.
+  const outer = tempRepo({ 'yarn.lock': '', 'inner/.git/HEAD': '', 'inner/app/package.json': '{}', 'loose/package.json': '{}' });
+  assert.equal(packageManager(path.join(outer, 'inner/app')).name, 'npm');
+  assert.equal(packageManager(path.join(outer, 'loose')).name, 'npm');
 });
 
 test('setup asks before adding packages, and adds nothing without a yes', async () => {
@@ -89,14 +112,95 @@ test('on a terminal the packages question takes Enter for yes', async () => {
   assert.equal(read(root, 'package.json'), '{"name":"x","devDependencies":{"vite":"1"}}', 'an existing package.json is the package manager\'s to change');
 });
 
+test('uxagent itself is not in the project: setup says it will add it, and asks first', async () => {
+  // As on a bare `npx uxagent setup`, or with uxagent installed globally.
+  const root = tempRepo({ 'src/main.ts': '' });
+  const asked = await setup(root, [], { packages: null, uxagent: false });
+  assert.equal(asked.code, 3);
+  assert.deepEqual(fs.readdirSync(root), ['src'], 'nothing is written before the answer');
+  assert.match(asked.out, /^Question: uxagent is not installed in this project: this run comes from somewhere else \(a bare `npx uxagent`, or a global install\)\. A project needs its own, so that every command runs the version its skills and docs were written by\. Setup will add uxagent as a dev dependency, with the 4 packages its scripts need:$/m);
+  assert.match(asked.out, new RegExp(`^ {2}npm install -D -E uxagent@${version} stylelint@`, 'm'), 'the command is shown');
+  assert.match(asked.out, /^ {2}Answer with: --packages <add\|skip>$/m);
+
+  // No: it stops, having changed nothing, and prints the command.
+  const no = await setup(root, [], { packages: 'skip', uxagent: false });
+  assert.equal(no.code, 1);
+  assert.deepEqual(fs.readdirSync(root), ['src']);
+  assert.match(no.out, /^uxagent setup: stopped\. Nothing was changed\.\n {2}uxagent has to be installed in this project before it can be set up\. To add it yourself, with the packages its scripts need:\n {4}npm install -D -E uxagent@\S+ stylelint@\S+ .*\n {2}Then run `npx uxagent setup` again\.$/m);
+  assert.deepEqual(no.spawned, []);
+  const typedNo = await setup(root, [], { packages: null, uxagent: false, typed: ['skip'] });
+  assert.equal(typedNo.code, 1);
+  assert.match(typedNo.out, /1\. add {3}Add it now, and set the project up\./);
+  assert.deepEqual(fs.readdirSync(root), ['src']);
+
+  // Yes (`--packages add` with no terminal): it is added with the rest, and the project is set up.
+  const yes = await setup(root, [], { packages: 'add', uxagent: false, spawn: fakeInstall(root) });
+  assert.equal(yes.code, 0, yes.out);
+  assert.match(yes.spawned[0], new RegExp(`^npm install -D -E uxagent@${version} stylelint@`));
+  assert.match(yes.out, /Added uxagent, stylelint, .* as dev dependencies, and created package\.json to record them\./);
+  assert.ok(exists(root, '.uxagent/lock.json') && exists(root, 'node_modules/uxagent'));
+  assert.equal((await setup(root, ['--check'], { packages: null, uxagent: false })).code, 0);
+
+  // With no script that needs a package, uxagent is the only thing named.
+  const lean = tempRepo({ 'src/main.ts': '', '.uxagent/config.json': JSON.stringify({ version: 2, mode: 'production', skills: { 'design-validator': false } }) });
+  const alone = await setup(lean, [], { packages: null, uxagent: false });
+  assert.match(alone.out, /Setup will add uxagent as a dev dependency:$/m);
+  assert.doesNotMatch(alone.out, /stylelint/);
+});
+
+test('around a codebase that is not in git, a first run offers to start a repository', async () => {
+  const root = tempRepo({ 'src/main.ts': '' });
+  const asked = await setup(root, [], { git: null });
+  assert.equal(asked.code, 3);
+  assert.match(asked.out, /^Question: This folder is not a git repository\. Start one here\?$/m);
+  assert.match(asked.out, /With git, every change an agent makes can be reviewed before it is kept, and undone after\./);
+  assert.match(asked.out, /Setup only runs `git init`: it commits nothing\. \/uxagent-setup can then manage branches and commits for you \(the `workflow` module\), if you want that\./);
+  assert.match(asked.out, /^ {2}npx uxagent setup --packages skip --git <init\|skip>$/m);
+  assert.ok(!exists(root, '.uxagent'));
+
+  // Yes: `git init`, and nothing is committed.
+  const yes = await setup(root, [], { git: 'init', spawn: realGit() });
+  assert.equal(yes.code, 0, yes.out);
+  assert.match(yes.out, /Started a git repository here \(`git init`\)\. Nothing is committed yet/);
+  assert.ok(exists(root, '.git'));
+  assert.equal(git(root, 'rev-list', '--all', '--count').out, '0');
+  assert.deepEqual(yes.spawned, ['git init']);
+  // It is asked once: a later run has nothing to say about git, repository or not.
+  const again = await setup(root, [], { git: null });
+  assert.equal(again.code, 0);
+  assert.doesNotMatch(again.out, /git/i);
+
+  // No: a line that says how, and nothing else.
+  const other = tempRepo({ 'src/main.ts': '' });
+  const no = await setup(other, [], { git: 'skip' });
+  assert.equal(no.code, 0);
+  assert.match(no.out, /Not a git repository\. To start one later: `git init`\./);
+  assert.ok(!exists(other, '.git'));
+  assert.equal((await setup(other, [], { git: null })).code, 0, 'not asked again after the first run');
+
+  // In a repository already (here, a subfolder of one), there is no question.
+  const repo = tempRepo({ 'apps/web/src/main.ts': '' });
+  realGit()('git', ['init', '-q'], { cwd: repo });
+  const inside = await setup(path.join(repo, 'apps/web'), [], { git: null });
+  assert.equal(inside.code, 0, inside.out);
+  assert.doesNotMatch(inside.out, /git repository/);
+
+  // git that is not there to run: said, and setup is done all the same.
+  const noGit = tempRepo({ 'src/main.ts': '' });
+  const failed = await setup(noGit, [], { git: 'init', spawn: () => ({ status: 1 }) });
+  assert.equal(failed.code, 0);
+  assert.match(failed.out, /Could not start a git repository: `git init` did not work\./);
+  assert.ok(exists(noGit, '.uxagent/lock.json'));
+});
+
 test('an install that fails is reported with the command to run, and the exit code says so', async () => {
   const root = tempRepo({ 'src/main.ts': '' });
-  const { code, out, spawned } = await setup(root, ['--packages', 'add'], { packages: null });
+  const { code, out, spawned } = await setup(root, ['--packages', 'add'], { packages: null, uxagent: false });
   assert.equal(code, 1);
   assert.equal(spawned.length, 1);
   assert.match(out, /That did not work: uxagent, stylelint, .* are still not installed\. Run it yourself and read what it prints:\n {4}npm install -D -E uxagent@/);
   // The rest of setup is done all the same.
-  assert.ok(exists(root, '.uxagent/scripts/design-validator/index.mjs'));
+  assert.ok(exists(root, '.uxagent/.library/skills/design-validator/SKILL.md'));
 });
 
 test('a package installed at another major version is noted', async () => {
