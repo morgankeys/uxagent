@@ -21,7 +21,7 @@
     "scripts/design-catalog": "bc87bed7315e4862be2ba404926bfbb02236cd7e",
     "scripts/design-export": "8f2dd1e14077b19fb4b9cebceb7d1721db7de286",
     "scripts/design-tokens": "70d31b2aaefcc9c24e9d222d28426ebffa478983",
-    "scripts/design-validator": "8395433be42527986dc5a2c3376d4356eb429d08",
+    "scripts/design-validator": "e2d1fc369a1a28009f40d837e04b52057bc3bccb",
     "scripts/figma-connect": "9094f1daa6cd2b5e2d6098ce3d1e1f6b4b4d712a",
     "scripts/uxagent-create-prototype": "ff7a4c2f6b1fa40b4694d68dfe7d2aedc31ce654",
     "scripts/uxagent-editor-setup": "f3f1e91c0dacc4fe1aadc18f35eb2ff3d0966701",

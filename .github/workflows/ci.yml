@@ -67,6 +67,36 @@ jobs:
           npx uxagent customize skills/design-validator --remove --yes
           npx uxagent setup --check
 
+      # Without hoisting, a package sees only what it declares. In a pnpm workspace with
+      # hoisting off, uxagent's scripts and Stylelint find the project's linting packages
+      # only through uxagent's peer dependencies. A Vue file makes Stylelint load
+      # postcss-html, which no file imports.
+      - name: works in a pnpm workspace with hoisting off
+        if: ${{ !cancelled() }}
+        run: |
+          npm install -g pnpm@10
+          npm pack --pack-destination "$RUNNER_TEMP"
+          TGZ="$(ls "$RUNNER_TEMP"/uxagent-*.tgz)"
+          mkdir -p "$RUNNER_TEMP/workspace/packages/app" && cd "$RUNNER_TEMP/workspace"
+          git init -q
+          printf 'hoist=false\npublic-hoist-pattern=\n' > .npmrc
+          printf 'packages:\n  - packages/*\n' > pnpm-workspace.yaml
+          echo '{ "name": "root", "private": true }' > package.json
+          echo '{ "name": "app", "private": true }' > packages/app/package.json
+          cd packages/app
+          pnpm add -D "$TGZ"
+          npx uxagent setup --mode production --packages add < /dev/null
+          npx uxagent setup --check
+          mkdir src
+          printf '@scope (.card) {\n  :scope { color: #ff0000; }\n}\n' > src/card.css
+          printf '<template><p class="x">hi</p></template>\n<style scoped>\n.x { color: #00ff00; }\n</style>\n' > src/Card.vue
+          # The validator finds the literal color in both files.
+          npx uxagent design-validator | tee validator.txt
+          grep -q 'hardcoded-color: 2' validator.txt
+          # So does an editor's Stylelint, given the editor config from the package.
+          npx stylelint --config node_modules/uxagent/scripts/design-validator/editor-config.mjs src/card.css src/Card.vue 2>&1 | tee editor.txt
+          test "$(grep -c 'ds/hardcoded-color' editor.txt)" -eq 2
+
       # The path a designer takes: a prototype workspace from nothing, then a prototype in
       # it. UXAGENT_PACKAGE stands in for the registry, which does not have this version.
       - name: creates a prototype workspace and a prototype

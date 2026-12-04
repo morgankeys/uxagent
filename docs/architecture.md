@@ -515,8 +515,13 @@ config error from any script exits 2 with the loader's message.
 **The packages a script imports.** A script in `node_modules/uxagent/scripts/` imports
 Stylelint and the PostCSS packages from the project's `node_modules`. uxagent declares the
 four as optional peer dependencies, so a package manager that does not hoist (pnpm with
-hoisting off) still links them beside uxagent. They stay the project's own dev
-dependencies, at the versions the project chooses. Yarn Plug'n'Play is not tested.
+hoisting off, where in a workspace the store is at the root and the project's packages are
+not above it) still links them beside uxagent. They stay the project's own dev
+dependencies, at the versions the project chooses. Stylelint loads postcss-html by name
+from where Stylelint is, so the validator's config gives it the path found from uxagent
+instead. A test (`test/setup/packages.test.mjs`) fails if a script imports a package that
+is not both in its skill's `requires` and an optional peer dependency, and CI runs the
+validator in a pnpm workspace with hoisting off. Yarn Plug'n'Play is not tested.
 
 **The validator's editor config** (`scripts/design-validator/editor-config.mjs`) is loaded
 by the editor's Stylelint extension from a path in `.vscode/settings.json`, or from the
