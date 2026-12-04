@@ -75,3 +75,30 @@ npm run test:docs
 
 To try the package in a real project, see "Trying the package in a real project" in
 `docs/architecture.md`.
+
+## Linear workflow
+
+The roadmap and feature work are tracked in Linear, in the **UX Agent** team (key `UXA`).
+Read and update issues through the Linear MCP tools.
+
+1. **Start from an issue.** Before starting work, find the issue it belongs to, or
+   confirm with Morgan which one it is. Then move it to **In Progress**. Issues labelled
+   `agent-ready` can be picked up as written; `needs-spec` and `needs-you` ones need
+   Morgan first.
+2. **Put the issue key in the branch name and every commit message**, for example
+   `uxa-12-short-description` and `Add the release workflow (UXA-12)`. Linear links them
+   to the issue. If the session assigns you a branch name, keep it and put the key in the
+   commit messages and the pull request title.
+3. **When the work is done:**
+   - Check it against every acceptance criterion in the issue, and tick the ones that are
+     met. If one is not met, say which and why.
+   - Comment a short summary on the issue: what changed, the pull request link, and
+     anything left open.
+   - Move it to **In Review**. Morgan moves it to Done; never do that yourself.
+4. **Propose new work; don't create it.** If you find a bug or a follow-up, describe the
+   issue you would create (title, project, labels, acceptance criteria) and let Morgan
+   decide. The workspace is on Linear's free plan: 250 issues in total, closed ones
+   included, so the backlog stays small on purpose. Small related tasks go in one issue,
+   not sub-issues, and far-future ideas go as bullets in the **Later ideas** project.
+5. **Ask before deleting, archiving, or bulk-editing issues**, or changing projects,
+   milestones, or labels.
