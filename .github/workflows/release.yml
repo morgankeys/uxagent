@@ -1,0 +1,70 @@
+name: Release
+
+# Pushing a tag `v<version>` stages that version on npm. Nothing is public until a
+# maintainer reviews the staged package and approves it with two-factor authentication
+# (`npm stage approve`). The steps are in docs/releasing.md.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write # npm trusted publishing, and provenance
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+
+      # `npm stage` needs npm 11.15 or later; the one Node ships may be older.
+      - run: npm install -g npm@12.2.3
+
+      - name: the tag matches package.json and is on main
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "The tag is $GITHUB_REF_NAME, but package.json says $version. Tag the release v$version."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "$GITHUB_REF_NAME is not on main. Merge the release first, then tag the merged commit."
+            exit 1
+          fi
+
+      - run: npm ci
+
+      # The tests include the change-log check: a missing or stale changes/<version>.json
+      # stops the release here.
+      - name: tests
+        run: npm test
+
+      - name: docs agree and links resolve
+        run: npm run test:docs
+
+      # The first release signs in with NPM_TOKEN, a short-lived token that can only
+      # stage. Every later one uses trusted publishing, and the secret is deleted.
+      - name: stage on npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then unset NODE_AUTH_TOKEN; fi
+          version="$(node -p "require('./package.json').version")"
+          case "$version" in
+            *-*) tag=next ;;
+            *) tag=latest ;;
+          esac
+          npm stage publish --provenance --tag "$tag"
+          echo "Staged uxagent $version under the \`$tag\` tag. Review it with \`npm stage list uxagent\` and \`npm stage download <stage-id>\`, then \`npm stage approve <stage-id>\`." >> "$GITHUB_STEP_SUMMARY"

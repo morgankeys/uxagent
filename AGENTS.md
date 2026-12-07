@@ -60,6 +60,7 @@ script contract, and the rules for writing the docs that ship. The config's opti
    `npm test` fails while it is out of date. Nothing is ever merged into a project's
    customization: the change log is how a project learns what changed. Tag every release
    `v<version>`, because the next release's entry is written by comparing with that tag.
+   How to release is in [`docs/releasing.md`](docs/releasing.md).
 
 ## Checks
 

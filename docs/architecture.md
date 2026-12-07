@@ -289,6 +289,8 @@ nothing to compare with, and `changed` is empty.
 the last edit to a skill or script (its hashes no longer match). The check needs no git.
 When it fails, run `npm run changes` and commit the file.
 
+How a release is tagged, staged on npm, and approved is in [`releasing.md`](releasing.md).
+
 ### The update notice
 
 Every command but `setup` and `update` prints one line on stderr when the lock's uxagent
@@ -754,7 +756,8 @@ npm run test:docs
 upgrade, customize, the update command, prototype, status, packages, asking), the change
 log (including that the entry for the current version is up to date), and each script. CI
 (`.github/workflows/ci.yml`) runs both, then packs the package, installs it in a bare repo,
-and sets it up in both modes.
+and sets it up in both modes. `.github/workflows/release.yml` runs both again when a
+release is tagged, then stages the release on npm (see [`releasing.md`](releasing.md)).
 
 ## Trying the package in a real project
 
