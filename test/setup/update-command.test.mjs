@@ -16,12 +16,15 @@ const SKILL = '.uxagent/.library/skills/design-validator/SKILL.md';
 const DIFF = '@@ -1,3 +1,3 @@\n context\n-what it said\n+what it says now\n';
 
 // Runs `npx uxagent update <args>` in `root`. `install(root)` is what the package manager
-// does when it is run (by default: nothing, successfully). Setup is run for real, as the
-// command the update starts, and what it prints is collected with the rest.
-async function update(root, args = [], { typed = null, install = () => 0 } = {}) {
+// does when it is run (by default: nothing, successfully). `tags` is what npm says each
+// tag points to (by default `latest` is 9.0.0, the release `newer` installs); the tags
+// update looked up are in `looked`. Setup is run for real, as the command the update
+// starts, and what it prints is collected with the rest.
+async function update(root, args = [], { typed = null, install = () => 0, tags = { latest: '9.0.0' } } = {}) {
   const out = [];
   const err = [];
   const spawned = [];
+  const looked = [];
   const input = new PassThrough();
   const output = new PassThrough();
   output.on('data', (chunk) => out.push(String(chunk).replace(/\n$/, '')));
@@ -33,6 +36,10 @@ async function update(root, args = [], { typed = null, install = () => 0 } = {})
     input,
     output,
     interactive: typed !== null,
+    lookup: (name, tag) => {
+      looked.push(`${name}@${tag}`);
+      return tags[tag] ?? null;
+    },
     spawn: (command, commandArgs, options) => {
       if (command === process.execPath) {
         spawned.push(['node', path.relative(root, commandArgs[0]), ...commandArgs.slice(1)].join(' '));
@@ -45,7 +52,7 @@ async function update(root, args = [], { typed = null, install = () => 0 } = {})
       return { status: install(root) };
     },
   });
-  return { code, out: out.join('\n'), err: err.filter(Boolean).join('\n'), spawned };
+  return { code, out: out.join('\n'), err: err.filter(Boolean).join('\n'), spawned, looked };
 }
 const customize = (root, ...args) => customizeCli(args, { cwd: root, log: () => {}, error: () => {} });
 
@@ -69,7 +76,7 @@ test('it shows the install command and asks first; with no terminal nothing is r
   const asked = await update(root);
   assert.equal(asked.code, 3);
   assert.deepEqual(asked.spawned, []);
-  assert.match(asked.out, new RegExp(`^Question: Update uxagent in this project\\? It is at ${NOW.replace(/\./g, '\\.')} now\\. This installs the newest version as a dev dependency, then runs setup to bring the skills and docs along:\n {2}npm install -D -E uxagent@latest$`, 'm'));
+  assert.match(asked.out, new RegExp(`^Question: Update uxagent in this project\\? It is at ${NOW.replace(/\./g, '\\.')} now\\. This installs the newest version as a dev dependency, then runs setup to bring the skills and docs along:\n {2}npm install -D -E uxagent@9.0.0$`, 'm'));
   assert.match(asked.out, /^ {2}Answer with: --yes \(to go ahead; leave it off to change nothing\)$/m);
   assert.match(asked.out, /^ {2}npx uxagent update --yes$/m);
   assert.deepEqual(snapshot(root), before);
@@ -92,8 +99,8 @@ test('after a yes it installs the newest uxagent, then runs that version\'s setu
 
   const { code, out, err, spawned } = await update(root, ['--yes'], { install: newer });
   assert.equal(code, 0, out + err);
-  assert.deepEqual(spawned, ['npm install -D -E uxagent@latest', 'node node_modules/uxagent/bin/uxagent.mjs setup']);
-  assert.match(out, /^uxagent update: installing the newest uxagent: npm install -D -E uxagent@latest$/m);
+  assert.deepEqual(spawned, ['npm install -D -E uxagent@9.0.0', 'node node_modules/uxagent/bin/uxagent.mjs setup']);
+  assert.match(out, /^uxagent update: installing the newest uxagent: npm install -D -E uxagent@9.0.0$/m);
   assert.match(out, new RegExp(`^uxagent update: uxagent 9\\.0\\.0 is installed \\(it was ${NOW.replace(/\./g, '\\.')}\\)\\. The scripts are updated\\. Running setup to bring the skills and docs along\\.$`, 'm'));
   // The new version's setup ran: the library is the new release's.
   assert.match(out, new RegExp(`^uxagent setup: updated from uxagent ${NOW.replace(/\./g, '\\.')} to 9\\.0\\.0\\.$`, 'm'));
@@ -150,15 +157,15 @@ test('an install that fails changes nothing, and gives the command', async () =>
   const before = snapshot(root);
   const { code, out, spawned } = await update(root, ['--yes'], { install: () => 1 });
   assert.equal(code, 1);
-  assert.deepEqual(spawned, ['npm install -D -E uxagent@latest'], 'setup is not run');
-  assert.match(out, /That did not work\. Run it yourself and read what it prints:\n {4}npm install -D -E uxagent@latest\n {2}Then run `npx uxagent setup` to finish the update\. Nothing in the project was changed\./);
+  assert.deepEqual(spawned, ['npm install -D -E uxagent@9.0.0'], 'setup is not run');
+  assert.match(out, /That did not work\. Run it yourself and read what it prints:\n {4}npm install -D -E uxagent@9.0.0\n {2}Then run `npx uxagent setup` to finish the update\. Nothing in the project was changed\./);
   assert.deepEqual(snapshot(root), before);
 });
 
 test('already the newest: setup still runs, so a project that was behind catches up', async () => {
   const root = await installed();
   remove(root, '.claude/skills/design-tokens/SKILL.md');
-  const { code, out, spawned } = await update(root, ['--yes']);
+  const { code, out, spawned } = await update(root, ['--yes'], { tags: { latest: NOW } });
   assert.equal(code, 0, out);
   assert.equal(spawned.length, 2);
   assert.match(out, new RegExp(`uxagent ${NOW.replace(/\./g, '\\.')} is already the newest version\\. Running setup, so that the project matches it\\.`));
@@ -179,14 +186,56 @@ test('setup that stops leaves the update half done, and update says so', async (
 test('it uses the project\'s package manager, and UXAGENT_PACKAGE when that is set', async () => {
   const root = await installed();
   write(root, 'pnpm-lock.yaml', '');
-  assert.match((await update(root)).out, /^ {2}pnpm add -D -E uxagent@latest$/m);
+  assert.match((await update(root)).out, /^ {2}pnpm add -D -E uxagent@9.0.0$/m);
   const tarball = path.join(tempRepo({ 'uxagent-9.9.9.tgz': '' }), 'uxagent-9.9.9.tgz');
   process.env.UXAGENT_PACKAGE = tarball;
   try {
+    assert.deepEqual((await update(root)).looked, [], 'npm is not asked about a tag');
     assert.match((await update(root)).out, new RegExp(`^ {2}pnpm add -D -E ${tarball.replace(/[.\\/]/g, '\\$&')}$`, 'm'));
   } finally {
     delete process.env.UXAGENT_PACKAGE;
   }
+});
+
+test('it installs the exact version npm tags `latest`, and a pre-release follows `next`', async () => {
+  const root = await installed();
+  const stable = await update(root, ['--yes'], { install: () => 1, tags: { latest: '9.0.0', next: '9.1.0-alpha.1' } });
+  assert.deepEqual(stable.looked, ['uxagent@latest']);
+  assert.deepEqual(stable.spawned, ['npm install -D -E uxagent@9.0.0']);
+
+  laterRelease(root, '9.1.0-alpha.1');
+  const alpha = await update(root, ['--yes'], { install: () => 1, tags: { latest: '0.0.0', next: '9.1.0-alpha.2' } });
+  assert.deepEqual(alpha.looked, ['uxagent@next'], 'an alpha is not replaced by `latest`');
+  assert.deepEqual(alpha.spawned, ['npm install -D -E uxagent@9.1.0-alpha.2']);
+});
+
+test('it never installs a version older than the one installed', async () => {
+  const root = await installed();
+  const before = snapshot(root);
+  const placeholder = await update(root, ['--yes'], { tags: { latest: '0.0.0' } });
+  assert.equal(placeholder.code, 1);
+  assert.deepEqual(placeholder.spawned, []);
+  assert.match(placeholder.out, new RegExp(`^uxagent update: npm's \`latest\` tag is uxagent 0\.0\.0, which is older than the ${NOW.replace(/\./g, '\\.')} installed here, so nothing was installed\. Nothing in the project was changed\.$`, 'm'));
+  assert.match(placeholder.out, /^ {2}To try a pre-release, install it by its tag: `npm install -D -E uxagent@next`, then `npx uxagent setup`\.$/m);
+  assert.deepEqual(snapshot(root), before);
+
+  // A pre-release whose `next` is behind it (the release came out, and `next` was left).
+  laterRelease(root, '9.1.0-alpha.2');
+  const behind = await update(root, ['--yes'], { tags: { next: '9.1.0-alpha.1' } });
+  assert.equal(behind.code, 1);
+  assert.deepEqual(behind.spawned, []);
+  assert.match(behind.out, /npm's `next` tag is uxagent 9\.1\.0-alpha\.1, which is older than the 9\.1\.0-alpha\.2 installed here/);
+  assert.doesNotMatch(behind.out, /To try a pre-release/);
+});
+
+test('when npm cannot say what a tag is, nothing is installed', async () => {
+  const root = await installed();
+  const before = snapshot(root);
+  const { code, out, spawned } = await update(root, ['--yes'], { tags: {} });
+  assert.equal(code, 1);
+  assert.deepEqual(spawned, []);
+  assert.match(out, /^uxagent update: npm did not say which version `uxagent@latest` is, so nothing was installed\. Check the network, or run `npm view uxagent@latest version` to see what npm says\. Nothing in the project was changed\.$/m);
+  assert.deepEqual(snapshot(root), before);
 });
 
 test('where there is nothing to update, it says what to run instead', async () => {

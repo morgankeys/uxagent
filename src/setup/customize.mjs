@@ -152,7 +152,9 @@ function upstream(item) {
 // false for a folder uxagent has no script or skill for; `changed` says the installed
 // release changed uxagent's version of it.
 export function customizations(root, manifest = readManifest()) {
-  const latest = releases().at(-1);
+  // The entry for the installed version, not the newest file: before a release, the
+  // package can carry an entry for a version later than its own.
+  const installed = releases().find((release) => release.version === VERSION);
   const out = [];
   for (const kind of KINDS) {
     const dir = path.join(root, CUSTOM_DIR, kind);
@@ -162,7 +164,7 @@ export function customizations(root, manifest = readManifest()) {
       const skill = manifest.skills.find((s) => s.name === entry.name);
       const known = Boolean(skill) && (kind === 'skills' || hasScript(entry.name));
       const key = `${kind}/${entry.name}`;
-      out.push({ kind, name: entry.name, key, known, changed: Boolean(latest?.changed[key]) });
+      out.push({ kind, name: entry.name, key, known, changed: Boolean(installed?.changed[key]) });
     }
   }
   return out;

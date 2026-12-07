@@ -1,7 +1,9 @@
 // `npx uxagent update`: updates uxagent in a project, in the two steps an update takes.
 //
 //   1. Install the newest uxagent with the project's package manager. The scripts are
-//      updated by that alone: they run from the package.
+//      updated by that alone: they run from the package. The newest is the version npm
+//      tags `latest`, or `next` when the installed version is a pre-release, and never
+//      one older than the installed version.
 //   2. Run setup, which rewrites the skills and docs in `.uxagent/.library/` and says
 //      which of the project's customizations uxagent changed.
 //
@@ -15,6 +17,7 @@ import path from 'node:path';
 import { AnswerError, EXIT_NEEDS_ANSWER, createAsker } from '../cli/ask.mjs';
 import { CONFIG_REL } from '../config/defaults.mjs';
 import { ConfigError, findRoot } from '../config/load.mjs';
+import { compareVersions } from './changes.mjs';
 import { addCommand, findPackage, selfPackage } from './packages.mjs';
 import { PKG_NAME } from './reference.mjs';
 
@@ -24,7 +27,9 @@ Updates uxagent in this project:
 
   1. Installs the newest uxagent as a dev dependency, with the project's package manager.
      It shows the command and asks first. This updates the scripts: they run from the
-     installed package.
+     installed package. The newest is the version npm tags \`latest\`, or \`next\` when
+     the installed version is a pre-release (such as 0.2.0-alpha.1). It never installs a
+     version older than the one installed.
   2. Runs \`npx uxagent setup\`, which brings the skills and docs in .uxagent/.library/
      up to date, and names each of this project's customizations that uxagent changed
      its own version of.
@@ -43,6 +48,22 @@ a folder, or a git URL).`;
 
 class UsageError extends Error {}
 
+// Which npm tag an update follows: a pre-release follows `next`, so an alpha is not
+// replaced by an older `latest`.
+export const followedTag = (version) => (version.includes('-') ? 'next' : 'latest');
+
+// The version an npm tag points to, or null when npm cannot say (no network, no such tag).
+function lookupTag(name, tag, cwd) {
+  const result = spawnSync('npm', ['view', `${name}@${tag}`, 'version', '--json'], { cwd, encoding: 'utf8', shell: process.platform === 'win32' });
+  if (result.status !== 0) return null;
+  try {
+    const value = JSON.parse(result.stdout);
+    return typeof value === 'string' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 const installedVersion = (dir) => {
   try {
     return JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).version ?? null;
@@ -51,7 +72,8 @@ const installedVersion = (dir) => {
   }
 };
 
-// `io` is for tests: the folder to run in, where to print, and how to ask and run.
+// `io` is for tests: the folder to run in, where to print, how to ask and run, and how to
+// look up an npm tag.
 export async function cli(argv, io = {}) {
   const ctx = { cwd: process.cwd(), log: console.log, error: console.error, ...io };
   const { log } = ctx;
@@ -74,8 +96,23 @@ export async function cli(argv, io = {}) {
       return 2;
     }
     const was = installedVersion(before);
-    // The newest release, or the one UXAGENT_PACKAGE names.
-    const target = { ...selfPackage(), version: 'latest' };
+    // The one UXAGENT_PACKAGE names, or the version the followed npm tag points to.
+    const self = selfPackage();
+    let target = self;
+    if (!self.spec) {
+      const tag = followedTag(was ?? '');
+      const newest = (ctx.lookup ?? lookupTag)(PKG_NAME, tag, root);
+      if (!newest) {
+        log(`uxagent update: npm did not say which version \`${PKG_NAME}@${tag}\` is, so nothing was installed. Check the network, or run \`npm view ${PKG_NAME}@${tag} version\` to see what npm says. Nothing in the project was changed.`);
+        return 1;
+      }
+      if (was && compareVersions(newest, was) < 0) {
+        log(`uxagent update: npm's \`${tag}\` tag is uxagent ${newest}, which is older than the ${was} installed here, so nothing was installed. Nothing in the project was changed.`);
+        if (tag === 'latest') log(`  To try a pre-release, install it by its tag: \`npm install -D -E ${PKG_NAME}@next\`, then \`npx uxagent setup\`.`);
+        return 1;
+      }
+      target = { ...self, version: newest };
+    }
     const command = addCommand(root, [target]);
 
     asker = createAsker({ command: 'npx uxagent update', args: [], input: ctx.input, output: ctx.output, interactive: ctx.interactive });
