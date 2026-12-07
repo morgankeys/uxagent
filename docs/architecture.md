@@ -93,6 +93,7 @@ agents/                     what agents in a project read
   skills/<name>/SKILL.md    one folder per skill; checklist.md is in skills/uxagent-setup/
   context/  reference/  prompts/
 changes/<version>.json      the change log: what changed in each skill and script in that release
+CHANGELOG.md                what changed in each release, for people; shipped, and written by hand
 templates/                  what setup seeds or renders
   design-system/  ux/       seeded into the two content folders
   uxagent/                  seeded into .uxagent/ (the README of customizations/context/)
