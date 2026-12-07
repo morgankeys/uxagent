@@ -7,7 +7,8 @@ change log is and why every release needs a tag is in "The change log" in
 ## At a glance
 
 Every release, with `0.2.0` as the example. Each step is explained in "Each release"
-below. The first release has a few steps more; see "The first release".
+below. Before the first release, the name is claimed with a placeholder; see "The first
+release".
 
 | | Where | What |
 | --- | --- | --- |
@@ -47,11 +48,11 @@ Approving needs npm 11.15 or later on your own machine (`npm install -g npm@late
 
 - It runs only when someone pushes a tag that starts with `v`. Pushing a branch or
   merging a pull request does not run it.
-- It cannot make a version public. After the first release it can only stage, and
-  approving takes a maintainer's two-factor code. A tag pushed by mistake, or by someone
+- It cannot make a version public. It can only stage, and approving takes a
+  maintainer's two-factor code. A tag pushed by mistake, or by someone
   else with push access, ends up waiting for approval, and can be rejected.
-- After the first release it holds no secret. npm trusts the workflow file in this
-  repository instead (trusted publishing), so there is no token to leak or renew.
+- It holds no secret. npm trusts the workflow file in this repository instead (trusted
+  publishing), so there is no token to leak or renew.
 - It is the only way a release gets provenance. npm adds provenance only to a version
   built in CI, never to one published from a laptop.
 
@@ -131,36 +132,68 @@ one.
 
 ## The first release
 
-npm can set up trusted publishing only for a package that exists, so 0.1.0 signs in with
-a token, and every later release signs in without one.
+npm can set up trusted publishing only for a package that exists. So the name is claimed
+first with a placeholder, version 0.0.0, published by hand from a folder outside this
+repository. 0.1.0 is then the first real release, through the workflow like every other.
+No npm token is ever stored in GitHub.
 
-Before tagging `v0.1.0`:
+### Once: the account
 
-1. Make an npm account, verify its email, and turn on two-factor authentication, with a
-   security key or an authenticator app.
-2. On npmjs.com, create a granular access token that can only stage, and that expires in
-   a day or two.
-3. In the GitHub repository, add it under Settings, Secrets and variables, Actions, as
-   `NPM_TOKEN`.
+Make an npm account, verify its email, and turn on two-factor authentication, with a
+security key or an authenticator app. Then, on your machine:
 
-`changes/0.1.0.json` already exists: the first release has no previous release to compare
-with, so its `previous` is `null` and nothing is listed as changed. Then follow "Each
-release", leaving out `npm version` and `npm run changes` in step 1, since `package.json`
-already says 0.1.0.
+```bash
+npm install -g npm@latest
+npm login
+```
 
-After approving 0.1.0:
+### The placeholder
 
-1. Delete the token on npmjs.com, and the `NPM_TOKEN` secret in GitHub.
+From an empty folder outside the repository:
+
+```bash
+mkdir ~/uxagent-placeholder && cd ~/uxagent-placeholder
+cat > package.json <<'JSON'
+{
+  "name": "uxagent",
+  "version": "0.0.0",
+  "description": "Placeholder. The first release of uxagent is 0.1.0.",
+  "license": "MIT",
+  "author": { "name": "Morgan Keys", "url": "https://github.com/morgankeys" },
+  "repository": { "type": "git", "url": "git+https://github.com/morgankeys/uxagent.git" }
+}
+JSON
+printf '# uxagent\n\nThe first release is on its way. See https://github.com/morgankeys/uxagent\n' > README.md
+npm publish --dry-run
+npm publish
+npm view uxagent
+```
+
+`npm publish --dry-run` lists the two files it would publish; `npm publish` asks for your
+two-factor code. The placeholder has no `bin`, so `npx uxagent` fails plainly until 0.1.0
+is out, and it needs no git tag and no `changes/` entry: it is not a release of this
+repository. Don't leave it as the only version for long; npm can hand an empty package's
+name to someone who asks for it.
+
+### On the day of 0.1.0
+
+1. On npmjs.com, in the package's settings, add a trusted publisher: GitHub Actions,
+   repository `morgankeys/uxagent`, workflow `release.yml`, allowing stage only. One
+   that no release uses within 48 hours of being added expires; add it again if it did.
 2. In the package's settings, under Publishing access, choose "Require two-factor
    authentication and disallow tokens".
+3. Follow "Each release", leaving out `npm version` and `npm run changes` in step 1:
+   `package.json` already says 0.1.0, and `changes/0.1.0.json` already exists. As the
+   first release, it has no previous release to compare with, so its `previous` is
+   `null` and nothing is listed as changed.
 
-Before the next release, on the day you tag it: on npmjs.com, in the package's settings,
-add a trusted publisher: GitHub Actions, repository `morgankeys/uxagent`, workflow
-`release.yml`, allowing stage only. A trusted publisher that is not used within 48 hours
-of being added expires, so add it when the release is ready, and add it again if it
-expired.
+### After 0.1.0 is public
 
-From then on, the workflow needs no secret, and every release gets provenance: the
-package page shows the repository and workflow each version was built by. npm's
-documentation does not say whether provenance is kept when a staged version is approved,
-so 0.1.0 may show none.
+```bash
+npm deprecate uxagent@0.0.0 "Placeholder. Use 0.1.0 or later."
+```
+
+npm then warns anyone who installs the placeholder. Every release from 0.1.0 on is built
+by the workflow, and gets provenance: the package page shows the repository and workflow
+it was built by. npm's documentation does not say whether provenance is kept when a
+staged version is approved; 0.1.0 is the first to show it.

@@ -54,13 +54,9 @@ jobs:
       - name: docs agree and links resolve
         run: npm run test:docs
 
-      # The first release signs in with NPM_TOKEN, a short-lived token that can only
-      # stage. Every later one uses trusted publishing, and the secret is deleted.
+      # npm trusted publishing: npm trusts this workflow file, so no token is stored.
       - name: stage on npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          if [ -z "$NODE_AUTH_TOKEN" ]; then unset NODE_AUTH_TOKEN; fi
           version="$(node -p "require('./package.json').version")"
           case "$version" in
             *-*) tag=next ;;
