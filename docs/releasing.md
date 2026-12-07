@@ -4,6 +4,25 @@ For whoever releases the package. How a release reaches npm, step by step. What 
 change log is and why every release needs a tag is in "The change log" in
 [`architecture.md`](architecture.md).
 
+## At a glance
+
+Every release, with `0.2.0` as the example. Each step is explained in "Each release"
+below. The first release has a few steps more; see "The first release".
+
+| | Where | What |
+| --- | --- | --- |
+| 1 | a branch | `npm version 0.2.0 --no-git-tag-version`, then `npm run changes` |
+| 2 | a branch | A `## 0.2.0 (<date>)` entry in `CHANGELOG.md` |
+| 3 | a branch | `npm test && npm run test:docs`, commit, push, open a pull request, merge it |
+| 4 | `main` | `git tag v0.2.0 && git push origin v0.2.0`: this starts the release |
+| 5 | GitHub, Actions tab | The Release workflow passes, and the version is staged on npm |
+| 6 | your machine | `npm stage list uxagent`, `npm stage download <stage-id>`, and try the tarball |
+| 7 | your machine | `npm stage approve <stage-id>` and your two-factor code: now it is public |
+| 8 | your machine, GitHub | `npm view uxagent version dist-tags`, then a GitHub release from the tag |
+
+Two steps decide: pushing the tag (4) sends the release to npm's waiting area, and
+approving it (7) makes it public. Nothing else releases anything.
+
 ## How a release works
 
 A release is a commit on `main` whose `package.json` has the new version, with its
@@ -23,6 +42,18 @@ does the workflow on its own.
 
 Approving needs npm 11.15 or later on your own machine (`npm install -g npm@latest`), and
 `npm login` to an account that maintains the package.
+
+### What the workflow can and cannot do
+
+- It runs only when someone pushes a tag that starts with `v`. Pushing a branch or
+  merging a pull request does not run it.
+- It cannot make a version public. After the first release it can only stage, and
+  approving takes a maintainer's two-factor code. A tag pushed by mistake, or by someone
+  else with push access, ends up waiting for approval, and can be rejected.
+- After the first release it holds no secret. npm trusts the workflow file in this
+  repository instead (trusted publishing), so there is no token to leak or renew.
+- It is the only way a release gets provenance. npm adds provenance only to a version
+  built in CI, never to one published from a laptop.
 
 ## Each release
 
