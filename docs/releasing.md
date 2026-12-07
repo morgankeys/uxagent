@@ -8,7 +8,7 @@ change log is and why every release needs a tag is in "The change log" in
 
 Every release, with `0.2.0` as the example. Each step is explained in "Each release"
 below. Before the first release, the name is claimed with a placeholder; see "The first
-release".
+release". Alphas before 0.1.0 are in "Alpha testing".
 
 | | Where | What |
 | --- | --- | --- |
@@ -134,8 +134,8 @@ one.
 
 npm can set up trusted publishing only for a package that exists. So the name is claimed
 first with a placeholder, version 0.0.0, published by hand from a folder outside this
-repository. 0.1.0 is then the first real release, through the workflow like every other.
-No npm token is ever stored in GitHub.
+repository. Every real version, alphas included, then goes through the workflow. No npm
+token is ever stored in GitHub.
 
 ### Once: the account
 
@@ -175,17 +175,18 @@ is out, and it needs no git tag and no `changes/` entry: it is not a release of 
 repository. Don't leave it as the only version for long; npm can hand an empty package's
 name to someone who asks for it.
 
-### On the day of 0.1.0
+### On the day of the first release through the workflow
+
+That is the first alpha on npm (see "Alpha testing"), or 0.1.0 if there is none.
 
 1. On npmjs.com, in the package's settings, add a trusted publisher: GitHub Actions,
    repository `morgankeys/uxagent`, workflow `release.yml`, allowing stage only. One
    that no release uses within 48 hours of being added expires; add it again if it did.
 2. In the package's settings, under Publishing access, choose "Require two-factor
    authentication and disallow tokens".
-3. Follow "Each release", leaving out `npm version` and `npm run changes` in step 1:
-   `package.json` already says 0.1.0, and `changes/0.1.0.json` already exists. As the
-   first release, it has no previous release to compare with, so its `previous` is
-   `null` and nothing is listed as changed.
+3. Follow "Each release". For 0.1.0 with no alpha before it, leave out `npm version` and
+   `npm run changes` in step 1: `package.json` already says 0.1.0, and
+   `changes/0.1.0.json` already exists, with `previous: null` as the first release.
 
 ### After 0.1.0 is public
 
@@ -193,7 +194,72 @@ name to someone who asks for it.
 npm deprecate uxagent@0.0.0 "Placeholder. Use 0.1.0 or later."
 ```
 
-npm then warns anyone who installs the placeholder. Every release from 0.1.0 on is built
-by the workflow, and gets provenance: the package page shows the repository and workflow
-it was built by. npm's documentation does not say whether provenance is kept when a
-staged version is approved; 0.1.0 is the first to show it.
+npm then warns anyone who installs the placeholder. Every release built by the workflow
+gets provenance: the package page shows the repository and workflow it was built by.
+npm's documentation does not say whether provenance is kept when a staged version is
+approved; the first release through the workflow is the first to show it.
+
+## Alpha testing
+
+Before 0.1.0, the package is tried in two stages, and `latest` stays the placeholder
+until 0.1.0. Tarballs come first because every alpha on npm leaves a
+`changes/<version>.json` and a tag behind for good, and the change-log files ship to
+every project; keep npm alphas few.
+
+### First: tarballs
+
+Nothing goes to npm or into `changes/`. From a clean checkout of the commit to test:
+
+```bash
+git switch main && git pull && npm ci && npm test && npm run test:docs
+npm pack --pack-destination ~/uxagent-tarballs
+mv ~/uxagent-tarballs/uxagent-0.1.0.tgz ~/uxagent-tarballs/uxagent-0.1.0-$(git rev-parse --short HEAD).tgz
+```
+
+Every tarball says 0.1.0, the version in `package.json`, so the commit in the file name
+tells them apart. Send it to the tester, who points `UXAGENT_PACKAGE` at it (an absolute
+path):
+
+```bash
+export UXAGENT_PACKAGE=/path/to/uxagent-0.1.0-abc1234.tgz
+
+# In an existing codebase:
+npm install -D "$UXAGENT_PACKAGE"
+npx uxagent setup
+
+# Or a new prototype workspace:
+npm exec --yes --package="$UXAGENT_PACKAGE" -- uxagent create-prototype my-idea
+```
+
+For a newer tarball, the tester sets `UXAGENT_PACKAGE` to it and runs
+`npx uxagent update`, which installs from `UXAGENT_PACKAGE` instead of npm.
+
+### Then: pre-releases on npm, under `next`
+
+An alpha is a release like any other, numbered `0.1.0-alpha.1`, `0.1.0-alpha.2`, and so
+on: follow "Each release" with that version. The workflow stages a version with a `-` in
+it under the `next` tag, so `latest` does not move, and you approve each one.
+
+- In the first alpha, delete `changes/0.1.0.json` before `npm run changes`. 0.1.0 is not
+  released yet, and an entry for it would ship in every alpha. `npm run changes` writes
+  it again at 0.1.0, comparing with the last alpha's tag.
+- A one-line `CHANGELOG.md` entry is enough for an alpha; the 0.1.0 entry sums them up.
+
+Testers install the alpha by its tag:
+
+```bash
+# In an existing codebase:
+npm install -D -E uxagent@next
+npx uxagent setup
+
+# Or a new prototype workspace:
+npx uxagent@next create-prototype my-idea
+```
+
+A plain `npx uxagent` or `npm install uxagent` gets the placeholder until 0.1.0. A tester
+coming from a tarball installs the alpha the same way; setup brings the project in line
+with whatever version is installed.
+
+**Testers must not run `npx uxagent update` during the alpha.** It installs
+`uxagent@latest`, which is the placeholder, and that would replace the alpha. To move to
+a newer alpha, run `npm install -D -E uxagent@next` and then `npx uxagent setup`.
