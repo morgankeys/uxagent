@@ -11,8 +11,25 @@
     "agent-skills",
     "claude-code",
     "cursor",
-    "prototyping"
+    "prototyping",
+    "copilot",
+    "gemini",
+    "antigravity",
+    "design-to-code"
   ],
+  "homepage": "https://github.com/morgankeys/uxagent#readme",
+  "bugs": {
+    "url": "https://github.com/morgankeys/uxagent/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/morgankeys/uxagent.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Morgan Keys",
+    "url": "https://github.com/morgankeys"
+  },
   "type": "module",
   "engines": {
     "node": ">=22.22"
@@ -35,7 +52,8 @@
     "templates",
     "schema",
     "changes",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "test": "node --test \"test/**/*.test.mjs\"",
