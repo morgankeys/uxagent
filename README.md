@@ -5,17 +5,17 @@ UX Agent is a suite of tools that make Design and UX an integrated, tangible, an
 UX Agent is designed to leverage AI agents and AI-native IDEs. However, many UX Agent features can be installed and run manually, if you choose.
 
 **Table of contents**
-- Getting started
-- Features
-- Philosophy
-- Prototypes vs Production
-- Compatibility
-- What you will need
-- How it works
-- Configuration options
-- Roadmap
-- Contributing
-- License
+- [Getting started](#getting-started)
+- [Features](#features)
+- [Philosophy](#philosophy)
+- [Prototypes vs Production](#prototypes-vs-production)
+- [Compatibility](#compatibility)
+- [What you will need](#what-you-will-need)
+- [How it works](#how-it-works)
+- [Configuration options](#configuration-options)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [License](#license)
 
 # Getting started
 
@@ -43,7 +43,7 @@ Lastly, have your agent run this skill:
 /uxagent-setup
 ``` 
 
-The agent will run an assessment on your codebase and interactively configure all UX Agent features. The skill will keep track of what you have setup, so you can leave your progress at any time and restart from a new thread by simply calling the skill again.
+The agent will run an assessment on your codebase and interactively configure all UX Agent features. The skill will keep track of what you have set up, so you can leave your progress at any time and restart from a new thread by simply calling the skill again.
 
 You can also handle setup manually: `npx uxagent setup --status` shows what is left, and the `uxagent-setup` skill's checklist says how to do each item.
 
@@ -79,7 +79,7 @@ This installs the newest version and runs setup. If you customized a skill or sc
 # Philosophy
 UX Agent uses skills and scripts to deeply integrate Design and UX rules into a codebase. It can be used as part of a production codebase or to quickly generate prototypes. 
 
-UX Agent is also intentionally designed to leverage AI-agents and AI-native editors. UX Agent features rich skills that leverage deterministic scripts, but then directs agents to implement and configure those tools in tailored, intelligent ways that streamline the setup process and helps you work through nuanced choices.
+UX Agent is also intentionally designed to leverage AI-agents and AI-native editors. UX Agent features rich skills that leverage deterministic scripts, but then directs agents to implement and configure those tools in tailored, intelligent ways that streamline the setup process and help you work through nuanced choices.
 
 UX Agent also includes skills that enable traditionally non-technical roles to more easily work in codebases and/or produce high-fidelity, ux and design-system compliant prototypes.
 
@@ -249,7 +249,7 @@ Planned, not built yet:
 - **Non-Node codebases.**
 
 # Contributing
-Working on UX Agent itself? Start with `AGENTS.md` and `docs/architecture.md`. One rule to know up front: after any change to a skill or a script, run `npm run changes` and commit the result, or `npm test` will fail. Every release is tagged `v<version>`.
+Working on UX Agent itself? Start with [`AGENTS.md`](https://github.com/morgankeys/uxagent/blob/main/AGENTS.md) and [`docs/architecture.md`](https://github.com/morgankeys/uxagent/blob/main/docs/architecture.md). How a release reaches npm is in [`docs/releasing.md`](https://github.com/morgankeys/uxagent/blob/main/docs/releasing.md). One rule to know up front: after any change to a skill or a script, run `npm run changes` and commit the result, or `npm test` will fail. Every release is tagged `v<version>`.
 
 # License
 MIT. See [LICENSE](https://github.com/morgankeys/uxagent/blob/main/LICENSE).
