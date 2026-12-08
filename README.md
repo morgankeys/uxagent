@@ -1,3 +1,4 @@
+# UX Agent
 
 UX Agent is a suite of tools that make Design and UX an integrated, tangible, and quantifiable component of AI-native codebases and projects. 
 
@@ -7,13 +8,17 @@ UX Agent is designed to leverage AI agents and AI-native IDEs. However, many UX 
 - Getting started
 - Features
 - Philosophy
+- Prototypes vs Production
 - Compatibility
-- 
+- What you will need
+- How it works
+- Configuration options
+- Roadmap
 
 # Getting started
 
 ## NPM
-Install UX Agent via `npm` in any directory or repository.
+Install UX Agent via `npm` in any repository. You will need Node 22.22 or later.
 
 ```
 npm install -D uxagent
@@ -21,13 +26,12 @@ npm install -D uxagent
 
 This installs uxagent as a development dependency, so that it doesn't affect your production build.
 
-Next, initialize UX Agent within the project:
 
-```
-npx uxagent init
-```
+Next, set up UX Agent within the project:
 
-This copies all folders, skills, scripts, and resources into the project. It also adds skill-stubs to your root skill folders so that all skills are visible to agents by default.
+    npx uxagent setup
+
+This adds UX Agent's skills and docs to a `.uxagent/` folder, creates starter `design-system/` and `ux/` folders, and adds skill stubs to your agent's skill folders so that all skills are visible to agents by default. It asks before it adds anything to your `package.json`. You can run it again at any time.
 
 Lastly, have your agent run this skill:
 
@@ -37,22 +41,26 @@ Lastly, have your agent run this skill:
 
 The agent will run an assessment on your codebase and interactively configure all UX Agent features. The skill will keep track of what you have setup, so you can leave your progress at any time and restart from a new thread by simply calling the skill again.
 
-You can also read the skill file yourself if you want to handle setup manually. {{link to file}}
+You can also handle setup manually: `npx uxagent setup --status` shows what is left, and the `uxagent-setup` skill's checklist says how to do each item.}}
 
-## Without npm
-Alternatively, clone this repo:
+## Starting a new prototype
+No codebase yet? Create a prototype workspace:
 
-{{Instructions go here}}
+    npx uxagent create-prototype my-idea
+
+This makes a `my-idea` folder with everything set up, including git. Open it in your editor and have your agent run `/uxagent-stack-setup` to create your first prototype, then `/uxagent-setup` to bring in your design system.
 
 # Features
 
 | Feature                              | Description                                                                                                                                                                                                                                      |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Design-token pipeline                | Convert tokens to variables readable in your codebase. Accepts variable collections exported from Figma.                                                                                                                                         |
+| Design-token pipeline                | Convert tokens to CSS variables readable in your codebase. Accepts variable collections exported from Figma.                                                                                                                                         |
 | Export to prototyping tools          | Export your design system to a package compatible with popular prototyping tools. Currently supported: Lovable, Replit, Bolt, v0, Figma Make, and the DESIGN.md standard (AI Studio, Stitch, and others).                                        |
-| Validator                            | Review your UI for design system compliance using linting and checks. Audit all views and components to ensure they do not use raw values or incorrect scoping. AI skills review whether existing components could be used instead of custom UI. |
-| Prototyping for less technical users | Skills and scripts designed to leverage agents to abstract away development minutiae while also taking advantage of powerful capabilities like experimental branches.                                                                            |
-| Create prototyping workspace         | Automatically create a dedicated workspace for prototyping. Specialized folder structure abstracts away code to focus on UX workflows.                                                                                                           |
+| Validator                            | Review your UI for design system compliance using linting and checks. Flags raw values, incorrect scoping, tokens used for the wrong purpose, and third-party components, and tracks them all in a backlog. When it flags a third-party component, agents check whether one of your existing components could be used instead. |
+| Prototyping for less technical users | Skills and scripts designed to leverage agents to abstract away development minutiae: choosing a stack, setting up your editor, saving work in git, and opening pull requests, all explained in plain language.                                                                            |
+| Create prototyping workspace         | Create a dedicated workspace for prototyping with one command, `npx uxagent create-prototype`.                                                                                                           |
+| Figma to code     | Build code components from Figma components, link them with Figma Code Connect, and bring Figma's saved styles into your tokens. Uses the Figma MCP. |
+| Component catalog | Keep a registry of your components and a Storybook story for each, so agents know what already exists.                                               |
 
 
 # Philosophy
@@ -65,38 +73,43 @@ UX Agent also includes skills that enable traditionally non-technical roles to m
 The goal of UX Agent is to make user experience and design quality more tangible to codebases and agents—and thus more visible and enforceable. This should shift the role of Product Design from a bottleneck to an essential input; from a case-by-case add-on, to a maintainer of systems. 
 
 # Prototypes vs Production
-UX Agent is designed to work in two loosely defined modes: standard or prototype.
+UX Agent works in two modes: Production or Prototype. 
 
-## Standard mode
-This is the straightforward/default way to use UX Agent. Install the package into an existing codebase and it layers on tools to help you bring enforce design system and UX standards in that codebase.
+Running `npx uxagent setup` sets up Production mode around an existing codebase, or if the folder is empty, asks which which mode to use.
+
+## Production mode
+This is the default way to use UX Agent. Install the package and it layers on tools to help you enforce design system and UX standards in your codebase. Any existing code stays where it is, including your git workflow, linters, and CI.
 
 ## Prototype mode
-Alternatively, if you are not necessarily trying to adapt an existing codebase, you can use the `create-prototype` skill to create a special project structure based on the Prototyping-Kit repo ({{Git link goes here}}).
+Alternatively, if you would like a specialized workspace for experimentation and prototyping, run `npx uxagent create-prototype <name>` (or have your agent use the `uxagent-create-prototype` skill) to create a special project structure that is more focused on design and UX documenation, with a disposable, contained codebase. The layout ships with UX Agent, so it always matches the version you have installed.
 
-This mode is specially designed to simplify the nuances of a production codebase and instead orients the folder structure and workflow around UX prototyping. This includes easy-to-find root folders for design system and UX documentation, exporting, and skills, as well as a single `/Code` folder that contains all prototyping code. This allows:
+This mode simplifies the nuances of a production codebase and instead orients the folder structure and workflow around UX prototyping. The root has three folders: design-system/ and ux/ for your design system and UX documentation, and a single Code/ folder that contains all prototyping code, one folder per prototype. This allows:
 
 - Easy navigation for users less acquainted with code and development
-- Disposable code, meaning it is easy to completely rebuild a prototype, and/or contain multiple prototypes based off of the same context.
+- Disposable code. `npx uxagent stack-setup` adds a prototype (React, Vue, or plain HTML and CSS) and `--remove` throws one away, so it is easy to completely rebuild a prototype, or keep several prototypes based off of the same context.
 
-UX-agent's "Workflow skills" (see below) are also designed around this use case of prototyping and/or less technical users.
+UX Agent's setup skills (see All skills below) are also designed around this use case of prototyping and/or less technical users.
 
 
 # Compatibility
-While UX Agent is fairly platform agnostic, it was developed first for web-based applications. The token pipeline is designed to translate design tokens into global CSS variables that can then be used across HTML/CSS/Javascript applications.
+UX Agent installs as a dev dependency, so your project needs Node (22.22 or later). Its scripts are written for styles in CSS, CSS modules, or Svelte, Vue, or Astro style blocks, plus inline styles in JSX. Other CSS-in-JS (styled-components, Emotion) is not checked. The validator runs on Stylelint, which stays your project's own dev dependency; setup offers to add it.
 
-That said, because UX Agent stores tokens as platform-agnostic values, you could easily work with your agent to customize the pipeline to produce variables for non-web platforms. 
+That said, because UX Agent keeps your exported token values as JSON, you could work with your agent to adapt the token script to produce variables for non-web platforms.
 
-## What you will need
+## Agents and editors
+UX Agent sets up skills for Claude Code, Cursor, GitHub Copilot, Gemini, and Google Antigravity. It also writes an `AGENTS.md`, so any agent that reads one can use it. Editor setup (syntax highlighting and lint underlines) covers VS Code, Cursor, and Antigravity.
+
+# What you will need
 The following are key inputs that you will need to make the most of UX Agent.
 
-### A Design System
-UX Agent works by translating Design and UX standards to something that codebases can consume—but the value of that relies on having a consistent and well defined systems. 
+## A Design System
+UX Agent works by translating Design and UX standards to something that codebases can consume—but the value of that relies on having a consistent and well defined system. 
 
 **These values often already live in Figma files (or other design tools). UX Agent is ready-made to take variables exported from Figma and convert them to code-readable variables.**
 
-Once you have installed UX Agent into your codebase, use Figma Developer mode to export each variable collection, and save to `./design-system/tokens/`. Then have an agent use the `/get-figma-styles` skill to extract saved styles (eg type settings, compound colors, etc) as well.
+Once you have installed UX Agent into your codebase, use Figma Dev Mode to export each variable collection, and save the zip files to `./design-system/tokens/`. Then have an agent use the `/design-tokens` skill (or run `npx uxagent design-tokens`) to turn them into CSS variables. Use the `/figma-styles` skill to bring in saved styles (eg type settings) as well; that one reads Figma through the Figma MCP.
 
-The following is a recommended set of variables/styles that you should have defined:
+The following is a recommended set of variables/styles. It is a suggestion, not a requirement: UX Agent does not assume how your variables are named or grouped.
 
 | Kind       | Description                                                                                           |
 | ---------- | ----------------------------------------------------------------------------------------------------- |
@@ -104,27 +117,31 @@ The following is a recommended set of variables/styles that you should have defi
 | Typography | Fonts, weights, sizes, line-height, tracking, etc. Organized into a clear, use-based scale.           |
 | Spacing    | Padding and other spacing values, based on a core scale and linked to use-based variables.            |
 | Shape      | eg Corner radii, border widths                                                                        |
-| Elevation  | Drop-shadows organized by use and intensity (which creates a sense of "elevation).                    |
+| Elevation  | Drop-shadows organized by use and intensity (which creates a sense of "elevation").                    |
 | Motion     | Easing functions and timings.                                                                         |
+| Layout        | Grid, breakpoints, and page structure, built on your spacing scale.   |
+| Accessibility | Contrast, focus states, and other rules that apply across components. |
 
-Your system does not have to be complete to get started. Focus on core styles first, and build out from their. Over time, you can refine, expand, and evolve your system, making your product/prototype more compliant and higher-fidelity.
+Your system does not have to be complete to get started. Focus on core styles first, and build out from there. Over time, you can refine, expand, and evolve your system, making your product/prototype more compliant and higher-fidelity.
 
 > [!note]
 > ### Leveraging AI to build-out your system
-> Brands, design systems, and UX standards are not always well-documented, but AI presents the opportunity streamline the process. Designers can use UX Agent skills to analyze designs and extract implicit design choices (eg identify color palettes, common typography choices, spacing, etc). Designers can then work with agents to review and refine common patterns into a system which agents can build out in Figma (using the Figma MCP), as well as in a codebase.
+> Brands, design systems, and UX standards are not always well-documented, but AI presents the opportunity to streamline the process. Planned: skills that analyze designs and extract implicit design choices (eg color palettes, common typography choices, spacing), so designers can refine them into a system with their agents.
 
-### Component library
+## Component library
 If you have a system of Figma components, you can use the Figma MCP to build those components directly from your designs.
 
-Use the `import-from-figma` skill with a link to a component or frame to have your agent create code components. The skill directs agents to carefully review your component, its structure, its variants, and properties, and to create a code component that closely matches what you have in Figma. This is great for creating a shared language between Figma and code.
+Use the `/figma-import` skill with a link to a component or frame to have your agent create code components. The skill directs agents to carefully review your component, its structure, its variants, and properties, and to create a code component that closely matches what you have in Figma. This is great for creating a shared language between Figma and code.
 
 The skill will also link your component to Figma using Figma Code connect (you can also use the `figma-code-connect` skill to set up code connect for all components).
 
-#### Existing component libraries
-If you already have existing coded components (or if you prefer not to build from Figma), you can also point UX agents to those components. Use the `add-components` skill to identify the existing components and have UX agent incorporate them into the validation workflow.
+### Existing component libraries
+If you already have existing coded components (or if you prefer not to build from Figma), you can also point UX Agent to those components. Use the `/design-add-components` skill to identify the existing components and have UX Agent incorporate them into the validation workflow.
 
-### UX Patterns
-While Design Systems can be built directly into your codebase, UX Patterns are more difficult to quantify. UX Agent tries to build in UX Patterns through skills/context files, plus a structured pattern ruleset.
+Either way, your components end up in a registry (`design-system/guidelines/components.md`) that agents and the validator read. Use the `/design-catalog` skill to add Storybook and keep a story for each one.
+
+## UX Patterns
+While Design Systems can be built directly into your codebase, UX Patterns are more difficult to quantify. Today the `ux/` folder holds your users, organizations, and content guidelines, which agents read when they build. A structured format for patterns and flows, and a skill that reviews an experience against them, are planned.
 
 UX patterns cannot be 100% deterministically enforced, but agents can use them to inform choices when building out features as well as to run audits of existing experiences. 
 
@@ -137,55 +154,72 @@ UX patterns cannot be 100% deterministically enforced, but agents can use them t
 
 ## Installed folder structure
 
-| Folder         | Purpose                                                                                                                        |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| .uxagent/      | Configuration, scripts, and core skills. This should require minimal editing.                                                  |
-| ux/            | Structured guidelines for UX patterns and content. UX review skills. Mock-data and user profiles. Do not store real user data. |
-| design-system/ | Design tokens, guidelines, and skills for governance of UI, styling, and brand.                                                |
-References copies of installed files as well as core scripts are contained in the `node_modules` folder.
+| Folder         | Purpose                                                                                                     |
+| -------------- | ----------------------------------------------------------------------------------------------------------- |
+| .uxagent/      | Configuration, all skills, and the docs agents read. This should require minimal editing.                   |
+| design-system/ | Design tokens, guidelines, and the component registry. Also the deviations backlog and exports.             |
+| ux/            | Users and organizations, content guidelines, and placeholders for UX patterns and flows. Do not store real user data. |
+| AGENTS.md      | Tells agents how to work in the project. UX Agent keeps its own marked block up to date; the rest is yours. |
+| Skill folders  | A small stub per skill in your agent's skill folder (eg `.claude/skills/`), pointing into `.uxagent/`.      |
+| Code/          | Prototype mode only. One folder per prototype.                                                              |
+
+The `design-system/` and `ux/` folders can be renamed or moved in the config. Reference copies of installed files as well as core scripts are contained in the `node_modules` folder.
 
 ## All skills
 
-| Skill                  | What it does                                                                                                                    |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `setup-uxagent`        | Guided configuration of UX agent to work with your codebase, environment, and editor. Can also analyze and repair installation. |
-| `component-catalog`    | Turns on Storybook and Figma Code Connect, then fills in stories and mappings                                                   |
-| `design-tokens`        | Regenerates design tokens from a Figma export and runs validation                                                               |
-| `design-validator`     | Installs the reference design-system validator into Code/                                                                       |
-| `design-system-export` | Exports the design system as packages for Lovable, Replit, Bolt, v0 and Figma Make                                              |
-| `export-design-md`     | Generates and lints a portable Export/DESIGN.md                                                                                 |
-| `token-usage-review`   | Reviews whether tokens are used for their intended purpose                                                                      |
-| `example-skill`        | Template to copy when creating a new skill (only in Agents/skills/, no .claude or .cursor copy)                                 |
-| `import`               | Import tokens, guidelines, and configuration from another UX agent project.                                                     |
-
-### Workflow skills
-
-| Skill              | What it does                                                               |
-| ------------------ | -------------------------------------------------------------------------- |
-| `editor-setup`     | Sets up syntax highlighting and lint underlines in your editor             |
-| `ux-pr`            | UX Agent's PR template                                                     |
-| `ux-review-branch` | Creates a special branch cloned from a target branch. Let's you create and |
+| Skill                      | What it does                                                                                                                              |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Setup**                  |                                                                                                                                           |
+| `uxagent-setup`            | Guided configuration of UX Agent to work with your codebase, environment, and editor. Can also check, update, and repair an installation. |
+| `uxagent-create-prototype` | Creates a new prototype workspace in a new folder.                                                                                        |
+| `uxagent-stack-setup`      | Adds a prototype to a workspace: helps you choose a stack, then scaffolds the code. Prototype mode only.                                  |
+| `uxagent-editor-setup`     | Sets up syntax highlighting and lint underlines in your editor.                                                                           |
+| `uxagent-pr`               | Commits your changes, pushes, and opens a pull request.                                                                                   |
+| **Design system**          |                                                                                                                                           |
+| `design-tokens`            | Regenerates design tokens from a Figma export. Also reviews whether tokens are used for their intended purpose.                           |
+| `design-validator`         | Sets up the design-system validator and works through what it finds.                                                                      |
+| `design-add-components`    | Brings your existing components into the workflow: registers them and allowlists the packages you use.                                    |
+| `design-catalog`           | Turns on Storybook, then fills in the component registry and a story for each component.                                                  |
+| `design-export`            | Exports the design system as DESIGN.md and as packages for Lovable, Replit, Bolt, v0, and Figma Make.                                     |
+| **Figma**                  |                                                                                                                                           |
+| `figma-import`             | Builds code components from a Figma component or frame.                                                                                   |
+| `figma-connect`            | Sets up Figma Code Connect and maps code components to their Figma counterparts.                                                          |
+| `figma-styles`             | Brings Figma's saved styles (eg type settings) into your tokens as utility classes.                                                       |
 
 ## Scripts
 ### Feature scripts
-The following are scripts for the deterministic functionality of the package. They can be used manually, but were based on a node + react/vue context.
+The following commands do the deterministic work of the package. They can be used manually, as `npx uxagent <command>`. See Compatibility for the kinds of project they are written for.
 
 Reference scripts are copied to `/.uxagent/` an can be overwritten there. 
 
-| Script         | What it does                                                                                                                                                                                                                                                            |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Validator      | Analyzes the codebase to ensure adherence to design-system tokens and components. Disallows raw values and third party components.<br><br>- Leverages linting/Stylelint.<br>- Third party components can be allowlisted in config.<br>- Tracks deviations in a backlog. |
-| Exporter       | Exports design tokens and design system guidelines to packages that are compatible with popular prototyping tools.<br><br>- Lovable<br>- Replit <br>- Bolt <br>- v0<br>- Figma Make<br>- DESIGN.md standard (AI Studio, Stitch, and others)<br>                         |
-| Token-pipeline | Ingests design tokens and translates them to global style variables. Designed for json exports from Figma, however Figma is not strictly required.                                                                                                                      |
-
-### Core scripts
-The following scripts allow basic functionality and shouldn't need to be overwritten.
-
-| Script             | npx command          | Skill                | What it does                                                                                                                                                                                      |
-| ------------------ | -------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| install-upgrade.sh | `install`, `upgrade` | `install`, `upgrade` | Copies all folders and files into directory, and adds any necessary references, such as skill stubs. If existing installation exists, can diff and/or attempt to merge installed files (upgrade). |
+| Command                 | What it does                                                                                                                                                                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `setup`                 | Installs UX Agent in a project, or updates it. `--check` reports what a run would change, `--status` shows setup progress, `--reset` puts files back as shipped.                                                                                             |
+| `create-prototype`      | Makes a new prototype workspace in a new folder.                                                                                                                                                                                                             |
+| `stack-setup`           | Adds a prototype to a workspace (React, Vue, or plain HTML and CSS). `--remove` throws one away.                                                                                                                                                             |
+| `editor-setup`          | Writes the editor settings for syntax highlighting and lint underlines.                                                                                                                                                                                      |
+| `design-tokens`         | Ingests design tokens and translates them to global CSS variables. Designed for variable exports from Figma. `review` lists token uses for an agent to check.                                                                                                |
+| `design-validator`      | Analyzes the codebase for adherence to design-system tokens and components. Flags raw values, misused tokens, and third party components.<br><br>- Leverages linting/Stylelint.<br>- Third party components can be allowlisted in config.<br>- Tracks deviations in a backlog.<br>- Fails on scoping errors; `--strict` fails on any deviation. |
+| `design-add-components` | Proposes registry rows and allowlist entries for the components you already have.                                                                                                                                                                            |
+| `design-catalog`        | Lists which components are registered and which have a story.                                                                                                                                                                                                |
+| `design-export`         | Exports design tokens and design system guidelines to packages that are compatible with popular prototyping tools.<br><br>- Lovable<br>- Replit<br>- Bolt<br>- v0<br>- Figma Make<br>- DESIGN.md standard (AI Studio, Stitch, and others)                    |
+| `figma-connect`         | Checks the Figma Code Connect setup and scaffolds mappings from the component registry.                                                                                                                                                                      |
 
 
 # Configuration options
 
-{{List/explain all configurations}}
+UX Agent keeps every setting for a project in one file, `.uxagent/config.json`. Setup writes it on the first run, and from then on it belongs to you. Edit it by hand or let `/uxagent-setup` fill it in, then run `npx uxagent setup` again.
+
+| Option     | What it sets                                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------------ |
+| `mode`     | `production` or `prototype`.                                                                                       |
+| `agents`   | Which agent tools get skills: `claude`, `cursor`, `copilot`, `gemini`, `antigravity`.                              |
+| `paths`    | Where the `design-system/` and `ux/` folders are.                                                                  |
+| `apps`     | Each codebase that uses the design system: its folder, its stack, and its commands (dev, build, lint, and so on).  |
+| `figma`    | Links to your Figma files, or `false` if you do not use Figma.                                                     |
+| `modules`  | Turns a part of UX Agent on or off: `tokens`, `validator`, `figma`, `catalog`, `export`, `workflow`, `lint`, `ci`. |
+| `skills`   | Leaves out a single skill.                                                                                         |
+| `tokens`   | The prefix for your CSS variables (`ds` by default), and how each Figma collection and mode is written.            |
+| `validate` | What the validator checks and what it allows: global stylesheets, allowed values, exemptions, allowlisted packages. |
+
+The `workflow`, `lint`, and `ci` modules are off by default in Production mode and on in Prototype mode. Every option is described in the [configuration reference](https://github.com/morgankeys/uxagent/blob/main/docs/configuration.md).
