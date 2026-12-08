@@ -41,7 +41,7 @@ Lastly, have your agent run this skill:
 
 The agent will run an assessment on your codebase and interactively configure all UX Agent features. The skill will keep track of what you have setup, so you can leave your progress at any time and restart from a new thread by simply calling the skill again.
 
-You can also handle setup manually: `npx uxagent setup --status` shows what is left, and the `uxagent-setup` skill's checklist says how to do each item.}}
+You can also handle setup manually: `npx uxagent setup --status` shows what is left, and the `uxagent-setup` skill's checklist says how to do each item.
 
 ## Starting a new prototype
 No codebase yet? Create a prototype workspace:
@@ -49,6 +49,12 @@ No codebase yet? Create a prototype workspace:
     npx uxagent create-prototype my-idea
 
 This makes a `my-idea` folder with everything set up, including git. Open it in your editor and have your agent run `/uxagent-stack-setup` to create your first prototype, then `/uxagent-setup` to bring in your design system.
+
+## Updating
+
+    npx uxagent update
+
+This installs the newest version and runs setup. If you customized a skill or script, it tells you which ones UX Agent changed, so you can bring the changes across.
 
 # Features
 
@@ -75,13 +81,13 @@ The goal of UX Agent is to make user experience and design quality more tangible
 # Prototypes vs Production
 UX Agent works in two modes: Production or Prototype. 
 
-Running `npx uxagent setup` sets up Production mode around an existing codebase, or if the folder is empty, asks which which mode to use.
+Running `npx uxagent setup` sets up Production mode around an existing codebase, or if the folder is empty, asks which mode to use.
 
 ## Production mode
 This is the default way to use UX Agent. Install the package and it layers on tools to help you enforce design system and UX standards in your codebase. Any existing code stays where it is, including your git workflow, linters, and CI.
 
 ## Prototype mode
-Alternatively, if you would like a specialized workspace for experimentation and prototyping, run `npx uxagent create-prototype <name>` (or have your agent use the `uxagent-create-prototype` skill) to create a special project structure that is more focused on design and UX documenation, with a disposable, contained codebase. The layout ships with UX Agent, so it always matches the version you have installed.
+Alternatively, if you would like a specialized workspace for experimentation and prototyping, run `npx uxagent create-prototype <name>` (or have your agent use the `uxagent-create-prototype` skill) to create a special project structure that is more focused on design and UX documentation, with a disposable, contained codebase. The layout ships with UX Agent, so it always matches the version you have installed.
 
 This mode simplifies the nuances of a production codebase and instead orients the folder structure and workflow around UX prototyping. The root has three folders: design-system/ and ux/ for your design system and UX documentation, and a single Code/ folder that contains all prototyping code, one folder per prototype. This allows:
 
@@ -156,7 +162,7 @@ UX patterns cannot be 100% deterministically enforced, but agents can use them t
 
 | Folder         | Purpose                                                                                                     |
 | -------------- | ----------------------------------------------------------------------------------------------------------- |
-| .uxagent/      | Configuration, all skills, and the docs agents read. This should require minimal editing.                   |
+| .uxagent/      | Configuration, all skills, and the docs agents read. UX Agent rewrites these on every update; your own versions go in `.uxagent/customizations/`. |
 | design-system/ | Design tokens, guidelines, and the component registry. Also the deviations backlog and exports.             |
 | ux/            | Users and organizations, content guidelines, and placeholders for UX patterns and flows. Do not store real user data. |
 | AGENTS.md      | Tells agents how to work in the project. UX Agent keeps its own marked block up to date; the rest is yours. |
@@ -171,6 +177,8 @@ The `design-system/` and `ux/` folders can be renamed or moved in the config. Re
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | **Setup**                  |                                                                                                                                           |
 | `uxagent-setup`            | Guided configuration of UX Agent to work with your codebase, environment, and editor. Can also check, update, and repair an installation. |
+| `uxagent-update`           | Updates UX Agent to its newest version, then goes through what changed with you.                                                          |
+| `uxagent-customize`        | Makes a skill or script your own so you can change it, and looks after the ones you have.                                                 |
 | `uxagent-create-prototype` | Creates a new prototype workspace in a new folder.                                                                                        |
 | `uxagent-stack-setup`      | Adds a prototype to a workspace: helps you choose a stack, then scaffolds the code. Prototype mode only.                                  |
 | `uxagent-editor-setup`     | Sets up syntax highlighting and lint underlines in your editor.                                                                           |
@@ -190,11 +198,13 @@ The `design-system/` and `ux/` folders can be renamed or moved in the config. Re
 ### Feature scripts
 The following commands do the deterministic work of the package. They can be used manually, as `npx uxagent <command>`. See Compatibility for the kinds of project they are written for.
 
-Reference scripts are copied to `/.uxagent/` an can be overwritten there. 
+To change what a skill or a command does in your project, run `npx uxagent customize` (or ask your agent to use `/uxagent-customize`). Your version lives in `.uxagent/customizations/`, and UX Agent never overwrites it.
 
 | Command                 | What it does                                                                                                                                                                                                                                                 |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `setup`                 | Installs UX Agent in a project, or updates it. `--check` reports what a run would change, `--status` shows setup progress, `--reset` puts files back as shipped.                                                                                             |
+| `update`                | Installs the latest version of UX Agent with your package manager, then runs setup.                                                       |
+| `customize`             | Makes one of UX Agent's skills or scripts your own, in `.uxagent/customizations/`. Also lists your customizations and shows what UX Agent changed in its own version. |
 | `create-prototype`      | Makes a new prototype workspace in a new folder.                                                                                                                                                                                                             |
 | `stack-setup`           | Adds a prototype to a workspace (React, Vue, or plain HTML and CSS). `--remove` throws one away.                                                                                                                                                             |
 | `editor-setup`          | Writes the editor settings for syntax highlighting and lint underlines.                                                                                                                                                                                      |
@@ -223,3 +233,16 @@ UX Agent keeps every setting for a project in one file, `.uxagent/config.json`. 
 | `validate` | What the validator checks and what it allows: global stylesheets, allowed values, exemptions, allowlisted packages. |
 
 The `workflow`, `lint`, and `ci` modules are off by default in Production mode and on in Prototype mode. Every option is described in the [configuration reference](https://github.com/morgankeys/uxagent/blob/main/docs/configuration.md).
+
+# Roadmap
+Planned, not built yet:
+
+- **UX patterns and flows.** A structured format for both, so agents can use them consistently.
+- **UX review.** A skill that reviews an experience against your patterns, with its own backlog of UX issues.
+- **Design analysis.** Skills that extract implicit design choices from existing designs and help build them out as a system.
+- **Review branch.** A branch that hides work-in-progress features from reviewers and still takes changes from its base.
+- **Prototype to Production.** A way to turn a prototype workspace into a Production mode project.
+- **Non-Node codebases.**
+
+# Contributing
+Working on UX Agent itself? Start with `AGENTS.md` and `docs/architecture.md`. One rule to know up front: after any change to a skill or a script, run `npm run changes` and commit the result, or `npm test` will fail. Every release is tagged `v<version>`.
