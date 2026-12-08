@@ -101,7 +101,9 @@ test('setup, update, and customize always run from the package, whatever the pro
   const listing = run(root, 'customize');
   assert.doesNotMatch(listing.out, /hijacked/);
   assert.match(listing.out, /uxagent customize: 6 customizations/);
-  const update = run(root, 'update');
+  // UXAGENT_PACKAGE, so that update asks without asking npm which version is newest.
+  const update = spawnSync(process.execPath, [BIN, 'update'], { cwd: root, encoding: 'utf8', env: { ...process.env, UXAGENT_PACKAGE: PKG } });
+  update.out = update.stdout;
   assert.doesNotMatch(update.out, /hijacked/);
   assert.match(update.out, /Question: Update uxagent in this project\?/);
 });

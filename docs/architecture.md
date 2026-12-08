@@ -264,9 +264,11 @@ Setup, run with a newer package installed:
    (`customizationReport()` in `src/setup/index.mjs`). This is a report: it never changes
    an exit code.
 
-`npx uxagent update` (`src/setup/update.mjs`) shows the install command for
-`uxagent@latest`, asks, runs it with the project's package manager, and then runs the
-setup of the version it just installed, as a command. It belongs to the version being
+`npx uxagent update` (`src/setup/update.mjs`) asks npm which version the `latest` tag
+points to, or `next` when the installed version is a pre-release, and stops when that
+version is older than the installed one. It shows the install command for that exact
+version, asks, runs it with the project's package manager, and then runs the setup of the
+version it just installed, as a command. It belongs to the version being
 replaced, so it leaves the report to the new version's setup.
 
 ### The change log

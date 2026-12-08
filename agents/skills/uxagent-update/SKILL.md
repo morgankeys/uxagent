@@ -61,6 +61,8 @@ npx uxagent setup
 | --- | --- |
 | "uxagent X is installed (it was Y)", then "updated from uxagent Y to X" and a list of what it did | The update is done. Go on to step 4. |
 | "is already the newest version" | There was nothing newer. Setup still ran, in case the project was behind. |
+| "which is older than the … installed here" | npm's tag points to an older version than the project has, usually because the project has a pre-release. Nothing changed. Tell the user; a newer pre-release is installed by its tag, as the message says. |
+| "npm did not say which version" | npm could not be asked: usually no network. Nothing changed. Show the user the `npm view` command it printed. |
 | "That did not work", with the install command | The package manager failed: usually no network, or a registry that needs a login. Nothing in the project changed. Show the user the command and what it printed. |
 | "stopped before changing anything", with files in `.uxagent/.library/` | A library file was edited in this project, so setup did not overwrite it. The new package is installed; the skills and docs are not updated yet. Use [`/uxagent-customize`](../uxagent-customize/SKILL.md) ("An edit under `.uxagent/.library/` stopped setup"), then run `npx uxagent setup`. |
 | `Question:` blocks from setup, and exit code 3 | Setup needs an answer, usually about a package the new version's scripts need. Ask the user as [`/uxagent-setup`](../uxagent-setup/SKILL.md) describes ("When setup asks"), then run `npx uxagent setup` with the answer. |

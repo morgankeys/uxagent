@@ -357,3 +357,17 @@ test('the list marks what the installed release changed, and --changes shows it 
   assert.match(run('customize', 'skills/design-tokens', '--changes', '--since', '9.0.0').out, /did not change its own version of skills\/design-tokens in the releases after 9\.0\.0, up to 9\.0\.0\./);
   assert.match(run('customize', 'skills/design-tokens', '--changes', '--since', '0.0.1').out, /in the releases after 0\.0\.1, up to 9\.0\.0:\n\nuxagent 9\.0\.0\n {2}SKILL\.md {2}\(changed\)/);
 });
+
+test('the listing marks what the installed version changed, even when a later entry ships with it', async () => {
+  const root = await installed();
+  await customize(root, ['scripts/design-tokens']);
+  // An alpha that carries the entry of the release it leads up to.
+  const run = laterRelease(root, '9.0.0-alpha.1', {}, (pkg) => {
+    fs.writeFileSync(path.join(pkg, 'changes/9.0.0.json'), JSON.stringify({ version: '9.0.0', previous: '9.0.0-alpha.1', state: {}, changed: { 'scripts/design-tokens': { files: [{ path: 'units.mjs', change: 'changed', diff: DIFF }] } } }));
+  });
+  assert.equal(run('setup', '--packages', 'skip').code, 0);
+  const listing = run('customize');
+  assert.equal(listing.code, 0, listing.err);
+  assert.match(listing.out, /^ {2}scripts\/design-tokens$/m, 'not marked: 9.0.0 is not the installed version');
+  assert.doesNotMatch(listing.out, /changed its own version/);
+});

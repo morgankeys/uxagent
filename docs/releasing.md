@@ -260,6 +260,8 @@ A plain `npx uxagent` or `npm install uxagent` gets the placeholder until 0.1.0.
 coming from a tarball installs the alpha the same way; setup brings the project in line
 with whatever version is installed.
 
-**Testers must not run `npx uxagent update` during the alpha.** It installs
-`uxagent@latest`, which is the placeholder, and that would replace the alpha. To move to
-a newer alpha, run `npm install -D -E uxagent@next` and then `npx uxagent setup`.
+`npx uxagent update` moves a tester to the newest alpha: when the installed version is a
+pre-release, it follows the `next` tag instead of `latest`, and it never installs a
+version older than the installed one. A tester on a tarball says 0.1.0, which is later
+than any `0.1.0-alpha.N`, so `update` refuses; such a tester moves to npm with
+`npm install -D -E uxagent@next` and then `npx uxagent setup`.
