@@ -14,6 +14,8 @@ UX Agent is designed to leverage AI agents and AI-native IDEs. However, many UX 
 - How it works
 - Configuration options
 - Roadmap
+- Contributing
+- License
 
 # Getting started
 
@@ -29,7 +31,9 @@ This installs uxagent as a development dependency, so that it doesn't affect you
 
 Next, set up UX Agent within the project:
 
-    npx uxagent setup
+```
+npx uxagent setup
+```
 
 This adds UX Agent's skills and docs to a `.uxagent/` folder, creates starter `design-system/` and `ux/` folders, and adds skill stubs to your agent's skill folders so that all skills are visible to agents by default. It asks before it adds anything to your `package.json`. You can run it again at any time.
 
@@ -46,13 +50,16 @@ You can also handle setup manually: `npx uxagent setup --status` shows what is l
 ## Starting a new prototype
 No codebase yet? Create a prototype workspace:
 
-    npx uxagent create-prototype my-idea
+```
+npx uxagent create-prototype my-idea
+```
 
 This makes a `my-idea` folder with everything set up, including git. Open it in your editor and have your agent run `/uxagent-stack-setup` to create your first prototype, then `/uxagent-setup` to bring in your design system.
 
 ## Updating
-
-    npx uxagent update
+```
+npx uxagent update
+```
 
 This installs the newest version and runs setup. If you customized a skill or script, it tells you which ones UX Agent changed, so you can bring the changes across.
 
@@ -89,7 +96,7 @@ This is the default way to use UX Agent. Install the package and it layers on to
 ## Prototype mode
 Alternatively, if you would like a specialized workspace for experimentation and prototyping, run `npx uxagent create-prototype <name>` (or have your agent use the `uxagent-create-prototype` skill) to create a special project structure that is more focused on design and UX documentation, with a disposable, contained codebase. The layout ships with UX Agent, so it always matches the version you have installed.
 
-This mode simplifies the nuances of a production codebase and instead orients the folder structure and workflow around UX prototyping. The root has three folders: design-system/ and ux/ for your design system and UX documentation, and a single Code/ folder that contains all prototyping code, one folder per prototype. This allows:
+This mode simplifies the nuances of a production codebase and instead orients the folder structure and workflow around UX prototyping. The root has three folders: `design-system/` and `ux/` for your design system and UX documentation, and a single Code/ folder that contains all prototyping code, one folder per prototype. This allows:
 
 - Easy navigation for users less acquainted with code and development
 - Disposable code. `npx uxagent stack-setup` adds a prototype (React, Vue, or plain HTML and CSS) and `--remove` throws one away, so it is easy to completely rebuild a prototype, or keep several prototypes based off of the same context.
@@ -100,7 +107,7 @@ UX Agent's setup skills (see All skills below) are also designed around this use
 # Compatibility
 UX Agent installs as a dev dependency, so your project needs Node (22.22 or later). Its scripts are written for styles in CSS, CSS modules, or Svelte, Vue, or Astro style blocks, plus inline styles in JSX. Other CSS-in-JS (styled-components, Emotion) is not checked. The validator runs on Stylelint, which stays your project's own dev dependency; setup offers to add it.
 
-That said, because UX Agent keeps your exported token values as JSON, you could work with your agent to adapt the token script to produce variables for non-web platforms.
+While UX Agent is designed for the stack above, it keeps your exported token values as JSON, so you could work with your agent to adapt the token script to produce variables for non-web platforms.
 
 ## Agents and editors
 UX Agent sets up skills for Claude Code, Cursor, GitHub Copilot, Gemini, and Google Antigravity. It also writes an `AGENTS.md`, so any agent that reads one can use it. Editor setup (syntax highlighting and lint underlines) covers VS Code, Cursor, and Antigravity.
@@ -139,7 +146,7 @@ If you have a system of Figma components, you can use the Figma MCP to build tho
 
 Use the `/figma-import` skill with a link to a component or frame to have your agent create code components. The skill directs agents to carefully review your component, its structure, its variants, and properties, and to create a code component that closely matches what you have in Figma. This is great for creating a shared language between Figma and code.
 
-The skill will also link your component to Figma using Figma Code connect (you can also use the `figma-code-connect` skill to set up code connect for all components).
+The skill will also map your component to Figma using Figma Code Connect (you can also use the `/figma-connect` skill to set up Code Connect for all components). Publishing the mappings to Figma is a step you run yourself; the skill walks you through it.
 
 ### Existing component libraries
 If you already have existing coded components (or if you prefer not to build from Figma), you can also point UX Agent to those components. Use the `/design-add-components` skill to identify the existing components and have UX Agent incorporate them into the validation workflow.
@@ -148,9 +155,6 @@ Either way, your components end up in a registry (`design-system/guidelines/comp
 
 ## UX Patterns
 While Design Systems can be built directly into your codebase, UX Patterns are more difficult to quantify. Today the `ux/` folder holds your users, organizations, and content guidelines, which agents read when they build. A structured format for patterns and flows, and a skill that reviews an experience against them, are planned.
-
-UX patterns cannot be 100% deterministically enforced, but agents can use them to inform choices when building out features as well as to run audits of existing experiences. 
-
 
 > [!note]
 > UX pattern features are currently a work-in-progress. I am experimenting with converting patterns into a structured framework that can then be used by agents in a consistent way.
@@ -162,14 +166,14 @@ UX patterns cannot be 100% deterministically enforced, but agents can use them t
 
 | Folder         | Purpose                                                                                                     |
 | -------------- | ----------------------------------------------------------------------------------------------------------- |
-| .uxagent/      | Configuration, all skills, and the docs agents read. UX Agent rewrites these on every update; your own versions go in `.uxagent/customizations/`. |
+| .uxagent/      | Configuration, all skills, and the docs agents read. UX Agent rewrites the skills and docs on every update; your own versions go in .uxagent/customizations/. |
 | design-system/ | Design tokens, guidelines, and the component registry. Also the deviations backlog and exports.             |
 | ux/            | Users and organizations, content guidelines, and placeholders for UX patterns and flows. Do not store real user data. |
 | AGENTS.md      | Tells agents how to work in the project. UX Agent keeps its own marked block up to date; the rest is yours. |
 | Skill folders  | A small stub per skill in your agent's skill folder (eg `.claude/skills/`), pointing into `.uxagent/`.      |
 | Code/          | Prototype mode only. One folder per prototype.                                                              |
 
-The `design-system/` and `ux/` folders can be renamed or moved in the config. Reference copies of installed files as well as core scripts are contained in the `node_modules` folder.
+The `design-system/` and `ux/` folders can be renamed or moved in the config. UX Agent's scripts run from the installed package in `node_modules`.
 
 ## All skills
 
@@ -195,7 +199,7 @@ The `design-system/` and `ux/` folders can be renamed or moved in the config. Re
 | `figma-styles`             | Brings Figma's saved styles (eg type settings) into your tokens as utility classes.                                                       |
 
 ## Scripts
-### Feature scripts
+
 The following commands do the deterministic work of the package. They can be used manually, as `npx uxagent <command>`. See Compatibility for the kinds of project they are written for.
 
 To change what a skill or a command does in your project, run `npx uxagent customize` (or ask your agent to use `/uxagent-customize`). Your version lives in `.uxagent/customizations/`, and UX Agent never overwrites it.
@@ -246,3 +250,6 @@ Planned, not built yet:
 
 # Contributing
 Working on UX Agent itself? Start with `AGENTS.md` and `docs/architecture.md`. One rule to know up front: after any change to a skill or a script, run `npm run changes` and commit the result, or `npm test` will fail. Every release is tagged `v<version>`.
+
+# License
+MIT. See [LICENSE](https://github.com/morgankeys/uxagent/blob/main/LICENSE).
