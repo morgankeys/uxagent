@@ -8,6 +8,10 @@ minor release (0.1 to 0.2) can change how things work.
 `npx uxagent customize --changes` reads to show what changed in a skill or script you
 customized.
 
+## 0.1.0-alpha.1 (2026-12-09)
+
+The first alpha, for testers, on npm under `next`: `npm install -D -E uxagent@next`.
+
 ## 0.1.0 (unreleased)
 
 The first release.
