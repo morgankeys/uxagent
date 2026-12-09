@@ -42,15 +42,23 @@ export function createAsker({ command, args = [], input = process.stdin, output 
   const pending = [];
   let rl = null;
   let lines = null;
+  let closed = false;
 
-  // One line typed by the user, or null when the input has ended.
+  // One line typed by the user, or null when the input has ended. Once the input ends,
+  // readline closes, and from Node 24 on `rl.prompt()` then throws; lines it already read
+  // are still waiting in the iterator, so the prompt is written by hand instead.
   const readLine = async (prompt) => {
     if (!rl) {
       rl = readline.createInterface({ input, output, terminal: Boolean(input.isTTY && output.isTTY) });
+      rl.once('close', () => { closed = true; });
       lines = rl[Symbol.asyncIterator]();
     }
-    rl.setPrompt(prompt);
-    rl.prompt();
+    if (closed) {
+      output.write(prompt);
+    } else {
+      rl.setPrompt(prompt);
+      rl.prompt();
+    }
     const { value, done } = await lines.next();
     return done ? null : value.trim();
   };
