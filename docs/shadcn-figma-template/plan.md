@@ -1,0 +1,76 @@
+# shadcn Figma template: action plan
+
+Goal: a clean Figma library, based on the community "shadcn/ui Design System" kit, that
+matches the current shadcn codebase (new-york-v4 registry, Tailwind v4) and is driven
+entirely by Figma variables, so a uxagent project can export the variables and build them
+with `npx uxagent design-tokens` into the CSS names shadcn components already use. It
+becomes a quick-start option for uxagent projects.
+
+Working file (a duplicate, free to edit): `GeggzmrjuzaRR0IiOGPp7g`
+("mk - shadcn ui - Design System (Community) (Copy)").
+
+## Starting point (audited 2026-12-10)
+
+- Pages: Cover, Components (27 showcase frames), Typography, Colors, Primitives (the
+  component sets the showcases are built from), Icons (~877 icons).
+- No Figma variables. ~220 paint styles (Tailwind v3 hex, 50–900), 21 text styles (Inter),
+  1 effect style. Built on the old shadcn `slate` theme; no dark mode.
+- About 33 component sets / components covering 27 of shadcn's 61 registry components.
+
+## Phases
+
+| # | Phase | Output | Status |
+| --- | --- | --- | --- |
+| 1 | Deep audit, Primitives page (two agents) | `audit/<component>.md` + `.bindings.json` | running |
+| 2 | Deep audit, Components page and doc pages (two agents) | same | running |
+| 3 | Gap analysis against shadcn source | `gaps.md` (the to-do list) | running |
+| 4 | Variable system | Figma collections per `token-contract.md` | collections done; styles next |
+| 5 | Apply variables to every component | rebinding, sequential, one agent at a time | after 1, 2, 4 |
+| 6 | Clean up, document, verify light/dark, commit | file hygiene, doc pages, this folder | last |
+
+### 4. Variable system
+
+Collections (see `token-contract.md` for every name and value):
+
+- `Tailwind`: 26 Tailwind v4 palettes × 11 shades (OKLCH converted to sRGB) + white,
+  black. Hidden from publishing, no scopes: only `Theme` uses them.
+- `Theme`: the 31 shadcn semantic colours, modes Light and Dark, aliasing `Tailwind`
+  (base colour neutral, shadcn's default).
+- `Radius`: the shadcn radius scale driven by `--radius` (10px).
+- `Spacing`: Tailwind's 4px scale (padding, gap, sizes).
+- `Typography`: font families, sizes, line heights, weights.
+
+Then: rename and rebuild text styles into `ui/*` and `prose/*`, bound to `Typography`;
+merge `body` into `ui/text-sm` and `body-medium` into `ui/text-sm-medium`; replace the one
+shadow with Tailwind's `shadow/2xs`…`xl`; add focus-ring effect styles.
+
+Every variable has a WEB code syntax equal to shadcn's CSS name (`var(--primary)`,
+`var(--radius-md)`, `var(--text-sm)`), so the uxagent token build keeps those names under
+the project namespace.
+
+### 5. Apply variables
+
+Per audited component, using its bindings map: bind fills and strokes to `Theme`, corner
+radii to `Radius`, padding/gap/fixed sizes to `Spacing`, apply text and effect styles.
+Instance overrides with raw values are rebound or reset to the main. `use_figma` writes
+are strictly sequential, so binding runs one agent at a time, page by page. Acceptance:
+a scan of Primitives and Components finds no raw solid fill or stroke, no unbound radius,
+and no text without a text style, except the documented exceptions (icon vectors, image
+fills, Figma's component-set outline, 1px stroke weights, arbitrary 4px radii).
+
+Values move to the current shadcn look where they differ (slate → neutral, `rounded-md`
+6px → 8px, menu item line height 24 → 20). That is intended: the file should match code.
+
+### 6. Clean up and verify
+
+- Fix names (`Inout`, `alter dialog`, `suble - semibold`, `diabled`, `defaukt`, mixed
+  `Default`/`default` variant values) and the broken `input` variant set.
+- Delete the old paint styles once nothing uses them.
+- Rebuild the Colors and Typography pages to show the variables and text styles.
+- Screenshot every component in Light and Dark.
+- Write a short README for the template: how a uxagent project uses it.
+
+## After this pass
+
+`gaps.md` is the to-do list: missing components, variants, sizes, and states. Building
+those is follow-up work, best tracked as one Linear issue per group.
