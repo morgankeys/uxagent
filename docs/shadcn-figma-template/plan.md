@@ -74,3 +74,11 @@ Values move to the current shadcn look where they differ (slate → neutral, `ro
 
 `gaps.md` is the to-do list: missing components, variants, sizes, and states. Building
 those is follow-up work, best tracked as one Linear issue per group.
+
+## Requested fixes (queued after the Primitives binding pass)
+
+- Dialog: swap the two `input/small` instances (4:328, 4:325) of the orphaned main 4:324
+  for the Primitives `input` set, variant `Size=small, State=completed, type=default`
+  (6:305), label/helper/button off, fill width, keep the values.
+- Tooltip (13:896): make it match v4: `bg-foreground`, `text-background`, `text-xs`,
+  `rounded-md`, `px-3 py-1.5`, no shadow, plus the 10px rotated arrow in foreground.
