@@ -119,3 +119,125 @@ button: white text on `red-400` is low contrast (about 2.6:1). shadcn uses
 - menu-section-title: a wrapper with padding around the `list` row that shadcn does not
   have; duplicate popover fills.
 - tabs: list padding 5 vs shadcn 3px.
+
+## Components page
+
+Page `4:6598`. Entries came from the 29 `audit/<name>.bindings.json` maps for this page
+(LEAVE and low-confidence entries dropped). Skipped on purpose: every `tooltip` entry
+(`13:896`, `13:894` were restyled by hand), the dialog entries for the old inputs `4:328`,
+`4:325` (replaced by `input` instances), and slider `13:2118` → `Tailwind/color/white`
+(see below). Applied with `tools/apply-bindings.js` (verbatim body, compact `ENTRIES`) in
+two sequential calls: the 27 showcase headers, then all component examples.
+
+**Totals:** 786 entries attempted, 782 applied, 4 failed (all fixed another way). 43
+leftovers bound or set by judgment. Two layout regressions fixed (progress, slider).
+
+### Entries applied, per map
+
+| Map | Applied | Failed |
+| --- | --- | --- |
+| showcase-frame (13 headers) | 182 | 0 |
+| showcase-frame-2 (14 headers) | 196 | 0 |
+| accordion | 1 | 0 |
+| alert-dialog | 15 | 0 |
+| dialog | 23 | 0 (8 entries for `4:328`/`4:325` not sent) |
+| command | 47 | 1 |
+| context-menu | 58 | 1 |
+| dropdown-menu | 64 | 1 |
+| hover-card | 29 | 0 |
+| showcase-aspect-ratio | 1 | 0 |
+| showcase-input | 1 | 0 |
+| label | 8 | 0 |
+| menubar-and-content | 2 | 0 |
+| navigation-menu-and-content | 4 | 0 |
+| popover | 16 | 0 |
+| progress | 6 | 0 |
+| radio-group | 2 | 0 |
+| scroll-area | 17 | 0 |
+| select | 81 | 1 |
+| separator | 17 | 0 |
+| slider | 10 | 0 (Tailwind white entry not sent) |
+| tabs-and-content | 2 | 0 |
+| showcase-avatar, -button, -checkbox, -collapsible, -switch, -textarea | 0 | 0 (no high/medium entries: the examples are instances of already-bound mains) |
+| tooltip | skipped | (done by hand) |
+
+The "View docs" labels (`I<button>;1:59`) got `ui/text-sm-medium`, which also clears the
+detached underline/font overrides; the hyperlink, characters and the 96×40 size overrides
+remain.
+
+### Failures and how they were fixed
+
+- command `57:1305`, context-menu `12:393`, dropdown-menu `4:6588`, select options
+  `13:2034` fill → `popover/popover`: "no solid paint at index 0". The content roots had no
+  fill (the inner sections carry it), so with their `p-1` padding the page background showed
+  as a 4px ring inside the border in Dark mode. Added one solid fill bound to
+  `popover/popover` (shadcn's `bg-popover` on the content).
+
+### Leftovers bound by judgment
+
+- Showcase title rows (27, e.g. `13:1022`, `13:1028` … `13:1553`): gap 45 → `spacing/12`
+  (48). Row becomes 584 + 48 + 96 = 728, exactly the header/divider width; no
+  SPACE_BETWEEN restructure needed.
+- select: option-list sections `13:1919`, `13:1949`, `13:2001` (title) and `13:1819`,
+  `13:1962`, `13:2008` (top) raw #ffffff → `popover/popover`; wrapper `Frame 7` `13:2111`
+  gap 6 → `spacing/1_5`.
+- command: `Search` `57:1304` (8/8/0/0) and `bottom` `57:1244` (0/0/8/8) corners →
+  `radius-lg`, matching the container `57:1305` (`rounded-lg`).
+- accordion showcase wrapper `6:237`: padding 24 → `spacing/6` (fill was already in the map).
+- progress `13:1646`, `13:1647` and slider `13:2117`: radius 40 → `radius-full`.
+- progress track `13:1646`: paint opacity 20% (`bg-primary/20`; it was bound to `primary`
+  at 100%, so track and indicator were the same black bar).
+- slider thumb `13:2118`: paint style `white` removed, set to raw #ffffff. shadcn's thumb is
+  `bg-white` in both themes; a Theme token would turn it dark in Dark mode, and the brief
+  forbids the Tailwind primitive. **Needs a decision** (same question as the destructive
+  button's `text-white`).
+- label checkbox `21:1140`: radius 2 → raw 4 (`rounded-[4px]`, documented exception).
+
+### Regressions fixed after screenshots
+
+- progress `13:1649`: binding the root height to `spacing/2` (16 → 8) scaled its SCALE-
+  constrained rectangles to 4px. Re-bound `13:1646`/`13:1647` to `spacing/2` at 8px, y 0.
+- slider `13:2119`: same effect (track 12px, thumb at y −6). Track `13:2116`/`13:2117` →
+  `spacing/1_5` (6px) at y 5, thumb y 0, so the 16px thumb is centred on the track.
+- No clipping, collapsed layouts, white-on-white or invisible icons found on the 27
+  showcase frames; menu icons render muted-foreground/popover-foreground (checked in Dark
+  too).
+
+### Remaining raw values (final scan-raw: 12)
+
+- slider thumb `13:2118` fill #ffffff: shadcn `bg-white` (decision above).
+- tabs `13:490` padding 5 ×4: inherited from the Primitives tabs list (shadcn `p-[3px]`;
+  Figma still 5, see Primitives notes).
+- tooltip `13:896` gap 10 and arrow `3118:812` radius 2: the hand-built tooltip, not touched
+  (arrow `rounded-[2px]` is shadcn's value; the gap only spaces text and the absolutely
+  placed arrow).
+- checkbox radius 4: `21:1140` (label example) and `I13:1600;1:108` (inherited from the
+  main): shadcn `rounded-[4px]`.
+- accordion items `6:219`, `6:223`, `6:227`: INNER_SHADOW without an effect style (colour
+  bound to `border/border`): the faked bottom border from the Primitives accordion item.
+- Not counted: the showcase frames' outer size, icon vectors, the aspect-ratio image fill,
+  stroke weights. 229 text nodes, all on `ui/*` or `prose/*`; no paint styles and no
+  `_merge/*` styles left on the page, hidden layers included.
+
+### Dark mode check
+
+Temporary frame with instances of dialog, dropdown menu, select trigger, select options,
+tabs and content, and tooltip, explicit Theme mode Dark; deleted afterwards. Everything
+reads well: popover/card surfaces neutral-900 on neutral-950, muted text and icons legible,
+primary buttons invert, tooltip inverts. The only problem was the dropdown's 4px ring from
+the missing content-root fill (fixed above). Not modelled: shadcn's `dark:bg-input/30` on
+inputs, select trigger and active tab; in Figma they stay `background`.
+
+### Structural problems noted (not changed)
+
+- Menu content roots (command, context menu, dropdown, select options) stack separately
+  filled section frames inside a padded root instead of one popover surface.
+- progress and slider are absolute groups of rectangles with SCALE constraints, not auto
+  layout; a fixed indicator width (no `value` property).
+- Showcase headers: `Group 6` wraps the button inside auto layout; the button keeps a fixed
+  96×40 override; layers all named `Frame 8`; label layer named `Continue`.
+- Copy left as is: trailing newlines in several descriptions (Aspect Ratio, Avatar, Button,
+  command, Label, Navigation Menu, Popover, Scroll Area, Separator), Scroll Area shows
+  Separator's tagline, Collapsible shows Checkbox's, Context Menu says "triggered by a
+  button", Tooltip grammar, Slider missing a final period. Names `Inout`, `command`,
+  `Text Area` vs "Textarea".
