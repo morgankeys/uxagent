@@ -4,7 +4,21 @@ Goal: a clean Figma library, based on the community "shadcn/ui Design System" ki
 matches the current shadcn codebase (new-york-v4 registry, Tailwind v4) and is driven
 entirely by Figma variables, so a uxagent project can export the variables and build them
 with `npx uxagent design-tokens` into the CSS names shadcn components already use. It
-becomes a quick-start option for uxagent projects.
+becomes one quick-start option for uxagent projects.
+
+## How it fits uxagent
+
+- **Opt-in, never a default.** During setup, a user who is starting from scratch can ask
+  for a design system and a Figma file to bootstrap the project. shadcn is one of several
+  starter systems to choose from; nothing about it is baked into uxagent's defaults.
+- **Stays true to shadcn.** Every value comes from shadcn's code (new-york-v4 registry,
+  its theme CSS variables) and the Tailwind v4 theme it builds on. Nothing comes from
+  Material Design or any other system.
+- **The Figma file ships with the starter.** The finished file will be exported to the
+  repo (a `.fig` saved with Figma's "Save local copy"), so a user can import it into
+  their own Figma organization and change it from there. The Plugin API and MCP tools
+  can't write a `.fig`, so that export is a manual step; the file size decides whether it
+  needs Git LFS.
 
 Working file (a duplicate, free to edit): `GeggzmrjuzaRR0IiOGPp7g`
 ("mk - shadcn ui - Design System (Community) (Copy)").
@@ -75,7 +89,7 @@ Values move to the current shadcn look where they differ (slate → neutral, `ro
 `gaps.md` is the to-do list: missing components, variants, sizes, and states. Building
 those is follow-up work, best tracked as one Linear issue per group.
 
-## Requested fixes (queued after the Primitives binding pass)
+## Requested fixes (done 2026-12-10)
 
 - Dialog: swap the two `input/small` instances (4:328, 4:325) of the orphaned main 4:324
   for the Primitives `input` set, variant `Size=small, State=completed, type=default`
