@@ -1,0 +1,102 @@
+[
+ {
+  "nodeId": "21:1142",
+  "name": "label",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "gap-2 between control and text"
+ },
+ {
+  "nodeId": "21:1140",
+  "name": "Rectangle 1 (fake checkbox)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "Replace with a checkbox instance (bg-transparent; dark:bg-input/30)"
+ },
+ {
+  "nodeId": "21:1140",
+  "name": "Rectangle 1 (fake checkbox)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e5e7eb (raw, gray-200)",
+  "token": "Theme/border/input",
+  "confidence": "high",
+  "note": "checkbox border-input"
+ },
+ {
+  "nodeId": "21:1140",
+  "name": "Rectangle 1 (fake checkbox)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px border"
+ },
+ {
+  "nodeId": "21:1140",
+  "name": "Rectangle 1 (fake checkbox)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 2,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "shadcn checkbox is rounded-[4px]: set 4 raw (contract exception), or swap for the checkbox component"
+ },
+ {
+  "nodeId": "21:1140",
+  "name": "Rectangle 1 (fake checkbox)",
+  "prop": "width",
+  "index": 0,
+  "current": 14,
+  "token": "Spacing/spacing/4",
+  "confidence": "medium",
+  "note": "checkbox size-4 = 16"
+ },
+ {
+  "nodeId": "21:1140",
+  "name": "Rectangle 1 (fake checkbox)",
+  "prop": "height",
+  "index": 0,
+  "current": 14,
+  "token": "Spacing/spacing/4",
+  "confidence": "medium",
+  "note": "checkbox size-4 = 16"
+ },
+ {
+  "nodeId": "21:1140",
+  "name": "Rectangle 1 (fake checkbox)",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "medium",
+  "note": "checkbox shadow-xs (only if kept as a drawn box)"
+ },
+ {
+  "nodeId": "21:1141",
+  "name": "Accept terms and condition",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "Label inherits foreground"
+ },
+ {
+  "nodeId": "21:1141",
+  "name": "Accept terms and condition",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "small (Inter Medium 14/14)",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": "text-sm leading-none font-medium"
+ }
+]

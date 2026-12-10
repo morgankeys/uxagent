@@ -47,7 +47,7 @@ Full list: `textarea.bindings.json` (76 entries).
 | helper | text style / fill | subtle / slate/500 | style | ui/text-sm / muted/muted-foreground | high |
 | Frame 3 | gap | 8 | raw | Spacing/spacing/2 (textarea + button: grid gap-2) | high |
 | component | gap | 6 | raw | LEAVE (single child; flatten) | low |
-| textarea gap | 10 | raw | not bound (single child) | – |
+| textarea frame | gap | 10 | raw | not bound (single child, no effect) | – |
 | button instance | text style | body-medium override | style | clear override; main → ui/text-sm-medium | medium |
 | disabled | opacity | 0.5 | – | LEAVE (correct) | high |
 

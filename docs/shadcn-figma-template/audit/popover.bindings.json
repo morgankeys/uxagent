@@ -1,0 +1,182 @@
+[
+ {
+  "nodeId": "13:888",
+  "name": "popover",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:888",
+  "name": "popover",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:888",
+  "name": "popover",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px border (inside, which is why padding is 17)"
+ },
+ {
+  "nodeId": "13:888",
+  "name": "popover",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:888",
+  "name": "popover",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "shadow (0 4 6 #000 9%)",
+  "token": "Effect shadow/md",
+  "confidence": "high",
+  "note": "PopoverContent shadow-md"
+ },
+ {
+  "nodeId": "13:888",
+  "name": "popover",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 17,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "p-4; 17 = 16 + 1px inside stroke. Set 16 and stroke inside/outside consistently"
+ },
+ {
+  "nodeId": "13:888",
+  "name": "popover",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 17,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "p-4; 17 = 16 + 1px inside stroke. Set 16 and stroke inside/outside consistently"
+ },
+ {
+  "nodeId": "13:888",
+  "name": "popover",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 17,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "p-4; 17 = 16 + 1px inside stroke. Set 16 and stroke inside/outside consistently"
+ },
+ {
+  "nodeId": "13:888",
+  "name": "popover",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 17,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "p-4; 17 = 16 + 1px inside stroke. Set 16 and stroke inside/outside consistently"
+ },
+ {
+  "nodeId": "13:888",
+  "name": "popover",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "demo grid gap-4"
+ },
+ {
+  "nodeId": "13:888",
+  "name": "popover",
+  "prop": "width",
+  "index": 0,
+  "current": 320,
+  "token": "Spacing/spacing/80",
+  "confidence": "high",
+  "note": "demo PopoverContent className=\"w-80\" (default w-72 = spacing/72)"
+ },
+ {
+  "nodeId": "13:848",
+  "name": "Frame 6 (header)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "v4 PopoverHeader gap-1 (demo space-y-2 = spacing/2)"
+ },
+ {
+  "nodeId": "13:846",
+  "name": "Dimensions",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/popover/popover-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:846",
+  "name": "Dimensions",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 16/16",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "medium",
+  "note": "v4 PopoverHeader text-sm + PopoverTitle font-medium; old demo h4 leading-none font-medium at 16px has no contract style"
+ },
+ {
+  "nodeId": "13:847",
+  "name": "Set the dimensions for the layer.",
+  "prop": "fill",
+  "index": 0,
+  "current": "#94a3b8 (style slate/400)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:847",
+  "name": "Set the dimensions for the layer.",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 14/20",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:874",
+  "name": "Frame 6 (fields)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 9,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "demo grid gap-2"
+ },
+ {
+  "nodeId": "I13:849;13:821",
+  "name": "input/with button (Width row)",
+  "prop": "width",
+  "index": 0,
+  "current": "286x36 (layoutAlign override)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Input main values belong to input.md; demo input h-8 = 32 and grid-cols-3 gap-4"
+ }
+]

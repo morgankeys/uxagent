@@ -1,0 +1,42 @@
+[
+ {
+  "nodeId": "13:492",
+  "name": "tabs and content",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "Tabs flex-col gap-2"
+ },
+ {
+  "nodeId": "13:490",
+  "name": "tabs (instance of 6:212)",
+  "prop": "width",
+  "index": 0,
+  "current": "180x42 (no layout overrides)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Main values in tabs.md / tab-item.md"
+ },
+ {
+  "nodeId": "I6:208;6:202",
+  "name": "Password (unselected trigger text)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#334155 (style slate/700) (main value)",
+  "token": "Theme/base/foreground",
+  "confidence": "medium",
+  "note": "text-foreground/60: bind foreground with 60% paint opacity (dark: muted-foreground); main-owned in tab-item.md"
+ },
+ {
+  "nodeId": "13:491",
+  "name": "tab card (instance of 6:420)",
+  "prop": "width",
+  "index": 0,
+  "current": "400x294 (no layout overrides)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Main values in tab-card.md"
+ }
+]

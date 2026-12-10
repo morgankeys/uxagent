@@ -1,0 +1,62 @@
+[
+ {
+  "nodeId": "13:788",
+  "name": "navigation menu and content",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "medium",
+  "note": "Viewport mt-1.5 = 6"
+ },
+ {
+  "nodeId": "13:787",
+  "name": "navigation menu (instance of 13:764)",
+  "prop": "width",
+  "index": 0,
+  "current": "435x36 (no overrides)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Main values in navigation-menu.md / navigation-menu-item.md"
+ },
+ {
+  "nodeId": "13:740",
+  "name": "navigation menu content (instance of 13:662)",
+  "prop": "width",
+  "index": 0,
+  "current": "499x318 (no layout overrides)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Main values in navigation-menu-content.md"
+ },
+ {
+  "nodeId": "I13:740;13:576;13:553",
+  "name": "content item description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle (override re-applies the same style)",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "Redundant textStyleId override; reset"
+ },
+ {
+  "nodeId": "I13:740;13:580;13:553",
+  "name": "content item description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle (override re-applies the same style)",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "Redundant textStyleId override; reset"
+ },
+ {
+  "nodeId": "I13:740;13:584;13:553",
+  "name": "content item description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle (override re-applies the same style)",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "Redundant textStyleId override; reset"
+ }
+]

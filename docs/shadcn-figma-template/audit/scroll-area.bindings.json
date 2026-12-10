@@ -1,0 +1,182 @@
+[
+ {
+  "nodeId": "20:1084",
+  "name": "scroll-area",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "Demo has no bg (sits on background)"
+ },
+ {
+  "nodeId": "20:1084",
+  "name": "scroll-area",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "20:1084",
+  "name": "scroll-area",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px"
+ },
+ {
+  "nodeId": "20:1084",
+  "name": "scroll-area",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "demo rounded-md"
+ },
+ {
+  "nodeId": "20:1084",
+  "name": "scroll-area",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "demo inner div p-4"
+ },
+ {
+  "nodeId": "20:1084",
+  "name": "scroll-area",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "demo inner div p-4"
+ },
+ {
+  "nodeId": "20:1084",
+  "name": "scroll-area",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "demo inner div p-4"
+ },
+ {
+  "nodeId": "20:1084",
+  "name": "scroll-area",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "demo inner div p-4"
+ },
+ {
+  "nodeId": "20:1084",
+  "name": "scroll-area",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "heading mb-4"
+ },
+ {
+  "nodeId": "20:1084",
+  "name": "scroll-area",
+  "prop": "width",
+  "index": 0,
+  "current": 190,
+  "token": "Spacing/spacing/48",
+  "confidence": "medium",
+  "note": "demo w-48 = 192"
+ },
+ {
+  "nodeId": "20:1084",
+  "name": "scroll-area",
+  "prop": "height",
+  "index": 0,
+  "current": 278,
+  "token": "Spacing/spacing/72",
+  "confidence": "medium",
+  "note": "demo h-72 = 288 (fixed height + clip, not hug)"
+ },
+ {
+  "nodeId": "20:1080",
+  "name": "Tags",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "20:1080",
+  "name": "Tags",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "small",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": "text-sm leading-none font-medium"
+ },
+ {
+  "nodeId": "I20:1060;19:1022",
+  "name": "v1.2.0-beta.4x",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900) (fills override, same value)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "Redundant fills override (from scroll-list-item main); reset"
+ },
+ {
+  "nodeId": "I20:1064;19:1022",
+  "name": "v1.2.0-beta.4x",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900) (fills override, same value)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "Redundant fills override (from scroll-list-item main); reset"
+ },
+ {
+  "nodeId": "I20:1068;19:1022",
+  "name": "v1.2.0-beta.4x",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900) (fills override, same value)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "Redundant fills override (from scroll-list-item main); reset"
+ },
+ {
+  "nodeId": "I20:1072;19:1022",
+  "name": "v1.2.0-beta.4x",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900) (fills override, same value)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "Redundant fills override (from scroll-list-item main); reset"
+ },
+ {
+  "nodeId": "I20:1076;19:1022",
+  "name": "v1.2.0-beta.4x",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900) (fills override, same value)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "Redundant fills override (from scroll-list-item main); reset"
+ }
+]
