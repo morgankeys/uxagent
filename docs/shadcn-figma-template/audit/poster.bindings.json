@@ -1,0 +1,112 @@
+[
+ {
+  "nodeId": "13:567",
+  "name": "Rectangle 4",
+  "prop": "fill",
+  "index": 0,
+  "current": "GRADIENT_LINEAR #db4e66 -> #a24688 -> #4e3aba",
+  "token": "Theme/muted/muted",
+  "confidence": "low",
+  "note": "current v4 demo: bg-linear-to-b from-muted/50 to-muted. The pink/purple gradient is legacy marketing art; either rebind both stops to muted (50% / 100%) or LEAVE as artwork"
+ },
+ {
+  "nodeId": "13:567",
+  "name": "Rectangle 4",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 5,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md = 8"
+ },
+ {
+  "nodeId": "13:575",
+  "name": "poster",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": "none (content at absolute x=24)",
+  "token": "Spacing/spacing/6",
+  "confidence": "medium",
+  "note": "demo link is flex-col justify-end p-6; make poster auto-layout with p-6"
+ },
+ {
+  "nodeId": "13:575",
+  "name": "poster",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": "none (content at absolute y=100)",
+  "token": "Spacing/spacing/6",
+  "confidence": "medium",
+  "note": "p-6"
+ },
+ {
+  "nodeId": "13:568",
+  "name": "Ellipse 3",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "logo placeholder (not in current demo); artwork"
+ },
+ {
+  "nodeId": "13:574",
+  "name": "Frame 6",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 20,
+  "token": "Spacing/spacing/4",
+  "confidence": "medium",
+  "note": "title mt-4"
+ },
+ {
+  "nodeId": "13:573",
+  "name": "Frame 6",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "title mb-2"
+ },
+ {
+  "nodeId": "13:569",
+  "name": "shadcn/ui",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/popover/popover-foreground",
+  "confidence": "medium",
+  "note": "title inherits popover-foreground on the muted gradient"
+ },
+ {
+  "nodeId": "13:569",
+  "name": "shadcn/ui",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "none (Inter Medium 18/24)",
+  "token": "Typography/text style prose/large",
+  "confidence": "low",
+  "note": "demo is text-lg font-medium; contract has no lg-medium style (prose/large is semibold). Propose ui/text-lg-medium or leave raw"
+ },
+ {
+  "nodeId": "13:570",
+  "name": "description",
+  "prop": "fill",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "text-muted-foreground"
+ },
+ {
+  "nodeId": "13:570",
+  "name": "description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "none (Inter Regular 14/18, -0.6% tracking)",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "medium",
+  "note": "text-sm leading-tight (17.5px); ui/text-sm is 14/20"
+ }
+]

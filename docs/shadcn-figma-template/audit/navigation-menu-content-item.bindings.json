@@ -1,0 +1,232 @@
+[
+ {
+  "nodeId": "13:566",
+  "name": "navigation menu content item (set)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#9747ff",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Figma component-set outline (#9747ff dashed); leave alone"
+ },
+ {
+  "nodeId": "13:563",
+  "name": "state=Default",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "medium",
+  "note": "link is transparent on the popover viewport; could be removed"
+ },
+ {
+  "nodeId": "13:563",
+  "name": "state=Default",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "NavigationMenuLink rounded-sm = 6"
+ },
+ {
+  "nodeId": "13:563",
+  "name": "state=Default",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "NavigationMenuLink p-2 (Figma 12 is the old p-3)"
+ },
+ {
+  "nodeId": "13:563",
+  "name": "state=Default",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "NavigationMenuLink p-2 (Figma 12 is the old p-3)"
+ },
+ {
+  "nodeId": "13:563",
+  "name": "state=Default",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "NavigationMenuLink p-2 (Figma 12 is the old p-3)"
+ },
+ {
+  "nodeId": "13:563",
+  "name": "state=Default",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "NavigationMenuLink p-2 (Figma 12 is the old p-3)"
+ },
+ {
+  "nodeId": "13:554",
+  "name": "Frame 7",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 4,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "flex-col gap-1"
+ },
+ {
+  "nodeId": "13:552",
+  "name": "title",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/popover/popover-foreground",
+  "confidence": "high",
+  "note": "title text-sm font-medium leading-none"
+ },
+ {
+  "nodeId": "13:552",
+  "name": "title",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "small (Inter Medium 14/14)",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": "leading-none font-medium = ui/label"
+ },
+ {
+  "nodeId": "13:553",
+  "name": "description",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b (style slate/500)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "text-muted-foreground"
+ },
+ {
+  "nodeId": "13:553",
+  "name": "description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle (Inter Regular 14/20)",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "text-sm leading-snug line-clamp-2 (19.25px; 20 is close)"
+ },
+ {
+  "nodeId": "13:564",
+  "name": "state=selected",
+  "prop": "fill",
+  "index": 0,
+  "current": "#f1f5f9 (style slate/100)",
+  "token": "Theme/accent/accent",
+  "confidence": "high",
+  "note": "hover/focus:bg-accent (active: bg-accent/50)"
+ },
+ {
+  "nodeId": "13:564",
+  "name": "state=selected",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "NavigationMenuLink rounded-sm = 6"
+ },
+ {
+  "nodeId": "13:564",
+  "name": "state=selected",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "NavigationMenuLink p-2 (Figma 12 is the old p-3)"
+ },
+ {
+  "nodeId": "13:564",
+  "name": "state=selected",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "NavigationMenuLink p-2 (Figma 12 is the old p-3)"
+ },
+ {
+  "nodeId": "13:564",
+  "name": "state=selected",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "NavigationMenuLink p-2 (Figma 12 is the old p-3)"
+ },
+ {
+  "nodeId": "13:564",
+  "name": "state=selected",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "NavigationMenuLink p-2 (Figma 12 is the old p-3)"
+ },
+ {
+  "nodeId": "13:560",
+  "name": "Frame 7",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 4,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "flex-col gap-1"
+ },
+ {
+  "nodeId": "13:561",
+  "name": "title",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/accent/accent-foreground",
+  "confidence": "high",
+  "note": "title text-sm font-medium leading-none"
+ },
+ {
+  "nodeId": "13:561",
+  "name": "title",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "small (Inter Medium 14/14)",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": "leading-none font-medium = ui/label"
+ },
+ {
+  "nodeId": "13:562",
+  "name": "description",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b (style slate/500)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "text-muted-foreground"
+ },
+ {
+  "nodeId": "13:562",
+  "name": "description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle (Inter Regular 14/20)",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "text-sm leading-snug line-clamp-2 (19.25px; 20 is close)"
+ }
+]

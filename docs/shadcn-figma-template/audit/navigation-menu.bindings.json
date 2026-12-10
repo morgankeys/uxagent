@@ -1,0 +1,12 @@
+[
+ {
+  "nodeId": "13:764",
+  "name": "navigation menu",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 0,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "NavigationMenuList gap-1"
+ }
+]

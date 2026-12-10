@@ -1,0 +1,172 @@
+[
+ {
+  "nodeId": "8:314",
+  "name": "menubar item (set)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#9747ff",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Figma component-set outline (#9747ff dashed); leave alone"
+ },
+ {
+  "nodeId": "8:312",
+  "name": "state=default",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "trigger is transparent over the menubar bg-background; could be removed"
+ },
+ {
+  "nodeId": "8:312",
+  "name": "state=default",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 0,
+  "token": "Radius/radius-sm",
+  "confidence": "medium",
+  "note": "rounded-sm on every state"
+ },
+ {
+  "nodeId": "8:312",
+  "name": "state=default",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "MenubarTrigger px-2 py-1 (current 12/6 -> 32px tall vs 28px)"
+ },
+ {
+  "nodeId": "8:312",
+  "name": "state=default",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "MenubarTrigger px-2 py-1 (current 12/6 -> 32px tall vs 28px)"
+ },
+ {
+  "nodeId": "8:312",
+  "name": "state=default",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "MenubarTrigger px-2 py-1 (current 12/6 -> 32px tall vs 28px)"
+ },
+ {
+  "nodeId": "8:312",
+  "name": "state=default",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "MenubarTrigger px-2 py-1 (current 12/6 -> 32px tall vs 28px)"
+ },
+ {
+  "nodeId": "8:303",
+  "name": "label",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "inherits foreground"
+ },
+ {
+  "nodeId": "8:303",
+  "name": "label",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "text-sm font-medium"
+ },
+ {
+  "nodeId": "8:313",
+  "name": "state=selected",
+  "prop": "fill",
+  "index": 0,
+  "current": "#f1f5f9 (style slate/100)",
+  "token": "Theme/accent/accent",
+  "confidence": "high",
+  "note": "data-[state=open]/focus:bg-accent"
+ },
+ {
+  "nodeId": "8:313",
+  "name": "state=selected",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 4,
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "rounded-sm = 6"
+ },
+ {
+  "nodeId": "8:313",
+  "name": "state=selected",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "MenubarTrigger px-2 py-1 (current 12/6 -> 32px tall vs 28px)"
+ },
+ {
+  "nodeId": "8:313",
+  "name": "state=selected",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "MenubarTrigger px-2 py-1 (current 12/6 -> 32px tall vs 28px)"
+ },
+ {
+  "nodeId": "8:313",
+  "name": "state=selected",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "MenubarTrigger px-2 py-1 (current 12/6 -> 32px tall vs 28px)"
+ },
+ {
+  "nodeId": "8:313",
+  "name": "state=selected",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "MenubarTrigger px-2 py-1 (current 12/6 -> 32px tall vs 28px)"
+ },
+ {
+  "nodeId": "8:306",
+  "name": "label",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/accent/accent-foreground",
+  "confidence": "high",
+  "note": "open: text-accent-foreground"
+ },
+ {
+  "nodeId": "8:306",
+  "name": "label",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "text-sm font-medium"
+ }
+]

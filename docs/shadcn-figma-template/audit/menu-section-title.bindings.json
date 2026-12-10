@@ -1,0 +1,292 @@
+[
+ {
+  "nodeId": "4:6348",
+  "name": "menu section title (set)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#9747ff",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Figma component-set outline (#9747ff dashed); leave alone"
+ },
+ {
+  "nodeId": "4:6346",
+  "name": "type=with padding left",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "medium",
+  "note": "label sits on popover; fill could be removed"
+ },
+ {
+  "nodeId": "4:6346",
+  "name": "type=with padding left",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "low",
+  "note": "wrapper padding not in shadcn (label is a single px-2 py-1.5 row); 4px matches content p-1 if kept, else 0"
+ },
+ {
+  "nodeId": "4:6346",
+  "name": "type=with padding left",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "low",
+  "note": "see paddingTop"
+ },
+ {
+  "nodeId": "4:5972",
+  "name": "list",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "medium",
+  "note": "duplicate fill; remove"
+ },
+ {
+  "nodeId": "4:5972",
+  "name": "list",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 5,
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "DropdownMenuLabel has no radius; set 0"
+ },
+ {
+  "nodeId": "4:5972",
+  "name": "list",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "px-2 py-1.5 + data-[inset]:pl-8"
+ },
+ {
+  "nodeId": "4:5972",
+  "name": "list",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-2 py-1.5 + data-[inset]:pl-8"
+ },
+ {
+  "nodeId": "4:5972",
+  "name": "list",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "px-2 py-1.5 + data-[inset]:pl-8"
+ },
+ {
+  "nodeId": "4:5972",
+  "name": "list",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "px-2 py-1.5 + data-[inset]:pl-8"
+ },
+ {
+  "nodeId": "4:5972",
+  "name": "list",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 30,
+  "token": "Spacing/spacing/2",
+  "confidence": "low",
+  "note": "only hidden siblings; gap irrelevant. gap-2 if an icon is added"
+ },
+ {
+  "nodeId": "4:5974",
+  "name": "People",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/popover/popover-foreground",
+  "confidence": "high",
+  "note": "inherits popover-foreground (Command/Select headings use muted-foreground)"
+ },
+ {
+  "nodeId": "4:5974",
+  "name": "People",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "suble - semibold (Inter Semi Bold 14/20)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "text-sm font-medium (Command/Select heading would be ui/text-xs-medium / ui/text-xs)"
+ },
+ {
+  "nodeId": "4:5973",
+  "name": "hidden glyph",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a+#000@0.2 / #b9c1ca",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "hidden junk layer (⇤ / ↩︎); delete"
+ },
+ {
+  "nodeId": "4:5975",
+  "name": "hidden glyph",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a+#000@0.2 / #b9c1ca",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "hidden junk layer (⇤ / ↩︎); delete"
+ },
+ {
+  "nodeId": "4:6347",
+  "name": "type=default",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "medium",
+  "note": "label sits on popover; fill could be removed"
+ },
+ {
+  "nodeId": "4:6347",
+  "name": "type=default",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "low",
+  "note": "wrapper padding not in shadcn (label is a single px-2 py-1.5 row); 4px matches content p-1 if kept, else 0"
+ },
+ {
+  "nodeId": "4:6347",
+  "name": "type=default",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "low",
+  "note": "see paddingTop"
+ },
+ {
+  "nodeId": "4:5977",
+  "name": "list",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "medium",
+  "note": "duplicate fill; remove"
+ },
+ {
+  "nodeId": "4:5977",
+  "name": "list",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 5,
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "DropdownMenuLabel has no radius; set 0"
+ },
+ {
+  "nodeId": "4:5977",
+  "name": "list",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "px-2 py-1.5"
+ },
+ {
+  "nodeId": "4:5977",
+  "name": "list",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-2 py-1.5"
+ },
+ {
+  "nodeId": "4:5977",
+  "name": "list",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "px-2 py-1.5"
+ },
+ {
+  "nodeId": "4:5977",
+  "name": "list",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-2 py-1.5"
+ },
+ {
+  "nodeId": "4:5977",
+  "name": "list",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 30,
+  "token": "Spacing/spacing/2",
+  "confidence": "low",
+  "note": "only hidden siblings; gap irrelevant. gap-2 if an icon is added"
+ },
+ {
+  "nodeId": "4:5979",
+  "name": "People",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/popover/popover-foreground",
+  "confidence": "high",
+  "note": "inherits popover-foreground (Command/Select headings use muted-foreground)"
+ },
+ {
+  "nodeId": "4:5979",
+  "name": "People",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "suble - semibold (Inter Semi Bold 14/20)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "text-sm font-medium (Command/Select heading would be ui/text-xs-medium / ui/text-xs)"
+ },
+ {
+  "nodeId": "4:5978",
+  "name": "hidden glyph",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a+#000@0.2 / #b9c1ca",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "hidden junk layer (⇤ / ↩︎); delete"
+ },
+ {
+  "nodeId": "4:5980",
+  "name": "hidden glyph",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a+#000@0.2 / #b9c1ca",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "hidden junk layer (⇤ / ↩︎); delete"
+ }
+]

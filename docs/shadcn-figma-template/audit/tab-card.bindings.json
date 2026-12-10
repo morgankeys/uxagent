@@ -1,0 +1,152 @@
+[
+ {
+  "nodeId": "6:420",
+  "name": "tab card",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/card/card",
+  "confidence": "high",
+  "note": "Card bg-card"
+ },
+ {
+  "nodeId": "6:420",
+  "name": "tab card",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "Card border"
+ },
+ {
+  "nodeId": "6:420",
+  "name": "tab card",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px border"
+ },
+ {
+  "nodeId": "6:420",
+  "name": "tab card",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-xl",
+  "confidence": "high",
+  "note": "Card rounded-xl = 14"
+ },
+ {
+  "nodeId": "6:420",
+  "name": "tab card",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 25,
+  "token": "Spacing/spacing/6",
+  "confidence": "high",
+  "note": "Card py-6 + header/content/footer px-6 = 24"
+ },
+ {
+  "nodeId": "6:420",
+  "name": "tab card",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 25,
+  "token": "Spacing/spacing/6",
+  "confidence": "high",
+  "note": "Card py-6 + header/content/footer px-6 = 24"
+ },
+ {
+  "nodeId": "6:420",
+  "name": "tab card",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 25,
+  "token": "Spacing/spacing/6",
+  "confidence": "high",
+  "note": "Card py-6 + header/content/footer px-6 = 24"
+ },
+ {
+  "nodeId": "6:420",
+  "name": "tab card",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 25,
+  "token": "Spacing/spacing/6",
+  "confidence": "high",
+  "note": "Card py-6 + header/content/footer px-6 = 24"
+ },
+ {
+  "nodeId": "6:420",
+  "name": "tab card",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 25,
+  "token": "Spacing/spacing/6",
+  "confidence": "high",
+  "note": "Card gap-6 (single child frame here)"
+ },
+ {
+  "nodeId": "6:420",
+  "name": "tab card",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/sm",
+  "confidence": "high",
+  "note": "Card shadow-sm; missing"
+ },
+ {
+  "nodeId": "6:420",
+  "name": "tab card",
+  "prop": "width",
+  "index": 0,
+  "current": 400,
+  "token": "Spacing/spacing/96",
+  "confidence": "low",
+  "note": "tabs demo is max-w-sm = 384; or leave width raw"
+ },
+ {
+  "nodeId": "6:418",
+  "name": "Frame 1",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/6",
+  "confidence": "medium",
+  "note": "header / content / footer are separated by Card gap-6"
+ },
+ {
+  "nodeId": "6:214",
+  "name": "description",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b (style slate/500)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "CardDescription text-muted-foreground"
+ },
+ {
+  "nodeId": "6:214",
+  "name": "description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle (Inter Regular 14/20)",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "CardDescription text-sm"
+ },
+ {
+  "nodeId": "6:417",
+  "name": "Frame 1 (fields)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/6",
+  "confidence": "medium",
+  "note": "CardContent grid gap-6 between fields in the tabs demo"
+ }
+]

@@ -1,0 +1,112 @@
+[
+ {
+  "nodeId": "8:325",
+  "name": "menubar",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "Menubar bg-background"
+ },
+ {
+  "nodeId": "8:325",
+  "name": "menubar",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#cbd5e1 (style slate/300)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "Menubar `border` uses --border (not --input)"
+ },
+ {
+  "nodeId": "8:325",
+  "name": "menubar",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px border"
+ },
+ {
+  "nodeId": "8:325",
+  "name": "menubar",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md = 8"
+ },
+ {
+  "nodeId": "8:325",
+  "name": "menubar",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 4,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "p-1"
+ },
+ {
+  "nodeId": "8:325",
+  "name": "menubar",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 4,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "p-1"
+ },
+ {
+  "nodeId": "8:325",
+  "name": "menubar",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "p-1 (current 5)"
+ },
+ {
+  "nodeId": "8:325",
+  "name": "menubar",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "p-1 (current 5)"
+ },
+ {
+  "nodeId": "8:325",
+  "name": "menubar",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 0,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "gap-1 missing"
+ },
+ {
+  "nodeId": "8:325",
+  "name": "menubar",
+  "prop": "height",
+  "index": 0,
+  "current": 40,
+  "token": "Spacing/spacing/9",
+  "confidence": "high",
+  "note": "h-9 = 36"
+ },
+ {
+  "nodeId": "8:325",
+  "name": "menubar",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": "shadow-xs missing"
+ }
+]
