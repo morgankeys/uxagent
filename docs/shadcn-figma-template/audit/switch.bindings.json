@@ -1,0 +1,242 @@
+[
+ {
+  "nodeId": "9:338",
+  "name": "switch",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#9747ff",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Component-set outline (dashed #9747ff); Figma convention, leave alone."
+ },
+ {
+  "nodeId": "9:338",
+  "name": "switch",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 5,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Component-set container radius; presentation only."
+ },
+ {
+  "nodeId": "9:336",
+  "name": "state=off",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "switch-demo: space-x-2."
+ },
+ {
+  "nodeId": "9:327",
+  "name": "track (state=off)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#e2e8f0 [style slate/200]",
+  "token": "Theme/border/input",
+  "confidence": "high",
+  "note": "unchecked: bg-input"
+ },
+ {
+  "nodeId": "9:327",
+  "name": "track (state=off)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 50,
+  "token": "Radius/radius-full",
+  "confidence": "high",
+  "note": "rounded-full."
+ },
+ {
+  "nodeId": "9:327",
+  "name": "track (state=off)",
+  "prop": "width",
+  "index": 0,
+  "current": 44,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "w-8 = 32 (old shadcn w-11 = 44)."
+ },
+ {
+  "nodeId": "9:327",
+  "name": "track (state=off)",
+  "prop": "height",
+  "index": 0,
+  "current": 24,
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "h-[1.15rem] = 18.4px arbitrary; set 18.4 raw (no spacing token)."
+ },
+ {
+  "nodeId": "9:327",
+  "name": "track (state=off)",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": "shadow-xs missing."
+ },
+ {
+  "nodeId": "9:329",
+  "name": "thumb (state=off)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "bg-background (dark: unchecked foreground, checked primary-foreground: needs a dark-mode-specific binding; bind background for light)."
+ },
+ {
+  "nodeId": "9:329",
+  "name": "thumb (state=off)",
+  "prop": "width",
+  "index": 0,
+  "current": 20,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size-4 = 16."
+ },
+ {
+  "nodeId": "9:329",
+  "name": "thumb (state=off)",
+  "prop": "height",
+  "index": 0,
+  "current": 20,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size-4 = 16."
+ },
+ {
+  "nodeId": "9:326",
+  "name": "label (state=off)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "small",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "9:326",
+  "name": "label (state=off)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "9:337",
+  "name": "state=on",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "switch-demo: space-x-2."
+ },
+ {
+  "nodeId": "9:333",
+  "name": "track (state=on)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [style slate/900]",
+  "token": "Theme/primary/primary",
+  "confidence": "high",
+  "note": "checked: bg-primary"
+ },
+ {
+  "nodeId": "9:333",
+  "name": "track (state=on)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 50,
+  "token": "Radius/radius-full",
+  "confidence": "high",
+  "note": "rounded-full."
+ },
+ {
+  "nodeId": "9:333",
+  "name": "track (state=on)",
+  "prop": "width",
+  "index": 0,
+  "current": 44,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "w-8 = 32 (old shadcn w-11 = 44)."
+ },
+ {
+  "nodeId": "9:333",
+  "name": "track (state=on)",
+  "prop": "height",
+  "index": 0,
+  "current": 24,
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "h-[1.15rem] = 18.4px arbitrary; set 18.4 raw (no spacing token)."
+ },
+ {
+  "nodeId": "9:333",
+  "name": "track (state=on)",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": "shadow-xs missing."
+ },
+ {
+  "nodeId": "9:334",
+  "name": "thumb (state=on)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "bg-background (dark: unchecked foreground, checked primary-foreground: needs a dark-mode-specific binding; bind background for light)."
+ },
+ {
+  "nodeId": "9:334",
+  "name": "thumb (state=on)",
+  "prop": "width",
+  "index": 0,
+  "current": 20,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size-4 = 16."
+ },
+ {
+  "nodeId": "9:334",
+  "name": "thumb (state=on)",
+  "prop": "height",
+  "index": 0,
+  "current": 20,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size-4 = 16."
+ },
+ {
+  "nodeId": "9:335",
+  "name": "label (state=on)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "small",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "9:335",
+  "name": "label (state=on)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ }
+]

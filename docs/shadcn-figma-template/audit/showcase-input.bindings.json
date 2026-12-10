@@ -1,0 +1,12 @@
+[
+ {
+  "nodeId": "I13:1589;2:273",
+  "name": "helper text (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle (14/20), textStyleId overridden",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "Only raw override on this instance; reset it to the main once the main is bound."
+ }
+]

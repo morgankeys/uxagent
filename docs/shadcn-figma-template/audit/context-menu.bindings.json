@@ -1,0 +1,672 @@
+[
+ {
+  "nodeId": "12:393",
+  "name": "context menu",
+  "prop": "fill",
+  "index": 0,
+  "current": "none",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "ContextMenuContent bg-popover; now painted by section frames."
+ },
+ {
+  "nodeId": "12:393",
+  "name": "context menu",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#f1f5f9 [slate/100], OUTSIDE",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "border = --border (neutral-200); set INSIDE."
+ },
+ {
+  "nodeId": "12:393",
+  "name": "context menu",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px."
+ },
+ {
+  "nodeId": "12:393",
+  "name": "context menu",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md."
+ },
+ {
+  "nodeId": "12:393",
+  "name": "context menu",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "shadow (0,4 blur 6 #000 9%)",
+  "token": "Effect shadow/md",
+  "confidence": "high",
+  "note": "shadow-md."
+ },
+ {
+  "nodeId": "12:393",
+  "name": "context menu",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 0,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Content p-1 (4) belongs on the root; today each section frame has p5."
+ },
+ {
+  "nodeId": "12:393",
+  "name": "context menu",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 0,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Content p-1 (4) belongs on the root; today each section frame has p5."
+ },
+ {
+  "nodeId": "12:393",
+  "name": "context menu",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 0,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Content p-1 (4) belongs on the root; today each section frame has p5."
+ },
+ {
+  "nodeId": "12:393",
+  "name": "context menu",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 0,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Content p-1 (4) belongs on the root; today each section frame has p5."
+ },
+ {
+  "nodeId": "12:269",
+  "name": "top section",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "Or remove once the root has the fill."
+ },
+ {
+  "nodeId": "12:269",
+  "name": "top section",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "5 is off-scale; shadcn has p-1 (4) on the content only, with separators -mx-1 my-1. Flatten sections to groups with 0 padding and put p-1 on root."
+ },
+ {
+  "nodeId": "12:269",
+  "name": "top section",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "5 is off-scale; shadcn has p-1 (4) on the content only, with separators -mx-1 my-1. Flatten sections to groups with 0 padding and put p-1 on root."
+ },
+ {
+  "nodeId": "12:269",
+  "name": "top section",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "5 is off-scale; shadcn has p-1 (4) on the content only, with separators -mx-1 my-1. Flatten sections to groups with 0 padding and put p-1 on root."
+ },
+ {
+  "nodeId": "12:269",
+  "name": "top section",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "5 is off-scale; shadcn has p-1 (4) on the content only, with separators -mx-1 my-1. Flatten sections to groups with 0 padding and put p-1 on root."
+ },
+ {
+  "nodeId": "12:271",
+  "name": "middle section",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "Or remove once the root has the fill."
+ },
+ {
+  "nodeId": "12:271",
+  "name": "middle section",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "5 is off-scale; shadcn has p-1 (4) on the content only, with separators -mx-1 my-1. Flatten sections to groups with 0 padding and put p-1 on root."
+ },
+ {
+  "nodeId": "12:271",
+  "name": "middle section",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "5 is off-scale; shadcn has p-1 (4) on the content only, with separators -mx-1 my-1. Flatten sections to groups with 0 padding and put p-1 on root."
+ },
+ {
+  "nodeId": "12:271",
+  "name": "middle section",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "5 is off-scale; shadcn has p-1 (4) on the content only, with separators -mx-1 my-1. Flatten sections to groups with 0 padding and put p-1 on root."
+ },
+ {
+  "nodeId": "12:271",
+  "name": "middle section",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "5 is off-scale; shadcn has p-1 (4) on the content only, with separators -mx-1 my-1. Flatten sections to groups with 0 padding and put p-1 on root."
+ },
+ {
+  "nodeId": "12:271",
+  "name": "middle section",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Single child; gap has no effect. Remove."
+ },
+ {
+  "nodeId": "12:369",
+  "name": "title section",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "Or remove once the root has the fill."
+ },
+ {
+  "nodeId": "12:369",
+  "name": "title section",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "5 is off-scale; shadcn has p-1 (4) on the content only, with separators -mx-1 my-1. Flatten sections to groups with 0 padding and put p-1 on root."
+ },
+ {
+  "nodeId": "12:369",
+  "name": "title section",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "5 is off-scale; shadcn has p-1 (4) on the content only, with separators -mx-1 my-1. Flatten sections to groups with 0 padding and put p-1 on root."
+ },
+ {
+  "nodeId": "12:369",
+  "name": "title section",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "5 is off-scale; shadcn has p-1 (4) on the content only, with separators -mx-1 my-1. Flatten sections to groups with 0 padding and put p-1 on root."
+ },
+ {
+  "nodeId": "12:369",
+  "name": "title section",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "5 is off-scale; shadcn has p-1 (4) on the content only, with separators -mx-1 my-1. Flatten sections to groups with 0 padding and put p-1 on root."
+ },
+ {
+  "nodeId": "12:369",
+  "name": "title section",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Single child; gap has no effect. Remove."
+ },
+ {
+  "nodeId": "12:372",
+  "name": "bottom section",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "Or remove once the root has the fill."
+ },
+ {
+  "nodeId": "12:372",
+  "name": "bottom section",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "5 is off-scale; shadcn has p-1 (4) on the content only, with separators -mx-1 my-1. Flatten sections to groups with 0 padding and put p-1 on root."
+ },
+ {
+  "nodeId": "12:372",
+  "name": "bottom section",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "5 is off-scale; shadcn has p-1 (4) on the content only, with separators -mx-1 my-1. Flatten sections to groups with 0 padding and put p-1 on root."
+ },
+ {
+  "nodeId": "12:372",
+  "name": "bottom section",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "5 is off-scale; shadcn has p-1 (4) on the content only, with separators -mx-1 my-1. Flatten sections to groups with 0 padding and put p-1 on root."
+ },
+ {
+  "nodeId": "12:372",
+  "name": "bottom section",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "5 is off-scale; shadcn has p-1 (4) on the content only, with separators -mx-1 my-1. Flatten sections to groups with 0 padding and put p-1 on root."
+ },
+ {
+  "nodeId": "12:372",
+  "name": "bottom section",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Single child; gap has no effect. Remove."
+ },
+ {
+  "nodeId": "12:232",
+  "name": "Back",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "data-[inset]:pl-8 / checkbox+radio items pl-8. Prefer an `inset` boolean or variant in the menu item main."
+ },
+ {
+  "nodeId": "12:232",
+  "name": "Back",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-2 / pr-2 (override equals main)."
+ },
+ {
+  "nodeId": "12:232",
+  "name": "Back",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 0,
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "rounded-sm (6) on every item, so focus/hover bg is rounded. Override pins 0."
+ },
+ {
+  "nodeId": "12:241",
+  "name": "Forward (disabled)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "data-[inset]:pl-8 / checkbox+radio items pl-8. Prefer an `inset` boolean or variant in the menu item main."
+ },
+ {
+  "nodeId": "12:241",
+  "name": "Forward (disabled)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-2 / pr-2 (override equals main)."
+ },
+ {
+  "nodeId": "12:241",
+  "name": "Forward (disabled)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 0,
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "rounded-sm (6) on every item, so focus/hover bg is rounded. Override pins 0."
+ },
+ {
+  "nodeId": "12:247",
+  "name": "Reload",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "data-[inset]:pl-8 / checkbox+radio items pl-8. Prefer an `inset` boolean or variant in the menu item main."
+ },
+ {
+  "nodeId": "12:247",
+  "name": "Reload",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-2 / pr-2 (override equals main)."
+ },
+ {
+  "nodeId": "12:247",
+  "name": "Reload",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 0,
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "rounded-sm (6) on every item, so focus/hover bg is rounded. Override pins 0."
+ },
+ {
+  "nodeId": "12:253",
+  "name": "More Tools (sub trigger, hover)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "data-[inset]:pl-8 / checkbox+radio items pl-8. Prefer an `inset` boolean or variant in the menu item main."
+ },
+ {
+  "nodeId": "12:253",
+  "name": "More Tools (sub trigger, hover)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-2 / pr-2 (override equals main)."
+ },
+ {
+  "nodeId": "12:272",
+  "name": "Show Bookmark Bar (checked)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "Checkbox item is pl-8 with the indicator absolute at left-2; here the check is an inline left icon with pl-8px. Rebuild as checkbox-item variant."
+ },
+ {
+  "nodeId": "12:272",
+  "name": "Show Bookmark Bar (checked)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-2 / pr-2 (override equals main)."
+ },
+ {
+  "nodeId": "12:272",
+  "name": "Show Bookmark Bar (checked)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 0,
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "rounded-sm (6) on every item, so focus/hover bg is rounded. Override pins 0."
+ },
+ {
+  "nodeId": "12:275",
+  "name": "Show Full URLs",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "data-[inset]:pl-8 / checkbox+radio items pl-8. Prefer an `inset` boolean or variant in the menu item main."
+ },
+ {
+  "nodeId": "12:275",
+  "name": "Show Full URLs",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-2 / pr-2 (override equals main)."
+ },
+ {
+  "nodeId": "12:275",
+  "name": "Show Full URLs",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 0,
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "rounded-sm (6) on every item, so focus/hover bg is rounded. Override pins 0."
+ },
+ {
+  "nodeId": "12:374",
+  "name": "Pedro Duarte (radio)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "data-[inset]:pl-8 / checkbox+radio items pl-8. Prefer an `inset` boolean or variant in the menu item main."
+ },
+ {
+  "nodeId": "12:374",
+  "name": "Pedro Duarte (radio)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-2 / pr-2 (override equals main)."
+ },
+ {
+  "nodeId": "12:374",
+  "name": "Pedro Duarte (radio)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 0,
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "rounded-sm (6) on every item, so focus/hover bg is rounded. Override pins 0."
+ },
+ {
+  "nodeId": "12:375",
+  "name": "Colm Tuite",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "data-[inset]:pl-8 / checkbox+radio items pl-8. Prefer an `inset` boolean or variant in the menu item main."
+ },
+ {
+  "nodeId": "12:375",
+  "name": "Colm Tuite",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-2 / pr-2 (override equals main)."
+ },
+ {
+  "nodeId": "12:375",
+  "name": "Colm Tuite",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 0,
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "rounded-sm (6) on every item, so focus/hover bg is rounded. Override pins 0."
+ },
+ {
+  "nodeId": "12:387",
+  "name": "Pietro Schirano",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "data-[inset]:pl-8 / checkbox+radio items pl-8. Prefer an `inset` boolean or variant in the menu item main."
+ },
+ {
+  "nodeId": "12:387",
+  "name": "Pietro Schirano",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-2 / pr-2 (override equals main)."
+ },
+ {
+  "nodeId": "12:387",
+  "name": "Pietro Schirano",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 0,
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "rounded-sm (6) on every item, so focus/hover bg is rounded. Override pins 0."
+ },
+ {
+  "nodeId": "12:241",
+  "name": "menu item",
+  "prop": "opacity",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Opacity override (value 1); reset. Disabled = opacity-50 on the whole item in the disabled variant."
+ },
+ {
+  "nodeId": "12:275",
+  "name": "menu item",
+  "prop": "opacity",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Opacity override (value 1); reset. Disabled = opacity-50 on the whole item in the disabled variant."
+ },
+ {
+  "nodeId": "12:375",
+  "name": "menu item",
+  "prop": "opacity",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Opacity override (value 1); reset. Disabled = opacity-50 on the whole item in the disabled variant."
+ },
+ {
+  "nodeId": "12:387",
+  "name": "menu item",
+  "prop": "opacity",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Opacity override (value 1); reset. Disabled = opacity-50 on the whole item in the disabled variant."
+ },
+ {
+  "nodeId": "I12:241;4:6557",
+  "name": "shortcut (disabled)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b [slate/500] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "ContextMenuShortcut text-muted-foreground."
+ },
+ {
+  "nodeId": "I12:275;4:5778",
+  "name": "label",
+  "prop": "fill",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/popover/popover-foreground",
+  "confidence": "high",
+  "note": "Item text inherits popover-foreground; redundant override, reset."
+ },
+ {
+  "nodeId": "I12:375;4:5778",
+  "name": "label",
+  "prop": "fill",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/popover/popover-foreground",
+  "confidence": "high",
+  "note": "Item text inherits popover-foreground; redundant override, reset."
+ },
+ {
+  "nodeId": "I12:387;4:5778",
+  "name": "label",
+  "prop": "fill",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/popover/popover-foreground",
+  "confidence": "high",
+  "note": "Item text inherits popover-foreground; redundant override, reset."
+ },
+ {
+  "nodeId": "I12:272;4:6249;4:1210",
+  "name": "check Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/popover/popover-foreground",
+  "confidence": "medium",
+  "note": "Checkbox indicator CheckIcon size-4 inherits currentColor (item text), not muted."
+ }
+]

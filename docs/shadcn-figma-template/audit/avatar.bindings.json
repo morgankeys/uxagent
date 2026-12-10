@@ -1,0 +1,122 @@
+[
+ {
+  "nodeId": "8:297",
+  "name": "avatar",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#9747ff",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Component-set outline (dashed #9747ff); Figma convention, leave alone."
+ },
+ {
+  "nodeId": "8:297",
+  "name": "avatar",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 5,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Component-set container radius; presentation only."
+ },
+ {
+  "nodeId": "8:295",
+  "name": "type=avatar initials",
+  "prop": "width",
+  "index": 0,
+  "current": 40,
+  "token": "Spacing/spacing/8",
+  "confidence": "medium",
+  "note": "Default size-8 (32). 40 = size lg (spacing/10). Add a size property: sm 24 / default 32 / lg 40."
+ },
+ {
+  "nodeId": "8:295",
+  "name": "type=avatar initials",
+  "prop": "height",
+  "index": 0,
+  "current": 40,
+  "token": "Spacing/spacing/8",
+  "confidence": "medium",
+  "note": ""
+ },
+ {
+  "nodeId": "8:295",
+  "name": "type=avatar initials",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": "0 (shape is an ellipse)",
+  "token": "Radius/radius-full",
+  "confidence": "high",
+  "note": "Rebuild as a frame with rounded-full + clip content instead of an ELLIPSE."
+ },
+ {
+  "nodeId": "8:296",
+  "name": "type=avatar image",
+  "prop": "width",
+  "index": 0,
+  "current": 40,
+  "token": "Spacing/spacing/8",
+  "confidence": "medium",
+  "note": "Default size-8 (32). 40 = size lg (spacing/10). Add a size property: sm 24 / default 32 / lg 40."
+ },
+ {
+  "nodeId": "8:296",
+  "name": "type=avatar image",
+  "prop": "height",
+  "index": 0,
+  "current": 40,
+  "token": "Spacing/spacing/8",
+  "confidence": "medium",
+  "note": ""
+ },
+ {
+  "nodeId": "8:296",
+  "name": "type=avatar image",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": "0 (shape is an ellipse)",
+  "token": "Radius/radius-full",
+  "confidence": "high",
+  "note": "Rebuild as a frame with rounded-full + clip content instead of an ELLIPSE."
+ },
+ {
+  "nodeId": "8:289",
+  "name": "fallback ellipse",
+  "prop": "fill",
+  "index": 0,
+  "current": "#e2e8f0 [style slate/200]",
+  "token": "Theme/muted/muted",
+  "confidence": "high",
+  "note": "AvatarFallback bg-muted."
+ },
+ {
+  "nodeId": "8:290",
+  "name": "initials",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "p (16/28)",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "Fallback text-sm (sm size: text-xs)."
+ },
+ {
+  "nodeId": "8:290",
+  "name": "initials",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [style slate/900]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "shadcn fallback is text-muted-foreground; Figma shows dark text (visual change)."
+ },
+ {
+  "nodeId": "8:293",
+  "name": "image ellipse",
+  "prop": "fill",
+  "index": 0,
+  "current": "IMAGE",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Image fill."
+ }
+]

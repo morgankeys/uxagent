@@ -1,0 +1,12 @@
+[
+ {
+  "nodeId": "13:1603",
+  "name": "avatar",
+  "prop": "width",
+  "index": 0,
+  "current": "40x40 (instance of avatar/type=avatar image 8:296, no overrides)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "No overrides. Size comes from the main: shadcn default is size-8 (32), 40 is size=lg. Bindings belong to the Primitives avatar audit."
+ }
+]

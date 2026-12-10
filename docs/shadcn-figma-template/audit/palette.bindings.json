@@ -1,0 +1,72 @@
+[
+ {
+  "nodeId": "21:1163",
+  "name": "swatch slate-50",
+  "prop": "fill",
+  "index": 0,
+  "current": "#f8fafc [style slate/50]",
+  "token": "Tailwind/color/neutral/50",
+  "confidence": "medium",
+  "note": "Doc swatch of a primitive: bind to the Tailwind primitive it labels (base becomes neutral). Each instance should override to its own Tailwind/color/<palette>/<shade>."
+ },
+ {
+  "nodeId": "21:1163",
+  "name": "swatch",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 3,
+  "token": "Radius/radius-sm",
+  "confidence": "medium",
+  "note": "Contract: radius 3 -> radius-sm (doc element, no shadcn source)."
+ },
+ {
+  "nodeId": "31:1088",
+  "name": "Frame 9",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1164",
+  "name": "shade label \"50\"",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 12/16",
+  "token": "Typography/text style ui/text-xs-medium",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1164",
+  "name": "shade label",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1165",
+  "name": "hex label",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 12/16",
+  "token": "Typography/text style ui/text-xs-medium",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1165",
+  "name": "hex label",
+  "prop": "fill",
+  "index": 0,
+  "current": "#94a3b8 [style slate/400]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": ""
+ }
+]

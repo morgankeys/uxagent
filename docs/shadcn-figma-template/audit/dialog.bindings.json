@@ -1,0 +1,312 @@
+[
+ {
+  "nodeId": "4:329",
+  "name": "dialog",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "DialogContent bg-background."
+ },
+ {
+  "nodeId": "4:329",
+  "name": "dialog",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#cbd5e1 (slate-300, inside)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "4:329",
+  "name": "dialog",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px."
+ },
+ {
+  "nodeId": "4:329",
+  "name": "dialog",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 8,
+  "token": "Radius/radius-lg",
+  "confidence": "high",
+  "note": "rounded-lg = 10."
+ },
+ {
+  "nodeId": "4:329",
+  "name": "dialog",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 24,
+  "token": "Spacing/spacing/6",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "4:329",
+  "name": "dialog",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 24,
+  "token": "Spacing/spacing/6",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "4:329",
+  "name": "dialog",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 24,
+  "token": "Spacing/spacing/6",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "4:329",
+  "name": "dialog",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 24,
+  "token": "Spacing/spacing/6",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "4:329",
+  "name": "dialog",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "gap-4 (single child today, see md)."
+ },
+ {
+  "nodeId": "4:329",
+  "name": "dialog",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/lg",
+  "confidence": "high",
+  "note": "shadow-lg missing."
+ },
+ {
+  "nodeId": "4:329",
+  "name": "dialog",
+  "prop": "width",
+  "index": 0,
+  "current": 425,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "demo sm:max-w-[425px] (arbitrary)."
+ },
+ {
+  "nodeId": "4:327",
+  "name": "Frame 2 (wrapper)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/4",
+  "confidence": "medium",
+  "note": "Extra wrapper; shadcn has header/body/footer as direct children with gap-4. Remove wrapper; if kept, 16."
+ },
+ {
+  "nodeId": "3:300",
+  "name": "Content (header)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "DialogHeader gap-2."
+ },
+ {
+  "nodeId": "3:301",
+  "name": "Title",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "3:301",
+  "name": "Title",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "large (18/28 semibold)",
+  "token": "Typography/text style prose/large",
+  "confidence": "medium",
+  "note": "DialogTitle is text-lg leading-none font-semibold (18/18). No leading-none lg style in contract; prose/large closest."
+ },
+ {
+  "nodeId": "3:302",
+  "name": "Description",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b (raw)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "3:302",
+  "name": "Description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle (14/20)",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "4:314",
+  "name": "inputs (body)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "demo grid gap-4."
+ },
+ {
+  "nodeId": "4:316",
+  "name": "Frame 2 (Name row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/3",
+  "confidence": "medium",
+  "note": "v4 demo stacks label over input with gap-3 (12); old demo used a 4-col grid gap-4. Keep 16 -> spacing/4 if the row layout stays."
+ },
+ {
+  "nodeId": "4:319",
+  "name": "Frame 2 (Username row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/3",
+  "confidence": "medium",
+  "note": "Same as Name row."
+ },
+ {
+  "nodeId": "4:315",
+  "name": "Name",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "4:315",
+  "name": "Name",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "small (14/14 medium)",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "4:318",
+  "name": "Username",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "4:318",
+  "name": "Username",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "small (14/14 medium)",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "4:325",
+  "name": "input/small (Username)",
+  "prop": "width",
+  "index": 0,
+  "current": "279x36 (size override)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Instance of ORPHANED main input/small 4:324 (no parent). Swap to Primitives input set 2:285, then size FILL."
+ },
+ {
+  "nodeId": "4:328",
+  "name": "input/small (Name)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (from orphan main 4:324)",
+  "token": "Theme/base/background",
+  "confidence": "low",
+  "note": "Input is bg-transparent in shadcn (dark: bg-input/30). Fix by swapping to the Primitives input, not by binding here."
+ },
+ {
+  "nodeId": "4:328",
+  "name": "input/small (Name)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#cbd5e1 (from orphan main 4:324)",
+  "token": "Theme/border/input",
+  "confidence": "low",
+  "note": "Via swap to the Primitives input."
+ },
+ {
+  "nodeId": "4:328",
+  "name": "input/small (Name)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "low",
+  "note": "Via swap."
+ },
+ {
+  "nodeId": "I4:328;3:309",
+  "name": "Email (value text)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 14/20 (from orphan main)",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "low",
+  "note": "Via swap."
+ },
+ {
+  "nodeId": "3:303",
+  "name": "button section (footer)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "DialogFooter gap-2."
+ },
+ {
+  "nodeId": "3:305",
+  "name": "button (Save changes)",
+  "prop": "width",
+  "index": 0,
+  "current": "126x40 (size override)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Reset size override; hug."
+ }
+]

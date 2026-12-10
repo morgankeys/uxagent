@@ -1,0 +1,2212 @@
+[
+ {
+  "nodeId": "13:1023",
+  "name": "Accordion",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "Showcase canvas; binding it lets the doc frame follow Dark mode. Not a shadcn part."
+ },
+ {
+  "nodeId": "13:1023",
+  "name": "Accordion",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1023",
+  "name": "Accordion",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1023",
+  "name": "Accordion",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1023",
+  "name": "Accordion",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1023",
+  "name": "Accordion",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1025",
+  "name": "Frame 8 (header)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1022",
+  "name": "Frame 8 (title row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 45,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "45 is off-scale; better: set the row to SPACE_BETWEEN (width fill) and drop the gap, or use spacing/12 (48)."
+ },
+ {
+  "nodeId": "13:1021",
+  "name": "Frame 8 (text column)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:981",
+  "name": "title",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:981",
+  "name": "title",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Semi Bold 30/36, -0.75%",
+  "token": "Typography/text style prose/h2",
+  "confidence": "high",
+  "note": "Matches h2 size; style adds tracking -2.5%."
+ },
+ {
+  "nodeId": "13:1020",
+  "name": "description",
+  "prop": "fill",
+  "index": 0,
+  "current": "#475569 [slate/600]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "slate-600 has no shadcn role; docs lead text is text-muted-foreground."
+ },
+ {
+  "nodeId": "13:1020",
+  "name": "description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 20/28",
+  "token": "Typography/text style prose/lead",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "I13:982;1:59",
+  "name": "View docs label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/24 + UNDERLINE (textStyleId override cleared)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Reset the text-style/font overrides so the label inherits the button main; drop the underline (or swap to a link variant) and keep the hyperlink override."
+ },
+ {
+  "nodeId": "13:982",
+  "name": "button (View docs)",
+  "prop": "width",
+  "index": 0,
+  "current": "96x40 (size override)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Reset the width/height override; button should hug."
+ },
+ {
+  "nodeId": "13:1024",
+  "name": "Line 2",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1024",
+  "name": "Line 2",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px hairline."
+ },
+ {
+  "nodeId": "13:1026",
+  "name": "Alert Dialog",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "Showcase canvas; binding it lets the doc frame follow Dark mode. Not a shadcn part."
+ },
+ {
+  "nodeId": "13:1026",
+  "name": "Alert Dialog",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1026",
+  "name": "Alert Dialog",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1026",
+  "name": "Alert Dialog",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1026",
+  "name": "Alert Dialog",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1026",
+  "name": "Alert Dialog",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1027",
+  "name": "Frame 8 (header)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1028",
+  "name": "Frame 8 (title row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 45,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "45 is off-scale; better: set the row to SPACE_BETWEEN (width fill) and drop the gap, or use spacing/12 (48)."
+ },
+ {
+  "nodeId": "13:1029",
+  "name": "Frame 8 (text column)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1030",
+  "name": "title",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1030",
+  "name": "title",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Semi Bold 30/36, -0.75%",
+  "token": "Typography/text style prose/h2",
+  "confidence": "high",
+  "note": "Matches h2 size; style adds tracking -2.5%."
+ },
+ {
+  "nodeId": "13:1031",
+  "name": "description",
+  "prop": "fill",
+  "index": 0,
+  "current": "#475569 [slate/600]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "slate-600 has no shadcn role; docs lead text is text-muted-foreground."
+ },
+ {
+  "nodeId": "13:1031",
+  "name": "description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 20/28",
+  "token": "Typography/text style prose/lead",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "I13:1033;1:59",
+  "name": "View docs label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/24 + UNDERLINE (textStyleId override cleared)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Reset the text-style/font overrides so the label inherits the button main; drop the underline (or swap to a link variant) and keep the hyperlink override."
+ },
+ {
+  "nodeId": "13:1033",
+  "name": "button (View docs)",
+  "prop": "width",
+  "index": 0,
+  "current": "96x40 (size override)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Reset the width/height override; button should hug."
+ },
+ {
+  "nodeId": "13:1034",
+  "name": "Line 2",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1034",
+  "name": "Line 2",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px hairline."
+ },
+ {
+  "nodeId": "13:1611",
+  "name": "Aspect Ratio",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "Showcase canvas; binding it lets the doc frame follow Dark mode. Not a shadcn part."
+ },
+ {
+  "nodeId": "13:1611",
+  "name": "Aspect Ratio",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1611",
+  "name": "Aspect Ratio",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1611",
+  "name": "Aspect Ratio",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1611",
+  "name": "Aspect Ratio",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1611",
+  "name": "Aspect Ratio",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1612",
+  "name": "Frame 8 (header)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1613",
+  "name": "Frame 8 (title row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 45,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "45 is off-scale; better: set the row to SPACE_BETWEEN (width fill) and drop the gap, or use spacing/12 (48)."
+ },
+ {
+  "nodeId": "13:1614",
+  "name": "Frame 8 (text column)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1615",
+  "name": "title",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1615",
+  "name": "title",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Semi Bold 30/36, -0.75%",
+  "token": "Typography/text style prose/h2",
+  "confidence": "high",
+  "note": "Matches h2 size; style adds tracking -2.5%."
+ },
+ {
+  "nodeId": "13:1616",
+  "name": "description",
+  "prop": "fill",
+  "index": 0,
+  "current": "#475569 [slate/600]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "slate-600 has no shadcn role; docs lead text is text-muted-foreground."
+ },
+ {
+  "nodeId": "13:1616",
+  "name": "description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 20/28",
+  "token": "Typography/text style prose/lead",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "I13:1618;1:59",
+  "name": "View docs label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/24 + UNDERLINE (textStyleId override cleared)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Reset the text-style/font overrides so the label inherits the button main; drop the underline (or swap to a link variant) and keep the hyperlink override."
+ },
+ {
+  "nodeId": "13:1618",
+  "name": "button (View docs)",
+  "prop": "width",
+  "index": 0,
+  "current": "96x40 (size override)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Reset the width/height override; button should hug."
+ },
+ {
+  "nodeId": "13:1619",
+  "name": "Line 2",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1619",
+  "name": "Line 2",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px hairline."
+ },
+ {
+  "nodeId": "13:1051",
+  "name": "Avatar",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "Showcase canvas; binding it lets the doc frame follow Dark mode. Not a shadcn part."
+ },
+ {
+  "nodeId": "13:1051",
+  "name": "Avatar",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1051",
+  "name": "Avatar",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1051",
+  "name": "Avatar",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1051",
+  "name": "Avatar",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1051",
+  "name": "Avatar",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1052",
+  "name": "Frame 8 (header)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1053",
+  "name": "Frame 8 (title row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 45,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "45 is off-scale; better: set the row to SPACE_BETWEEN (width fill) and drop the gap, or use spacing/12 (48)."
+ },
+ {
+  "nodeId": "13:1054",
+  "name": "Frame 8 (text column)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1055",
+  "name": "title",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1055",
+  "name": "title",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Semi Bold 30/36, -0.75%",
+  "token": "Typography/text style prose/h2",
+  "confidence": "high",
+  "note": "Matches h2 size; style adds tracking -2.5%."
+ },
+ {
+  "nodeId": "13:1056",
+  "name": "description",
+  "prop": "fill",
+  "index": 0,
+  "current": "#475569 [slate/600]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "slate-600 has no shadcn role; docs lead text is text-muted-foreground."
+ },
+ {
+  "nodeId": "13:1056",
+  "name": "description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 20/28",
+  "token": "Typography/text style prose/lead",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "I13:1058;1:59",
+  "name": "View docs label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/24 + UNDERLINE (textStyleId override cleared)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Reset the text-style/font overrides so the label inherits the button main; drop the underline (or swap to a link variant) and keep the hyperlink override."
+ },
+ {
+  "nodeId": "13:1058",
+  "name": "button (View docs)",
+  "prop": "width",
+  "index": 0,
+  "current": "96x40 (size override)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Reset the width/height override; button should hug."
+ },
+ {
+  "nodeId": "13:1059",
+  "name": "Line 2",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1059",
+  "name": "Line 2",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px hairline."
+ },
+ {
+  "nodeId": "13:1070",
+  "name": "Button",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "Showcase canvas; binding it lets the doc frame follow Dark mode. Not a shadcn part."
+ },
+ {
+  "nodeId": "13:1070",
+  "name": "Button",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1070",
+  "name": "Button",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1070",
+  "name": "Button",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1070",
+  "name": "Button",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1070",
+  "name": "Button",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1071",
+  "name": "Frame 8 (header)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1072",
+  "name": "Frame 8 (title row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 45,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "45 is off-scale; better: set the row to SPACE_BETWEEN (width fill) and drop the gap, or use spacing/12 (48)."
+ },
+ {
+  "nodeId": "13:1073",
+  "name": "Frame 8 (text column)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1074",
+  "name": "title",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1074",
+  "name": "title",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Semi Bold 30/36, -0.75%",
+  "token": "Typography/text style prose/h2",
+  "confidence": "high",
+  "note": "Matches h2 size; style adds tracking -2.5%."
+ },
+ {
+  "nodeId": "13:1075",
+  "name": "description",
+  "prop": "fill",
+  "index": 0,
+  "current": "#475569 [slate/600]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "slate-600 has no shadcn role; docs lead text is text-muted-foreground."
+ },
+ {
+  "nodeId": "13:1075",
+  "name": "description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 20/28",
+  "token": "Typography/text style prose/lead",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "I13:1077;1:59",
+  "name": "View docs label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/24 + UNDERLINE (textStyleId override cleared)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Reset the text-style/font overrides so the label inherits the button main; drop the underline (or swap to a link variant) and keep the hyperlink override."
+ },
+ {
+  "nodeId": "13:1077",
+  "name": "button (View docs)",
+  "prop": "width",
+  "index": 0,
+  "current": "96x40 (size override)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Reset the width/height override; button should hug."
+ },
+ {
+  "nodeId": "13:1078",
+  "name": "Line 2",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1078",
+  "name": "Line 2",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px hairline."
+ },
+ {
+  "nodeId": "13:1086",
+  "name": "Checkbox",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "Showcase canvas; binding it lets the doc frame follow Dark mode. Not a shadcn part."
+ },
+ {
+  "nodeId": "13:1086",
+  "name": "Checkbox",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1086",
+  "name": "Checkbox",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1086",
+  "name": "Checkbox",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1086",
+  "name": "Checkbox",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1086",
+  "name": "Checkbox",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1087",
+  "name": "Frame 8 (header)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1088",
+  "name": "Frame 8 (title row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 45,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "45 is off-scale; better: set the row to SPACE_BETWEEN (width fill) and drop the gap, or use spacing/12 (48)."
+ },
+ {
+  "nodeId": "13:1089",
+  "name": "Frame 8 (text column)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1090",
+  "name": "title",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1090",
+  "name": "title",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Semi Bold 30/36, -0.75%",
+  "token": "Typography/text style prose/h2",
+  "confidence": "high",
+  "note": "Matches h2 size; style adds tracking -2.5%."
+ },
+ {
+  "nodeId": "13:1091",
+  "name": "description",
+  "prop": "fill",
+  "index": 0,
+  "current": "#475569 [slate/600]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "slate-600 has no shadcn role; docs lead text is text-muted-foreground."
+ },
+ {
+  "nodeId": "13:1091",
+  "name": "description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 20/28",
+  "token": "Typography/text style prose/lead",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "I13:1093;1:59",
+  "name": "View docs label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/24 + UNDERLINE (textStyleId override cleared)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Reset the text-style/font overrides so the label inherits the button main; drop the underline (or swap to a link variant) and keep the hyperlink override."
+ },
+ {
+  "nodeId": "13:1093",
+  "name": "button (View docs)",
+  "prop": "width",
+  "index": 0,
+  "current": "96x40 (size override)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Reset the width/height override; button should hug."
+ },
+ {
+  "nodeId": "13:1094",
+  "name": "Line 2",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1094",
+  "name": "Line 2",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px hairline."
+ },
+ {
+  "nodeId": "13:1633",
+  "name": "Collapsible",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "Showcase canvas; binding it lets the doc frame follow Dark mode. Not a shadcn part."
+ },
+ {
+  "nodeId": "13:1633",
+  "name": "Collapsible",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1633",
+  "name": "Collapsible",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1633",
+  "name": "Collapsible",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1633",
+  "name": "Collapsible",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1633",
+  "name": "Collapsible",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1634",
+  "name": "Frame 8 (header)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1635",
+  "name": "Frame 8 (title row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 45,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "45 is off-scale; better: set the row to SPACE_BETWEEN (width fill) and drop the gap, or use spacing/12 (48)."
+ },
+ {
+  "nodeId": "13:1636",
+  "name": "Frame 8 (text column)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1637",
+  "name": "title",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1637",
+  "name": "title",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Semi Bold 30/36, -0.75%",
+  "token": "Typography/text style prose/h2",
+  "confidence": "high",
+  "note": "Matches h2 size; style adds tracking -2.5%."
+ },
+ {
+  "nodeId": "13:1638",
+  "name": "description",
+  "prop": "fill",
+  "index": 0,
+  "current": "#475569 [slate/600]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "slate-600 has no shadcn role; docs lead text is text-muted-foreground."
+ },
+ {
+  "nodeId": "13:1638",
+  "name": "description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 20/28",
+  "token": "Typography/text style prose/lead",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "I13:1640;1:59",
+  "name": "View docs label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/24 + UNDERLINE (textStyleId override cleared)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Reset the text-style/font overrides so the label inherits the button main; drop the underline (or swap to a link variant) and keep the hyperlink override."
+ },
+ {
+  "nodeId": "13:1640",
+  "name": "button (View docs)",
+  "prop": "width",
+  "index": 0,
+  "current": "96x40 (size override)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Reset the width/height override; button should hug."
+ },
+ {
+  "nodeId": "13:1641",
+  "name": "Line 2",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1641",
+  "name": "Line 2",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px hairline."
+ },
+ {
+  "nodeId": "55:1102",
+  "name": "command",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "Showcase canvas; binding it lets the doc frame follow Dark mode. Not a shadcn part."
+ },
+ {
+  "nodeId": "55:1102",
+  "name": "command",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "55:1102",
+  "name": "command",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "55:1102",
+  "name": "command",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "55:1102",
+  "name": "command",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "55:1102",
+  "name": "command",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "55:1103",
+  "name": "Frame 8 (header)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "55:1104",
+  "name": "Frame 8 (title row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 45,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "45 is off-scale; better: set the row to SPACE_BETWEEN (width fill) and drop the gap, or use spacing/12 (48)."
+ },
+ {
+  "nodeId": "55:1105",
+  "name": "Frame 8 (text column)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "55:1106",
+  "name": "title",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "55:1106",
+  "name": "title",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Semi Bold 30/36, -0.75%",
+  "token": "Typography/text style prose/h2",
+  "confidence": "high",
+  "note": "Matches h2 size; style adds tracking -2.5%."
+ },
+ {
+  "nodeId": "55:1107",
+  "name": "description",
+  "prop": "fill",
+  "index": 0,
+  "current": "#475569 [slate/600]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "slate-600 has no shadcn role; docs lead text is text-muted-foreground."
+ },
+ {
+  "nodeId": "55:1107",
+  "name": "description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 20/28",
+  "token": "Typography/text style prose/lead",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "I55:1109;1:59",
+  "name": "View docs label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/24 + UNDERLINE (textStyleId override cleared)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Reset the text-style/font overrides so the label inherits the button main; drop the underline (or swap to a link variant) and keep the hyperlink override."
+ },
+ {
+  "nodeId": "55:1109",
+  "name": "button (View docs)",
+  "prop": "width",
+  "index": 0,
+  "current": "96x40 (size override)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Reset the width/height override; button should hug."
+ },
+ {
+  "nodeId": "55:1110",
+  "name": "Line 2",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "55:1110",
+  "name": "Line 2",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px hairline."
+ },
+ {
+  "nodeId": "13:1135",
+  "name": "Context Menu",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "Showcase canvas; binding it lets the doc frame follow Dark mode. Not a shadcn part."
+ },
+ {
+  "nodeId": "13:1135",
+  "name": "Context Menu",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1135",
+  "name": "Context Menu",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1135",
+  "name": "Context Menu",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1135",
+  "name": "Context Menu",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1135",
+  "name": "Context Menu",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1136",
+  "name": "Frame 8 (header)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1137",
+  "name": "Frame 8 (title row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 45,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "45 is off-scale; better: set the row to SPACE_BETWEEN (width fill) and drop the gap, or use spacing/12 (48)."
+ },
+ {
+  "nodeId": "13:1138",
+  "name": "Frame 8 (text column)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1139",
+  "name": "title",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1139",
+  "name": "title",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Semi Bold 30/36, -0.75%",
+  "token": "Typography/text style prose/h2",
+  "confidence": "high",
+  "note": "Matches h2 size; style adds tracking -2.5%."
+ },
+ {
+  "nodeId": "13:1140",
+  "name": "description",
+  "prop": "fill",
+  "index": 0,
+  "current": "#475569 [slate/600]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "slate-600 has no shadcn role; docs lead text is text-muted-foreground."
+ },
+ {
+  "nodeId": "13:1140",
+  "name": "description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 20/28",
+  "token": "Typography/text style prose/lead",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "I13:1142;1:59",
+  "name": "View docs label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/24 + UNDERLINE (textStyleId override cleared)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Reset the text-style/font overrides so the label inherits the button main; drop the underline (or swap to a link variant) and keep the hyperlink override."
+ },
+ {
+  "nodeId": "13:1142",
+  "name": "button (View docs)",
+  "prop": "width",
+  "index": 0,
+  "current": "96x40 (size override)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Reset the width/height override; button should hug."
+ },
+ {
+  "nodeId": "13:1143",
+  "name": "Line 2",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1143",
+  "name": "Line 2",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px hairline."
+ },
+ {
+  "nodeId": "13:1154",
+  "name": "Dialog",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "Showcase canvas; binding it lets the doc frame follow Dark mode. Not a shadcn part."
+ },
+ {
+  "nodeId": "13:1154",
+  "name": "Dialog",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1154",
+  "name": "Dialog",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1154",
+  "name": "Dialog",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1154",
+  "name": "Dialog",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1154",
+  "name": "Dialog",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1155",
+  "name": "Frame 8 (header)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1156",
+  "name": "Frame 8 (title row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 45,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "45 is off-scale; better: set the row to SPACE_BETWEEN (width fill) and drop the gap, or use spacing/12 (48)."
+ },
+ {
+  "nodeId": "13:1157",
+  "name": "Frame 8 (text column)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1158",
+  "name": "title",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1158",
+  "name": "title",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Semi Bold 30/36, -0.75%",
+  "token": "Typography/text style prose/h2",
+  "confidence": "high",
+  "note": "Matches h2 size; style adds tracking -2.5%."
+ },
+ {
+  "nodeId": "13:1159",
+  "name": "description",
+  "prop": "fill",
+  "index": 0,
+  "current": "#475569 [slate/600]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "slate-600 has no shadcn role; docs lead text is text-muted-foreground."
+ },
+ {
+  "nodeId": "13:1159",
+  "name": "description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 20/28",
+  "token": "Typography/text style prose/lead",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "I13:1161;1:59",
+  "name": "View docs label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/24 + UNDERLINE (textStyleId override cleared)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Reset the text-style/font overrides so the label inherits the button main; drop the underline (or swap to a link variant) and keep the hyperlink override."
+ },
+ {
+  "nodeId": "13:1161",
+  "name": "button (View docs)",
+  "prop": "width",
+  "index": 0,
+  "current": "96x40 (size override)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Reset the width/height override; button should hug."
+ },
+ {
+  "nodeId": "13:1162",
+  "name": "Line 2",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1162",
+  "name": "Line 2",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px hairline."
+ },
+ {
+  "nodeId": "13:1236",
+  "name": "Dropdown Menu",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "Showcase canvas; binding it lets the doc frame follow Dark mode. Not a shadcn part."
+ },
+ {
+  "nodeId": "13:1236",
+  "name": "Dropdown Menu",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1236",
+  "name": "Dropdown Menu",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1236",
+  "name": "Dropdown Menu",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1236",
+  "name": "Dropdown Menu",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1236",
+  "name": "Dropdown Menu",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1237",
+  "name": "Frame 8 (header)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1238",
+  "name": "Frame 8 (title row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 45,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "45 is off-scale; better: set the row to SPACE_BETWEEN (width fill) and drop the gap, or use spacing/12 (48)."
+ },
+ {
+  "nodeId": "13:1239",
+  "name": "Frame 8 (text column)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1240",
+  "name": "title",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1240",
+  "name": "title",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Semi Bold 30/36, -0.75%",
+  "token": "Typography/text style prose/h2",
+  "confidence": "high",
+  "note": "Matches h2 size; style adds tracking -2.5%."
+ },
+ {
+  "nodeId": "13:1241",
+  "name": "description",
+  "prop": "fill",
+  "index": 0,
+  "current": "#475569 [slate/600]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "slate-600 has no shadcn role; docs lead text is text-muted-foreground."
+ },
+ {
+  "nodeId": "13:1241",
+  "name": "description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 20/28",
+  "token": "Typography/text style prose/lead",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "I13:1243;1:59",
+  "name": "View docs label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/24 + UNDERLINE (textStyleId override cleared)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Reset the text-style/font overrides so the label inherits the button main; drop the underline (or swap to a link variant) and keep the hyperlink override."
+ },
+ {
+  "nodeId": "13:1243",
+  "name": "button (View docs)",
+  "prop": "width",
+  "index": 0,
+  "current": "96x40 (size override)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Reset the width/height override; button should hug."
+ },
+ {
+  "nodeId": "13:1244",
+  "name": "Line 2",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1244",
+  "name": "Line 2",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px hairline."
+ },
+ {
+  "nodeId": "13:1246",
+  "name": "Hover Card",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "Showcase canvas; binding it lets the doc frame follow Dark mode. Not a shadcn part."
+ },
+ {
+  "nodeId": "13:1246",
+  "name": "Hover Card",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1246",
+  "name": "Hover Card",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1246",
+  "name": "Hover Card",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1246",
+  "name": "Hover Card",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1246",
+  "name": "Hover Card",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1247",
+  "name": "Frame 8 (header)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1248",
+  "name": "Frame 8 (title row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 45,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "45 is off-scale; better: set the row to SPACE_BETWEEN (width fill) and drop the gap, or use spacing/12 (48)."
+ },
+ {
+  "nodeId": "13:1249",
+  "name": "Frame 8 (text column)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1250",
+  "name": "title",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1250",
+  "name": "title",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Semi Bold 30/36, -0.75%",
+  "token": "Typography/text style prose/h2",
+  "confidence": "high",
+  "note": "Matches h2 size; style adds tracking -2.5%."
+ },
+ {
+  "nodeId": "13:1251",
+  "name": "description",
+  "prop": "fill",
+  "index": 0,
+  "current": "#475569 [slate/600]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "slate-600 has no shadcn role; docs lead text is text-muted-foreground."
+ },
+ {
+  "nodeId": "13:1251",
+  "name": "description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 20/28",
+  "token": "Typography/text style prose/lead",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "I13:1253;1:59",
+  "name": "View docs label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/24 + UNDERLINE (textStyleId override cleared)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Reset the text-style/font overrides so the label inherits the button main; drop the underline (or swap to a link variant) and keep the hyperlink override."
+ },
+ {
+  "nodeId": "13:1253",
+  "name": "button (View docs)",
+  "prop": "width",
+  "index": 0,
+  "current": "96x40 (size override)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Reset the width/height override; button should hug."
+ },
+ {
+  "nodeId": "13:1254",
+  "name": "Line 2",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1254",
+  "name": "Line 2",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px hairline."
+ },
+ {
+  "nodeId": "13:1256",
+  "name": "Inout",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "Showcase canvas; binding it lets the doc frame follow Dark mode. Not a shadcn part."
+ },
+ {
+  "nodeId": "13:1256",
+  "name": "Inout",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1256",
+  "name": "Inout",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1256",
+  "name": "Inout",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1256",
+  "name": "Inout",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1256",
+  "name": "Inout",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1257",
+  "name": "Frame 8 (header)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1258",
+  "name": "Frame 8 (title row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 45,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "45 is off-scale; better: set the row to SPACE_BETWEEN (width fill) and drop the gap, or use spacing/12 (48)."
+ },
+ {
+  "nodeId": "13:1259",
+  "name": "Frame 8 (text column)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1260",
+  "name": "title",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1260",
+  "name": "title",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Semi Bold 30/36, -0.75%",
+  "token": "Typography/text style prose/h2",
+  "confidence": "high",
+  "note": "Matches h2 size; style adds tracking -2.5%."
+ },
+ {
+  "nodeId": "13:1261",
+  "name": "description",
+  "prop": "fill",
+  "index": 0,
+  "current": "#475569 [slate/600]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "slate-600 has no shadcn role; docs lead text is text-muted-foreground."
+ },
+ {
+  "nodeId": "13:1261",
+  "name": "description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 20/28",
+  "token": "Typography/text style prose/lead",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "I13:1263;1:59",
+  "name": "View docs label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/24 + UNDERLINE (textStyleId override cleared)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Reset the text-style/font overrides so the label inherits the button main; drop the underline (or swap to a link variant) and keep the hyperlink override."
+ },
+ {
+  "nodeId": "13:1263",
+  "name": "button (View docs)",
+  "prop": "width",
+  "index": 0,
+  "current": "96x40 (size override)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Reset the width/height override; button should hug."
+ },
+ {
+  "nodeId": "13:1264",
+  "name": "Line 2",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1264",
+  "name": "Line 2",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px hairline."
+ }
+]

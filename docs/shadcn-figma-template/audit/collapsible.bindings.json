@@ -1,0 +1,282 @@
+[
+ {
+  "nodeId": "13:2293",
+  "name": "collapsible",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#9747ff",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Component-set outline (dashed #9747ff); Figma convention, leave alone."
+ },
+ {
+  "nodeId": "13:2293",
+  "name": "collapsible",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 5,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Component-set container radius; presentation only."
+ },
+ {
+  "nodeId": "13:2287",
+  "name": "state=closed",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "flex-col gap-2."
+ },
+ {
+  "nodeId": "13:2287",
+  "name": "state=closed",
+  "prop": "width",
+  "index": 0,
+  "current": 350,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "w-[350px] arbitrary demo width."
+ },
+ {
+  "nodeId": "13:2264",
+  "name": "header (state=closed)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "px-4."
+ },
+ {
+  "nodeId": "13:2264",
+  "name": "header (state=closed)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "px-4."
+ },
+ {
+  "nodeId": "13:2264",
+  "name": "header (state=closed)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/4",
+  "confidence": "medium",
+  "note": "gap-4 (16), justify-between. Current 8."
+ },
+ {
+  "nodeId": "13:2146",
+  "name": "title (state=closed)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "suble - semibold",
+  "token": "Typography/text style ui/text-sm-semibold",
+  "confidence": "high",
+  "note": "text-sm font-semibold."
+ },
+ {
+  "nodeId": "13:2146",
+  "name": "title (state=closed)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:2262",
+  "name": "trigger button instance (state=closed)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "removed (override of slate/200 border)",
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "shadcn trigger: Button variant=\"ghost\" size=\"icon\" className=\"size-8\". Swap to ghost/icon-sm once button has variant+size; then no stroke override is needed."
+ },
+ {
+  "nodeId": "13:2262",
+  "name": "trigger button instance (state=closed)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff [style white] (from main)",
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Ghost has no fill: comes right after the swap to ghost."
+ },
+ {
+  "nodeId": "13:2289",
+  "name": "state=open",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "flex-col gap-2."
+ },
+ {
+  "nodeId": "13:2289",
+  "name": "state=open",
+  "prop": "width",
+  "index": 0,
+  "current": 350,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "w-[350px] arbitrary demo width."
+ },
+ {
+  "nodeId": "13:2279",
+  "name": "header (state=open)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "px-4."
+ },
+ {
+  "nodeId": "13:2279",
+  "name": "header (state=open)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "px-4."
+ },
+ {
+  "nodeId": "13:2279",
+  "name": "header (state=open)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/4",
+  "confidence": "medium",
+  "note": "gap-4 (16), justify-between. Current 8."
+ },
+ {
+  "nodeId": "13:2281",
+  "name": "title (state=open)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "suble - semibold",
+  "token": "Typography/text style ui/text-sm-semibold",
+  "confidence": "high",
+  "note": "text-sm font-semibold."
+ },
+ {
+  "nodeId": "13:2281",
+  "name": "title (state=open)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:2282",
+  "name": "trigger button instance (state=open)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "removed (override of slate/200 border)",
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "shadcn trigger: Button variant=\"ghost\" size=\"icon\" className=\"size-8\". Swap to ghost/icon-sm once button has variant+size; then no stroke override is needed."
+ },
+ {
+  "nodeId": "13:2282",
+  "name": "trigger button instance (state=open)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff [style white] (from main)",
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Ghost has no fill: comes right after the swap to ghost."
+ },
+ {
+  "nodeId": "13:2159",
+  "name": "item (input instance, Size=small completed)",
+  "prop": "width",
+  "index": 0,
+  "current": "350 (FILL override)",
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Wrong component: shadcn items are plain divs \"rounded-md border px-4 py-2 font-mono text-sm\". Replace with a local item frame: stroke border/border, radius-md, padding spacing/4 x spacing/2, text font/mono text-sm (no bg, no shadow)."
+ },
+ {
+  "nodeId": "I13:2159;6:310",
+  "name": "item text (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle (Inter 14/20, from main)",
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Should be font-mono text-sm; no mono ui style exists. Use Typography/font/mono + text/sm + leading/sm on a local item."
+ },
+ {
+  "nodeId": "13:2183",
+  "name": "item (input instance, Size=small completed)",
+  "prop": "width",
+  "index": 0,
+  "current": "350 (FILL override)",
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Wrong component: shadcn items are plain divs \"rounded-md border px-4 py-2 font-mono text-sm\". Replace with a local item frame: stroke border/border, radius-md, padding spacing/4 x spacing/2, text font/mono text-sm (no bg, no shadow)."
+ },
+ {
+  "nodeId": "I13:2183;6:310",
+  "name": "item text (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle (Inter 14/20, from main)",
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Should be font-mono text-sm; no mono ui style exists. Use Typography/font/mono + text/sm + leading/sm on a local item."
+ },
+ {
+  "nodeId": "13:2207",
+  "name": "item (input instance, Size=small completed)",
+  "prop": "width",
+  "index": 0,
+  "current": "350 (FILL override)",
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Wrong component: shadcn items are plain divs \"rounded-md border px-4 py-2 font-mono text-sm\". Replace with a local item frame: stroke border/border, radius-md, padding spacing/4 x spacing/2, text font/mono text-sm (no bg, no shadow)."
+ },
+ {
+  "nodeId": "I13:2207;6:310",
+  "name": "item text (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle (Inter 14/20, from main)",
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Should be font-mono text-sm; no mono ui style exists. Use Typography/font/mono + text/sm + leading/sm on a local item."
+ },
+ {
+  "nodeId": "13:2215",
+  "name": "item (input instance, Size=small completed)",
+  "prop": "width",
+  "index": 0,
+  "current": "350 (FILL override)",
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Wrong component: shadcn items are plain divs \"rounded-md border px-4 py-2 font-mono text-sm\". Replace with a local item frame: stroke border/border, radius-md, padding spacing/4 x spacing/2, text font/mono text-sm (no bg, no shadow)."
+ },
+ {
+  "nodeId": "I13:2215;6:310",
+  "name": "item text (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle (Inter 14/20, from main)",
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Should be font-mono text-sm; no mono ui style exists. Use Typography/font/mono + text/sm + leading/sm on a local item."
+ }
+]

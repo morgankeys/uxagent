@@ -1,0 +1,702 @@
+[
+ {
+  "nodeId": "4:6588",
+  "name": "dropdown menu",
+  "prop": "fill",
+  "index": 0,
+  "current": "none",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "DropdownMenuContent bg-popover."
+ },
+ {
+  "nodeId": "4:6588",
+  "name": "dropdown menu",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#f1f5f9 [slate/100], INSIDE",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "border = --border (neutral-200)."
+ },
+ {
+  "nodeId": "4:6588",
+  "name": "dropdown menu",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px."
+ },
+ {
+  "nodeId": "4:6588",
+  "name": "dropdown menu",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md."
+ },
+ {
+  "nodeId": "4:6588",
+  "name": "dropdown menu",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "shadow (0,4 blur 6 #000 9%)",
+  "token": "Effect shadow/md",
+  "confidence": "high",
+  "note": "shadow-md."
+ },
+ {
+  "nodeId": "4:6588",
+  "name": "dropdown menu",
+  "prop": "width",
+  "index": 0,
+  "current": 224,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "demo w-56 (224); spacing/56 is not in the contract scale (…48, 64). Keep fixed 224."
+ },
+ {
+  "nodeId": "4:6588",
+  "name": "dropdown menu",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 0,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Content p-1 belongs on root; sections carry p5 today."
+ },
+ {
+  "nodeId": "4:6588",
+  "name": "dropdown menu",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 0,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Content p-1 belongs on root; sections carry p5 today."
+ },
+ {
+  "nodeId": "4:6588",
+  "name": "dropdown menu",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 0,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Content p-1 belongs on root; sections carry p5 today."
+ },
+ {
+  "nodeId": "4:6588",
+  "name": "dropdown menu",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 0,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Content p-1 belongs on root; sections carry p5 today."
+ },
+ {
+  "nodeId": "13:349",
+  "name": "Frame 3 (label)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "Or remove once root has the fill."
+ },
+ {
+  "nodeId": "13:349",
+  "name": "Frame 3 (label)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Off-scale 5; shadcn: p-1 on content only, separators -mx-1 my-1."
+ },
+ {
+  "nodeId": "13:349",
+  "name": "Frame 3 (label)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Off-scale 5; shadcn: p-1 on content only, separators -mx-1 my-1."
+ },
+ {
+  "nodeId": "13:349",
+  "name": "Frame 3 (label)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Off-scale 5; shadcn: p-1 on content only, separators -mx-1 my-1."
+ },
+ {
+  "nodeId": "13:349",
+  "name": "Frame 3 (label)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Off-scale 5; shadcn: p-1 on content only, separators -mx-1 my-1."
+ },
+ {
+  "nodeId": "13:349",
+  "name": "Frame 3 (label)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Single child; remove."
+ },
+ {
+  "nodeId": "4:6383",
+  "name": "Section (account)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "Or remove once root has the fill."
+ },
+ {
+  "nodeId": "4:6383",
+  "name": "Section (account)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Off-scale 5; shadcn: p-1 on content only, separators -mx-1 my-1."
+ },
+ {
+  "nodeId": "4:6383",
+  "name": "Section (account)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Off-scale 5; shadcn: p-1 on content only, separators -mx-1 my-1."
+ },
+ {
+  "nodeId": "4:6383",
+  "name": "Section (account)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Off-scale 5; shadcn: p-1 on content only, separators -mx-1 my-1."
+ },
+ {
+  "nodeId": "4:6383",
+  "name": "Section (account)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Off-scale 5; shadcn: p-1 on content only, separators -mx-1 my-1."
+ },
+ {
+  "nodeId": "4:6476",
+  "name": "Section (team)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "Or remove once root has the fill."
+ },
+ {
+  "nodeId": "4:6476",
+  "name": "Section (team)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Off-scale 5; shadcn: p-1 on content only, separators -mx-1 my-1."
+ },
+ {
+  "nodeId": "4:6476",
+  "name": "Section (team)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Off-scale 5; shadcn: p-1 on content only, separators -mx-1 my-1."
+ },
+ {
+  "nodeId": "4:6476",
+  "name": "Section (team)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Off-scale 5; shadcn: p-1 on content only, separators -mx-1 my-1."
+ },
+ {
+  "nodeId": "4:6476",
+  "name": "Section (team)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Off-scale 5; shadcn: p-1 on content only, separators -mx-1 my-1."
+ },
+ {
+  "nodeId": "4:6525",
+  "name": "Section (links)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "Or remove once root has the fill."
+ },
+ {
+  "nodeId": "4:6525",
+  "name": "Section (links)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Off-scale 5; shadcn: p-1 on content only, separators -mx-1 my-1."
+ },
+ {
+  "nodeId": "4:6525",
+  "name": "Section (links)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Off-scale 5; shadcn: p-1 on content only, separators -mx-1 my-1."
+ },
+ {
+  "nodeId": "4:6584",
+  "name": "Frame 2 (log out)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "Or remove once root has the fill."
+ },
+ {
+  "nodeId": "4:6584",
+  "name": "Frame 2 (log out)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Off-scale 5; shadcn: p-1 on content only, separators -mx-1 my-1."
+ },
+ {
+  "nodeId": "4:6584",
+  "name": "Frame 2 (log out)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Off-scale 5; shadcn: p-1 on content only, separators -mx-1 my-1."
+ },
+ {
+  "nodeId": "4:6584",
+  "name": "Frame 2 (log out)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Off-scale 5; shadcn: p-1 on content only, separators -mx-1 my-1."
+ },
+ {
+  "nodeId": "4:6584",
+  "name": "Frame 2 (log out)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "Off-scale 5; shadcn: p-1 on content only, separators -mx-1 my-1."
+ },
+ {
+  "nodeId": "4:6584",
+  "name": "Frame 2 (log out)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Single child; remove."
+ },
+ {
+  "nodeId": "4:6364",
+  "name": "menu item (label My Account)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "Override 32->8 is right for a non-inset DropdownMenuLabel (px-2). Better: non-inset label variant."
+ },
+ {
+  "nodeId": "I13:337;4:6249;4:4395",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Item svg text-muted-foreground. Prefer binding in menu item main and resetting overrides."
+ },
+ {
+  "nodeId": "I13:337;4:6249;4:4396",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Item svg text-muted-foreground. Prefer binding in menu item main and resetting overrides."
+ },
+ {
+  "nodeId": "I4:6375;4:6249;4:1598",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Item svg text-muted-foreground. Prefer binding in menu item main and resetting overrides."
+ },
+ {
+  "nodeId": "I4:6375;4:6249;4:1599",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Item svg text-muted-foreground. Prefer binding in menu item main and resetting overrides."
+ },
+ {
+  "nodeId": "I4:6386;4:6249;4:3781",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Item svg text-muted-foreground. Prefer binding in menu item main and resetting overrides."
+ },
+ {
+  "nodeId": "I4:6386;4:6249;4:3782",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Item svg text-muted-foreground. Prefer binding in menu item main and resetting overrides."
+ },
+ {
+  "nodeId": "I4:6396;4:6249;4:2753",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Item svg text-muted-foreground. Prefer binding in menu item main and resetting overrides."
+ },
+ {
+  "nodeId": "I4:6396;4:6249;4:2754",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Item svg text-muted-foreground. Prefer binding in menu item main and resetting overrides."
+ },
+ {
+  "nodeId": "I4:6477;4:6249;4:4398",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Item svg text-muted-foreground. Prefer binding in menu item main and resetting overrides."
+ },
+ {
+  "nodeId": "I4:6477;4:6249;4:4399",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Item svg text-muted-foreground. Prefer binding in menu item main and resetting overrides."
+ },
+ {
+  "nodeId": "I4:6478;4:6249;4:1598",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Item svg text-muted-foreground. Prefer binding in menu item main and resetting overrides."
+ },
+ {
+  "nodeId": "I4:6478;4:6249;4:1599",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Item svg text-muted-foreground. Prefer binding in menu item main and resetting overrides."
+ },
+ {
+  "nodeId": "I4:6479;4:6249;4:3498",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Item svg text-muted-foreground. Prefer binding in menu item main and resetting overrides."
+ },
+ {
+  "nodeId": "I4:6479;4:6249;4:3499",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Item svg text-muted-foreground. Prefer binding in menu item main and resetting overrides."
+ },
+ {
+  "nodeId": "I4:6526;4:6249;4:4398",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Item svg text-muted-foreground. Prefer binding in menu item main and resetting overrides."
+ },
+ {
+  "nodeId": "I4:6526;4:6249;4:4399",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Item svg text-muted-foreground. Prefer binding in menu item main and resetting overrides."
+ },
+ {
+  "nodeId": "I4:6527;4:6249;4:1598",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Item svg text-muted-foreground. Prefer binding in menu item main and resetting overrides."
+ },
+ {
+  "nodeId": "I4:6527;4:6249;4:1599",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Item svg text-muted-foreground. Prefer binding in menu item main and resetting overrides."
+ },
+ {
+  "nodeId": "I4:6528;4:6555;4:1463",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Item svg text-muted-foreground. Prefer binding in menu item main and resetting overrides."
+ },
+ {
+  "nodeId": "I4:6571;4:6249;4:2996",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Item svg text-muted-foreground. Prefer binding in menu item main and resetting overrides."
+ },
+ {
+  "nodeId": "I4:6571;4:6249;4:2997",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Item svg text-muted-foreground. Prefer binding in menu item main and resetting overrides."
+ },
+ {
+  "nodeId": "I4:6396;4:6249;4:2755",
+  "name": "keyboard Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#475569 [slate/600] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Mixed slate-600/700 inside one icon; unify."
+ },
+ {
+  "nodeId": "I4:6396;4:6249;4:2756",
+  "name": "keyboard Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#475569 [slate/600] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Mixed slate-600/700 inside one icon; unify."
+ },
+ {
+  "nodeId": "I4:6396;4:6249;4:2757",
+  "name": "keyboard Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#475569 [slate/600] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Mixed slate-600/700 inside one icon; unify."
+ },
+ {
+  "nodeId": "I4:6396;4:6249;4:2758",
+  "name": "keyboard Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#475569 [slate/600] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Mixed slate-600/700 inside one icon; unify."
+ },
+ {
+  "nodeId": "I4:6396;4:6249;4:2759",
+  "name": "keyboard Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#475569 [slate/600] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Mixed slate-600/700 inside one icon; unify."
+ },
+ {
+  "nodeId": "I4:6396;4:6249;4:2760",
+  "name": "keyboard Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#475569 [slate/600] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Mixed slate-600/700 inside one icon; unify."
+ },
+ {
+  "nodeId": "I4:6396;4:6249;4:2761",
+  "name": "keyboard Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#475569 [slate/600] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Mixed slate-600/700 inside one icon; unify."
+ },
+ {
+  "nodeId": "I4:6477;4:6249;4:4400",
+  "name": "icon Vector (not overridden)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from Icons main)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Missed by the recolour override: renders black next to slate-700 vectors."
+ },
+ {
+  "nodeId": "I4:6477;4:6249;4:4401",
+  "name": "icon Vector (not overridden)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from Icons main)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Missed by the recolour override: renders black next to slate-700 vectors."
+ },
+ {
+  "nodeId": "I4:6526;4:6249;4:4400",
+  "name": "icon Vector (not overridden)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from Icons main)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Missed by the recolour override: renders black next to slate-700 vectors."
+ },
+ {
+  "nodeId": "I4:6526;4:6249;4:4401",
+  "name": "icon Vector (not overridden)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from Icons main)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Missed by the recolour override: renders black next to slate-700 vectors."
+ },
+ {
+  "nodeId": "I4:6571;4:6249;4:2998",
+  "name": "icon Vector (not overridden)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from Icons main)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Missed by the recolour override: renders black next to slate-700 vectors."
+ },
+ {
+  "nodeId": "I4:6528;4:6555",
+  "name": "icon/cloud (disabled)",
+  "prop": "opacity",
+  "index": 0,
+  "current": 0.5,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Matches main disabled variant; shadcn applies opacity-50 to the whole item."
+ }
+]

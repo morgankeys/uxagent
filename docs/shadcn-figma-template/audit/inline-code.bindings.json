@@ -1,0 +1,92 @@
+[
+ {
+  "nodeId": "21:1344",
+  "name": "inline code",
+  "prop": "fill",
+  "index": 0,
+  "current": "#f1f5f9 [style slate/100]",
+  "token": "Theme/muted/muted",
+  "confidence": "high",
+  "note": "bg-muted."
+ },
+ {
+  "nodeId": "21:1344",
+  "name": "inline code",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 3,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Tailwind \"rounded\" = 4px arbitrary: known exception, set 4 raw."
+ },
+ {
+  "nodeId": "21:1344",
+  "name": "inline code",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 4,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "px-[0.3rem] = 4.8px; spacing/1 (4) is nearest."
+ },
+ {
+  "nodeId": "21:1344",
+  "name": "inline code",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 4,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "px-[0.3rem] = 4.8px."
+ },
+ {
+  "nodeId": "21:1344",
+  "name": "inline code",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 3,
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "py-[0.2rem] = 3.2px arbitrary; no token (spacing/0_5 = 2, spacing/1 = 4). Keep 3 raw."
+ },
+ {
+  "nodeId": "21:1344",
+  "name": "inline code",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 3,
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "py-[0.2rem]."
+ },
+ {
+  "nodeId": "21:1344",
+  "name": "inline code",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single child; no effect."
+ },
+ {
+  "nodeId": "21:1342",
+  "name": "code text",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "inline code (Menlo Bold 14/20)",
+  "token": "Typography/text style prose/inline-code",
+  "confidence": "high",
+  "note": "font-mono text-sm font-semibold (Bold -> Semibold weight via the new style)."
+ },
+ {
+  "nodeId": "21:1342",
+  "name": "code text",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ }
+]

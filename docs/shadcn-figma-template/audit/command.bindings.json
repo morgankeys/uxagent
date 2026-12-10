@@ -1,0 +1,572 @@
+[
+ {
+  "nodeId": "57:1305",
+  "name": "command",
+  "prop": "fill",
+  "index": 0,
+  "current": "none",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "Command root is bg-popover; root has no fill today (children paint white)."
+ },
+ {
+  "nodeId": "57:1305",
+  "name": "command",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [slate/200], OUTSIDE",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "Demo `rounded-lg border`. Switch stroke to INSIDE."
+ },
+ {
+  "nodeId": "57:1305",
+  "name": "command",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px."
+ },
+ {
+  "nodeId": "57:1305",
+  "name": "command",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-lg",
+  "confidence": "medium",
+  "note": "Command itself is rounded-md; the demo wraps it with rounded-lg."
+ },
+ {
+  "nodeId": "57:1305",
+  "name": "command",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "shadow (0,4 blur 6 #000 9%)",
+  "token": "Effect shadow/md",
+  "confidence": "high",
+  "note": "Demo shadow-md."
+ },
+ {
+  "nodeId": "57:1304",
+  "name": "Search (input wrapper)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "Or remove (transparent) once root has the fill."
+ },
+ {
+  "nodeId": "57:1304",
+  "name": "Search (input wrapper)",
+  "prop": "topLeftRadius",
+  "index": 0,
+  "current": 8,
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Remove the per-corner radii and set clipsContent on the root instead."
+ },
+ {
+  "nodeId": "57:1304",
+  "name": "Search (input wrapper)",
+  "prop": "topRightRadius",
+  "index": 0,
+  "current": 8,
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "As above."
+ },
+ {
+  "nodeId": "57:1304",
+  "name": "Search (input wrapper)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "command-input-wrapper px-3."
+ },
+ {
+  "nodeId": "57:1304",
+  "name": "Search (input wrapper)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3."
+ },
+ {
+  "nodeId": "57:1304",
+  "name": "Search (input wrapper)",
+  "prop": "height",
+  "index": 0,
+  "current": 40,
+  "token": "Spacing/spacing/9",
+  "confidence": "high",
+  "note": "wrapper h-9 (36); input h-10 inside overflows in code. Separator is border-b on this wrapper."
+ },
+ {
+  "nodeId": "55:1130",
+  "name": "menu item used as search input",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 10,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Override 10 vs main 6. Rebuild as a command-input part (icon + placeholder, gap-2) instead of a menu item instance; if kept, spacing/2_5."
+ },
+ {
+  "nodeId": "55:1130",
+  "name": "menu item used as search input",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 10,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "As above."
+ },
+ {
+  "nodeId": "I55:1130;4:5778",
+  "name": "placeholder text",
+  "prop": "fill",
+  "index": 0,
+  "current": "#94a3b8 [slate/400] (override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "placeholder:text-muted-foreground."
+ },
+ {
+  "nodeId": "I55:1130;4:5778",
+  "name": "placeholder text",
+  "prop": "opacity",
+  "index": 0,
+  "current": 0.5,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Reset to 1: the placeholder is muted-foreground at full opacity (now double-faded)."
+ },
+ {
+  "nodeId": "I55:1130;4:5778",
+  "name": "placeholder text",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle (override)",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "text-sm."
+ },
+ {
+  "nodeId": "I55:1130;4:6249",
+  "name": "icon/search",
+  "prop": "opacity",
+  "index": 0,
+  "current": 0.5,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Matches `size-4 shrink-0 opacity-50`."
+ },
+ {
+  "nodeId": "I55:1130;4:6249;4:3730",
+  "name": "search Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#0f172a [slate/900] (override)",
+  "token": "Theme/popover/popover-foreground",
+  "confidence": "medium",
+  "note": "Icon has no text- class: inherits currentColor (popover-foreground) at 50%."
+ },
+ {
+  "nodeId": "I55:1130;4:6249;4:3731",
+  "name": "search Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#0f172a [slate/900] (override)",
+  "token": "Theme/popover/popover-foreground",
+  "confidence": "medium",
+  "note": "As above."
+ },
+ {
+  "nodeId": "57:1238",
+  "name": "Frame 9 (group Suggestions)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff [white]",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "Or remove (transparent) once the root has bg-popover."
+ },
+ {
+  "nodeId": "57:1238",
+  "name": "Frame 9 (group Suggestions)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "CommandGroup p-1 (4). Items then add their own px-2."
+ },
+ {
+  "nodeId": "57:1238",
+  "name": "Frame 9 (group Suggestions)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "CommandGroup p-1 (4). Items then add their own px-2."
+ },
+ {
+  "nodeId": "57:1238",
+  "name": "Frame 9 (group Suggestions)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "CommandGroup p-1 (4). Items then add their own px-2."
+ },
+ {
+  "nodeId": "57:1238",
+  "name": "Frame 9 (group Suggestions)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "CommandGroup p-1 (4). Items then add their own px-2."
+ },
+ {
+  "nodeId": "57:1244",
+  "name": "bottom (group Settings)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff [white]",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "Or remove (transparent) once the root has bg-popover."
+ },
+ {
+  "nodeId": "57:1244",
+  "name": "bottom (group Settings)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "CommandGroup p-1 (4). Items then add their own px-2."
+ },
+ {
+  "nodeId": "57:1244",
+  "name": "bottom (group Settings)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "CommandGroup p-1 (4). Items then add their own px-2."
+ },
+ {
+  "nodeId": "57:1244",
+  "name": "bottom (group Settings)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "CommandGroup p-1 (4). Items then add their own px-2."
+ },
+ {
+  "nodeId": "57:1244",
+  "name": "bottom (group Settings)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "CommandGroup p-1 (4). Items then add their own px-2."
+ },
+ {
+  "nodeId": "57:1244",
+  "name": "bottom",
+  "prop": "bottomLeftRadius",
+  "index": 0,
+  "current": 8,
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Remove; clip on root."
+ },
+ {
+  "nodeId": "57:1244",
+  "name": "bottom",
+  "prop": "bottomRightRadius",
+  "index": 0,
+  "current": 8,
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Remove; clip on root."
+ },
+ {
+  "nodeId": "57:1153",
+  "name": "menu item (section title)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "Override from 32 to 8: correct (group heading px-2). Better: a non-inset heading variant so no override is needed."
+ },
+ {
+  "nodeId": "57:1245",
+  "name": "menu item (section title)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "Override from 32 to 8: correct (group heading px-2). Better: a non-inset heading variant so no override is needed."
+ },
+ {
+  "nodeId": "I57:1163;4:6339;4:1150",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (strokeStyleId override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "[&_svg:not([class*=text-])]:text-muted-foreground. Prefer binding once in the menu item main and resetting these per-vector overrides."
+ },
+ {
+  "nodeId": "I57:1163;4:6339;4:1151",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (strokeStyleId override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "[&_svg:not([class*=text-])]:text-muted-foreground. Prefer binding once in the menu item main and resetting these per-vector overrides."
+ },
+ {
+  "nodeId": "I57:1185;4:6249;4:3959",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (strokeStyleId override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "[&_svg:not([class*=text-])]:text-muted-foreground. Prefer binding once in the menu item main and resetting these per-vector overrides."
+ },
+ {
+  "nodeId": "I57:1185;4:6249;4:3960",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (strokeStyleId override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "[&_svg:not([class*=text-])]:text-muted-foreground. Prefer binding once in the menu item main and resetting these per-vector overrides."
+ },
+ {
+  "nodeId": "I57:1214;4:6249;4:1053",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (strokeStyleId override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "[&_svg:not([class*=text-])]:text-muted-foreground. Prefer binding once in the menu item main and resetting these per-vector overrides."
+ },
+ {
+  "nodeId": "I57:1214;4:6249;4:1054",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (strokeStyleId override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "[&_svg:not([class*=text-])]:text-muted-foreground. Prefer binding once in the menu item main and resetting these per-vector overrides."
+ },
+ {
+  "nodeId": "I57:1246;4:6249;4:4395",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (strokeStyleId override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "[&_svg:not([class*=text-])]:text-muted-foreground. Prefer binding once in the menu item main and resetting these per-vector overrides."
+ },
+ {
+  "nodeId": "I57:1246;4:6249;4:4396",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (strokeStyleId override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "[&_svg:not([class*=text-])]:text-muted-foreground. Prefer binding once in the menu item main and resetting these per-vector overrides."
+ },
+ {
+  "nodeId": "I57:1247;4:6249;4:1598",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (strokeStyleId override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "[&_svg:not([class*=text-])]:text-muted-foreground. Prefer binding once in the menu item main and resetting these per-vector overrides."
+ },
+ {
+  "nodeId": "I57:1247;4:6249;4:1599",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (strokeStyleId override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "[&_svg:not([class*=text-])]:text-muted-foreground. Prefer binding once in the menu item main and resetting these per-vector overrides."
+ },
+ {
+  "nodeId": "I57:1248;4:6249;4:3781",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (strokeStyleId override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "[&_svg:not([class*=text-])]:text-muted-foreground. Prefer binding once in the menu item main and resetting these per-vector overrides."
+ },
+ {
+  "nodeId": "I57:1248;4:6249;4:3782",
+  "name": "icon Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 [slate/700] (strokeStyleId override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "[&_svg:not([class*=text-])]:text-muted-foreground. Prefer binding once in the menu item main and resetting these per-vector overrides."
+ },
+ {
+  "nodeId": "I57:1163;4:6339;4:1152",
+  "name": "icon Vector (not overridden)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from Icons main)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Same icon, other vectors stay black: the swap-and-recolour override missed them. Fix at the Icons/menu item level."
+ },
+ {
+  "nodeId": "I57:1163;4:6339;4:1153",
+  "name": "icon Vector (not overridden)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from Icons main)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Same icon, other vectors stay black: the swap-and-recolour override missed them. Fix at the Icons/menu item level."
+ },
+ {
+  "nodeId": "I57:1185;4:6249;4:3961",
+  "name": "icon Vector (not overridden)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from Icons main)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Same icon, other vectors stay black: the swap-and-recolour override missed them. Fix at the Icons/menu item level."
+ },
+ {
+  "nodeId": "I57:1185;4:6249;4:3962",
+  "name": "icon Vector (not overridden)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from Icons main)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Same icon, other vectors stay black: the swap-and-recolour override missed them. Fix at the Icons/menu item level."
+ },
+ {
+  "nodeId": "I57:1214;4:6249;4:1055",
+  "name": "icon Vector (not overridden)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from Icons main)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Same icon, other vectors stay black: the swap-and-recolour override missed them. Fix at the Icons/menu item level."
+ },
+ {
+  "nodeId": "I57:1214;4:6249;4:1056",
+  "name": "icon Vector (not overridden)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from Icons main)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Same icon, other vectors stay black: the swap-and-recolour override missed them. Fix at the Icons/menu item level."
+ },
+ {
+  "nodeId": "I57:1214;4:6249;4:1057",
+  "name": "icon Vector (not overridden)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from Icons main)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Same icon, other vectors stay black: the swap-and-recolour override missed them. Fix at the Icons/menu item level."
+ },
+ {
+  "nodeId": "I57:1214;4:6249;4:1058",
+  "name": "icon Vector (not overridden)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from Icons main)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Same icon, other vectors stay black: the swap-and-recolour override missed them. Fix at the Icons/menu item level."
+ },
+ {
+  "nodeId": "I57:1214;4:6249;4:1059",
+  "name": "icon Vector (not overridden)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from Icons main)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Same icon, other vectors stay black: the swap-and-recolour override missed them. Fix at the Icons/menu item level."
+ },
+ {
+  "nodeId": "I57:1214;4:6249;4:1060",
+  "name": "icon Vector (not overridden)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from Icons main)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Same icon, other vectors stay black: the swap-and-recolour override missed them. Fix at the Icons/menu item level."
+ },
+ {
+  "nodeId": "I57:1214;4:6249;4:1061",
+  "name": "icon Vector (not overridden)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from Icons main)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Same icon, other vectors stay black: the swap-and-recolour override missed them. Fix at the Icons/menu item level."
+ },
+ {
+  "nodeId": "I57:1214;4:6249;4:1062",
+  "name": "icon Vector (not overridden)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from Icons main)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Same icon, other vectors stay black: the swap-and-recolour override missed them. Fix at the Icons/menu item level."
+ }
+]

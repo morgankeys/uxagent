@@ -1,0 +1,12 @@
+[
+ {
+  "nodeId": "13:2294",
+  "name": "collapsible",
+  "prop": "width",
+  "index": 0,
+  "current": "350x76 (instance of collapsible/state=closed 13:2287, no overrides)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "No overrides; values are on the Primitives collapsible main (13:2287) and its nested button/input instances."
+ }
+]

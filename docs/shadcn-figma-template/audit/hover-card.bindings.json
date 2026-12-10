@@ -1,0 +1,302 @@
+[
+ {
+  "nodeId": "4:462",
+  "name": "hover card",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "HoverCardContent bg-popover."
+ },
+ {
+  "nodeId": "4:462",
+  "name": "hover card",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e5e7eb (gray-200!, inside)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "gray-200 is a stray palette; border = --border."
+ },
+ {
+  "nodeId": "4:462",
+  "name": "hover card",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px."
+ },
+ {
+  "nodeId": "4:462",
+  "name": "hover card",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md = 8."
+ },
+ {
+  "nodeId": "4:462",
+  "name": "hover card",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 17,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "p-4 = 16; 17 compensates for the stroke. With an inside stroke use 16."
+ },
+ {
+  "nodeId": "4:462",
+  "name": "hover card",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 17,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "p-4 = 16; 17 compensates for the stroke. With an inside stroke use 16."
+ },
+ {
+  "nodeId": "4:462",
+  "name": "hover card",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 17,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "p-4 = 16; 17 compensates for the stroke. With an inside stroke use 16."
+ },
+ {
+  "nodeId": "4:462",
+  "name": "hover card",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 17,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "p-4 = 16; 17 compensates for the stroke. With an inside stroke use 16."
+ },
+ {
+  "nodeId": "4:462",
+  "name": "hover card",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "demo gap-4."
+ },
+ {
+  "nodeId": "4:462",
+  "name": "hover card",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "raw DROP_SHADOW 0,4 blur 4 #aeaeae 25%",
+  "token": "Effect shadow/md",
+  "confidence": "high",
+  "note": "shadow-md."
+ },
+ {
+  "nodeId": "4:462",
+  "name": "hover card",
+  "prop": "width",
+  "index": 0,
+  "current": 320,
+  "token": "Spacing/spacing/80",
+  "confidence": "high",
+  "note": "demo w-80 (320); HoverCardContent default is w-64 (256)."
+ },
+ {
+  "nodeId": "4:444",
+  "name": "Ellipse 1 (avatar)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000",
+  "token": "Theme/muted/muted",
+  "confidence": "medium",
+  "note": "Placeholder ellipse; should be an Avatar instance (image or fallback bg-muted). Replace rather than bind."
+ },
+ {
+  "nodeId": "4:448",
+  "name": "Frame 7 (text column)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 4,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "space-y-1."
+ },
+ {
+  "nodeId": "4:445",
+  "name": "@nextjs",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/popover/popover-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "4:445",
+  "name": "@nextjs",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Semi Bold 14/20",
+  "token": "Typography/text style ui/text-sm-semibold",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "4:446",
+  "name": "bio",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/popover/popover-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "4:446",
+  "name": "bio",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 14/20",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "4:460",
+  "name": "Frame 2 (joined row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 4,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "Icon gap; current demo has no icon (see md)."
+ },
+ {
+  "nodeId": "4:447",
+  "name": "Joined December 2021",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b (raw)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "4:447",
+  "name": "Joined December 2021",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 12/16",
+  "token": "Typography/text style ui/text-xs",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "4:450",
+  "name": "calendar Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#64748b (raw)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "Hand-drawn icon frame (not an Icons instance); replace with icon/calendar instance, then bind."
+ },
+ {
+  "nodeId": "4:451",
+  "name": "calendar Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#64748b (raw)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "Hand-drawn icon frame (not an Icons instance); replace with icon/calendar instance, then bind."
+ },
+ {
+  "nodeId": "4:452",
+  "name": "calendar Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#64748b (raw)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "Hand-drawn icon frame (not an Icons instance); replace with icon/calendar instance, then bind."
+ },
+ {
+  "nodeId": "4:453",
+  "name": "calendar Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#64748b (raw)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "Hand-drawn icon frame (not an Icons instance); replace with icon/calendar instance, then bind."
+ },
+ {
+  "nodeId": "4:454",
+  "name": "calendar Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#64748b (raw)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "Hand-drawn icon frame (not an Icons instance); replace with icon/calendar instance, then bind."
+ },
+ {
+  "nodeId": "4:455",
+  "name": "calendar Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#64748b (raw)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "Hand-drawn icon frame (not an Icons instance); replace with icon/calendar instance, then bind."
+ },
+ {
+  "nodeId": "4:456",
+  "name": "calendar Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#64748b (raw)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "Hand-drawn icon frame (not an Icons instance); replace with icon/calendar instance, then bind."
+ },
+ {
+  "nodeId": "4:457",
+  "name": "calendar Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#64748b (raw)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "Hand-drawn icon frame (not an Icons instance); replace with icon/calendar instance, then bind."
+ },
+ {
+  "nodeId": "4:458",
+  "name": "calendar Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#64748b (raw)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "Hand-drawn icon frame (not an Icons instance); replace with icon/calendar instance, then bind."
+ },
+ {
+  "nodeId": "4:459",
+  "name": "calendar Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#64748b (raw)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "Hand-drawn icon frame (not an Icons instance); replace with icon/calendar instance, then bind."
+ }
+]

@@ -1,0 +1,322 @@
+[
+ {
+  "nodeId": "21:1363",
+  "name": "table item",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#9747ff",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Component-set outline (dashed #9747ff); Figma convention, leave alone."
+ },
+ {
+  "nodeId": "21:1363",
+  "name": "table item",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 5,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Component-set container radius; presentation only."
+ },
+ {
+  "nodeId": "21:1361",
+  "name": "type=table head, state=Default",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "Typography table cells have no bg (inherit background); Table component rows also transparent. Bind background or remove."
+ },
+ {
+  "nodeId": "21:1361",
+  "name": "type=table head, state=Default",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [style slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "border (border-border). Align CENTER -> INSIDE."
+ },
+ {
+  "nodeId": "21:1361",
+  "name": "type=table head, state=Default",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1361",
+  "name": "type=table head, state=Default",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "Typography table: px-4 py-2. (Table component: head h-10 px-2, cell p-2.)"
+ },
+ {
+  "nodeId": "21:1361",
+  "name": "type=table head, state=Default",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "Typography table: px-4 py-2. (Table component: head h-10 px-2, cell p-2.)"
+ },
+ {
+  "nodeId": "21:1361",
+  "name": "type=table head, state=Default",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "Typography table: px-4 py-2. (Table component: head h-10 px-2, cell p-2.)"
+ },
+ {
+  "nodeId": "21:1361",
+  "name": "type=table head, state=Default",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "Typography table: px-4 py-2. (Table component: head h-10 px-2, cell p-2.)"
+ },
+ {
+  "nodeId": "21:1361",
+  "name": "type=table head, state=Default",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single child; no effect."
+ },
+ {
+  "nodeId": "21:1355",
+  "name": "text (type=table head, state=Default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "table head",
+  "token": "Typography/text style prose/table-head",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1355",
+  "name": "text (type=table head, state=Default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [style slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1362",
+  "name": "type=table item, state=Default",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "Typography table cells have no bg (inherit background); Table component rows also transparent. Bind background or remove."
+ },
+ {
+  "nodeId": "21:1362",
+  "name": "type=table item, state=Default",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [style slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "border (border-border). Align CENTER -> INSIDE."
+ },
+ {
+  "nodeId": "21:1362",
+  "name": "type=table item, state=Default",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1362",
+  "name": "type=table item, state=Default",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "Typography table: px-4 py-2. (Table component: head h-10 px-2, cell p-2.)"
+ },
+ {
+  "nodeId": "21:1362",
+  "name": "type=table item, state=Default",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "Typography table: px-4 py-2. (Table component: head h-10 px-2, cell p-2.)"
+ },
+ {
+  "nodeId": "21:1362",
+  "name": "type=table item, state=Default",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "Typography table: px-4 py-2. (Table component: head h-10 px-2, cell p-2.)"
+ },
+ {
+  "nodeId": "21:1362",
+  "name": "type=table item, state=Default",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "Typography table: px-4 py-2. (Table component: head h-10 px-2, cell p-2.)"
+ },
+ {
+  "nodeId": "21:1362",
+  "name": "type=table item, state=Default",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single child; no effect."
+ },
+ {
+  "nodeId": "21:1359",
+  "name": "text (type=table item, state=Default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "table item",
+  "token": "Typography/text style prose/table-cell",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1359",
+  "name": "text (type=table item, state=Default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [style slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1364",
+  "name": "type=table item, state=selected",
+  "prop": "fill",
+  "index": 0,
+  "current": "#f1f5f9 [style slate/100]",
+  "token": "Theme/muted/muted",
+  "confidence": "high",
+  "note": "selected / even row: bg-muted."
+ },
+ {
+  "nodeId": "21:1364",
+  "name": "type=table item, state=selected",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [style slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "border (border-border). Align CENTER -> INSIDE."
+ },
+ {
+  "nodeId": "21:1364",
+  "name": "type=table item, state=selected",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1364",
+  "name": "type=table item, state=selected",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "Typography table: px-4 py-2. (Table component: head h-10 px-2, cell p-2.)"
+ },
+ {
+  "nodeId": "21:1364",
+  "name": "type=table item, state=selected",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "Typography table: px-4 py-2. (Table component: head h-10 px-2, cell p-2.)"
+ },
+ {
+  "nodeId": "21:1364",
+  "name": "type=table item, state=selected",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "Typography table: px-4 py-2. (Table component: head h-10 px-2, cell p-2.)"
+ },
+ {
+  "nodeId": "21:1364",
+  "name": "type=table item, state=selected",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "Typography table: px-4 py-2. (Table component: head h-10 px-2, cell p-2.)"
+ },
+ {
+  "nodeId": "21:1364",
+  "name": "type=table item, state=selected",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single child; no effect."
+ },
+ {
+  "nodeId": "21:1365",
+  "name": "text (type=table item, state=selected)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "table item",
+  "token": "Typography/text style prose/table-cell",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1365",
+  "name": "text (type=table item, state=selected)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [style slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ }
+]

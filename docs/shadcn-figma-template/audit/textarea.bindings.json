@@ -1,0 +1,762 @@
+[
+ {
+  "nodeId": "8:268",
+  "name": "textarea",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#9747ff",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Component-set outline (dashed #9747ff); Figma convention, leave alone."
+ },
+ {
+  "nodeId": "8:268",
+  "name": "textarea",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 5,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Component-set container radius; presentation only."
+ },
+ {
+  "nodeId": "8:266",
+  "name": "type=default, state=Default",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single child (\"Frame 3\"); no effect. Flatten."
+ },
+ {
+  "nodeId": "8:237",
+  "name": "Frame 3 (type=default, state=Default)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "low",
+  "note": "Single child (Group 2); no effect."
+ },
+ {
+  "nodeId": "8:229",
+  "name": "label (type=default, state=Default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "small",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": "small = text-sm leading-none medium."
+ },
+ {
+  "nodeId": "8:229",
+  "name": "label (type=default, state=Default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "8:228",
+  "name": "textarea (type=default, state=Default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "shadcn bg-transparent (dark input/30); background per contract."
+ },
+ {
+  "nodeId": "8:228",
+  "name": "textarea (type=default, state=Default)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#cbd5e1 [style slate/300]",
+  "token": "Theme/border/input",
+  "confidence": "high",
+  "note": "border-input."
+ },
+ {
+  "nodeId": "8:228",
+  "name": "textarea (type=default, state=Default)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "8:228",
+  "name": "textarea (type=default, state=Default)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md."
+ },
+ {
+  "nodeId": "8:228",
+  "name": "textarea (type=default, state=Default)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-3 py-2."
+ },
+ {
+  "nodeId": "8:228",
+  "name": "textarea (type=default, state=Default)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3 py-2."
+ },
+ {
+  "nodeId": "8:228",
+  "name": "textarea (type=default, state=Default)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-3 py-2."
+ },
+ {
+  "nodeId": "8:228",
+  "name": "textarea (type=default, state=Default)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3 py-2."
+ },
+ {
+  "nodeId": "8:228",
+  "name": "textarea (type=default, state=Default)",
+  "prop": "height",
+  "index": 0,
+  "current": 80,
+  "token": "Spacing/spacing/16",
+  "confidence": "medium",
+  "note": "min-h-16 = 64 (field-sizing-content). 80 is a demo height; if you keep 80 use spacing/20. Make it a min height."
+ },
+ {
+  "nodeId": "8:228",
+  "name": "textarea (type=default, state=Default)",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": "shadow-xs missing."
+ },
+ {
+  "nodeId": "8:227",
+  "name": "placeholder (type=default, state=Default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "md:text-sm."
+ },
+ {
+  "nodeId": "8:227",
+  "name": "placeholder (type=default, state=Default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#94a3b8 [style slate/400]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "placeholder:text-muted-foreground."
+ },
+ {
+  "nodeId": "8:232",
+  "name": "helper text (type=default, state=Default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "8:232",
+  "name": "helper text (type=default, state=Default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b [style slate/500]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "25:1091",
+  "name": "type=default, state=disabled",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single child (\"Frame 3\"); no effect. Flatten."
+ },
+ {
+  "nodeId": "25:1091",
+  "name": "type=default, state=disabled",
+  "prop": "opacity",
+  "index": 0,
+  "current": 0.5,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "disabled:opacity-50; correct."
+ },
+ {
+  "nodeId": "25:1092",
+  "name": "Frame 3 (type=default, state=disabled)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "low",
+  "note": "Single child (Group 2); no effect."
+ },
+ {
+  "nodeId": "25:1094",
+  "name": "label (type=default, state=disabled)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "small",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": "small = text-sm leading-none medium."
+ },
+ {
+  "nodeId": "25:1094",
+  "name": "label (type=default, state=disabled)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "25:1095",
+  "name": "textarea (type=default, state=disabled)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "shadcn bg-transparent (dark input/30); background per contract."
+ },
+ {
+  "nodeId": "25:1095",
+  "name": "textarea (type=default, state=disabled)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#cbd5e1 [style slate/300]",
+  "token": "Theme/border/input",
+  "confidence": "high",
+  "note": "border-input."
+ },
+ {
+  "nodeId": "25:1095",
+  "name": "textarea (type=default, state=disabled)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "25:1095",
+  "name": "textarea (type=default, state=disabled)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md."
+ },
+ {
+  "nodeId": "25:1095",
+  "name": "textarea (type=default, state=disabled)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-3 py-2."
+ },
+ {
+  "nodeId": "25:1095",
+  "name": "textarea (type=default, state=disabled)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3 py-2."
+ },
+ {
+  "nodeId": "25:1095",
+  "name": "textarea (type=default, state=disabled)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-3 py-2."
+ },
+ {
+  "nodeId": "25:1095",
+  "name": "textarea (type=default, state=disabled)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3 py-2."
+ },
+ {
+  "nodeId": "25:1095",
+  "name": "textarea (type=default, state=disabled)",
+  "prop": "height",
+  "index": 0,
+  "current": 80,
+  "token": "Spacing/spacing/16",
+  "confidence": "medium",
+  "note": "min-h-16 = 64 (field-sizing-content). 80 is a demo height; if you keep 80 use spacing/20. Make it a min height."
+ },
+ {
+  "nodeId": "25:1095",
+  "name": "textarea (type=default, state=disabled)",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": "shadow-xs missing."
+ },
+ {
+  "nodeId": "25:1096",
+  "name": "placeholder (type=default, state=disabled)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "md:text-sm."
+ },
+ {
+  "nodeId": "25:1096",
+  "name": "placeholder (type=default, state=disabled)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#94a3b8 [style slate/400]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "placeholder:text-muted-foreground."
+ },
+ {
+  "nodeId": "25:1097",
+  "name": "helper text (type=default, state=disabled)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "25:1097",
+  "name": "helper text (type=default, state=disabled)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b [style slate/500]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "8:267",
+  "name": "type=with button, state=Default",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single child (\"Frame 3\"); no effect. Flatten."
+ },
+ {
+  "nodeId": "8:258",
+  "name": "Frame 3 (type=with button, state=Default)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "textarea-with-button demo: grid gap-2."
+ },
+ {
+  "nodeId": "8:260",
+  "name": "label (type=with button, state=Default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "small",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": "small = text-sm leading-none medium."
+ },
+ {
+  "nodeId": "8:260",
+  "name": "label (type=with button, state=Default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "8:261",
+  "name": "textarea (type=with button, state=Default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "shadcn bg-transparent (dark input/30); background per contract."
+ },
+ {
+  "nodeId": "8:261",
+  "name": "textarea (type=with button, state=Default)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#cbd5e1 [style slate/300]",
+  "token": "Theme/border/input",
+  "confidence": "high",
+  "note": "border-input."
+ },
+ {
+  "nodeId": "8:261",
+  "name": "textarea (type=with button, state=Default)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "8:261",
+  "name": "textarea (type=with button, state=Default)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md."
+ },
+ {
+  "nodeId": "8:261",
+  "name": "textarea (type=with button, state=Default)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-3 py-2."
+ },
+ {
+  "nodeId": "8:261",
+  "name": "textarea (type=with button, state=Default)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3 py-2."
+ },
+ {
+  "nodeId": "8:261",
+  "name": "textarea (type=with button, state=Default)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-3 py-2."
+ },
+ {
+  "nodeId": "8:261",
+  "name": "textarea (type=with button, state=Default)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3 py-2."
+ },
+ {
+  "nodeId": "8:261",
+  "name": "textarea (type=with button, state=Default)",
+  "prop": "height",
+  "index": 0,
+  "current": 80,
+  "token": "Spacing/spacing/16",
+  "confidence": "medium",
+  "note": "min-h-16 = 64 (field-sizing-content). 80 is a demo height; if you keep 80 use spacing/20. Make it a min height."
+ },
+ {
+  "nodeId": "8:261",
+  "name": "textarea (type=with button, state=Default)",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": "shadow-xs missing."
+ },
+ {
+  "nodeId": "8:262",
+  "name": "placeholder (type=with button, state=Default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "md:text-sm."
+ },
+ {
+  "nodeId": "8:262",
+  "name": "placeholder (type=with button, state=Default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#94a3b8 [style slate/400]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "placeholder:text-muted-foreground."
+ },
+ {
+  "nodeId": "8:264",
+  "name": "button instance (type=with button, state=Default)",
+  "prop": "width",
+  "index": 0,
+  "current": "530 (FILL override)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Instance of button 1:72 set to fill width; layout override, fine. Colours come from main."
+ },
+ {
+  "nodeId": "I8:264;1:59",
+  "name": "button label (type=with button, state=Default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium (override present)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "medium",
+  "note": "textStyleId is listed as an instance override (same style). Clear the override so it follows the main."
+ },
+ {
+  "nodeId": "25:1098",
+  "name": "type=with button, state=disabled",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single child (\"Frame 3\"); no effect. Flatten."
+ },
+ {
+  "nodeId": "25:1098",
+  "name": "type=with button, state=disabled",
+  "prop": "opacity",
+  "index": 0,
+  "current": 0.5,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "disabled:opacity-50; correct."
+ },
+ {
+  "nodeId": "25:1099",
+  "name": "Frame 3 (type=with button, state=disabled)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "textarea-with-button demo: grid gap-2."
+ },
+ {
+  "nodeId": "25:1101",
+  "name": "label (type=with button, state=disabled)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "small",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": "small = text-sm leading-none medium."
+ },
+ {
+  "nodeId": "25:1101",
+  "name": "label (type=with button, state=disabled)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "25:1102",
+  "name": "textarea (type=with button, state=disabled)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "shadcn bg-transparent (dark input/30); background per contract."
+ },
+ {
+  "nodeId": "25:1102",
+  "name": "textarea (type=with button, state=disabled)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#cbd5e1 [style slate/300]",
+  "token": "Theme/border/input",
+  "confidence": "high",
+  "note": "border-input."
+ },
+ {
+  "nodeId": "25:1102",
+  "name": "textarea (type=with button, state=disabled)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "25:1102",
+  "name": "textarea (type=with button, state=disabled)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md."
+ },
+ {
+  "nodeId": "25:1102",
+  "name": "textarea (type=with button, state=disabled)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-3 py-2."
+ },
+ {
+  "nodeId": "25:1102",
+  "name": "textarea (type=with button, state=disabled)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3 py-2."
+ },
+ {
+  "nodeId": "25:1102",
+  "name": "textarea (type=with button, state=disabled)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-3 py-2."
+ },
+ {
+  "nodeId": "25:1102",
+  "name": "textarea (type=with button, state=disabled)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3 py-2."
+ },
+ {
+  "nodeId": "25:1102",
+  "name": "textarea (type=with button, state=disabled)",
+  "prop": "height",
+  "index": 0,
+  "current": 80,
+  "token": "Spacing/spacing/16",
+  "confidence": "medium",
+  "note": "min-h-16 = 64 (field-sizing-content). 80 is a demo height; if you keep 80 use spacing/20. Make it a min height."
+ },
+ {
+  "nodeId": "25:1102",
+  "name": "textarea (type=with button, state=disabled)",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": "shadow-xs missing."
+ },
+ {
+  "nodeId": "25:1103",
+  "name": "placeholder (type=with button, state=disabled)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "md:text-sm."
+ },
+ {
+  "nodeId": "25:1103",
+  "name": "placeholder (type=with button, state=disabled)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#94a3b8 [style slate/400]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "placeholder:text-muted-foreground."
+ },
+ {
+  "nodeId": "25:1104",
+  "name": "button instance (type=with button, state=disabled)",
+  "prop": "width",
+  "index": 0,
+  "current": "530 (FILL override)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Instance of button 1:72 set to fill width; layout override, fine. Colours come from main."
+ },
+ {
+  "nodeId": "I25:1104;1:59",
+  "name": "button label (type=with button, state=disabled)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium (override present)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "medium",
+  "note": "textStyleId is listed as an instance override (same style). Clear the override so it follows the main."
+ }
+]
