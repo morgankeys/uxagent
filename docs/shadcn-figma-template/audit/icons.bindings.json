@@ -1,0 +1,42 @@
+[
+ {
+  "nodeId": "4:4969",
+  "name": "icon/chevron-down (representative of all 877)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw) on the component frame",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Remove the white frame fill from every icon component (icons must be transparent)"
+ },
+ {
+  "nodeId": "4:1220",
+  "name": "chevron-down Vector (representative of 3,249 vectors)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "lucide uses currentColor: bind every icon vector stroke to base/foreground at the main; contexts override (muted-foreground, primary-foreground, accent-foreground)"
+ },
+ {
+  "nodeId": "4:1220",
+  "name": "chevron-down Vector",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 2,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "lucide stroke-width 2 on a 24 grid; scales to 1.33 at size-4"
+ },
+ {
+  "nodeId": "4:4969",
+  "name": "icon/chevron-down",
+  "prop": "width",
+  "index": 0,
+  "current": 24,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "24 grid; instances are resized to 16 (size-4) or 12 (size-3)"
+ }
+]

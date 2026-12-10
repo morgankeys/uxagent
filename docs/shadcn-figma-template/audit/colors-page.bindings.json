@@ -1,0 +1,292 @@
+[
+ {
+  "nodeId": "21:1151",
+  "name": "Colors",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "Doc canvas, not a shadcn part; bind so Dark previews work"
+ },
+ {
+  "nodeId": "21:1151",
+  "name": "Colors",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1151",
+  "name": "Colors",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1151",
+  "name": "Colors",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1151",
+  "name": "Colors",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1151",
+  "name": "Colors",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1152",
+  "name": "Frame 8 (header)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1153",
+  "name": "Frame 8 (title row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 45,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Off-scale; make the row SPACE_BETWEEN filling 728 (or spacing/12)"
+ },
+ {
+  "nodeId": "21:1154",
+  "name": "Frame 8 (text column)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1155",
+  "name": "Colors title",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1155",
+  "name": "Colors title",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Semi Bold 30/36 -0.75%",
+  "token": "Typography/text style prose/h2",
+  "confidence": "high",
+  "note": "prose/h2 adds -2.5% tracking"
+ },
+ {
+  "nodeId": "I21:1158;1:59",
+  "name": "Continue (View docs label)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/24 + UNDERLINE (style cleared by override)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Reset the instance text overrides; drop the underline"
+ },
+ {
+  "nodeId": "21:1158",
+  "name": "button",
+  "prop": "width",
+  "index": 0,
+  "current": "96x40 fixed (override)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Reset size override to hug; button main values belong to button.md"
+ },
+ {
+  "nodeId": "21:1159",
+  "name": "Line 2",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1159",
+  "name": "Line 2",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px divider"
+ },
+ {
+  "nodeId": "21:1216",
+  "name": "slate (row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1215",
+  "name": "Slate",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1215",
+  "name": "Slate",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium (Medium 14/24)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1214",
+  "name": "row of colors",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "I31:1134;21:1163",
+  "name": "swatch slate-50",
+  "prop": "fill",
+  "index": 0,
+  "current": "#f8fafc (style slate/50, override)",
+  "token": "Tailwind/color/slate/50",
+  "confidence": "high",
+  "note": "Primitive swatch; the page should become a neutral + Theme token page (see colors-page.md)"
+ },
+ {
+  "nodeId": "I21:1169;21:1163",
+  "name": "swatch slate-100",
+  "prop": "fill",
+  "index": 0,
+  "current": "#f1f5f9 (style slate/100, override)",
+  "token": "Tailwind/color/slate/100",
+  "confidence": "high",
+  "note": "Primitive swatch; the page should become a neutral + Theme token page (see colors-page.md)"
+ },
+ {
+  "nodeId": "I21:1174;21:1163",
+  "name": "swatch slate-200",
+  "prop": "fill",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200, override)",
+  "token": "Tailwind/color/slate/200",
+  "confidence": "high",
+  "note": "Primitive swatch; the page should become a neutral + Theme token page (see colors-page.md)"
+ },
+ {
+  "nodeId": "I21:1179;21:1163",
+  "name": "swatch slate-300",
+  "prop": "fill",
+  "index": 0,
+  "current": "#cbd5e1 (style slate/300, override)",
+  "token": "Tailwind/color/slate/300",
+  "confidence": "high",
+  "note": "Primitive swatch; the page should become a neutral + Theme token page (see colors-page.md)"
+ },
+ {
+  "nodeId": "I21:1184;21:1163",
+  "name": "swatch slate-400",
+  "prop": "fill",
+  "index": 0,
+  "current": "#94a3b8 (style slate/400, override)",
+  "token": "Tailwind/color/slate/400",
+  "confidence": "high",
+  "note": "Primitive swatch; the page should become a neutral + Theme token page (see colors-page.md)"
+ },
+ {
+  "nodeId": "I21:1189;21:1163",
+  "name": "swatch slate-500",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b (style slate/500, override)",
+  "token": "Tailwind/color/slate/500",
+  "confidence": "high",
+  "note": "Primitive swatch; the page should become a neutral + Theme token page (see colors-page.md)"
+ },
+ {
+  "nodeId": "I21:1194;21:1163",
+  "name": "swatch slate-600",
+  "prop": "fill",
+  "index": 0,
+  "current": "#475569 (style slate/600, override)",
+  "token": "Tailwind/color/slate/600",
+  "confidence": "high",
+  "note": "Primitive swatch; the page should become a neutral + Theme token page (see colors-page.md)"
+ },
+ {
+  "nodeId": "I21:1199;21:1163",
+  "name": "swatch slate-700",
+  "prop": "fill",
+  "index": 0,
+  "current": "#334155 (style slate/700, override)",
+  "token": "Tailwind/color/slate/700",
+  "confidence": "high",
+  "note": "Primitive swatch; the page should become a neutral + Theme token page (see colors-page.md)"
+ },
+ {
+  "nodeId": "I21:1204;21:1163",
+  "name": "swatch slate-800",
+  "prop": "fill",
+  "index": 0,
+  "current": "#1e293b (style slate/800, override)",
+  "token": "Tailwind/color/slate/800",
+  "confidence": "high",
+  "note": "Primitive swatch; the page should become a neutral + Theme token page (see colors-page.md)"
+ },
+ {
+  "nodeId": "I21:1209;21:1163",
+  "name": "swatch slate-900",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900, override)",
+  "token": "Tailwind/color/slate/900",
+  "confidence": "high",
+  "note": "Primitive swatch; the page should become a neutral + Theme token page (see colors-page.md)"
+ }
+]
