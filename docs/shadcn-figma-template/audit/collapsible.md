@@ -60,3 +60,7 @@ Full list: `collapsible.bindings.json` (28 entries). Raw values inside the neste
 3. Header gap 8 vs `gap-4`; title is in a GROUP; typo "stared" → "starred"; text style name typo "suble - semibold".
 4. Content is not separated: no `CollapsibleContent` frame (gap-2) that could be toggled with a BOOLEAN; open/closed are two hand-built variants.
 5. The set has no auto layout.
+
+## After UXA-18 cleanup
+
+The four rows (13:2159, 13:2183, 13:2207, 13:2215) are \`input\` state=filled instances (values kept). In shadcn these are bordered divs, not inputs; left as inputs. The trigger button is \`button\` variant=outline, size=icon (now 36×36).

@@ -65,3 +65,7 @@ state=selected | unselected  COMPONENT HORIZONTAL pad 6/12/6/12 gap 10, hug, rad
 4. Missing states: hover (text-foreground), focus-visible ring, disabled (50%). Missing `line` variant, vertical orientation, icon slot (gap-1.5, size-4), label TEXT property.
 5. Unselected variant keeps a hidden white paint; remove it.
 6. Names: `state` lower-case vs other sets' `State`; align with shadcn data attribute `state=active|inactive`.
+
+## API after UXA-18 cleanup
+
+`tab item` 6:205: `state` = active (was selected), inactive (was unselected), as Radix `data-state`.

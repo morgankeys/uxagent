@@ -63,3 +63,7 @@ and button audits; no raw-value overrides here except characters.
 4. Button text typo "Save changed" (demo: "Save changes"); button is 40px (old `h-10`), shadcn default button is h-9.
 5. Hard-coded Frames named "Frame 1" twice; should be header / content / footer slots, ideally an instance of Card.
 6. Inputs: one is fixed width 350, the other FILL; both should FILL.
+
+## After UXA-18 cleanup
+
+The Name and Username inputs (6:382, 6:406) are now \`field\` groups (3133:887, 3133:890): a Label text (ui/label) above an \`input\` state=filled instance, gap spacing/3 (shadcn tabs demo \`grid gap-3\`).

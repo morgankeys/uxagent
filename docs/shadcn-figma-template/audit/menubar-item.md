@@ -58,3 +58,7 @@ state=default | selected  COMPONENT HORIZONTAL pad 6/12/6/12 gap 0, hug
 3. Radius 4 only on selected → rounded-sm (6) always. Default has a white fill; trigger is transparent.
 4. `selected` should be named `open` (data-state=open) and a separate `focus` state exists in shadcn with the same look. No disabled state.
 5. No TEXT property for the label.
+
+## API after UXA-18 cleanup
+
+`menubar item` 8:314 (MenubarTrigger): `state` = closed (was default), open (was selected), as `data-state`.

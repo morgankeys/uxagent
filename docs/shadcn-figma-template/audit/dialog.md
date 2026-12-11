@@ -85,3 +85,7 @@ dialog  COMPONENT 4:329  vertical, hug×hug, pad 24 all, gap 16, fill #ffffff ra
 - **Button** height 40 vs `h-9`.
 - **No component properties** (title, description, show close button, body slot).
 - Labels are #000000 (not even slate-900).
+
+## After UXA-18 cleanup
+
+Name and Username (3118:794, 3118:803) are \`input\` state=filled instances, values kept.

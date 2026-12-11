@@ -52,3 +52,7 @@ Full list: `radio-button.bindings.json` (23 entries).
 4. Missing shadow-xs, focus ring, disabled 50%, aria-invalid.
 5. No RadioGroup component (gap-3 vertical list).
 6. The component set has no auto layout (manual positions).
+
+## API after UXA-18 cleanup
+
+`radio button` 13:1660: `state` = unchecked (was default), checked (was selected).

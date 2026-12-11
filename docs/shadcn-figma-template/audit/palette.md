@@ -33,3 +33,7 @@ Full list: `palette.bindings.json` (7 entries).
 1. Not a shadcn component: a doc helper. Swatch fill should bind to a `Tailwind/color/<palette>/<shade>` primitive per instance; the hex label is static text and goes stale when the variable changes (consider a TEXT property, or generate the Colors page from the variables).
 2. The outer component has no auto layout (fixed 55×81 around an auto-layout frame): flatten.
 3. Default shows slate-50; with the neutral base, the default should be neutral-50 (or a Theme token for a theme-swatch variant).
+
+## API after UXA-18 cleanup
+
+Deleted in UXA-18 (no instance on any page).

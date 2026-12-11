@@ -54,3 +54,7 @@ popover  COMPONENT  vertical, hug, pad 17, gap 16, radius 6, fill #fff raw, stro
 - Copy typo "Heigh"; first label overrides nothing (stays "Width").
 - No trigger shown, no side/align variants, no arrow (shadcn has none, OK).
 - Composite is a component, not an instance-swappable slot: content can't be swapped.
+
+## After UXA-18 cleanup
+
+The four "label to the left" input instances (13:849, 13:868, 13:875, 13:881) are now \`field\` rows (3133:904, 3133:907, 3133:910, 3133:913): a Label text (ui/label, 84 wide) + an \`input\` state=filled instance, gap spacing/4.

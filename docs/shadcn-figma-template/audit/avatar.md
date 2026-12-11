@@ -43,3 +43,7 @@ Full list: `avatar.bindings.json` (12 entries).
 3. Fallback: bg slate-200 (→ muted), text 16px dark; shadcn text-sm muted-foreground.
 4. Missing AvatarBadge, AvatarGroup (overlap -8 with 2px background ring), AvatarGroupCount.
 5. No TEXT property for initials.
+
+## API after UXA-18 cleanup
+
+`avatar` 8:297: `type` = fallback (was avatar initials, AvatarFallback), image (was avatar image, AvatarImage). Part selector, not a code prop; `size` not added (P2).

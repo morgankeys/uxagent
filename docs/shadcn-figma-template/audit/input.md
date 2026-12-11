@@ -125,3 +125,13 @@ Full list: `input.bindings.json` (351 entries).
 9. Label texts have no text style (raw Medium 14/20); shadcn Label is `text-sm leading-none font-medium` (ui/label, 14/14). Label-left labels are `#000`.
 10. "completed" state name: in shadcn terms this is "filled" (not a real state). Disabled dims the whole stack (fine: label peer-disabled opacity-50); label-left disabled dims only the control.
 11. Redundant single-child frames (`default`, component-level gap in label-left). Layer names don't match content (button text layer "Continue" shows "Subscribe").
+
+## API after UXA-18 cleanup
+
+Set `input` 2:285 rebuilt from scratch (6 variants, 320×36). Old 12 variants (Size × State × type) deleted; no instance used them after the swaps.
+
+| Property | Type | Values |
+| --- | --- | --- |
+| `state` | VARIANT | default (empty), placeholder, filled, focus, invalid, disabled |
+
+Each variant: horizontal auto layout, height spacing/9, px spacing/3, py spacing/1, radius-md, fill base/background, 1px INSIDE stroke, one TEXT `value` (ui/text-sm, FILL, truncates). default/placeholder/filled/disabled: stroke border/input + `shadow/xs`; focus: border/ring + `focus/ring`; invalid: destructive + `focus/ring-destructive`; disabled: layer opacity 50%. Placeholder text is muted-foreground, values base/foreground. No `size`, no label, helper text or button: those are Label / Field / Input Group. Instances swapped (text kept): dialog Name/Username 3118:794, 3118:803; collapsible 13:2159, 13:2183, 13:2207, 13:2215; tab card 6:382, 6:406 (now inside a `field` group with a Label text); popover 13:849, 13:868, 13:875, 13:881 ("label to the left" → a `field` row: Label text 84 wide + input); showcase 13:1589 (placeholder).

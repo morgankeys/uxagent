@@ -48,3 +48,7 @@ Dark-mode note: shadcn thumb is `primary-foreground` when checked and `foregroun
 3. Built from GROUP + RECTANGLE + ELLIPSE; should be an auto-layout frame (padding 1, radius-full) with the thumb aligned left/right, so it can bind spacing/radius.
 4. Label is part of the component; shadcn Switch is the control only (Label separate). A BOOLEAN to hide the label would help.
 5. Set has no auto layout.
+
+## API after UXA-18 cleanup
+
+`switch` 9:338: `state` = unchecked (was off), checked (was on). No `size` yet (P1).

@@ -159,3 +159,17 @@ Typography: switching labels to `ui/text-sm-medium` (20px line height) makes the
 13. **No component properties**: no TEXT property for the label, no icon swap.
 14. Slate palette throughout (contract base colour is neutral); bindings fix this.
 15. Icon colours depend on raw strokes in the icon mains (`#000000`) plus raw overrides; icons need to be bound (foreground) at the main and overridden per variant.
+
+## API after UXA-18 cleanup
+
+Set `button` 1:85, 15 variants, vertical list ordered by variant (default, destructive, outline, secondary, ghost, link, then size=icon).
+
+| Property | Type | Values |
+| --- | --- | --- |
+| `variant` | VARIANT | default, destructive, outline, secondary, ghost, link |
+| `size` | VARIANT | default, icon (size-9, 36×36; outline only) |
+| `state` | VARIANT | default, hover, loading (loading only on variant=default) |
+| `icon start` | BOOLEAN | false (default) / true: shows a leading icon in every text variant |
+| `icon` | INSTANCE_SWAP | the leading icon (text variants) and the icon of size=icon; default icon/plus |
+
+Old → new: `type=default` / `type=primary button` (hover) → variant=default; `subtle` → secondary (label text "Subtle" → "Secondary"); `just icon` → variant=outline, size=icon (32×40 → 36×36, padding spacing/2_5); `loading` → variant=default, state=loading; `with icon` (1:94, 13:936) deleted, replaced by `icon start` + `icon` (hidden icon instance in each text variant, stroke bound to the label's colour variable); `just icon circle` (13:2247, 13:2257) deleted: `rounded-full` is a className, so it is now the composition example `3132:888` on Primitives (an outline size=icon instance with radius-full). Not yet: sizes xs/sm/lg/icon-xs/icon-sm/icon-lg, focus/disabled/invalid states, a TEXT property for the label, `px-3` when an icon is shown.

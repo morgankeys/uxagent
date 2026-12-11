@@ -95,3 +95,7 @@ Nested: `icon/chevron-down` 4:4969, `icon/chevron-up` 4:4974 (Icons page).
 4. Chevron: separate chevron-up component instead of rotating chevron-down 180°; stroke raw #000; shadcn uses currentColor (foreground / accent-foreground) and `top-[1px]` nudge.
 5. Group wrapping an auto-layout frame inside an auto-layout component; delete the group. Link variants keep a hidden chevron.
 6. Missing focus-visible ring and disabled states; no TEXT property for the label.
+
+## API after UXA-18 cleanup
+
+`navigation menu item` 13:551: `type` = trigger (was dropdown), link; `state` = closed / open for the trigger, default / hover for the link (was selected; its full `bg-accent` is shadcn's hover). `type` is a part selector (NavigationMenuTrigger vs NavigationMenuLink), not a code prop.

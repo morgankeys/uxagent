@@ -97,7 +97,7 @@ those is follow-up work, best tracked as one Linear issue per group.
 - Tooltip (13:896): make it match v4: `bg-foreground`, `text-background`, `text-xs`,
   `rounded-md`, `px-3 py-1.5`, no shadow, plus the 10px rotated arrow in foreground.
 
-## Queued after the variant cleanup (decision 2026-12-11: follow the theme)
+## Done after the variant cleanup (decision 2026-12-11: follow the theme)
 
 - Add `Theme/destructive/destructive-foreground` (neutral-50 / neutral-50, WEB
   `var(--destructive-foreground)`); bind the destructive button text (1:87, 13:906) to it.

@@ -199,3 +199,99 @@ render as before the deletions; the select options list no longer has hidden gap
   delete it or turn the label into a text property.
 - Dropdown menu "Support" still shows a submenu chevron (structural, from the main item).
 - The Icons set is an old Lucide release (`audit/icons.md`); refreshing it is separate work.
+
+## Variant API cleanup (UXA-18)
+
+Gaps H6, H7, H9 on `GeggzmrjuzaRR0IiOGPp7g` (2026-12-11). All `use_figma` writes ran one at
+a time. Renaming a variant keeps its node, so instances keep their main component.
+
+### Deletions
+
+- `palette` `21:1168` (Primitives): no instance on any of the six pages (checked one page
+  per call), deleted.
+- button: `with icon` `1:94`, `13:936` and `just icon circle` `13:2247`, `13:2257` (no
+  instances).
+- input: all 12 old variants (`2:283`, `6:296`, `6:360`, `6:278`, `6:244`, `6:305`,
+  `6:371`, `6:287`, `13:810`, `13:820`, `13:838`, `13:832`) and the `label`, `helper
+  text`, `button` booleans, after every instance was swapped.
+- menu section title: the `padding left` BOOLEAN (it toggled visibility, not padding).
+
+### Old → new, per set
+
+| Set | Old | New |
+| --- | --- | --- |
+| button 1:85 | `type` (11 values) × `state` (default, hover) | `variant` default, destructive, outline, secondary, ghost, link × `size` default, icon × `state` default, hover, loading; BOOLEAN `icon start`; INSTANCE_SWAP `icon` |
+| | primary button (hover) / default | variant=default |
+| | subtle | variant=secondary (label "Subtle" → "Secondary") |
+| | just icon | variant=outline, size=icon (now 36×36, `spacing/9`, padding `spacing/2_5`, icon 16×16) |
+| | loading | variant=default, state=loading |
+| | with icon | `icon start` = true on any text variant (hidden icon instance, stroke bound to the label colour) |
+| | just icon circle | composition example `3132:888` on Primitives: outline size=icon instance with `radius-full` (`rounded-full` is a className, not a size) |
+| input 2:285 | `Size` × `State` × `type` | `state` default, placeholder, filled, focus, invalid, disabled (rebuilt, below) |
+| menu item 4:6163 | `State`; `type` default, section title | `state` default, hover, disabled; `type` default, label |
+| menu section title 4:6348 | `type` default, with padding left | `inset` false, true |
+| tab item 6:205 | `state` selected, unselected | `state` active, inactive |
+| accordion item 1:55 (was "accordion Item") | `State` closed, open | `state` closed, open |
+| menubar item 8:314 | `state` default, selected | `state` closed, open |
+| navigation menu item 13:551 | `type` dropdown, link; `state` default, open, selected | `type` trigger, link; `state` closed, open (trigger), default, hover (link) |
+| navigation menu content item 13:566 | `state` default, selected | `state` default, hover |
+| switch 9:338 | `state` off, on | `state` unchecked, checked |
+| radio button 13:1660 | `state` default, selected | `state` unchecked, checked |
+| checkbox 1:117 | `state` default, with text | `state` unchecked; `description` false, true |
+| avatar 8:297 | `type` avatar initials, avatar image | `type` fallback, image |
+| table item 21:1363 | `type` table head, table item | `type` head, cell (`state` default, selected unchanged) |
+| collapsible 13:2293, textarea 8:268, section items 2:257, navigation menu content 13:714 | already lowercase | unchanged |
+
+The Components page has no component sets.
+
+### Instances checked
+
+Before any rename, every instance of these sets was recorded with its main component id,
+one page per call: Cover 26, Components 130, Typography 8,
+Primitives 39, Colors 0, Icons 0. After the renames and the input swaps each page was
+checked again: every instance has the same main component id except the input instances
+swapped on purpose (Components 10, of which 2 are nested in the tab card and 1 in the
+collapsible instance; Primitives 6; Cover 4 nested in the popover copy, which follow the
+popover main). The collapsible's two icon buttons kept their `chevrons-down-up` override
+after the `icon` swap property was added.
+
+### Input rebuild (H7)
+
+Six new variants (`3133:871` default, `3133:873` placeholder, `3133:875` filled,
+`3133:877` focus, `3133:879` invalid, `3133:881` disabled), 320×36: height `spacing/9`,
+px `spacing/3`, py `spacing/1`, `radius-md`, fill `base/background`, 1px INSIDE stroke
+`border/input` and `shadow/xs`; focus `border/ring` + `focus/ring`; invalid
+`destructive` + `focus/ring-destructive`; disabled 50% opacity. One `value` text
+(`ui/text-sm`; placeholder `muted-foreground`, value `base/foreground`). default is the
+empty field.
+
+Swaps (text values kept): dialog `3118:794`, `3118:803`, collapsible `13:2159`,
+`13:2183`, `13:2207`, `13:2215` → filled. Tab card `6:382`, `6:406` → filled inside new
+`field` groups (`3133:887`, `3133:890`: Label text `ui/label` + input, gap `spacing/3`).
+Popover `13:849`, `13:868`, `13:875`, `13:881` ("label to the left") → `field` rows
+(`3133:904`…`3133:913`: Label text 84 wide + input, gap `spacing/4`). Input showcase:
+`field` group `3133:916` = Label "Email", input placeholder (`13:1589`), description
+"Enter your email address." (`ui/text-sm`, `muted-foreground`); the Subscribe button is
+gone.
+
+### Verification
+
+scan-raw: Primitives 59 (was 61; 48 set container frames + the known exceptions: accordion
+inner shadow, tabs padding 5, checkbox radius 4, inline code), Components 11 (was 12;
+known exceptions only). Nothing new is raw. Screenshots checked: button and input sets,
+collapsible and menu section title sets, Dialog, Collapsible, Input, Popover and Tabs
+showcases, Cover. No regressions.
+
+### Left undone / needs a decision
+
+- `type` is kept as a part selector where shadcn has no prop: menu item (default/label),
+  navigation menu item (trigger/link), avatar (fallback/image), table item (head/cell),
+  section items, navigation menu content, textarea (default/with button). Options: split
+  them into separate components (e.g. a menu Label), or accept `type` as a Figma-only
+  part selector.
+- `menu item` type=label duplicates `menu section title`; one should go.
+- checkbox has no checked variant and `description` is a Field composition; button has no
+  focus/disabled/invalid states, no other sizes, no label TEXT property, and keeps px-4
+  when the icon is shown (shadcn uses px-3). Input has no TEXT property for the value and
+  no file variant. All P1 work in `gaps.md`.
+- The collapsible rows are inputs in Figma but bordered divs in shadcn's demo.

@@ -66,3 +66,7 @@ state=Default | selected  COMPONENT VERTICAL pad 12 gap 10, hug 251x82, radius 6
 3. `selected` conflates hover/focus (bg-accent) and active (`data-[active=true]`: bg-accent/50). Missing focus ring.
 4. Description width fixed 227 inside a hugging item; should FILL the grid column.
 5. No TEXT properties for title/description; inner frame named "Frame 7"; dead gap 10 on the outer frame.
+
+## API after UXA-18 cleanup
+
+`navigation menu content item` 13:566: `state` = default, hover (was selected; full `bg-accent` = hover/focus).

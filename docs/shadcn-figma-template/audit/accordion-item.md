@@ -78,3 +78,7 @@ State=open  COMPONENT VERTICAL pad 0/0/16/0 gap 0, hug, fill #fff, same INNER_SH
 4. Answer text does not wrap (HUG); should FILL width. Open variant width hugs instead of fixed/fill.
 5. Missing states: hover (underline on trigger), focus-visible ring (radius-md, 3px ring/50), disabled 50%.
 6. No TEXT properties for question/answer; "Accordio item Opened" typo; component named `accordion Item` (inconsistent casing). White fills on item and trigger row are not in shadcn.
+
+## API after UXA-18 cleanup
+
+Set renamed `accordion Item` → `accordion item` (1:55). `State` → `state` = closed, open.

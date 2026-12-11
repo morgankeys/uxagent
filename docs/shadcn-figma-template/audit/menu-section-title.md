@@ -76,3 +76,7 @@ No nested instances. No TEXT property for the label.
 4. No TEXT property for the label; two hidden junk glyph layers per variant; `gap 30` is meaningless.
 5. Duplicated by `menu item` type=section title (12:349), which is what the menus actually use. Keep one (this set, fixed) and delete the other.
 6. Missing a muted xs style for Select/Command headings (`text-xs (font-medium) text-muted-foreground`).
+
+## API after UXA-18 cleanup
+
+`menu section title` 4:6348: `type` → `inset` = false (was default), true (was with padding left), as DropdownMenuLabel's `inset` prop. The broken `padding left` BOOLEAN (wired to visibility) was deleted. Still duplicated by `menu item` type=label.

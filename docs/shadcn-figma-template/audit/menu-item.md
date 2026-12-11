@@ -146,3 +146,7 @@ old slate paint styles.
 8. **Junk**: hidden "⇤" text layer in each default-type variant, with a stacked #000@20% fill.
 9. `type=section title` duplicates `menu section title` (4:6348) and uses Semi Bold; shadcn label is `font-medium`.
 10. Width fixed at 236; shadcn content is `min-w-[8rem]` (menubar `min-w-[12rem]`) and items stretch: use FILL in the content.
+
+## API after UXA-18 cleanup
+
+`menu item` 4:6163: `State` → `state` (default, hover, disabled); `type` = default, label (was `section title`: it is DropdownMenuLabel, not an item). shadcn's `variant` (default/destructive) and `inset` do not exist in the set yet.

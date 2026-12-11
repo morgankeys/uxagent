@@ -53,3 +53,7 @@ Checked-state values (to build): box fill `primary/primary`, stroke `primary/pri
 3. Stroke `#e5e7eb` is Tailwind gray, not slate (a stray colour).
 4. Missing focus-visible ring, disabled (opacity 50%), aria-invalid (border destructive).
 5. Label and description should use ui/label and muted-foreground; label text has a typo ("condition" → "conditions").
+
+## API after UXA-18 cleanup
+
+`checkbox` 1:117: `state` = unchecked (both variants; there is no checked variant yet, P1), `description` = false (was state=default), true (was state=with text). `description` is a Field composition, not a Checkbox prop.

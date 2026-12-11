@@ -52,3 +52,7 @@ instance (primary).
   frame, not a Button instance.
 - **File input** variant (`file:` styles) missing.
 - **Frame name** `Inout` → `Input`.
+
+## After UXA-18 cleanup
+
+The example is a \`field\` group (3133:916, 384 wide, gap spacing/3): Label "Email" (ui/label), \`input\` state=placeholder (13:1589), description "Enter your email address." (ui/text-sm, muted-foreground). The Subscribe button is gone (that is Input Group or Button Group).

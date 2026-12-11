@@ -44,3 +44,7 @@ Full list: `table-item.bindings.json` (32 entries).
 2. Stroke CENTER on all four sides double-draws shared borders when cells are stacked; use INSIDE.
 3. "selected" maps to the typography table's even-row stripe (bg-muted); naming should be `striped` or `selected` per intent.
 4. No TEXT property for the cell content; "table item" should be "table cell".
+
+## API after UXA-18 cleanup
+
+`table item` 21:1363: `type` = head (was table head), cell (was table item); `state` = default, selected.
