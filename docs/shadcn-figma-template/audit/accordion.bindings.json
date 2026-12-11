@@ -1,0 +1,52 @@
+[
+ {
+  "nodeId": "6:237",
+  "name": "accordion",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "shadcn Accordion root is transparent; either remove the fill or bind to background."
+ },
+ {
+  "nodeId": "6:237",
+  "name": "accordion",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 24,
+  "token": "Spacing/spacing/6",
+  "confidence": "low",
+  "note": "Showcase padding only; shadcn Accordion has no padding (demo is w-full). Consider 0."
+ },
+ {
+  "nodeId": "6:237",
+  "name": "accordion",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 24,
+  "token": "Spacing/spacing/6",
+  "confidence": "low",
+  "note": "Showcase padding only; shadcn Accordion has no padding (demo is w-full). Consider 0."
+ },
+ {
+  "nodeId": "6:237",
+  "name": "accordion",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 24,
+  "token": "Spacing/spacing/6",
+  "confidence": "low",
+  "note": "Showcase padding only; shadcn Accordion has no padding (demo is w-full). Consider 0."
+ },
+ {
+  "nodeId": "6:237",
+  "name": "accordion",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 24,
+  "token": "Spacing/spacing/6",
+  "confidence": "low",
+  "note": "Showcase padding only; shadcn Accordion has no padding (demo is w-full). Consider 0."
+ }
+]

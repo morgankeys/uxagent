@@ -1,0 +1,242 @@
+[
+ {
+  "nodeId": "13:714",
+  "name": "navigation menu content (set)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#9747ff",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Figma component-set outline (#9747ff dashed); leave alone"
+ },
+ {
+  "nodeId": "13:662",
+  "name": "type=with picture",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "viewport bg-popover"
+ },
+ {
+  "nodeId": "13:662",
+  "name": "type=with picture",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "viewport border"
+ },
+ {
+  "nodeId": "13:662",
+  "name": "type=with picture",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px border"
+ },
+ {
+  "nodeId": "13:662",
+  "name": "type=with picture",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md = 8"
+ },
+ {
+  "nodeId": "13:662",
+  "name": "type=with picture",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 24,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "NavigationMenuContent p-2"
+ },
+ {
+  "nodeId": "13:662",
+  "name": "type=with picture",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 24,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "p-2"
+ },
+ {
+  "nodeId": "13:662",
+  "name": "type=with picture",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 24,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "p-2"
+ },
+ {
+  "nodeId": "13:662",
+  "name": "type=with picture",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 24,
+  "token": "Spacing/spacing/2_5",
+  "confidence": "medium",
+  "note": "pr-2.5"
+ },
+ {
+  "nodeId": "13:662",
+  "name": "type=with picture",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "shadow (0 4 6 #000@9%)",
+  "token": "Effect shadow/sm",
+  "confidence": "medium",
+  "note": "viewport uses `shadow` (Tailwind v4 `shadow` = shadow-sm scale). Contract maps the old style to shadow/md generically; shadcn source says sm"
+ },
+ {
+  "nodeId": "13:712",
+  "name": "type=two columns",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "viewport bg-popover"
+ },
+ {
+  "nodeId": "13:712",
+  "name": "type=two columns",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "viewport border"
+ },
+ {
+  "nodeId": "13:712",
+  "name": "type=two columns",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px border"
+ },
+ {
+  "nodeId": "13:712",
+  "name": "type=two columns",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md = 8"
+ },
+ {
+  "nodeId": "13:712",
+  "name": "type=two columns",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 24,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "NavigationMenuContent p-2"
+ },
+ {
+  "nodeId": "13:712",
+  "name": "type=two columns",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 24,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "p-2"
+ },
+ {
+  "nodeId": "13:712",
+  "name": "type=two columns",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 24,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "p-2"
+ },
+ {
+  "nodeId": "13:712",
+  "name": "type=two columns",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 24,
+  "token": "Spacing/spacing/2_5",
+  "confidence": "medium",
+  "note": "pr-2.5"
+ },
+ {
+  "nodeId": "13:712",
+  "name": "type=two columns",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "shadow (0 4 6 #000@9%)",
+  "token": "Effect shadow/sm",
+  "confidence": "medium",
+  "note": "viewport uses `shadow` (Tailwind v4 `shadow` = shadow-sm scale). Contract maps the old style to shadow/md generically; shadcn source says sm"
+ },
+ {
+  "nodeId": "13:589",
+  "name": "Frame 6 (row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "demo grids use gap-2"
+ },
+ {
+  "nodeId": "13:588",
+  "name": "Frame 6 (links col)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "demo grids use gap-2"
+ },
+ {
+  "nodeId": "13:605",
+  "name": "Frame 6 (row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "demo grids use gap-2"
+ },
+ {
+  "nodeId": "13:607",
+  "name": "Frame 6 (col 1)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "demo grids use gap-2"
+ },
+ {
+  "nodeId": "13:648",
+  "name": "Frame 7 (col 2)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "demo grids use gap-2"
+ }
+]

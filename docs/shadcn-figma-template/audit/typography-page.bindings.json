@@ -1,0 +1,1022 @@
+[
+ {
+  "nodeId": "21:1223",
+  "name": "Typography",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "Doc canvas, not a shadcn part; bind so Dark previews work"
+ },
+ {
+  "nodeId": "21:1223",
+  "name": "Typography",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1223",
+  "name": "Typography",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1223",
+  "name": "Typography",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1223",
+  "name": "Typography",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1223",
+  "name": "Typography",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 64,
+  "token": "Spacing/spacing/16",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1224",
+  "name": "Frame 8 (header)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1225",
+  "name": "Frame 8 (title row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 0,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Gap 0 here; column is 873 wide"
+ },
+ {
+  "nodeId": "21:1226",
+  "name": "Frame 8 (text column)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1227",
+  "name": "Typography title",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1227",
+  "name": "Typography title",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Semi Bold 30/36 -0.75%",
+  "token": "Typography/text style prose/h2",
+  "confidence": "high",
+  "note": "prose/h2 adds -2.5% tracking"
+ },
+ {
+  "nodeId": "21:1228",
+  "name": "Typography description",
+  "prop": "fill",
+  "index": 0,
+  "current": "#475569 (style slate/600)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1228",
+  "name": "Typography description",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 20/28",
+  "token": "Typography/text style prose/lead",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "I21:1230;1:59",
+  "name": "Continue (View docs label)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/24 + UNDERLINE (style cleared by override)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Reset the instance text overrides; drop the underline"
+ },
+ {
+  "nodeId": "21:1230",
+  "name": "button",
+  "prop": "width",
+  "index": 0,
+  "current": "96x40 fixed (override)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Reset size override to hug; button main values belong to button.md"
+ },
+ {
+  "nodeId": "21:1231",
+  "name": "Line 2",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1231",
+  "name": "Line 2",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px divider"
+ },
+ {
+  "nodeId": "21:1281",
+  "name": "Frame 16 (specimens)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 56,
+  "token": "Spacing/spacing/14",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1282",
+  "name": "h1 section",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1283",
+  "name": "h1 (section label)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1283",
+  "name": "h1 (section label)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "h2",
+  "token": "Typography/text style prose/h4",
+  "confidence": "low",
+  "note": "Section label uses the h2 style itself; a smaller doc-label style (prose/h4 or ui/text-sm-semibold) reads better next to the specimen"
+ },
+ {
+  "nodeId": "21:1284",
+  "name": "h1 specimen",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1284",
+  "name": "h1 specimen",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "h1 (Inter Extra Bold 48/48 -1.2%)",
+  "token": "Typography/text style prose/h1",
+  "confidence": "high",
+  "note": "prose/h1 is 4xl 36/40 extrabold -2.5% (v4 text-4xl); old h1 was lg:text-5xl"
+ },
+ {
+  "nodeId": "21:1285",
+  "name": "h2 section",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1286",
+  "name": "h2 (section label)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1286",
+  "name": "h2 (section label)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "h2",
+  "token": "Typography/text style prose/h4",
+  "confidence": "low",
+  "note": "Section label uses the h2 style itself; a smaller doc-label style (prose/h4 or ui/text-sm-semibold) reads better next to the specimen"
+ },
+ {
+  "nodeId": "21:1287",
+  "name": "h2 specimen",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1287",
+  "name": "h2 specimen",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "h2 (Semi Bold 30/36 -0.75%)",
+  "token": "Typography/text style prose/h2",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1288",
+  "name": "h3 section",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1289",
+  "name": "h3 (section label)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1289",
+  "name": "h3 (section label)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "h2",
+  "token": "Typography/text style prose/h4",
+  "confidence": "low",
+  "note": "Section label uses the h2 style itself; a smaller doc-label style (prose/h4 or ui/text-sm-semibold) reads better next to the specimen"
+ },
+ {
+  "nodeId": "21:1290",
+  "name": "h3 specimen",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1290",
+  "name": "h3 specimen",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "h3 (Semi Bold 24/32 -0.6%)",
+  "token": "Typography/text style prose/h3",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1291",
+  "name": "h4 section",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1292",
+  "name": "h4 (section label)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1292",
+  "name": "h4 (section label)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "h2",
+  "token": "Typography/text style prose/h4",
+  "confidence": "low",
+  "note": "Section label uses the h2 style itself; a smaller doc-label style (prose/h4 or ui/text-sm-semibold) reads better next to the specimen"
+ },
+ {
+  "nodeId": "21:1293",
+  "name": "h4 specimen",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1293",
+  "name": "h4 specimen",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "h4 (Semi Bold 20/28 -0.5%)",
+  "token": "Typography/text style prose/h4",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1294",
+  "name": "p section",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1295",
+  "name": "p (section label)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1295",
+  "name": "p (section label)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "h2",
+  "token": "Typography/text style prose/h4",
+  "confidence": "low",
+  "note": "Section label uses the h2 style itself; a smaller doc-label style (prose/h4 or ui/text-sm-semibold) reads better next to the specimen"
+ },
+ {
+  "nodeId": "21:1296",
+  "name": "p specimen",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1296",
+  "name": "p specimen",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "p (Regular 16/28)",
+  "token": "Typography/text style prose/p",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1297",
+  "name": "blockquote section",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1298",
+  "name": "blockquote (section label)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1298",
+  "name": "blockquote (section label)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "h2",
+  "token": "Typography/text style prose/h4",
+  "confidence": "low",
+  "note": "Section label uses the h2 style itself; a smaller doc-label style (prose/h4 or ui/text-sm-semibold) reads better next to the specimen"
+ },
+ {
+  "nodeId": "21:1300",
+  "name": "blockquote specimen",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1300",
+  "name": "blockquote specimen",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "blockquote (Italic 16/24)",
+  "token": "Typography/text style prose/blockquote",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1393",
+  "name": "table section",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1394",
+  "name": "table (section label)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1394",
+  "name": "table (section label)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "h2",
+  "token": "Typography/text style prose/h4",
+  "confidence": "low",
+  "note": "Section label uses the h2 style itself; a smaller doc-label style (prose/h4 or ui/text-sm-semibold) reads better next to the specimen"
+ },
+ {
+  "nodeId": "21:1331",
+  "name": "list section",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1332",
+  "name": "list (section label)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1332",
+  "name": "list (section label)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "h2",
+  "token": "Typography/text style prose/h4",
+  "confidence": "low",
+  "note": "Section label uses the h2 style itself; a smaller doc-label style (prose/h4 or ui/text-sm-semibold) reads better next to the specimen"
+ },
+ {
+  "nodeId": "21:1347",
+  "name": "inline code section",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1348",
+  "name": "inline code (section label)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1348",
+  "name": "inline code (section label)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "h2",
+  "token": "Typography/text style prose/h4",
+  "confidence": "low",
+  "note": "Section label uses the h2 style itself; a smaller doc-label style (prose/h4 or ui/text-sm-semibold) reads better next to the specimen"
+ },
+ {
+  "nodeId": "21:1311",
+  "name": "lead section",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1312",
+  "name": "lead (section label)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1312",
+  "name": "lead (section label)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "h2",
+  "token": "Typography/text style prose/h4",
+  "confidence": "low",
+  "note": "Section label uses the h2 style itself; a smaller doc-label style (prose/h4 or ui/text-sm-semibold) reads better next to the specimen"
+ },
+ {
+  "nodeId": "21:1313",
+  "name": "lead specimen",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "v4 lead and muted are text-muted-foreground"
+ },
+ {
+  "nodeId": "21:1313",
+  "name": "lead specimen",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "lead (Regular 20/28)",
+  "token": "Typography/text style prose/lead",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1305",
+  "name": "large section",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1306",
+  "name": "large (section label)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1306",
+  "name": "large (section label)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "h2",
+  "token": "Typography/text style prose/h4",
+  "confidence": "low",
+  "note": "Section label uses the h2 style itself; a smaller doc-label style (prose/h4 or ui/text-sm-semibold) reads better next to the specimen"
+ },
+ {
+  "nodeId": "21:1307",
+  "name": "large specimen",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1307",
+  "name": "large specimen",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "large (Semi Bold 18/28)",
+  "token": "Typography/text style prose/large",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1302",
+  "name": "small section",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1303",
+  "name": "small (section label)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1303",
+  "name": "small (section label)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "h2",
+  "token": "Typography/text style prose/h4",
+  "confidence": "low",
+  "note": "Section label uses the h2 style itself; a smaller doc-label style (prose/h4 or ui/text-sm-semibold) reads better next to the specimen"
+ },
+ {
+  "nodeId": "21:1304",
+  "name": "small specimen",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1304",
+  "name": "small specimen",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "small (Medium 14/14)",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": "v4 \"small\": text-sm leading-none font-medium"
+ },
+ {
+  "nodeId": "21:1308",
+  "name": "subtle section",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1309",
+  "name": "subtle (section label)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1309",
+  "name": "subtle (section label)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "h2",
+  "token": "Typography/text style prose/h4",
+  "confidence": "low",
+  "note": "Section label uses the h2 style itself; a smaller doc-label style (prose/h4 or ui/text-sm-semibold) reads better next to the specimen"
+ },
+ {
+  "nodeId": "21:1310",
+  "name": "subtle specimen",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b (style slate/500)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "v4 lead and muted are text-muted-foreground"
+ },
+ {
+  "nodeId": "21:1310",
+  "name": "subtle specimen",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 14/20",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "v4 calls it \"muted\": text-sm text-muted-foreground"
+ },
+ {
+  "nodeId": "21:1301",
+  "name": "Line 1 (blockquote rule)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e3e3e3 (raw)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "border-l-2"
+ },
+ {
+  "nodeId": "21:1301",
+  "name": "Line 1 (blockquote rule)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 2,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "border-l-2 = 2px"
+ },
+ {
+  "nodeId": "21:1299",
+  "name": "Group 1 (blockquote)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": "29 (absolute x offset)",
+  "token": "Spacing/spacing/6",
+  "confidence": "medium",
+  "note": "pl-6; convert GROUP to auto-layout frame with a left stroke"
+ },
+ {
+  "nodeId": "21:1341",
+  "name": "list",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "[&>li]:mt-2"
+ },
+ {
+  "nodeId": "21:1337",
+  "name": "list item 1",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1337",
+  "name": "list item 1",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "list",
+  "token": "Typography/text style prose/list",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1339",
+  "name": "list item 2",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1339",
+  "name": "list item 2",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "list",
+  "token": "Typography/text style prose/list",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1340",
+  "name": "list item 3",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1340",
+  "name": "list item 3",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "list",
+  "token": "Typography/text style prose/list",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1392",
+  "name": "table (component)",
+  "prop": "width",
+  "index": 0,
+  "current": "689x160",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Cells are table item instances (table-item.md); v4 table: my-6 w-full overflow-y-auto; tr border-t, even:bg-muted; th/td border px-4 py-2, th font-bold"
+ },
+ {
+  "nodeId": "21:1345",
+  "name": "inline code (instance)",
+  "prop": "width",
+  "index": 0,
+  "current": "245x26 (alignment overrides only)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Main values in inline-code.md"
+ },
+ {
+  "nodeId": "21:1315",
+  "name": "Line (section divider)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1316",
+  "name": "Line (section divider)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1317",
+  "name": "Line (section divider)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1318",
+  "name": "Line (section divider)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1319",
+  "name": "Line (section divider)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1398",
+  "name": "Line (section divider)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1336",
+  "name": "Line (section divider)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1353",
+  "name": "Line (section divider)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1320",
+  "name": "Line (section divider)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1321",
+  "name": "Line (section divider)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1322",
+  "name": "Line (section divider)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1323",
+  "name": "Line (section divider)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1324",
+  "name": "Line (section divider)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": ""
+ }
+]

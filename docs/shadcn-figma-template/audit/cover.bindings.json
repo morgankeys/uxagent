@@ -1,0 +1,222 @@
+[
+ {
+  "nodeId": "13:2144",
+  "name": "Cover",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (style white)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "Cover canvas; follows mode"
+ },
+ {
+  "nodeId": "13:2560",
+  "name": "Frame 7 (content)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 24,
+  "token": "Spacing/spacing/6",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:2557",
+  "name": "Frame 7 (hero + showcase)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1326",
+  "name": "Frame 7 (hero)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1328",
+  "name": "Frame 7 (brand row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1327",
+  "name": "Ellipse 6 (logo dot)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/base/foreground",
+  "confidence": "medium",
+  "note": "Brand mark; foreground follows mode"
+ },
+ {
+  "nodeId": "21:1325",
+  "name": "shadcn/ui",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1325",
+  "name": "shadcn/ui",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "large (Inter Semi Bold 18/28)",
+  "token": "Typography/text style prose/large",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:2556",
+  "name": "Beautifully designed components…",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:2556",
+  "name": "Beautifully designed components…",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Extra Bold 48/60 -1.2%",
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Display size with no contract style: bind fontSize Typography/text/5xl, lineHeight leading/5xl (48, now 60), weight font-weight/extrabold, tracking -2.5%; or use prose/h1 (36)"
+ },
+ {
+  "nodeId": "13:2499",
+  "name": "Frame 1 (showcase row)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 56,
+  "token": "Spacing/spacing/14",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:2555",
+  "name": "Frame 7 (left column)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 44,
+  "token": "Spacing/spacing/11",
+  "confidence": "medium",
+  "note": "Composition spacing"
+ },
+ {
+  "nodeId": "13:2497",
+  "name": "Frame 1 (middle column)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 53,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Off-scale composition gap (spacing/12 or /14)"
+ },
+ {
+  "nodeId": "13:2498",
+  "name": "Frame 1 (switch + button)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 37,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Off-scale composition gap (spacing/9 or /10)"
+ },
+ {
+  "nodeId": "21:1145",
+  "name": "footer",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:2558",
+  "name": "This figma file was made with love by @skirano",
+  "prop": "fill",
+  "index": 0,
+  "current": "#94a3b8 (style slate/400)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "Footer credit"
+ },
+ {
+  "nodeId": "13:2558",
+  "name": "This figma file was made with love by @skirano",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "MIXED: p (16/28) + raw Regular 16/24 on \"@skirano\"",
+  "token": "Typography/text style ui/text-base",
+  "confidence": "medium",
+  "note": "Single style for the whole run (or prose/p); mixed segments today"
+ },
+ {
+  "nodeId": "21:1149",
+  "name": "Frame 7 (footer badges)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "21:1143",
+  "name": "tooltip (instance)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900) (fillStyle override)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "Override matches v4 bg-foreground; once the main is fixed, reset the override"
+ },
+ {
+  "nodeId": "I21:1143;13:894",
+  "name": "Beta (tooltip text)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw override)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "text-background"
+ },
+ {
+  "nodeId": "I21:1143;13:894",
+  "name": "Beta (tooltip text)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/20",
+  "token": "Typography/text style ui/text-xs",
+  "confidence": "high",
+  "note": "tooltip text-xs"
+ },
+ {
+  "nodeId": "13:2340",
+  "name": "hover card (instance)",
+  "prop": "width",
+  "index": 0,
+  "current": "320x118 (no raw overrides)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Hover card main 4:462 has raw #e5e7eb stroke and raw #aeaeae shadow: see hover-card audit"
+ }
+]

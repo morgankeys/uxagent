@@ -1,0 +1,72 @@
+[
+ {
+  "nodeId": "19:1025",
+  "name": "content",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "Separator my-2 spacing between tags."
+ },
+ {
+  "nodeId": "19:1025",
+  "name": "content",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "19:1025",
+  "name": "content",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single child; no effect."
+ },
+ {
+  "nodeId": "19:1022",
+  "name": "tag text",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 14/20",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "text-sm."
+ },
+ {
+  "nodeId": "19:1022",
+  "name": "tag text",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [style slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "20:1057",
+  "name": "Line 7 (separator)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [style slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "Separator bg-border. Better: a separator instance (1px frame fill border/border)."
+ },
+ {
+  "nodeId": "20:1057",
+  "name": "Line 7",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "h-px."
+ }
+]

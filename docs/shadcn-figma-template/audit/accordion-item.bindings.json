@@ -1,0 +1,252 @@
+[
+ {
+  "nodeId": "1:55",
+  "name": "accordion Item (set)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#9747ff",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Figma component-set outline (#9747ff dashed); leave alone"
+ },
+ {
+  "nodeId": "1:53",
+  "name": "State=closed",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "accordion item has no background in shadcn; could be removed"
+ },
+ {
+  "nodeId": "1:53",
+  "name": "State=closed",
+  "prop": "stroke",
+  "index": 0,
+  "current": "none (INNER_SHADOW 0,-1 #e2e8f0 fakes the border)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "AccordionItem border-b: replace the inner shadow with a 1px bottom stroke bound to border/border (last:border-b-0)"
+ },
+ {
+  "nodeId": "1:54",
+  "name": "State=open",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "accordion item has no background in shadcn; could be removed"
+ },
+ {
+  "nodeId": "1:54",
+  "name": "State=open",
+  "prop": "stroke",
+  "index": 0,
+  "current": "none (INNER_SHADOW 0,-1 #e2e8f0 fakes the border)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "AccordionItem border-b: replace the inner shadow with a 1px bottom stroke bound to border/border (last:border-b-0)"
+ },
+ {
+  "nodeId": "1:53",
+  "name": "State=closed",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "trigger py-4"
+ },
+ {
+  "nodeId": "1:53",
+  "name": "State=closed",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "trigger py-4"
+ },
+ {
+  "nodeId": "1:53",
+  "name": "State=closed",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 18,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "gap-4 = 16"
+ },
+ {
+  "nodeId": "1:54",
+  "name": "State=open",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "content pb-4"
+ },
+ {
+  "nodeId": "1:28",
+  "name": "Accordio item Opened (trigger)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "duplicate fill on trigger row; remove"
+ },
+ {
+  "nodeId": "1:28",
+  "name": "Accordio item Opened (trigger)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "py-4"
+ },
+ {
+  "nodeId": "1:28",
+  "name": "Accordio item Opened (trigger)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "py-4"
+ },
+ {
+  "nodeId": "1:28",
+  "name": "Accordio item Opened (trigger)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 18,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "gap-4"
+ },
+ {
+  "nodeId": "1:23",
+  "name": "trigger label",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw, no style)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "inherits foreground"
+ },
+ {
+  "nodeId": "1:23",
+  "name": "trigger label",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "none (Inter Medium 16/24)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "trigger text-sm font-medium (Figma is 16px)"
+ },
+ {
+  "nodeId": "1:29",
+  "name": "trigger label",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw, no style)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "inherits foreground"
+ },
+ {
+  "nodeId": "1:29",
+  "name": "trigger label",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "none (Inter Medium 16/24)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "trigger text-sm font-medium (Figma is 16px)"
+ },
+ {
+  "nodeId": "1:25",
+  "name": "chevron-down frame",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (hidden)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "hidden paint on detached icon frame; replace frame with icon/chevron-down instance"
+ },
+ {
+  "nodeId": "1:26",
+  "name": "chevron Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "ChevronDownIcon text-muted-foreground"
+ },
+ {
+  "nodeId": "1:26",
+  "name": "chevron Vector",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1.333,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "icon geometry"
+ },
+ {
+  "nodeId": "1:30",
+  "name": "chevron-down frame",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (hidden)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "hidden paint on detached icon frame; replace frame with icon/chevron-down instance"
+ },
+ {
+  "nodeId": "1:31",
+  "name": "chevron Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "ChevronDownIcon text-muted-foreground"
+ },
+ {
+  "nodeId": "1:31",
+  "name": "chevron Vector",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1.333,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "icon geometry"
+ },
+ {
+  "nodeId": "1:32",
+  "name": "content text",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "content inherits foreground"
+ },
+ {
+  "nodeId": "1:32",
+  "name": "content text",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle (Inter Regular 14/20)",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "content text-sm"
+ }
+]

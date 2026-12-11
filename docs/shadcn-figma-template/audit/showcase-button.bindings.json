@@ -1,0 +1,12 @@
+[
+ {
+  "nodeId": "13:1598",
+  "name": "button",
+  "prop": "width",
+  "index": 0,
+  "current": "93x40 (instance of button/type=default 1:72, no overrides)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "No overrides; every raw value is on the Primitives button main (1:72)."
+ }
+]

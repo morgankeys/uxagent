@@ -1,0 +1,12 @@
+[
+ {
+  "nodeId": "13:1600",
+  "name": "checkbox",
+  "prop": "width",
+  "index": 0,
+  "current": "207x14 (instance of checkbox/state=default 1:115, no overrides)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "No overrides; values are on the Primitives checkbox main (1:115)."
+ }
+]

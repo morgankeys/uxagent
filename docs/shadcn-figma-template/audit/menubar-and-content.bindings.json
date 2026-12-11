@@ -1,0 +1,52 @@
+[
+ {
+  "nodeId": "13:443",
+  "name": "menubar and content",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 4,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "MenubarContent sideOffset=8 (current 4)"
+ },
+ {
+  "nodeId": "13:442",
+  "name": "menubar (instance of 8:325)",
+  "prop": "width",
+  "index": 0,
+  "current": "233x40 (no overrides)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "All raw values are on the Primitives menubar main 8:325 (menubar.md) and menubar item 8:314 (menubar-item.md)"
+ },
+ {
+  "nodeId": "13:350",
+  "name": "menu bar content (instance of context menu 12:393)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#f1f5f9 (style slate/100) outside (from main)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Main-owned (context-menu audit): should become border/border, inside; content p-1, shadow-md, min-w-[12rem]=192 OK"
+ },
+ {
+  "nodeId": "I13:350;12:247",
+  "name": "menu item \"New Incognito Window\"",
+  "prop": "opacity",
+  "index": 0,
+  "current": "text layers 0.5 (main disabled pattern)",
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Disabled should be opacity-50 on the whole item; via menu item State=disabled variant"
+ },
+ {
+  "nodeId": "I13:350;12:241;4:5779",
+  "name": "⌘N shortcut",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b (style slate/500) (fills override, same value)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "MenubarShortcut text-muted-foreground; override is redundant, reset it"
+ }
+]

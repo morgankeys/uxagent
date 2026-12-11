@@ -1,0 +1,72 @@
+[
+ {
+  "nodeId": "6:212",
+  "name": "tabs",
+  "prop": "fill",
+  "index": 0,
+  "current": "#f1f5f9 (style slate/100)",
+  "token": "Theme/muted/muted",
+  "confidence": "high",
+  "note": "TabsList bg-muted"
+ },
+ {
+  "nodeId": "6:212",
+  "name": "tabs",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-lg",
+  "confidence": "high",
+  "note": "rounded-lg = 10"
+ },
+ {
+  "nodeId": "6:212",
+  "name": "tabs",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 5,
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "p-[3px] is an arbitrary value with no spacing token; set 3 raw (known exception)"
+ },
+ {
+  "nodeId": "6:212",
+  "name": "tabs",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 5,
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "p-[3px] is an arbitrary value with no spacing token; set 3 raw (known exception)"
+ },
+ {
+  "nodeId": "6:212",
+  "name": "tabs",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 5,
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "p-[3px] is an arbitrary value with no spacing token; set 3 raw (known exception)"
+ },
+ {
+  "nodeId": "6:212",
+  "name": "tabs",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 5,
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "p-[3px] is an arbitrary value with no spacing token; set 3 raw (known exception)"
+ },
+ {
+  "nodeId": "6:212",
+  "name": "tabs",
+  "prop": "height",
+  "index": 0,
+  "current": 42,
+  "token": "Spacing/spacing/9",
+  "confidence": "high",
+  "note": "h-9 = 36 (current hugs to 42)"
+ }
+]

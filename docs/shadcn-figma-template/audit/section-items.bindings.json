@@ -1,0 +1,572 @@
+[
+ {
+  "nodeId": "2:257",
+  "name": "section items (set)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#9747ff",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Figma component-set outline (#9747ff dashed); leave alone"
+ },
+ {
+  "nodeId": "2:199",
+  "name": "type=divider",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "medium",
+  "note": "separator sits on the popover; fill could be removed"
+ },
+ {
+  "nodeId": "2:199",
+  "name": "type=divider",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 0,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "DropdownMenuSeparator -mx-1 my-1: add 4px top/bottom margin as padding"
+ },
+ {
+  "nodeId": "2:199",
+  "name": "type=divider",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 0,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "my-1"
+ },
+ {
+  "nodeId": "1:158",
+  "name": "Line 1",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#f1f5f9 (style slate/100)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "separator is bg-border (h-px); Figma used slate-100 (lighter than border)"
+ },
+ {
+  "nodeId": "1:158",
+  "name": "Line 1",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "h-px"
+ },
+ {
+  "nodeId": "12:504",
+  "name": "type=top section",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "slice of DropdownMenuContent (bg-popover)"
+ },
+ {
+  "nodeId": "12:504",
+  "name": "type=top section",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "content p-1 = 4px; 5 is off-scale"
+ },
+ {
+  "nodeId": "12:504",
+  "name": "type=top section",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "content p-1 = 4px; 5 is off-scale"
+ },
+ {
+  "nodeId": "12:504",
+  "name": "type=top section",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "content p-1 = 4px; 5 is off-scale"
+ },
+ {
+  "nodeId": "12:504",
+  "name": "type=top section",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "content p-1 = 4px; 5 is off-scale"
+ },
+ {
+  "nodeId": "12:516",
+  "name": "type=middle section",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "slice of DropdownMenuContent (bg-popover)"
+ },
+ {
+  "nodeId": "12:516",
+  "name": "type=middle section",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "content p-1 = 4px; 5 is off-scale"
+ },
+ {
+  "nodeId": "12:516",
+  "name": "type=middle section",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "content p-1 = 4px; 5 is off-scale"
+ },
+ {
+  "nodeId": "12:516",
+  "name": "type=middle section",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "content p-1 = 4px; 5 is off-scale"
+ },
+ {
+  "nodeId": "12:516",
+  "name": "type=middle section",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "content p-1 = 4px; 5 is off-scale"
+ },
+ {
+  "nodeId": "12:516",
+  "name": "type=middle section",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/0",
+  "confidence": "medium",
+  "note": "single child, no visible effect; menu groups have no gap"
+ },
+ {
+  "nodeId": "12:521",
+  "name": "type=title section",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "slice of DropdownMenuContent (bg-popover)"
+ },
+ {
+  "nodeId": "12:521",
+  "name": "type=title section",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "content p-1 = 4px; 5 is off-scale"
+ },
+ {
+  "nodeId": "12:521",
+  "name": "type=title section",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "content p-1 = 4px; 5 is off-scale"
+ },
+ {
+  "nodeId": "12:521",
+  "name": "type=title section",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "content p-1 = 4px; 5 is off-scale"
+ },
+ {
+  "nodeId": "12:521",
+  "name": "type=title section",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "content p-1 = 4px; 5 is off-scale"
+ },
+ {
+  "nodeId": "12:521",
+  "name": "type=title section",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/0",
+  "confidence": "medium",
+  "note": "single child, no visible effect; menu groups have no gap"
+ },
+ {
+  "nodeId": "12:522",
+  "name": "type=bottom section",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "slice of DropdownMenuContent (bg-popover)"
+ },
+ {
+  "nodeId": "12:522",
+  "name": "type=bottom section",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "content p-1 = 4px; 5 is off-scale"
+ },
+ {
+  "nodeId": "12:522",
+  "name": "type=bottom section",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "content p-1 = 4px; 5 is off-scale"
+ },
+ {
+  "nodeId": "12:522",
+  "name": "type=bottom section",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "content p-1 = 4px; 5 is off-scale"
+ },
+ {
+  "nodeId": "12:522",
+  "name": "type=bottom section",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "content p-1 = 4px; 5 is off-scale"
+ },
+ {
+  "nodeId": "12:522",
+  "name": "type=bottom section",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/0",
+  "confidence": "medium",
+  "note": "single child, no visible effect; menu groups have no gap"
+ },
+ {
+  "nodeId": "12:418",
+  "name": "menu item \"Back\"",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "instance override = inset item (data-[inset]:pl-8); better as an inset variant/boolean on menu item"
+ },
+ {
+  "nodeId": "12:419",
+  "name": "menu item \"Forward\"",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "instance override = inset item (data-[inset]:pl-8); better as an inset variant/boolean on menu item"
+ },
+ {
+  "nodeId": "12:420",
+  "name": "menu item \"Reload\"",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "instance override = inset item (data-[inset]:pl-8); better as an inset variant/boolean on menu item"
+ },
+ {
+  "nodeId": "12:421",
+  "name": "menu item \"More Tools\"",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "instance override = inset item (data-[inset]:pl-8); better as an inset variant/boolean on menu item"
+ },
+ {
+  "nodeId": "12:425",
+  "name": "menu item \"Show Full Urls\"",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "instance override = inset item (data-[inset]:pl-8); better as an inset variant/boolean on menu item"
+ },
+ {
+  "nodeId": "12:430",
+  "name": "menu item \"Pedro Duarte\"",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "instance override = inset item (data-[inset]:pl-8); better as an inset variant/boolean on menu item"
+ },
+ {
+  "nodeId": "12:431",
+  "name": "menu item \"Colm Tuite\"",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "instance override = inset item (data-[inset]:pl-8); better as an inset variant/boolean on menu item"
+ },
+ {
+  "nodeId": "12:432",
+  "name": "menu item \"Pietro Schirano\"",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "instance override = inset item (data-[inset]:pl-8); better as an inset variant/boolean on menu item"
+ },
+ {
+  "nodeId": "I12:418;4:5778",
+  "name": "label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "medium",
+  "note": "textStyleId overridden on instance (same value as main); shadcn item weight is normal"
+ },
+ {
+  "nodeId": "I12:419;4:6556",
+  "name": "label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "medium",
+  "note": "textStyleId overridden on instance (same value as main); shadcn item weight is normal"
+ },
+ {
+  "nodeId": "I12:420;4:5778",
+  "name": "label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "medium",
+  "note": "textStyleId overridden on instance (same value as main); shadcn item weight is normal"
+ },
+ {
+  "nodeId": "I12:421;4:6340",
+  "name": "label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "medium",
+  "note": "textStyleId overridden on instance (same value as main); shadcn item weight is normal"
+ },
+ {
+  "nodeId": "I12:424;4:5778",
+  "name": "label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "medium",
+  "note": "textStyleId overridden on instance (same value as main); shadcn item weight is normal"
+ },
+ {
+  "nodeId": "I12:425;4:5778",
+  "name": "label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "medium",
+  "note": "textStyleId overridden on instance (same value as main); shadcn item weight is normal"
+ },
+ {
+  "nodeId": "I12:430;4:5778",
+  "name": "label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "medium",
+  "note": "textStyleId overridden on instance (same value as main); shadcn item weight is normal"
+ },
+ {
+  "nodeId": "I12:431;4:5778",
+  "name": "label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "medium",
+  "note": "textStyleId overridden on instance (same value as main); shadcn item weight is normal"
+ },
+ {
+  "nodeId": "I12:432;4:5778",
+  "name": "label (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "medium",
+  "note": "textStyleId overridden on instance (same value as main); shadcn item weight is normal"
+ },
+ {
+  "nodeId": "I12:425;4:5778",
+  "name": "label (override)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#334155 (style slate/700)",
+  "token": "Theme/popover/popover-foreground",
+  "confidence": "high",
+  "note": "fills overridden on instance"
+ },
+ {
+  "nodeId": "I12:431;4:5778",
+  "name": "label (override)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#334155 (style slate/700)",
+  "token": "Theme/popover/popover-foreground",
+  "confidence": "high",
+  "note": "fills overridden on instance"
+ },
+ {
+  "nodeId": "I12:432;4:5778",
+  "name": "label (override)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#334155 (style slate/700)",
+  "token": "Theme/popover/popover-foreground",
+  "confidence": "high",
+  "note": "fills overridden on instance"
+ },
+ {
+  "nodeId": "I12:419;4:6557",
+  "name": "shortcut (override)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b (style slate/500)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "fills overridden on instance"
+ },
+ {
+  "nodeId": "I12:418;4:5779",
+  "name": "shortcut (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "detail",
+  "token": "Typography/text style ui/text-xs",
+  "confidence": "high",
+  "note": "textStyleId overridden on instance"
+ },
+ {
+  "nodeId": "I12:419;4:6557",
+  "name": "shortcut (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "detail",
+  "token": "Typography/text style ui/text-xs",
+  "confidence": "high",
+  "note": "textStyleId overridden on instance"
+ },
+ {
+  "nodeId": "I12:420;4:5779",
+  "name": "shortcut (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "detail",
+  "token": "Typography/text style ui/text-xs",
+  "confidence": "high",
+  "note": "textStyleId overridden on instance"
+ },
+ {
+  "nodeId": "I12:424;4:5779",
+  "name": "shortcut (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "detail",
+  "token": "Typography/text style ui/text-xs",
+  "confidence": "high",
+  "note": "textStyleId overridden on instance"
+ },
+ {
+  "nodeId": "I12:424;4:6249;4:1210",
+  "name": "icon/check Vector (override)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 (style slate/700)",
+  "token": "Theme/popover/popover-foreground",
+  "confidence": "medium",
+  "note": "checkbox-item indicator CheckIcon inherits text colour (no muted class)"
+ },
+ {
+  "nodeId": "I12:424;4:6249;4:1210",
+  "name": "icon/check Vector",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 2,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "icon geometry"
+ },
+ {
+  "nodeId": "I12:427;12:343",
+  "name": "section title (override)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium (overrides main suble - semibold)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "DropdownMenuLabel text-sm font-medium"
+ }
+]

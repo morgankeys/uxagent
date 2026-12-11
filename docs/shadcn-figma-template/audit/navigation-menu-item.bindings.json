@@ -1,0 +1,432 @@
+[
+ {
+  "nodeId": "13:551",
+  "name": "navigation menu item (set)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#9747ff",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Figma component-set outline (#9747ff dashed); leave alone"
+ },
+ {
+  "nodeId": "13:545",
+  "name": "type=dropdown, state=default",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "navigationMenuTriggerStyle bg-background"
+ },
+ {
+  "nodeId": "13:545",
+  "name": "type=dropdown, state=default",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 0,
+  "token": "Radius/radius-md",
+  "confidence": "medium",
+  "note": "rounded-md applies in every state; missing on default variants"
+ },
+ {
+  "nodeId": "13:545",
+  "name": "type=dropdown, state=default",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-4 py-2 (h-9)"
+ },
+ {
+  "nodeId": "13:545",
+  "name": "type=dropdown, state=default",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "px-4 py-2 (h-9)"
+ },
+ {
+  "nodeId": "13:545",
+  "name": "type=dropdown, state=default",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-4 py-2 (h-9)"
+ },
+ {
+  "nodeId": "13:545",
+  "name": "type=dropdown, state=default",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "px-4 py-2 (h-9)"
+ },
+ {
+  "nodeId": "13:524",
+  "name": "Frame 3",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 4,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "chevron ml-1"
+ },
+ {
+  "nodeId": "13:521",
+  "name": "label",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "inherits foreground"
+ },
+ {
+  "nodeId": "13:521",
+  "name": "label",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "text-sm font-medium"
+ },
+ {
+  "nodeId": "13:546",
+  "name": "type=Default, state=selected",
+  "prop": "fill",
+  "index": 0,
+  "current": "#f1f5f9 (style slate/100)",
+  "token": "Theme/accent/accent",
+  "confidence": "medium",
+  "note": "open trigger: bg-accent/50 (paint opacity 50%)"
+ },
+ {
+  "nodeId": "13:546",
+  "name": "type=Default, state=selected",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md = 8"
+ },
+ {
+  "nodeId": "13:546",
+  "name": "type=Default, state=selected",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-4 py-2 (h-9)"
+ },
+ {
+  "nodeId": "13:546",
+  "name": "type=Default, state=selected",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "px-4 py-2 (h-9)"
+ },
+ {
+  "nodeId": "13:546",
+  "name": "type=Default, state=selected",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-4 py-2 (h-9)"
+ },
+ {
+  "nodeId": "13:546",
+  "name": "type=Default, state=selected",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "px-4 py-2 (h-9)"
+ },
+ {
+  "nodeId": "13:529",
+  "name": "Frame 3",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 4,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "chevron ml-1"
+ },
+ {
+  "nodeId": "13:530",
+  "name": "label",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/accent/accent-foreground",
+  "confidence": "high",
+  "note": "open/hover/focus: text-accent-foreground"
+ },
+ {
+  "nodeId": "13:530",
+  "name": "label",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "text-sm font-medium"
+ },
+ {
+  "nodeId": "13:547",
+  "name": "type=link, state=selected",
+  "prop": "fill",
+  "index": 0,
+  "current": "#f1f5f9 (style slate/100)",
+  "token": "Theme/accent/accent",
+  "confidence": "medium",
+  "note": "hover/focus bg-accent; active link data-[active=true]:bg-accent/50"
+ },
+ {
+  "nodeId": "13:547",
+  "name": "type=link, state=selected",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md = 8"
+ },
+ {
+  "nodeId": "13:547",
+  "name": "type=link, state=selected",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-4 py-2 (h-9)"
+ },
+ {
+  "nodeId": "13:547",
+  "name": "type=link, state=selected",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "px-4 py-2 (h-9)"
+ },
+ {
+  "nodeId": "13:547",
+  "name": "type=link, state=selected",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-4 py-2 (h-9)"
+ },
+ {
+  "nodeId": "13:547",
+  "name": "type=link, state=selected",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "px-4 py-2 (h-9)"
+ },
+ {
+  "nodeId": "13:536",
+  "name": "Frame 3",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 4,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "chevron ml-1"
+ },
+ {
+  "nodeId": "13:537",
+  "name": "label",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/accent/accent-foreground",
+  "confidence": "high",
+  "note": "open/hover/focus: text-accent-foreground"
+ },
+ {
+  "nodeId": "13:537",
+  "name": "label",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "text-sm font-medium"
+ },
+ {
+  "nodeId": "13:549",
+  "name": "type=link, state=Default",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (style white)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "navigationMenuTriggerStyle bg-background"
+ },
+ {
+  "nodeId": "13:549",
+  "name": "type=link, state=Default",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 0,
+  "token": "Radius/radius-md",
+  "confidence": "medium",
+  "note": "rounded-md applies in every state; missing on default variants"
+ },
+ {
+  "nodeId": "13:549",
+  "name": "type=link, state=Default",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-4 py-2 (h-9)"
+ },
+ {
+  "nodeId": "13:549",
+  "name": "type=link, state=Default",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "px-4 py-2 (h-9)"
+ },
+ {
+  "nodeId": "13:549",
+  "name": "type=link, state=Default",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-4 py-2 (h-9)"
+ },
+ {
+  "nodeId": "13:549",
+  "name": "type=link, state=Default",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "px-4 py-2 (h-9)"
+ },
+ {
+  "nodeId": "13:542",
+  "name": "Frame 3",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 4,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "chevron ml-1"
+ },
+ {
+  "nodeId": "13:543",
+  "name": "label",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "inherits foreground"
+ },
+ {
+  "nodeId": "13:543",
+  "name": "label",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "text-sm font-medium"
+ },
+ {
+  "nodeId": "I13:522;4:1220",
+  "name": "chevron Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (raw, from icon main)",
+  "token": "Theme/base/foreground",
+  "confidence": "medium",
+  "note": "ChevronDownIcon inherits currentColor (accent-foreground when open). Fix at icon level or as override"
+ },
+ {
+  "nodeId": "I13:522;4:1220",
+  "name": "chevron Vector",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "icon geometry"
+ },
+ {
+  "nodeId": "I13:531;4:1232",
+  "name": "chevron Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (raw, from icon main)",
+  "token": "Theme/base/foreground",
+  "confidence": "medium",
+  "note": "ChevronDownIcon inherits currentColor (accent-foreground when open). Fix at icon level or as override"
+ },
+ {
+  "nodeId": "I13:531;4:1232",
+  "name": "chevron Vector",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "icon geometry"
+ },
+ {
+  "nodeId": "13:538",
+  "name": "icon/chevron-up (hidden)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (hidden)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "hidden chevron in link variants; delete"
+ },
+ {
+  "nodeId": "13:544",
+  "name": "icon/chevron-up (hidden)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (hidden)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "hidden chevron in link variants; delete"
+ }
+]

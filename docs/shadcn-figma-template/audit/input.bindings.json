@@ -1,0 +1,3512 @@
+[
+ {
+  "nodeId": "2:285",
+  "name": "input",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#9747ff",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Component-set outline (dashed #9747ff); Figma convention, leave alone."
+ },
+ {
+  "nodeId": "2:285",
+  "name": "input",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 5,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Component-set container radius; presentation only."
+ },
+ {
+  "nodeId": "2:283",
+  "name": "Size=default, State=default",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "Label / control / description stack: gap-1.5 (shadcn Field uses gap-3; old docs gap-1.5)."
+ },
+ {
+  "nodeId": "2:270",
+  "name": "label (Size=default, State=default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/20",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": "Label: text-sm leading-none font-medium."
+ },
+ {
+  "nodeId": "2:270",
+  "name": "label (Size=default, State=default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:262",
+  "name": "input/with button (Size=default, State=default)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "Input + button: gap-2."
+ },
+ {
+  "nodeId": "6:263",
+  "name": "default (Size=default, State=default)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single-child frame; gap has no effect. Frame is redundant: flatten."
+ },
+ {
+  "nodeId": "6:264",
+  "name": "field (Size=default, State=default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "Contract: input white -> background. shadcn is bg-transparent (dark: bg-input/30); background is the closest token."
+ },
+ {
+  "nodeId": "6:264",
+  "name": "field (Size=default, State=default)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#cbd5e1 (raw, slate-300)",
+  "token": "Theme/border/input",
+  "confidence": "high",
+  "note": "border-input. Stroke align OUTSIDE should be INSIDE (border-box)."
+ },
+ {
+  "nodeId": "6:264",
+  "name": "field (Size=default, State=default)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px border."
+ },
+ {
+  "nodeId": "6:264",
+  "name": "field (Size=default, State=default)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md."
+ },
+ {
+  "nodeId": "6:264",
+  "name": "field (Size=default, State=default)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3."
+ },
+ {
+  "nodeId": "6:264",
+  "name": "field (Size=default, State=default)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 56,
+  "token": "Spacing/spacing/3",
+  "confidence": "medium",
+  "note": "px-3 = 12; 56 reserves space for nothing (or an icon). Use spacing/3."
+ },
+ {
+  "nodeId": "6:264",
+  "name": "field (Size=default, State=default)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "shadcn py-1 + fixed h-9. Hug with py-2 and 20px text also yields 36; choose fixed height spacing/9 + spacing/1, or keep spacing/2 and hug."
+ },
+ {
+  "nodeId": "6:264",
+  "name": "field (Size=default, State=default)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "See paddingTop."
+ },
+ {
+  "nodeId": "6:264",
+  "name": "field (Size=default, State=default)",
+  "prop": "height",
+  "index": 0,
+  "current": 40,
+  "token": "Spacing/spacing/9",
+  "confidence": "medium",
+  "note": "h-9 = 36. Size=default (40, text-base) is the mobile size; shadcn has a single size."
+ },
+ {
+  "nodeId": "6:264",
+  "name": "field (Size=default, State=default)",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": "shadow-xs missing."
+ },
+ {
+  "nodeId": "6:265",
+  "name": "placeholder (Size=default, State=default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "p-ui",
+  "token": "Typography/text style ui/text-base",
+  "confidence": "medium",
+  "note": "md:text-sm (desktop). Size=default uses text-base (mobile)."
+ },
+ {
+  "nodeId": "6:265",
+  "name": "placeholder (Size=default, State=default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#94a3b8 [style slate/400]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "placeholder:text-muted-foreground"
+ },
+ {
+  "nodeId": "6:268",
+  "name": "button (detached, Size=default, State=default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/primary/primary",
+  "confidence": "high",
+  "note": "Detached copy of button default. Replace with a button instance (1:72)."
+ },
+ {
+  "nodeId": "6:268",
+  "name": "button (Size=default, State=default)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:268",
+  "name": "button (Size=default, State=default)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:268",
+  "name": "button (Size=default, State=default)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:268",
+  "name": "button (Size=default, State=default)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:268",
+  "name": "button (Size=default, State=default)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:268",
+  "name": "button (Size=default, State=default)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "gap-2."
+ },
+ {
+  "nodeId": "6:269",
+  "name": "button label (Size=default, State=default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:269",
+  "name": "button label (Size=default, State=default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/primary/primary-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "2:273",
+  "name": "helper text (Size=default, State=default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "Description: text-sm text-muted-foreground."
+ },
+ {
+  "nodeId": "2:273",
+  "name": "helper text (Size=default, State=default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b [style slate/500]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:296",
+  "name": "Size=default, State=completed",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "Label / control / description stack: gap-1.5 (shadcn Field uses gap-3; old docs gap-1.5)."
+ },
+ {
+  "nodeId": "6:297",
+  "name": "label (Size=default, State=completed)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/20",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": "Label: text-sm leading-none font-medium."
+ },
+ {
+  "nodeId": "6:297",
+  "name": "label (Size=default, State=completed)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:298",
+  "name": "input/with button (Size=default, State=completed)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "Input + button: gap-2."
+ },
+ {
+  "nodeId": "6:299",
+  "name": "default (Size=default, State=completed)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single-child frame; gap has no effect. Frame is redundant: flatten."
+ },
+ {
+  "nodeId": "6:300",
+  "name": "field (Size=default, State=completed)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "Contract: input white -> background. shadcn is bg-transparent (dark: bg-input/30); background is the closest token."
+ },
+ {
+  "nodeId": "6:300",
+  "name": "field (Size=default, State=completed)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#cbd5e1 (raw, slate-300)",
+  "token": "Theme/border/input",
+  "confidence": "high",
+  "note": "border-input. Stroke align OUTSIDE should be INSIDE (border-box)."
+ },
+ {
+  "nodeId": "6:300",
+  "name": "field (Size=default, State=completed)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px border."
+ },
+ {
+  "nodeId": "6:300",
+  "name": "field (Size=default, State=completed)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md."
+ },
+ {
+  "nodeId": "6:300",
+  "name": "field (Size=default, State=completed)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3."
+ },
+ {
+  "nodeId": "6:300",
+  "name": "field (Size=default, State=completed)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 56,
+  "token": "Spacing/spacing/3",
+  "confidence": "medium",
+  "note": "px-3 = 12; 56 reserves space for nothing (or an icon). Use spacing/3."
+ },
+ {
+  "nodeId": "6:300",
+  "name": "field (Size=default, State=completed)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "shadcn py-1 + fixed h-9. Hug with py-2 and 20px text also yields 36; choose fixed height spacing/9 + spacing/1, or keep spacing/2 and hug."
+ },
+ {
+  "nodeId": "6:300",
+  "name": "field (Size=default, State=completed)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "See paddingTop."
+ },
+ {
+  "nodeId": "6:300",
+  "name": "field (Size=default, State=completed)",
+  "prop": "height",
+  "index": 0,
+  "current": 40,
+  "token": "Spacing/spacing/9",
+  "confidence": "medium",
+  "note": "h-9 = 36. Size=default (40, text-base) is the mobile size; shadcn has a single size."
+ },
+ {
+  "nodeId": "6:300",
+  "name": "field (Size=default, State=completed)",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": "shadow-xs missing."
+ },
+ {
+  "nodeId": "6:301",
+  "name": "value (Size=default, State=completed)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "p-ui",
+  "token": "Typography/text style ui/text-base",
+  "confidence": "medium",
+  "note": "md:text-sm (desktop). Size=default uses text-base (mobile)."
+ },
+ {
+  "nodeId": "6:301",
+  "name": "value (Size=default, State=completed)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [style slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "Value text inherits foreground."
+ },
+ {
+  "nodeId": "6:302",
+  "name": "button (detached, Size=default, State=completed)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/primary/primary",
+  "confidence": "high",
+  "note": "Detached copy of button default. Replace with a button instance (1:72)."
+ },
+ {
+  "nodeId": "6:302",
+  "name": "button (Size=default, State=completed)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:302",
+  "name": "button (Size=default, State=completed)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:302",
+  "name": "button (Size=default, State=completed)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:302",
+  "name": "button (Size=default, State=completed)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:302",
+  "name": "button (Size=default, State=completed)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:302",
+  "name": "button (Size=default, State=completed)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "gap-2."
+ },
+ {
+  "nodeId": "6:303",
+  "name": "button label (Size=default, State=completed)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:303",
+  "name": "button label (Size=default, State=completed)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/primary/primary-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:304",
+  "name": "helper text (Size=default, State=completed)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "Description: text-sm text-muted-foreground."
+ },
+ {
+  "nodeId": "6:304",
+  "name": "helper text (Size=default, State=completed)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b [style slate/500]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:360",
+  "name": "Size=default, State=focused",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "Label / control / description stack: gap-1.5 (shadcn Field uses gap-3; old docs gap-1.5)."
+ },
+ {
+  "nodeId": "6:361",
+  "name": "label (Size=default, State=focused)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/20",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": "Label: text-sm leading-none font-medium."
+ },
+ {
+  "nodeId": "6:361",
+  "name": "label (Size=default, State=focused)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:362",
+  "name": "input/with button (Size=default, State=focused)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 4,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "Input + button: gap-2. Focused uses 4 to make room for the fake ring wrapper; remove wrapper and use 8."
+ },
+ {
+  "nodeId": "6:363",
+  "name": "default (Size=default, State=focused)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 0,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single-child frame; gap has no effect. Frame is redundant: flatten."
+ },
+ {
+  "nodeId": "6:364",
+  "name": "field (Size=default, State=focused)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "Contract: input white -> background. shadcn is bg-transparent (dark: bg-input/30); background is the closest token."
+ },
+ {
+  "nodeId": "6:364",
+  "name": "field (Size=default, State=focused)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#cbd5e1 (raw, slate-300)",
+  "token": "Theme/border/ring",
+  "confidence": "high",
+  "note": "border-input; focused: border-ring. Stroke align OUTSIDE should be INSIDE (border-box)."
+ },
+ {
+  "nodeId": "6:364",
+  "name": "field (Size=default, State=focused)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px border."
+ },
+ {
+  "nodeId": "6:364",
+  "name": "field (Size=default, State=focused)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md."
+ },
+ {
+  "nodeId": "6:364",
+  "name": "field (Size=default, State=focused)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3."
+ },
+ {
+  "nodeId": "6:364",
+  "name": "field (Size=default, State=focused)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 56,
+  "token": "Spacing/spacing/3",
+  "confidence": "medium",
+  "note": "px-3 = 12; 56 reserves space for nothing (or an icon). Use spacing/3."
+ },
+ {
+  "nodeId": "6:364",
+  "name": "field (Size=default, State=focused)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "shadcn py-1 + fixed h-9. Hug with py-2 and 20px text also yields 36; choose fixed height spacing/9 + spacing/1, or keep spacing/2 and hug."
+ },
+ {
+  "nodeId": "6:364",
+  "name": "field (Size=default, State=focused)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "See paddingTop."
+ },
+ {
+  "nodeId": "6:364",
+  "name": "field (Size=default, State=focused)",
+  "prop": "height",
+  "index": 0,
+  "current": 40,
+  "token": "Spacing/spacing/9",
+  "confidence": "medium",
+  "note": "h-9 = 36. Size=default (40, text-base) is the mobile size; shadcn has a single size."
+ },
+ {
+  "nodeId": "6:364",
+  "name": "field (Size=default, State=focused)",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect focus/ring",
+  "confidence": "high",
+  "note": "focus-visible:ring-[3px] ring/50 (and keep shadow-xs). Replaces the \"Frame 2\" stroke wrapper."
+ },
+ {
+  "nodeId": "6:366",
+  "name": "button (detached, Size=default, State=focused)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/primary/primary",
+  "confidence": "high",
+  "note": "Detached copy of button default. Replace with a button instance (1:72)."
+ },
+ {
+  "nodeId": "6:366",
+  "name": "button (Size=default, State=focused)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:366",
+  "name": "button (Size=default, State=focused)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:366",
+  "name": "button (Size=default, State=focused)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:366",
+  "name": "button (Size=default, State=focused)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:366",
+  "name": "button (Size=default, State=focused)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:366",
+  "name": "button (Size=default, State=focused)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "gap-2."
+ },
+ {
+  "nodeId": "6:367",
+  "name": "button label (Size=default, State=focused)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:367",
+  "name": "button label (Size=default, State=focused)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/primary/primary-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:368",
+  "name": "helper text (Size=default, State=focused)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "Description: text-sm text-muted-foreground."
+ },
+ {
+  "nodeId": "6:368",
+  "name": "helper text (Size=default, State=focused)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b [style slate/500]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:341",
+  "name": "Size=default, State=completed (DUPLICATE)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "Label / control / description stack: gap-1.5 (shadcn Field uses gap-3; old docs gap-1.5)."
+ },
+ {
+  "nodeId": "6:342",
+  "name": "label (Size=default, State=completed (DUPLICATE))",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/20",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": "Label: text-sm leading-none font-medium."
+ },
+ {
+  "nodeId": "6:342",
+  "name": "label (Size=default, State=completed (DUPLICATE))",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:343",
+  "name": "input/with button (Size=default, State=completed (DUPLICATE))",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "Input + button: gap-2."
+ },
+ {
+  "nodeId": "6:344",
+  "name": "default (Size=default, State=completed (DUPLICATE))",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single-child frame; gap has no effect. Frame is redundant: flatten."
+ },
+ {
+  "nodeId": "6:345",
+  "name": "field (Size=default, State=completed (DUPLICATE))",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "Contract: input white -> background. shadcn is bg-transparent (dark: bg-input/30); background is the closest token."
+ },
+ {
+  "nodeId": "6:345",
+  "name": "field (Size=default, State=completed (DUPLICATE))",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#cbd5e1 (raw, slate-300)",
+  "token": "Theme/border/input",
+  "confidence": "high",
+  "note": "border-input. Stroke align OUTSIDE should be INSIDE (border-box)."
+ },
+ {
+  "nodeId": "6:345",
+  "name": "field (Size=default, State=completed (DUPLICATE))",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px border."
+ },
+ {
+  "nodeId": "6:345",
+  "name": "field (Size=default, State=completed (DUPLICATE))",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md."
+ },
+ {
+  "nodeId": "6:345",
+  "name": "field (Size=default, State=completed (DUPLICATE))",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3."
+ },
+ {
+  "nodeId": "6:345",
+  "name": "field (Size=default, State=completed (DUPLICATE))",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 56,
+  "token": "Spacing/spacing/3",
+  "confidence": "medium",
+  "note": "px-3 = 12; 56 reserves space for nothing (or an icon). Use spacing/3."
+ },
+ {
+  "nodeId": "6:345",
+  "name": "field (Size=default, State=completed (DUPLICATE))",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "shadcn py-1 + fixed h-9. Hug with py-2 and 20px text also yields 36; choose fixed height spacing/9 + spacing/1, or keep spacing/2 and hug."
+ },
+ {
+  "nodeId": "6:345",
+  "name": "field (Size=default, State=completed (DUPLICATE))",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "See paddingTop."
+ },
+ {
+  "nodeId": "6:345",
+  "name": "field (Size=default, State=completed (DUPLICATE))",
+  "prop": "height",
+  "index": 0,
+  "current": 40,
+  "token": "Spacing/spacing/9",
+  "confidence": "medium",
+  "note": "h-9 = 36. Size=default (40, text-base) is the mobile size; shadcn has a single size."
+ },
+ {
+  "nodeId": "6:345",
+  "name": "field (Size=default, State=completed (DUPLICATE))",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": "shadow-xs missing."
+ },
+ {
+  "nodeId": "6:346",
+  "name": "value (Size=default, State=completed (DUPLICATE))",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "p-ui",
+  "token": "Typography/text style ui/text-base",
+  "confidence": "medium",
+  "note": "md:text-sm (desktop). Size=default uses text-base (mobile)."
+ },
+ {
+  "nodeId": "6:346",
+  "name": "value (Size=default, State=completed (DUPLICATE))",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [style slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "Value text inherits foreground."
+ },
+ {
+  "nodeId": "6:347",
+  "name": "button (detached, Size=default, State=completed (DUPLICATE))",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/primary/primary",
+  "confidence": "high",
+  "note": "Detached copy of button default. Replace with a button instance (1:72)."
+ },
+ {
+  "nodeId": "6:347",
+  "name": "button (Size=default, State=completed (DUPLICATE))",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:347",
+  "name": "button (Size=default, State=completed (DUPLICATE))",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:347",
+  "name": "button (Size=default, State=completed (DUPLICATE))",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:347",
+  "name": "button (Size=default, State=completed (DUPLICATE))",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:347",
+  "name": "button (Size=default, State=completed (DUPLICATE))",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:347",
+  "name": "button (Size=default, State=completed (DUPLICATE))",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "gap-2."
+ },
+ {
+  "nodeId": "6:348",
+  "name": "button label (Size=default, State=completed (DUPLICATE))",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:348",
+  "name": "button label (Size=default, State=completed (DUPLICATE))",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/primary/primary-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:349",
+  "name": "helper text (Size=default, State=completed (DUPLICATE))",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "Description: text-sm text-muted-foreground."
+ },
+ {
+  "nodeId": "6:349",
+  "name": "helper text (Size=default, State=completed (DUPLICATE))",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b [style slate/500]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:278",
+  "name": "Size=default, State=disabled",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "Label / control / description stack: gap-1.5 (shadcn Field uses gap-3; old docs gap-1.5)."
+ },
+ {
+  "nodeId": "6:278",
+  "name": "Size=default, State=disabled",
+  "prop": "opacity",
+  "index": 0,
+  "current": 0.5,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "disabled:opacity-50; correct, keep raw."
+ },
+ {
+  "nodeId": "6:279",
+  "name": "label (Size=default, State=disabled)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/20",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": "Label: text-sm leading-none font-medium."
+ },
+ {
+  "nodeId": "6:279",
+  "name": "label (Size=default, State=disabled)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:280",
+  "name": "input/with button (Size=default, State=disabled)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "Input + button: gap-2."
+ },
+ {
+  "nodeId": "6:281",
+  "name": "default (Size=default, State=disabled)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single-child frame; gap has no effect. Frame is redundant: flatten."
+ },
+ {
+  "nodeId": "6:282",
+  "name": "field (Size=default, State=disabled)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "Contract: input white -> background. shadcn is bg-transparent (dark: bg-input/30); background is the closest token."
+ },
+ {
+  "nodeId": "6:282",
+  "name": "field (Size=default, State=disabled)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#cbd5e1 (raw, slate-300)",
+  "token": "Theme/border/input",
+  "confidence": "high",
+  "note": "border-input. Stroke align OUTSIDE should be INSIDE (border-box)."
+ },
+ {
+  "nodeId": "6:282",
+  "name": "field (Size=default, State=disabled)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px border."
+ },
+ {
+  "nodeId": "6:282",
+  "name": "field (Size=default, State=disabled)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md."
+ },
+ {
+  "nodeId": "6:282",
+  "name": "field (Size=default, State=disabled)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3."
+ },
+ {
+  "nodeId": "6:282",
+  "name": "field (Size=default, State=disabled)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 56,
+  "token": "Spacing/spacing/3",
+  "confidence": "medium",
+  "note": "px-3 = 12; 56 reserves space for nothing (or an icon). Use spacing/3."
+ },
+ {
+  "nodeId": "6:282",
+  "name": "field (Size=default, State=disabled)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "shadcn py-1 + fixed h-9. Hug with py-2 and 20px text also yields 36; choose fixed height spacing/9 + spacing/1, or keep spacing/2 and hug."
+ },
+ {
+  "nodeId": "6:282",
+  "name": "field (Size=default, State=disabled)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "See paddingTop."
+ },
+ {
+  "nodeId": "6:282",
+  "name": "field (Size=default, State=disabled)",
+  "prop": "height",
+  "index": 0,
+  "current": 40,
+  "token": "Spacing/spacing/9",
+  "confidence": "medium",
+  "note": "h-9 = 36. Size=default (40, text-base) is the mobile size; shadcn has a single size."
+ },
+ {
+  "nodeId": "6:282",
+  "name": "field (Size=default, State=disabled)",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": "shadow-xs missing."
+ },
+ {
+  "nodeId": "6:283",
+  "name": "placeholder (Size=default, State=disabled)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw 16/24",
+  "token": "Typography/text style ui/text-base",
+  "confidence": "medium",
+  "note": "md:text-sm (desktop). Size=default uses text-base (mobile)."
+ },
+ {
+  "nodeId": "6:283",
+  "name": "placeholder (Size=default, State=disabled)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#94a3b8 [style slate/400]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "placeholder:text-muted-foreground"
+ },
+ {
+  "nodeId": "6:284",
+  "name": "button (detached, Size=default, State=disabled)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/primary/primary",
+  "confidence": "high",
+  "note": "Detached copy of button default. Replace with a button instance (1:72)."
+ },
+ {
+  "nodeId": "6:284",
+  "name": "button (Size=default, State=disabled)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:284",
+  "name": "button (Size=default, State=disabled)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:284",
+  "name": "button (Size=default, State=disabled)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:284",
+  "name": "button (Size=default, State=disabled)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:284",
+  "name": "button (Size=default, State=disabled)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:284",
+  "name": "button (Size=default, State=disabled)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "gap-2."
+ },
+ {
+  "nodeId": "6:285",
+  "name": "button label (Size=default, State=disabled)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:285",
+  "name": "button label (Size=default, State=disabled)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/primary/primary-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:286",
+  "name": "helper text (Size=default, State=disabled)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 14/20",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "Description: text-sm text-muted-foreground."
+ },
+ {
+  "nodeId": "6:286",
+  "name": "helper text (Size=default, State=disabled)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b [style slate/500]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:244",
+  "name": "Size=small, State=default",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "Label / control / description stack: gap-1.5 (shadcn Field uses gap-3; old docs gap-1.5)."
+ },
+ {
+  "nodeId": "6:245",
+  "name": "label (Size=small, State=default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/20",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": "Label: text-sm leading-none font-medium."
+ },
+ {
+  "nodeId": "6:245",
+  "name": "label (Size=small, State=default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:270",
+  "name": "input/with button (Size=small, State=default)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "Input + button: gap-2."
+ },
+ {
+  "nodeId": "6:271",
+  "name": "default (Size=small, State=default)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single-child frame; gap has no effect. Frame is redundant: flatten."
+ },
+ {
+  "nodeId": "6:272",
+  "name": "field (Size=small, State=default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "Contract: input white -> background. shadcn is bg-transparent (dark: bg-input/30); background is the closest token."
+ },
+ {
+  "nodeId": "6:272",
+  "name": "field (Size=small, State=default)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#cbd5e1 (raw, slate-300)",
+  "token": "Theme/border/input",
+  "confidence": "high",
+  "note": "border-input. Stroke align OUTSIDE should be INSIDE (border-box)."
+ },
+ {
+  "nodeId": "6:272",
+  "name": "field (Size=small, State=default)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px border."
+ },
+ {
+  "nodeId": "6:272",
+  "name": "field (Size=small, State=default)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md."
+ },
+ {
+  "nodeId": "6:272",
+  "name": "field (Size=small, State=default)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3."
+ },
+ {
+  "nodeId": "6:272",
+  "name": "field (Size=small, State=default)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 56,
+  "token": "Spacing/spacing/3",
+  "confidence": "medium",
+  "note": "px-3 = 12; 56 reserves space for nothing (or an icon). Use spacing/3."
+ },
+ {
+  "nodeId": "6:272",
+  "name": "field (Size=small, State=default)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "shadcn py-1 + fixed h-9. Hug with py-2 and 20px text also yields 36; choose fixed height spacing/9 + spacing/1, or keep spacing/2 and hug."
+ },
+ {
+  "nodeId": "6:272",
+  "name": "field (Size=small, State=default)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "See paddingTop."
+ },
+ {
+  "nodeId": "6:272",
+  "name": "field (Size=small, State=default)",
+  "prop": "height",
+  "index": 0,
+  "current": 36,
+  "token": "Spacing/spacing/9",
+  "confidence": "high",
+  "note": "h-9 = 36. Size=default (40, text-base) is the mobile size; shadcn has a single size."
+ },
+ {
+  "nodeId": "6:272",
+  "name": "field (Size=small, State=default)",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": "shadow-xs missing."
+ },
+ {
+  "nodeId": "6:273",
+  "name": "placeholder (Size=small, State=default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "md:text-sm (desktop). Size=default uses text-base (mobile)."
+ },
+ {
+  "nodeId": "6:273",
+  "name": "placeholder (Size=small, State=default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#94a3b8 [style slate/400]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "placeholder:text-muted-foreground"
+ },
+ {
+  "nodeId": "6:276",
+  "name": "button (detached, Size=small, State=default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/primary/primary",
+  "confidence": "high",
+  "note": "Detached copy of button default. Replace with a button instance (1:72)."
+ },
+ {
+  "nodeId": "6:276",
+  "name": "button (Size=small, State=default)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:276",
+  "name": "button (Size=small, State=default)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:276",
+  "name": "button (Size=small, State=default)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:276",
+  "name": "button (Size=small, State=default)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:276",
+  "name": "button (Size=small, State=default)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:276",
+  "name": "button (Size=small, State=default)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "gap-2."
+ },
+ {
+  "nodeId": "6:277",
+  "name": "button label (Size=small, State=default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/20",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:277",
+  "name": "button label (Size=small, State=default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/primary/primary-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:247",
+  "name": "helper text (Size=small, State=default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "Description: text-sm text-muted-foreground."
+ },
+ {
+  "nodeId": "6:247",
+  "name": "helper text (Size=small, State=default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b [style slate/500]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:305",
+  "name": "Size=small, State=completed",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "Label / control / description stack: gap-1.5 (shadcn Field uses gap-3; old docs gap-1.5)."
+ },
+ {
+  "nodeId": "6:306",
+  "name": "label (Size=small, State=completed)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/20",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": "Label: text-sm leading-none font-medium."
+ },
+ {
+  "nodeId": "6:306",
+  "name": "label (Size=small, State=completed)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:307",
+  "name": "input/with button (Size=small, State=completed)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "Input + button: gap-2."
+ },
+ {
+  "nodeId": "6:308",
+  "name": "default (Size=small, State=completed)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single-child frame; gap has no effect. Frame is redundant: flatten."
+ },
+ {
+  "nodeId": "6:309",
+  "name": "field (Size=small, State=completed)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "Contract: input white -> background. shadcn is bg-transparent (dark: bg-input/30); background is the closest token."
+ },
+ {
+  "nodeId": "6:309",
+  "name": "field (Size=small, State=completed)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#cbd5e1 (raw, slate-300)",
+  "token": "Theme/border/input",
+  "confidence": "high",
+  "note": "border-input. Stroke align OUTSIDE should be INSIDE (border-box)."
+ },
+ {
+  "nodeId": "6:309",
+  "name": "field (Size=small, State=completed)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px border."
+ },
+ {
+  "nodeId": "6:309",
+  "name": "field (Size=small, State=completed)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md."
+ },
+ {
+  "nodeId": "6:309",
+  "name": "field (Size=small, State=completed)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3."
+ },
+ {
+  "nodeId": "6:309",
+  "name": "field (Size=small, State=completed)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 56,
+  "token": "Spacing/spacing/3",
+  "confidence": "medium",
+  "note": "px-3 = 12; 56 reserves space for nothing (or an icon). Use spacing/3."
+ },
+ {
+  "nodeId": "6:309",
+  "name": "field (Size=small, State=completed)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "shadcn py-1 + fixed h-9. Hug with py-2 and 20px text also yields 36; choose fixed height spacing/9 + spacing/1, or keep spacing/2 and hug."
+ },
+ {
+  "nodeId": "6:309",
+  "name": "field (Size=small, State=completed)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "See paddingTop."
+ },
+ {
+  "nodeId": "6:309",
+  "name": "field (Size=small, State=completed)",
+  "prop": "height",
+  "index": 0,
+  "current": 36,
+  "token": "Spacing/spacing/9",
+  "confidence": "high",
+  "note": "h-9 = 36. Size=default (40, text-base) is the mobile size; shadcn has a single size."
+ },
+ {
+  "nodeId": "6:309",
+  "name": "field (Size=small, State=completed)",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": "shadow-xs missing."
+ },
+ {
+  "nodeId": "6:310",
+  "name": "value (Size=small, State=completed)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "md:text-sm (desktop). Size=default uses text-base (mobile)."
+ },
+ {
+  "nodeId": "6:310",
+  "name": "value (Size=small, State=completed)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [style slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "Value text inherits foreground."
+ },
+ {
+  "nodeId": "6:311",
+  "name": "button (detached, Size=small, State=completed)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/primary/primary",
+  "confidence": "high",
+  "note": "Detached copy of button default. Replace with a button instance (1:72)."
+ },
+ {
+  "nodeId": "6:311",
+  "name": "button (Size=small, State=completed)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:311",
+  "name": "button (Size=small, State=completed)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:311",
+  "name": "button (Size=small, State=completed)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:311",
+  "name": "button (Size=small, State=completed)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:311",
+  "name": "button (Size=small, State=completed)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:311",
+  "name": "button (Size=small, State=completed)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "gap-2."
+ },
+ {
+  "nodeId": "6:312",
+  "name": "button label (Size=small, State=completed)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/20",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:312",
+  "name": "button label (Size=small, State=completed)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/primary/primary-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:313",
+  "name": "helper text (Size=small, State=completed)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "Description: text-sm text-muted-foreground."
+ },
+ {
+  "nodeId": "6:313",
+  "name": "helper text (Size=small, State=completed)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b [style slate/500]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:371",
+  "name": "Size=small, State=focused",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "Label / control / description stack: gap-1.5 (shadcn Field uses gap-3; old docs gap-1.5)."
+ },
+ {
+  "nodeId": "6:372",
+  "name": "label (Size=small, State=focused)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/20",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": "Label: text-sm leading-none font-medium."
+ },
+ {
+  "nodeId": "6:372",
+  "name": "label (Size=small, State=focused)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:373",
+  "name": "input/with button (Size=small, State=focused)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 4,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "Input + button: gap-2. Focused uses 4 to make room for the fake ring wrapper; remove wrapper and use 8."
+ },
+ {
+  "nodeId": "6:374",
+  "name": "default (Size=small, State=focused)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 0,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single-child frame; gap has no effect. Frame is redundant: flatten."
+ },
+ {
+  "nodeId": "6:375",
+  "name": "field (Size=small, State=focused)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "Contract: input white -> background. shadcn is bg-transparent (dark: bg-input/30); background is the closest token."
+ },
+ {
+  "nodeId": "6:375",
+  "name": "field (Size=small, State=focused)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#cbd5e1 (raw, slate-300)",
+  "token": "Theme/border/ring",
+  "confidence": "high",
+  "note": "border-input; focused: border-ring. Stroke align OUTSIDE should be INSIDE (border-box)."
+ },
+ {
+  "nodeId": "6:375",
+  "name": "field (Size=small, State=focused)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px border."
+ },
+ {
+  "nodeId": "6:375",
+  "name": "field (Size=small, State=focused)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md."
+ },
+ {
+  "nodeId": "6:375",
+  "name": "field (Size=small, State=focused)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3."
+ },
+ {
+  "nodeId": "6:375",
+  "name": "field (Size=small, State=focused)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 56,
+  "token": "Spacing/spacing/3",
+  "confidence": "medium",
+  "note": "px-3 = 12; 56 reserves space for nothing (or an icon). Use spacing/3."
+ },
+ {
+  "nodeId": "6:375",
+  "name": "field (Size=small, State=focused)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "shadcn py-1 + fixed h-9. Hug with py-2 and 20px text also yields 36; choose fixed height spacing/9 + spacing/1, or keep spacing/2 and hug."
+ },
+ {
+  "nodeId": "6:375",
+  "name": "field (Size=small, State=focused)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "See paddingTop."
+ },
+ {
+  "nodeId": "6:375",
+  "name": "field (Size=small, State=focused)",
+  "prop": "height",
+  "index": 0,
+  "current": 36,
+  "token": "Spacing/spacing/9",
+  "confidence": "high",
+  "note": "h-9 = 36. Size=default (40, text-base) is the mobile size; shadcn has a single size."
+ },
+ {
+  "nodeId": "6:375",
+  "name": "field (Size=small, State=focused)",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect focus/ring",
+  "confidence": "high",
+  "note": "focus-visible:ring-[3px] ring/50 (and keep shadow-xs). Replaces the \"Frame 2\" stroke wrapper."
+ },
+ {
+  "nodeId": "6:377",
+  "name": "button (detached, Size=small, State=focused)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/primary/primary",
+  "confidence": "high",
+  "note": "Detached copy of button default. Replace with a button instance (1:72)."
+ },
+ {
+  "nodeId": "6:377",
+  "name": "button (Size=small, State=focused)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:377",
+  "name": "button (Size=small, State=focused)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:377",
+  "name": "button (Size=small, State=focused)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:377",
+  "name": "button (Size=small, State=focused)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:377",
+  "name": "button (Size=small, State=focused)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:377",
+  "name": "button (Size=small, State=focused)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "gap-2."
+ },
+ {
+  "nodeId": "6:378",
+  "name": "button label (Size=small, State=focused)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/20",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:378",
+  "name": "button label (Size=small, State=focused)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/primary/primary-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:379",
+  "name": "helper text (Size=small, State=focused)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "Description: text-sm text-muted-foreground."
+ },
+ {
+  "nodeId": "6:379",
+  "name": "helper text (Size=small, State=focused)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b [style slate/500]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:287",
+  "name": "Size=small, State=disabled",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "Label / control / description stack: gap-1.5 (shadcn Field uses gap-3; old docs gap-1.5)."
+ },
+ {
+  "nodeId": "6:287",
+  "name": "Size=small, State=disabled",
+  "prop": "opacity",
+  "index": 0,
+  "current": 0.5,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "disabled:opacity-50; correct, keep raw."
+ },
+ {
+  "nodeId": "6:288",
+  "name": "label (Size=small, State=disabled)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/20",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": "Label: text-sm leading-none font-medium."
+ },
+ {
+  "nodeId": "6:288",
+  "name": "label (Size=small, State=disabled)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:289",
+  "name": "input/with button (Size=small, State=disabled)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "Input + button: gap-2."
+ },
+ {
+  "nodeId": "6:290",
+  "name": "default (Size=small, State=disabled)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single-child frame; gap has no effect. Frame is redundant: flatten."
+ },
+ {
+  "nodeId": "6:291",
+  "name": "field (Size=small, State=disabled)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "Contract: input white -> background. shadcn is bg-transparent (dark: bg-input/30); background is the closest token."
+ },
+ {
+  "nodeId": "6:291",
+  "name": "field (Size=small, State=disabled)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#cbd5e1 (raw, slate-300)",
+  "token": "Theme/border/input",
+  "confidence": "high",
+  "note": "border-input. Stroke align OUTSIDE should be INSIDE (border-box)."
+ },
+ {
+  "nodeId": "6:291",
+  "name": "field (Size=small, State=disabled)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px border."
+ },
+ {
+  "nodeId": "6:291",
+  "name": "field (Size=small, State=disabled)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md."
+ },
+ {
+  "nodeId": "6:291",
+  "name": "field (Size=small, State=disabled)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3."
+ },
+ {
+  "nodeId": "6:291",
+  "name": "field (Size=small, State=disabled)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 56,
+  "token": "Spacing/spacing/3",
+  "confidence": "medium",
+  "note": "px-3 = 12; 56 reserves space for nothing (or an icon). Use spacing/3."
+ },
+ {
+  "nodeId": "6:291",
+  "name": "field (Size=small, State=disabled)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "shadcn py-1 + fixed h-9. Hug with py-2 and 20px text also yields 36; choose fixed height spacing/9 + spacing/1, or keep spacing/2 and hug."
+ },
+ {
+  "nodeId": "6:291",
+  "name": "field (Size=small, State=disabled)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "See paddingTop."
+ },
+ {
+  "nodeId": "6:291",
+  "name": "field (Size=small, State=disabled)",
+  "prop": "height",
+  "index": 0,
+  "current": 36,
+  "token": "Spacing/spacing/9",
+  "confidence": "high",
+  "note": "h-9 = 36. Size=default (40, text-base) is the mobile size; shadcn has a single size."
+ },
+ {
+  "nodeId": "6:291",
+  "name": "field (Size=small, State=disabled)",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": "shadow-xs missing."
+ },
+ {
+  "nodeId": "6:292",
+  "name": "placeholder (Size=small, State=disabled)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "md:text-sm (desktop). Size=default uses text-base (mobile)."
+ },
+ {
+  "nodeId": "6:292",
+  "name": "placeholder (Size=small, State=disabled)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#94a3b8 [style slate/400]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "placeholder:text-muted-foreground"
+ },
+ {
+  "nodeId": "6:293",
+  "name": "button (detached, Size=small, State=disabled)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/primary/primary",
+  "confidence": "high",
+  "note": "Detached copy of button default. Replace with a button instance (1:72)."
+ },
+ {
+  "nodeId": "6:293",
+  "name": "button (Size=small, State=disabled)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:293",
+  "name": "button (Size=small, State=disabled)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:293",
+  "name": "button (Size=small, State=disabled)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:293",
+  "name": "button (Size=small, State=disabled)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:293",
+  "name": "button (Size=small, State=disabled)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default px-4 py-2."
+ },
+ {
+  "nodeId": "6:293",
+  "name": "button (Size=small, State=disabled)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "gap-2."
+ },
+ {
+  "nodeId": "6:294",
+  "name": "button label (Size=small, State=disabled)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/20",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:294",
+  "name": "button label (Size=small, State=disabled)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/primary/primary-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:295",
+  "name": "helper text (Size=small, State=disabled)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "Description: text-sm text-muted-foreground."
+ },
+ {
+  "nodeId": "6:295",
+  "name": "helper text (Size=small, State=disabled)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b [style slate/500]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:369",
+  "name": "focus ring wrapper \"Frame 2\" (Size=default, focused)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#94a3b8 [style slate/400] w2 OUTSIDE",
+  "token": "Theme/border/ring",
+  "confidence": "medium",
+  "note": "Fake ring. Recommended: delete wrapper; set field stroke to border/ring and apply Effect focus/ring (3px ring/50). If kept, ring colour is border/ring at 50%."
+ },
+ {
+  "nodeId": "6:369",
+  "name": "focus ring wrapper \"Frame 2\" (Size=default, focused)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 2,
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "shadcn ring is 3px (effect spread), not a 2px stroke."
+ },
+ {
+  "nodeId": "6:369",
+  "name": "focus ring wrapper \"Frame 2\" (Size=default, focused)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 8,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Wrapper radius; goes away with the wrapper."
+ },
+ {
+  "nodeId": "6:369",
+  "name": "focus ring wrapper \"Frame 2\" (Size=default, focused)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Wrapper fill; goes away with the wrapper."
+ },
+ {
+  "nodeId": "6:369",
+  "name": "focus ring wrapper \"Frame 2\" (Size=default, focused)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 2,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Wrapper padding; goes away with the wrapper."
+ },
+ {
+  "nodeId": "6:369",
+  "name": "focus ring wrapper \"Frame 2\" (Size=default, focused)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 2,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Wrapper padding; goes away with the wrapper."
+ },
+ {
+  "nodeId": "6:369",
+  "name": "focus ring wrapper \"Frame 2\" (Size=default, focused)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 2,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Wrapper padding; goes away with the wrapper."
+ },
+ {
+  "nodeId": "6:369",
+  "name": "focus ring wrapper \"Frame 2\" (Size=default, focused)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 2,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Wrapper padding; goes away with the wrapper."
+ },
+ {
+  "nodeId": "6:380",
+  "name": "focus ring wrapper \"Frame 2\" (Size=small, focused)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#94a3b8 [style slate/400] w2 OUTSIDE",
+  "token": "Theme/border/ring",
+  "confidence": "medium",
+  "note": "Fake ring. Recommended: delete wrapper; set field stroke to border/ring and apply Effect focus/ring (3px ring/50). If kept, ring colour is border/ring at 50%."
+ },
+ {
+  "nodeId": "6:380",
+  "name": "focus ring wrapper \"Frame 2\" (Size=small, focused)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 2,
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "shadcn ring is 3px (effect spread), not a 2px stroke."
+ },
+ {
+  "nodeId": "6:380",
+  "name": "focus ring wrapper \"Frame 2\" (Size=small, focused)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 8,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Wrapper radius; goes away with the wrapper."
+ },
+ {
+  "nodeId": "6:380",
+  "name": "focus ring wrapper \"Frame 2\" (Size=small, focused)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Wrapper fill; goes away with the wrapper."
+ },
+ {
+  "nodeId": "6:380",
+  "name": "focus ring wrapper \"Frame 2\" (Size=small, focused)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 2,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Wrapper padding; goes away with the wrapper."
+ },
+ {
+  "nodeId": "6:380",
+  "name": "focus ring wrapper \"Frame 2\" (Size=small, focused)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 2,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Wrapper padding; goes away with the wrapper."
+ },
+ {
+  "nodeId": "6:380",
+  "name": "focus ring wrapper \"Frame 2\" (Size=small, focused)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 2,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Wrapper padding; goes away with the wrapper."
+ },
+ {
+  "nodeId": "6:380",
+  "name": "focus ring wrapper \"Frame 2\" (Size=small, focused)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 2,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Wrapper padding; goes away with the wrapper."
+ },
+ {
+  "nodeId": "13:844",
+  "name": "focus ring wrapper \"Frame 6\" (label-left, focused)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#94a3b8 [style slate/400] w2 OUTSIDE",
+  "token": "Theme/border/ring",
+  "confidence": "medium",
+  "note": "Fake ring. Recommended: delete wrapper; set field stroke to border/ring and apply Effect focus/ring (3px ring/50). If kept, ring colour is border/ring at 50%."
+ },
+ {
+  "nodeId": "13:844",
+  "name": "focus ring wrapper \"Frame 6\" (label-left, focused)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 2,
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "shadcn ring is 3px (effect spread), not a 2px stroke."
+ },
+ {
+  "nodeId": "13:844",
+  "name": "focus ring wrapper \"Frame 6\" (label-left, focused)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Wrapper radius; goes away with the wrapper."
+ },
+ {
+  "nodeId": "13:844",
+  "name": "focus ring wrapper \"Frame 6\" (label-left, focused)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 2,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Wrapper padding; goes away with the wrapper."
+ },
+ {
+  "nodeId": "13:844",
+  "name": "focus ring wrapper \"Frame 6\" (label-left, focused)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 2,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Wrapper padding; goes away with the wrapper."
+ },
+ {
+  "nodeId": "13:844",
+  "name": "focus ring wrapper \"Frame 6\" (label-left, focused)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 2,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Wrapper padding; goes away with the wrapper."
+ },
+ {
+  "nodeId": "13:844",
+  "name": "focus ring wrapper \"Frame 6\" (label-left, focused)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 2,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Wrapper padding; goes away with the wrapper."
+ },
+ {
+  "nodeId": "6:370",
+  "name": "caret Line 2 (default focused)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "Text caret = foreground (caret-color is currentColor)."
+ },
+ {
+  "nodeId": "6:370",
+  "name": "caret Line 2 (default focused)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:381",
+  "name": "caret Line 2 (small focused)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "Text caret = foreground (caret-color is currentColor)."
+ },
+ {
+  "nodeId": "6:381",
+  "name": "caret Line 2 (small focused)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:845",
+  "name": "caret Line 2 (label-left focused)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "Text caret = foreground (caret-color is currentColor)."
+ },
+ {
+  "nodeId": "13:845",
+  "name": "caret Line 2 (label-left focused)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "6:365",
+  "name": "hidden text in focused field",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Hidden junk layer; delete."
+ },
+ {
+  "nodeId": "6:376",
+  "name": "hidden text in focused field",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Hidden junk layer; delete."
+ },
+ {
+  "nodeId": "13:843",
+  "name": "hidden text in focused field",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Hidden junk layer; delete."
+ },
+ {
+  "nodeId": "13:810",
+  "name": "Size=small, State=default, type=label to the left",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single child; no effect."
+ },
+ {
+  "nodeId": "13:812",
+  "name": "row (Size=small, State=default, type=label to the left)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "medium",
+  "note": "Horizontal label/control gap. shadcn Field orientation=\"horizontal\" uses gap-3 (12); 16 = gap-4 fits the old demo (grid-cols-3 gap-4)."
+ },
+ {
+  "nodeId": "13:819",
+  "name": "label (Size=small, State=default, type=label to the left)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/20",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:819",
+  "name": "label (Size=small, State=default, type=label to the left)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:819",
+  "name": "label (Size=small, State=default, type=label to the left)",
+  "prop": "width",
+  "index": 0,
+  "current": 84,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Fixed label column width; layout choice."
+ },
+ {
+  "nodeId": "13:814",
+  "name": "field (Size=small, State=default, type=label to the left)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:814",
+  "name": "field (Size=small, State=default, type=label to the left)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#cbd5e1 (raw)",
+  "token": "Theme/border/input",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:814",
+  "name": "field (Size=small, State=default, type=label to the left)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:814",
+  "name": "field (Size=small, State=default, type=label to the left)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:814",
+  "name": "field (Size=small, State=default, type=label to the left)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:814",
+  "name": "field (Size=small, State=default, type=label to the left)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 56,
+  "token": "Spacing/spacing/3",
+  "confidence": "medium",
+  "note": "px-3."
+ },
+ {
+  "nodeId": "13:814",
+  "name": "field (Size=small, State=default, type=label to the left)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "See default variants."
+ },
+ {
+  "nodeId": "13:814",
+  "name": "field (Size=small, State=default, type=label to the left)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": ""
+ },
+ {
+  "nodeId": "13:814",
+  "name": "field (Size=small, State=default, type=label to the left)",
+  "prop": "height",
+  "index": 0,
+  "current": 36,
+  "token": "Spacing/spacing/9",
+  "confidence": "high",
+  "note": "h-9."
+ },
+ {
+  "nodeId": "13:814",
+  "name": "field (Size=small, State=default, type=label to the left)",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:815",
+  "name": "text (Size=small, State=default, type=label to the left)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:815",
+  "name": "text (Size=small, State=default, type=label to the left)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#94a3b8 [style slate/400]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:820",
+  "name": "Size=small, State=completed, type=label to the left",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single child; no effect."
+ },
+ {
+  "nodeId": "13:821",
+  "name": "row (Size=small, State=completed, type=label to the left)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "medium",
+  "note": "Horizontal label/control gap. shadcn Field orientation=\"horizontal\" uses gap-3 (12); 16 = gap-4 fits the old demo (grid-cols-3 gap-4)."
+ },
+ {
+  "nodeId": "13:822",
+  "name": "label (Size=small, State=completed, type=label to the left)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/20",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:822",
+  "name": "label (Size=small, State=completed, type=label to the left)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:822",
+  "name": "label (Size=small, State=completed, type=label to the left)",
+  "prop": "width",
+  "index": 0,
+  "current": 84,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Fixed label column width; layout choice."
+ },
+ {
+  "nodeId": "13:824",
+  "name": "field (Size=small, State=completed, type=label to the left)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:824",
+  "name": "field (Size=small, State=completed, type=label to the left)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#cbd5e1 (raw)",
+  "token": "Theme/border/input",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:824",
+  "name": "field (Size=small, State=completed, type=label to the left)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:824",
+  "name": "field (Size=small, State=completed, type=label to the left)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:824",
+  "name": "field (Size=small, State=completed, type=label to the left)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:824",
+  "name": "field (Size=small, State=completed, type=label to the left)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 56,
+  "token": "Spacing/spacing/3",
+  "confidence": "medium",
+  "note": "px-3."
+ },
+ {
+  "nodeId": "13:824",
+  "name": "field (Size=small, State=completed, type=label to the left)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "See default variants."
+ },
+ {
+  "nodeId": "13:824",
+  "name": "field (Size=small, State=completed, type=label to the left)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": ""
+ },
+ {
+  "nodeId": "13:824",
+  "name": "field (Size=small, State=completed, type=label to the left)",
+  "prop": "height",
+  "index": 0,
+  "current": 36,
+  "token": "Spacing/spacing/9",
+  "confidence": "high",
+  "note": "h-9."
+ },
+ {
+  "nodeId": "13:824",
+  "name": "field (Size=small, State=completed, type=label to the left)",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:825",
+  "name": "text (Size=small, State=completed, type=label to the left)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:825",
+  "name": "text (Size=small, State=completed, type=label to the left)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [style slate/900]",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:838",
+  "name": "Size=small, State=focused, type=label to the left",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single child; no effect."
+ },
+ {
+  "nodeId": "13:839",
+  "name": "row (Size=small, State=focused, type=label to the left)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "medium",
+  "note": "Horizontal label/control gap. shadcn Field orientation=\"horizontal\" uses gap-3 (12); 16 = gap-4 fits the old demo (grid-cols-3 gap-4)."
+ },
+ {
+  "nodeId": "13:840",
+  "name": "label (Size=small, State=focused, type=label to the left)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/20",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:840",
+  "name": "label (Size=small, State=focused, type=label to the left)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:840",
+  "name": "label (Size=small, State=focused, type=label to the left)",
+  "prop": "width",
+  "index": 0,
+  "current": 84,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Fixed label column width; layout choice."
+ },
+ {
+  "nodeId": "13:842",
+  "name": "field (Size=small, State=focused, type=label to the left)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:842",
+  "name": "field (Size=small, State=focused, type=label to the left)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#cbd5e1 (raw)",
+  "token": "Theme/border/ring",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:842",
+  "name": "field (Size=small, State=focused, type=label to the left)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:842",
+  "name": "field (Size=small, State=focused, type=label to the left)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:842",
+  "name": "field (Size=small, State=focused, type=label to the left)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:842",
+  "name": "field (Size=small, State=focused, type=label to the left)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 56,
+  "token": "Spacing/spacing/3",
+  "confidence": "medium",
+  "note": "px-3."
+ },
+ {
+  "nodeId": "13:842",
+  "name": "field (Size=small, State=focused, type=label to the left)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "See default variants."
+ },
+ {
+  "nodeId": "13:842",
+  "name": "field (Size=small, State=focused, type=label to the left)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": ""
+ },
+ {
+  "nodeId": "13:842",
+  "name": "field (Size=small, State=focused, type=label to the left)",
+  "prop": "height",
+  "index": 0,
+  "current": 36,
+  "token": "Spacing/spacing/9",
+  "confidence": "high",
+  "note": "h-9."
+ },
+ {
+  "nodeId": "13:842",
+  "name": "field (Size=small, State=focused, type=label to the left)",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect focus/ring",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:832",
+  "name": "Size=small, State=disabled, type=label to the left",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single child; no effect."
+ },
+ {
+  "nodeId": "13:833",
+  "name": "row (Size=small, State=disabled, type=label to the left)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "medium",
+  "note": "Horizontal label/control gap. shadcn Field orientation=\"horizontal\" uses gap-3 (12); 16 = gap-4 fits the old demo (grid-cols-3 gap-4)."
+ },
+ {
+  "nodeId": "13:834",
+  "name": "label (Size=small, State=disabled, type=label to the left)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/20",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:834",
+  "name": "label (Size=small, State=disabled, type=label to the left)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:834",
+  "name": "label (Size=small, State=disabled, type=label to the left)",
+  "prop": "width",
+  "index": 0,
+  "current": 84,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Fixed label column width; layout choice."
+ },
+ {
+  "nodeId": "13:835",
+  "name": "default (Size=small, State=disabled, type=label to the left)",
+  "prop": "opacity",
+  "index": 0,
+  "current": 0.5,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Only the control is dimmed (label stays full); acceptable. Correct value."
+ },
+ {
+  "nodeId": "13:836",
+  "name": "field (Size=small, State=disabled, type=label to the left)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:836",
+  "name": "field (Size=small, State=disabled, type=label to the left)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#cbd5e1 (raw)",
+  "token": "Theme/border/input",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:836",
+  "name": "field (Size=small, State=disabled, type=label to the left)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:836",
+  "name": "field (Size=small, State=disabled, type=label to the left)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:836",
+  "name": "field (Size=small, State=disabled, type=label to the left)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:836",
+  "name": "field (Size=small, State=disabled, type=label to the left)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 56,
+  "token": "Spacing/spacing/3",
+  "confidence": "medium",
+  "note": "px-3."
+ },
+ {
+  "nodeId": "13:836",
+  "name": "field (Size=small, State=disabled, type=label to the left)",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "See default variants."
+ },
+ {
+  "nodeId": "13:836",
+  "name": "field (Size=small, State=disabled, type=label to the left)",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": ""
+ },
+ {
+  "nodeId": "13:836",
+  "name": "field (Size=small, State=disabled, type=label to the left)",
+  "prop": "height",
+  "index": 0,
+  "current": 36,
+  "token": "Spacing/spacing/9",
+  "confidence": "high",
+  "note": "h-9."
+ },
+ {
+  "nodeId": "13:836",
+  "name": "field (Size=small, State=disabled, type=label to the left)",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:837",
+  "name": "text (Size=small, State=disabled, type=label to the left)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:837",
+  "name": "text (Size=small, State=disabled, type=label to the left)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#94a3b8 [style slate/400]",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": ""
+ }
+]

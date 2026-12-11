@@ -1,0 +1,82 @@
+[
+ {
+  "nodeId": "13:1646",
+  "name": "area (track)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#f1f5f9 (style slate/100)",
+  "token": "Theme/primary/primary",
+  "confidence": "high",
+  "note": "bg-primary/20: bind primary and set paint opacity 20%"
+ },
+ {
+  "nodeId": "13:1646",
+  "name": "area (track)",
+  "prop": "opacity",
+  "index": 0,
+  "current": "paint 100%",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Set the track paint opacity to 0.2 (no token for /20)"
+ },
+ {
+  "nodeId": "13:1646",
+  "name": "area (track)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 40,
+  "token": "Radius/radius-full",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1646",
+  "name": "area (track)",
+  "prop": "height",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "h-2 = 8"
+ },
+ {
+  "nodeId": "13:1647",
+  "name": "progress (indicator)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/primary/primary",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:1647",
+  "name": "progress (indicator)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 40,
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Indicator has no radius in code; clip it with the track (overflow-hidden rounded-full). Bind radius-full if no clip"
+ },
+ {
+  "nodeId": "13:1647",
+  "name": "progress (indicator)",
+  "prop": "height",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "h-full of an h-2 track"
+ },
+ {
+  "nodeId": "13:1649",
+  "name": "progress",
+  "prop": "height",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "Component is a plain frame (no auto layout, SCALE constraints); w-full"
+ }
+]

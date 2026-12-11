@@ -1,0 +1,32 @@
+[
+ {
+  "nodeId": "13:1631",
+  "name": "photo-1576075796033-848c2a5f3696 1",
+  "prop": "fill",
+  "index": 0,
+  "current": "IMAGE (FILL)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Image fill."
+ },
+ {
+  "nodeId": "13:1631",
+  "name": "photo-1576075796033-848c2a5f3696 1",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-lg",
+  "confidence": "medium",
+  "note": "Demo uses rounded-lg on AspectRatio and the image."
+ },
+ {
+  "nodeId": "13:1631",
+  "name": "photo-1576075796033-848c2a5f3696 1",
+  "prop": "width",
+  "index": 0,
+  "current": "690x388",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "16:9 example size (690/388 = 1.778)."
+ }
+]

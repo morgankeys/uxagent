@@ -1,0 +1,672 @@
+[
+ {
+  "nodeId": "4:6163",
+  "name": "menu item (set)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#9747ff",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Figma component-set outline (#9747ff dashed); leave alone"
+ },
+ {
+  "nodeId": "4:6157",
+  "name": "State=default, type=default",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "medium",
+  "note": "shadcn item has no background (transparent over bg-popover); bind to popover or remove the fill"
+ },
+ {
+  "nodeId": "4:6157",
+  "name": "State=default, type=default",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 0,
+  "token": "Radius/radius-sm",
+  "confidence": "medium",
+  "note": "rounded-sm applies in every state; set it so hover/focus fill is rounded"
+ },
+ {
+  "nodeId": "4:6157",
+  "name": "State=default, type=default",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "py-1.5 px-2 (inset variant: pl-8 = spacing/8)"
+ },
+ {
+  "nodeId": "4:6157",
+  "name": "State=default, type=default",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "py-1.5 px-2 (inset variant: pl-8 = spacing/8)"
+ },
+ {
+  "nodeId": "4:6157",
+  "name": "State=default, type=default",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "py-1.5 px-2 (inset variant: pl-8 = spacing/8)"
+ },
+ {
+  "nodeId": "4:6157",
+  "name": "State=default, type=default",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "py-1.5 px-2 (inset variant: pl-8 = spacing/8)"
+ },
+ {
+  "nodeId": "4:6157",
+  "name": "State=default, type=default",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "gap-2"
+ },
+ {
+  "nodeId": "4:5775",
+  "name": "⇤ (hidden)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a + #000000@0.20",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "hidden junk glyph layer; delete it"
+ },
+ {
+  "nodeId": "I4:6249;4:3047",
+  "name": "icon/mail Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 (style slate/700)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "[&_svg:not([class*='text-'])]:text-muted-foreground"
+ },
+ {
+  "nodeId": "I4:6249;4:3047",
+  "name": "icon/mail Vector",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1.333,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "icon geometry"
+ },
+ {
+  "nodeId": "I4:6249;4:3048",
+  "name": "icon/mail Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 (style slate/700)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "[&_svg:not([class*='text-'])]:text-muted-foreground"
+ },
+ {
+  "nodeId": "I4:6249;4:3048",
+  "name": "icon/mail Vector",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1.333,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "icon geometry"
+ },
+ {
+  "nodeId": "4:5778",
+  "name": "label",
+  "prop": "fill",
+  "index": 0,
+  "current": "#334155 (style slate/700)",
+  "token": "Theme/popover/popover-foreground",
+  "confidence": "high",
+  "note": "inherits text-popover-foreground; slate-700 has no role"
+ },
+ {
+  "nodeId": "4:5778",
+  "name": "label",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium (Inter Medium 14/20)",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "medium",
+  "note": "shadcn item is text-sm with normal weight (no font-medium); Figma uses medium"
+ },
+ {
+  "nodeId": "4:5779",
+  "name": "shortcut",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b (style slate/500)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "DropdownMenuShortcut text-muted-foreground"
+ },
+ {
+  "nodeId": "4:5779",
+  "name": "shortcut",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "detail (Inter Medium 12/20)",
+  "token": "Typography/text style ui/text-xs",
+  "confidence": "high",
+  "note": "text-xs tracking-widest (0.1em letter spacing, unbound); shadcn weight normal"
+ },
+ {
+  "nodeId": "I4:6322;4:1230",
+  "name": "chevron-right Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 (style slate/700)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "sub-trigger chevron; dropdown/context apply text-muted-foreground to svgs, menubar inherits foreground"
+ },
+ {
+  "nodeId": "I4:6322;4:1230",
+  "name": "chevron-right Vector",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1.333,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "icon geometry"
+ },
+ {
+  "nodeId": "4:6553",
+  "name": "State=diabled, type=default",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "medium",
+  "note": "shadcn item has no background (transparent over bg-popover); bind to popover or remove the fill"
+ },
+ {
+  "nodeId": "4:6553",
+  "name": "State=diabled, type=default",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 0,
+  "token": "Radius/radius-sm",
+  "confidence": "medium",
+  "note": "rounded-sm applies in every state; set it so hover/focus fill is rounded"
+ },
+ {
+  "nodeId": "4:6553",
+  "name": "State=diabled, type=default",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "py-1.5 px-2 (inset variant: pl-8 = spacing/8)"
+ },
+ {
+  "nodeId": "4:6553",
+  "name": "State=diabled, type=default",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "py-1.5 px-2 (inset variant: pl-8 = spacing/8)"
+ },
+ {
+  "nodeId": "4:6553",
+  "name": "State=diabled, type=default",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "py-1.5 px-2 (inset variant: pl-8 = spacing/8)"
+ },
+ {
+  "nodeId": "4:6553",
+  "name": "State=diabled, type=default",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "py-1.5 px-2 (inset variant: pl-8 = spacing/8)"
+ },
+ {
+  "nodeId": "4:6553",
+  "name": "State=diabled, type=default",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "gap-2"
+ },
+ {
+  "nodeId": "4:6554",
+  "name": "⇤ (hidden)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a + #000000@0.20",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "hidden junk glyph layer; delete it"
+ },
+ {
+  "nodeId": "I4:6555;4:3047",
+  "name": "icon/mail Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 (style slate/700)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "[&_svg:not([class*='text-'])]:text-muted-foreground"
+ },
+ {
+  "nodeId": "I4:6555;4:3047",
+  "name": "icon/mail Vector",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1.333,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "icon geometry"
+ },
+ {
+  "nodeId": "I4:6555;4:3048",
+  "name": "icon/mail Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 (style slate/700)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "[&_svg:not([class*='text-'])]:text-muted-foreground"
+ },
+ {
+  "nodeId": "I4:6555;4:3048",
+  "name": "icon/mail Vector",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1.333,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "icon geometry"
+ },
+ {
+  "nodeId": "4:6556",
+  "name": "label",
+  "prop": "fill",
+  "index": 0,
+  "current": "#334155 (style slate/700)",
+  "token": "Theme/popover/popover-foreground",
+  "confidence": "high",
+  "note": "inherits text-popover-foreground; slate-700 has no role"
+ },
+ {
+  "nodeId": "4:6556",
+  "name": "label",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium (Inter Medium 14/20)",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "medium",
+  "note": "shadcn item is text-sm with normal weight (no font-medium); Figma uses medium"
+ },
+ {
+  "nodeId": "4:6557",
+  "name": "shortcut",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b (style slate/500)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "DropdownMenuShortcut text-muted-foreground"
+ },
+ {
+  "nodeId": "4:6557",
+  "name": "shortcut",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "detail (Inter Medium 12/20)",
+  "token": "Typography/text style ui/text-xs",
+  "confidence": "high",
+  "note": "text-xs tracking-widest (0.1em letter spacing, unbound); shadcn weight normal"
+ },
+ {
+  "nodeId": "I4:6558;4:1230",
+  "name": "chevron-right Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 (style slate/700)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "sub-trigger chevron; dropdown/context apply text-muted-foreground to svgs, menubar inherits foreground"
+ },
+ {
+  "nodeId": "I4:6558;4:1230",
+  "name": "chevron-right Vector",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1.333,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "icon geometry"
+ },
+ {
+  "nodeId": "4:6555",
+  "name": "icon/mail",
+  "prop": "opacity",
+  "index": 0,
+  "current": 0.5,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "disabled is per-child 50%; shadcn sets opacity-50 on the item. Move to the variant component (opacity 0.5) and reset children to 1"
+ },
+ {
+  "nodeId": "4:6556",
+  "name": "label",
+  "prop": "opacity",
+  "index": 0,
+  "current": 0.5,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "disabled is per-child 50%; shadcn sets opacity-50 on the item. Move to the variant component (opacity 0.5) and reset children to 1"
+ },
+ {
+  "nodeId": "4:6557",
+  "name": "shortcut",
+  "prop": "opacity",
+  "index": 0,
+  "current": 0.5,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "disabled is per-child 50%; shadcn sets opacity-50 on the item. Move to the variant component (opacity 0.5) and reset children to 1"
+ },
+ {
+  "nodeId": "4:6558",
+  "name": "secondary icon",
+  "prop": "opacity",
+  "index": 0,
+  "current": 0.5,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "disabled is per-child 50%; shadcn sets opacity-50 on the item. Move to the variant component (opacity 0.5) and reset children to 1"
+ },
+ {
+  "nodeId": "4:6337",
+  "name": "State=hover, type=default",
+  "prop": "fill",
+  "index": 0,
+  "current": "#f1f5f9 (style slate/100)",
+  "token": "Theme/accent/accent",
+  "confidence": "high",
+  "note": "focus:bg-accent"
+ },
+ {
+  "nodeId": "4:6337",
+  "name": "State=hover, type=default",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "rounded-sm = 6px"
+ },
+ {
+  "nodeId": "4:6337",
+  "name": "State=hover, type=default",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "py-1.5 px-2 (inset variant: pl-8 = spacing/8)"
+ },
+ {
+  "nodeId": "4:6337",
+  "name": "State=hover, type=default",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "py-1.5 px-2 (inset variant: pl-8 = spacing/8)"
+ },
+ {
+  "nodeId": "4:6337",
+  "name": "State=hover, type=default",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "py-1.5 px-2 (inset variant: pl-8 = spacing/8)"
+ },
+ {
+  "nodeId": "4:6337",
+  "name": "State=hover, type=default",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "py-1.5 px-2 (inset variant: pl-8 = spacing/8)"
+ },
+ {
+  "nodeId": "4:6337",
+  "name": "State=hover, type=default",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "gap-2"
+ },
+ {
+  "nodeId": "4:6338",
+  "name": "⇤ (hidden)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a + #000000@0.20",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "hidden junk glyph layer; delete it"
+ },
+ {
+  "nodeId": "I4:6339;4:3047",
+  "name": "icon/mail Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 (style slate/700)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "[&_svg:not([class*='text-'])]:text-muted-foreground"
+ },
+ {
+  "nodeId": "I4:6339;4:3047",
+  "name": "icon/mail Vector",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1.333,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "icon geometry"
+ },
+ {
+  "nodeId": "I4:6339;4:3048",
+  "name": "icon/mail Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 (style slate/700)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "[&_svg:not([class*='text-'])]:text-muted-foreground"
+ },
+ {
+  "nodeId": "I4:6339;4:3048",
+  "name": "icon/mail Vector",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1.333,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "icon geometry"
+ },
+ {
+  "nodeId": "4:6340",
+  "name": "label",
+  "prop": "fill",
+  "index": 0,
+  "current": "#334155 (style slate/700)",
+  "token": "Theme/accent/accent-foreground",
+  "confidence": "high",
+  "note": "focus:text-accent-foreground"
+ },
+ {
+  "nodeId": "4:6340",
+  "name": "label",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium (Inter Medium 14/20)",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "medium",
+  "note": "shadcn item is text-sm with normal weight (no font-medium); Figma uses medium"
+ },
+ {
+  "nodeId": "4:6341",
+  "name": "shortcut",
+  "prop": "fill",
+  "index": 0,
+  "current": "#64748b (style slate/500)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "DropdownMenuShortcut text-muted-foreground"
+ },
+ {
+  "nodeId": "4:6341",
+  "name": "shortcut",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "detail (Inter Medium 12/20)",
+  "token": "Typography/text style ui/text-xs",
+  "confidence": "high",
+  "note": "text-xs tracking-widest (0.1em letter spacing, unbound); shadcn weight normal"
+ },
+ {
+  "nodeId": "I4:6342;4:1230",
+  "name": "chevron-right Vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 (style slate/700)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "sub-trigger chevron; dropdown/context apply text-muted-foreground to svgs, menubar inherits foreground"
+ },
+ {
+  "nodeId": "I4:6342;4:1230",
+  "name": "chevron-right Vector",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1.333,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "icon geometry"
+ },
+ {
+  "nodeId": "12:349",
+  "name": "State=Default, type=section title",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/popover/popover",
+  "confidence": "medium",
+  "note": "duplicate of DropdownMenuLabel (menu section title 4:6348); shadcn item has no background (transparent over bg-popover); bind to popover or remove the fill"
+ },
+ {
+  "nodeId": "12:349",
+  "name": "State=Default, type=section title",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "DropdownMenuLabel px-2 py-1.5 with data-[inset]:pl-8"
+ },
+ {
+  "nodeId": "12:349",
+  "name": "State=Default, type=section title",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "DropdownMenuLabel px-2 py-1.5 with data-[inset]:pl-8"
+ },
+ {
+  "nodeId": "12:349",
+  "name": "State=Default, type=section title",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "DropdownMenuLabel px-2 py-1.5 with data-[inset]:pl-8"
+ },
+ {
+  "nodeId": "12:349",
+  "name": "State=Default, type=section title",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "DropdownMenuLabel px-2 py-1.5 with data-[inset]:pl-8"
+ },
+ {
+  "nodeId": "12:349",
+  "name": "State=Default, type=section title",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "single child; harmless"
+ },
+ {
+  "nodeId": "12:343",
+  "name": "Section Title",
+  "prop": "fill",
+  "index": 0,
+  "current": "#334155 (style slate/700)",
+  "token": "Theme/popover/popover-foreground",
+  "confidence": "high",
+  "note": "label has no colour class; inherits popover-foreground"
+ },
+ {
+  "nodeId": "12:343",
+  "name": "Section Title",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "suble - semibold (Inter Semi Bold 14/20)",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "label is text-sm font-medium, not semibold"
+ }
+]

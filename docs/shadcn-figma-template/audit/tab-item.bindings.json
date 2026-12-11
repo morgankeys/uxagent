@@ -1,0 +1,202 @@
+[
+ {
+  "nodeId": "6:205",
+  "name": "tab item (set)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#9747ff",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Figma component-set outline (#9747ff dashed); leave alone"
+ },
+ {
+  "nodeId": "6:203",
+  "name": "state=selected",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "data-[state=active]:bg-background (dark: bg-input/30 + border-input)"
+ },
+ {
+  "nodeId": "6:203",
+  "name": "state=selected",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/sm",
+  "confidence": "high",
+  "note": "data-[state=active]:shadow-sm; missing"
+ },
+ {
+  "nodeId": "6:203",
+  "name": "state=selected",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 3,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md = 8 (Figma 3)"
+ },
+ {
+  "nodeId": "6:203",
+  "name": "state=selected",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "px-2 py-1; current 12/6 makes trigger 32px tall vs 29px (h-[calc(100%-1px)] inside h-9 list with p-[3px])"
+ },
+ {
+  "nodeId": "6:203",
+  "name": "state=selected",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "px-2 py-1; current 12/6 makes trigger 32px tall vs 29px (h-[calc(100%-1px)] inside h-9 list with p-[3px])"
+ },
+ {
+  "nodeId": "6:203",
+  "name": "state=selected",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "px-2 py-1; current 12/6 makes trigger 32px tall vs 29px (h-[calc(100%-1px)] inside h-9 list with p-[3px])"
+ },
+ {
+  "nodeId": "6:203",
+  "name": "state=selected",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "px-2 py-1; current 12/6 makes trigger 32px tall vs 29px (h-[calc(100%-1px)] inside h-9 list with p-[3px])"
+ },
+ {
+  "nodeId": "6:203",
+  "name": "state=selected",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "gap-1.5 (icon + label)"
+ },
+ {
+  "nodeId": "6:198",
+  "name": "label",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "active text-foreground"
+ },
+ {
+  "nodeId": "6:198",
+  "name": "label",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "text-sm font-medium"
+ },
+ {
+  "nodeId": "6:204",
+  "name": "state=unselected",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (hidden paint)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "inactive trigger is transparent; delete the hidden paint"
+ },
+ {
+  "nodeId": "6:204",
+  "name": "state=unselected",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 3,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md = 8 (Figma 3)"
+ },
+ {
+  "nodeId": "6:204",
+  "name": "state=unselected",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "px-2 py-1; current 12/6 makes trigger 32px tall vs 29px (h-[calc(100%-1px)] inside h-9 list with p-[3px])"
+ },
+ {
+  "nodeId": "6:204",
+  "name": "state=unselected",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "px-2 py-1; current 12/6 makes trigger 32px tall vs 29px (h-[calc(100%-1px)] inside h-9 list with p-[3px])"
+ },
+ {
+  "nodeId": "6:204",
+  "name": "state=unselected",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "px-2 py-1; current 12/6 makes trigger 32px tall vs 29px (h-[calc(100%-1px)] inside h-9 list with p-[3px])"
+ },
+ {
+  "nodeId": "6:204",
+  "name": "state=unselected",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "px-2 py-1; current 12/6 makes trigger 32px tall vs 29px (h-[calc(100%-1px)] inside h-9 list with p-[3px])"
+ },
+ {
+  "nodeId": "6:204",
+  "name": "state=unselected",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "gap-1.5 (icon + label)"
+ },
+ {
+  "nodeId": "6:202",
+  "name": "label",
+  "prop": "fill",
+  "index": 0,
+  "current": "#334155 (style slate/700)",
+  "token": "Theme/base/foreground",
+  "confidence": "medium",
+  "note": "inactive is text-foreground/60: bind foreground and set paint opacity 60% (dark: muted-foreground)"
+ },
+ {
+  "nodeId": "6:202",
+  "name": "label",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "text-sm font-medium"
+ }
+]

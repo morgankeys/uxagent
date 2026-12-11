@@ -1,0 +1,12 @@
+[
+ {
+  "nodeId": "13:1582",
+  "name": "textarea (instance of textarea/type=default, state=Default 8:266)",
+  "prop": "width",
+  "index": 0,
+  "current": "530x126 (no overrides)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Frame has no component of its own; main values in textarea.md"
+ }
+]

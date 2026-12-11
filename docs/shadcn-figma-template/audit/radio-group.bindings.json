@@ -1,0 +1,32 @@
+[
+ {
+  "nodeId": "13:1679",
+  "name": "radio group",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "RadioGroup grid gap-3"
+ },
+ {
+  "nodeId": "13:1661",
+  "name": "radio button (state=defaukt)",
+  "prop": "width",
+  "index": 0,
+  "current": "73x16 (no overrides)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Main values in radio-button.md"
+ },
+ {
+  "nodeId": "I13:1664;13:1655",
+  "name": "Default label",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "small (characters override only)",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": "Label text; main-owned style"
+ }
+]

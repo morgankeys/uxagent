@@ -1,0 +1,12 @@
+[
+ {
+  "nodeId": "13:1577",
+  "name": "switch (instance of switch/state=off 9:336)",
+  "prop": "width",
+  "index": 0,
+  "current": "149x24 (no overrides)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Frame has no component of its own; main values in switch.md"
+ }
+]

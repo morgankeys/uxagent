@@ -1,0 +1,982 @@
+[
+ {
+  "nodeId": "8:302",
+  "name": "select",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "medium",
+  "note": "SelectTrigger bg-transparent (dark:bg-input/30); background is the closest token"
+ },
+ {
+  "nodeId": "8:302",
+  "name": "select",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#cbd5e1 (style slate/300)",
+  "token": "Theme/border/input",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "8:302",
+  "name": "select",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px"
+ },
+ {
+  "nodeId": "8:302",
+  "name": "select",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "8:302",
+  "name": "select",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-3 py-2"
+ },
+ {
+  "nodeId": "8:302",
+  "name": "select",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3 py-2"
+ },
+ {
+  "nodeId": "8:302",
+  "name": "select",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "px-3 py-2"
+ },
+ {
+  "nodeId": "8:302",
+  "name": "select",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3 py-2"
+ },
+ {
+  "nodeId": "8:302",
+  "name": "select",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "gap-2"
+ },
+ {
+  "nodeId": "8:302",
+  "name": "select",
+  "prop": "height",
+  "index": 0,
+  "current": 40,
+  "token": "Spacing/spacing/9",
+  "confidence": "high",
+  "note": "data-[size=default]:h-9"
+ },
+ {
+  "nodeId": "8:302",
+  "name": "select",
+  "prop": "width",
+  "index": 0,
+  "current": 204,
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "demo w-[180px]; arbitrary"
+ },
+ {
+  "nodeId": "8:302",
+  "name": "select",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": "shadow-xs"
+ },
+ {
+  "nodeId": "8:298",
+  "name": "Select an option",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "data-[placeholder]:text-muted-foreground (placeholder shown)"
+ },
+ {
+  "nodeId": "8:298",
+  "name": "Select an option",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body (Inter Regular 14/24)",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": "text-sm = 14/20"
+ },
+ {
+  "nodeId": "I8:300;4:1220",
+  "name": "chevron-down vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#94a3b8 (style slate/400) (strokeStyle override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "[&_svg]:text-muted-foreground + opacity-50 on the icon"
+ },
+ {
+  "nodeId": "8:300",
+  "name": "icon/chevron-down",
+  "prop": "opacity",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Set instance opacity 0.5 (ChevronDownIcon opacity-50)"
+ },
+ {
+  "nodeId": "13:2034",
+  "name": "select options",
+  "prop": "fill",
+  "index": 0,
+  "current": "none",
+  "token": "Theme/popover/popover",
+  "confidence": "high",
+  "note": "SelectContent bg-popover (fill currently sits on each section frame)"
+ },
+ {
+  "nodeId": "13:2034",
+  "name": "select options",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#f1f5f9 (style slate/100) outside",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "border; make it inside"
+ },
+ {
+  "nodeId": "13:2034",
+  "name": "select options",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px"
+ },
+ {
+  "nodeId": "13:2034",
+  "name": "select options",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:2034",
+  "name": "select options",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "shadow",
+  "token": "Effect shadow/md",
+  "confidence": "high",
+  "note": "SelectContent shadow-md"
+ },
+ {
+  "nodeId": "13:2111",
+  "name": "Frame 7 (showcase stack)",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 6,
+  "token": "Spacing/spacing/1",
+  "confidence": "low",
+  "note": "Showcase spacing; popper sideOffset 4 (default position is item-aligned, overlapping the trigger)"
+ },
+ {
+  "nodeId": "13:1919",
+  "name": "title section",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Remove: content frame carries bg-popover"
+ },
+ {
+  "nodeId": "13:1919",
+  "name": "title section",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "viewport p-1"
+ },
+ {
+  "nodeId": "13:1919",
+  "name": "title section",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "p-1"
+ },
+ {
+  "nodeId": "13:1919",
+  "name": "title section",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "p-1"
+ },
+ {
+  "nodeId": "13:1949",
+  "name": "title section",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Remove: content frame carries bg-popover"
+ },
+ {
+  "nodeId": "13:1949",
+  "name": "title section",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "viewport p-1"
+ },
+ {
+  "nodeId": "13:1949",
+  "name": "title section",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "p-1"
+ },
+ {
+  "nodeId": "13:1949",
+  "name": "title section",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "p-1"
+ },
+ {
+  "nodeId": "13:2001",
+  "name": "title section",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Remove: content frame carries bg-popover"
+ },
+ {
+  "nodeId": "13:2001",
+  "name": "title section",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "viewport p-1"
+ },
+ {
+  "nodeId": "13:2001",
+  "name": "title section",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "p-1"
+ },
+ {
+  "nodeId": "13:2001",
+  "name": "title section",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "p-1"
+ },
+ {
+  "nodeId": "13:1819",
+  "name": "top section",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Remove: content frame carries bg-popover"
+ },
+ {
+  "nodeId": "13:1819",
+  "name": "top section",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "p-1"
+ },
+ {
+  "nodeId": "13:1819",
+  "name": "top section",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "p-1"
+ },
+ {
+  "nodeId": "13:1819",
+  "name": "top section",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "p-1"
+ },
+ {
+  "nodeId": "13:1962",
+  "name": "top section",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Remove: content frame carries bg-popover"
+ },
+ {
+  "nodeId": "13:1962",
+  "name": "top section",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "p-1"
+ },
+ {
+  "nodeId": "13:1962",
+  "name": "top section",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "p-1"
+ },
+ {
+  "nodeId": "13:1962",
+  "name": "top section",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "p-1"
+ },
+ {
+  "nodeId": "13:2008",
+  "name": "top section",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Remove: content frame carries bg-popover"
+ },
+ {
+  "nodeId": "13:2008",
+  "name": "top section",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "p-1"
+ },
+ {
+  "nodeId": "13:2008",
+  "name": "top section",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "p-1"
+ },
+ {
+  "nodeId": "13:2008",
+  "name": "top section",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 5,
+  "token": "Spacing/spacing/1",
+  "confidence": "medium",
+  "note": "p-1"
+ },
+ {
+  "nodeId": "13:1920",
+  "name": "menu item \"Fruits\" (group label)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "SelectLabel px-2 py-1.5"
+ },
+ {
+  "nodeId": "I13:1920;4:5778",
+  "name": "Fruits (label text)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900) (fillStyle override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "SelectLabel text-muted-foreground"
+ },
+ {
+  "nodeId": "I13:1920;4:5778",
+  "name": "Fruits (label text)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium (fontName override)",
+  "token": "Typography/text style ui/text-xs",
+  "confidence": "high",
+  "note": "SelectLabel text-xs (normal weight)"
+ },
+ {
+  "nodeId": "13:1950",
+  "name": "menu item \"Vegetables\" (group label)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "SelectLabel px-2 py-1.5"
+ },
+ {
+  "nodeId": "I13:1950;4:5778",
+  "name": "Vegetables (label text)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900) (fillStyle override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "SelectLabel text-muted-foreground"
+ },
+ {
+  "nodeId": "I13:1950;4:5778",
+  "name": "Vegetables (label text)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium (fontName override)",
+  "token": "Typography/text style ui/text-xs",
+  "confidence": "high",
+  "note": "SelectLabel text-xs (normal weight)"
+ },
+ {
+  "nodeId": "13:2002",
+  "name": "menu item \"Meat\" (group label)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "SelectLabel px-2 py-1.5"
+ },
+ {
+  "nodeId": "I13:2002;4:5778",
+  "name": "Meat (label text)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900) (fillStyle override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "SelectLabel text-muted-foreground"
+ },
+ {
+  "nodeId": "I13:2002;4:5778",
+  "name": "Meat (label text)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "subtle-medium (fontName override)",
+  "token": "Typography/text style ui/text-xs",
+  "confidence": "high",
+  "note": "SelectLabel text-xs (normal weight)"
+ },
+ {
+  "nodeId": "13:1820",
+  "name": "menu item \"Apple\"",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "SelectItem pl-2 (v4 puts the check on the right)"
+ },
+ {
+  "nodeId": "13:1820",
+  "name": "menu item \"Apple\"",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "SelectItem pr-8 (room for the right-hand check)"
+ },
+ {
+  "nodeId": "13:1820",
+  "name": "menu item \"Apple\"",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": "0 (override)",
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "SelectItem rounded-sm (visible on focus)"
+ },
+ {
+  "nodeId": "13:1821",
+  "name": "menu item \"Banana\"",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "SelectItem pl-2 (v4 puts the check on the right)"
+ },
+ {
+  "nodeId": "13:1821",
+  "name": "menu item \"Banana\"",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "SelectItem pr-8 (room for the right-hand check)"
+ },
+ {
+  "nodeId": "13:1821",
+  "name": "menu item \"Banana\"",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": "0 (override)",
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "SelectItem rounded-sm (visible on focus)"
+ },
+ {
+  "nodeId": "13:1927",
+  "name": "menu item \"Blueberry\"",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "SelectItem pl-2 (v4 puts the check on the right)"
+ },
+ {
+  "nodeId": "13:1927",
+  "name": "menu item \"Blueberry\"",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "SelectItem pr-8 (room for the right-hand check)"
+ },
+ {
+  "nodeId": "13:1927",
+  "name": "menu item \"Blueberry\"",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": "0 (override)",
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "SelectItem rounded-sm (visible on focus)"
+ },
+ {
+  "nodeId": "13:1956",
+  "name": "menu item \"Pineapple\"",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "SelectItem pl-2 (v4 puts the check on the right)"
+ },
+ {
+  "nodeId": "13:1956",
+  "name": "menu item \"Pineapple\"",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "SelectItem pr-8 (room for the right-hand check)"
+ },
+ {
+  "nodeId": "13:1956",
+  "name": "menu item \"Pineapple\"",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": "0 (override)",
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "SelectItem rounded-sm (visible on focus)"
+ },
+ {
+  "nodeId": "13:1963",
+  "name": "menu item \"Auberigine\"",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "SelectItem pl-2 (v4 puts the check on the right)"
+ },
+ {
+  "nodeId": "13:1963",
+  "name": "menu item \"Auberigine\"",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "SelectItem pr-8 (room for the right-hand check)"
+ },
+ {
+  "nodeId": "13:1963",
+  "name": "menu item \"Auberigine\"",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": "0 (override)",
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "SelectItem rounded-sm (visible on focus)"
+ },
+ {
+  "nodeId": "13:1964",
+  "name": "menu item \"Broccoli\"",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "SelectItem pl-2 (v4 puts the check on the right)"
+ },
+ {
+  "nodeId": "13:1964",
+  "name": "menu item \"Broccoli\"",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "SelectItem pr-8 (room for the right-hand check)"
+ },
+ {
+  "nodeId": "13:1964",
+  "name": "menu item \"Broccoli\"",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": "0 (override)",
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "SelectItem rounded-sm (visible on focus)"
+ },
+ {
+  "nodeId": "13:1965",
+  "name": "menu item \"Carrot\"",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "SelectItem pl-2 (v4 puts the check on the right)"
+ },
+ {
+  "nodeId": "13:1965",
+  "name": "menu item \"Carrot\"",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "SelectItem pr-8 (room for the right-hand check)"
+ },
+ {
+  "nodeId": "13:1965",
+  "name": "menu item \"Carrot\"",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": "0 (override)",
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "SelectItem rounded-sm (visible on focus)"
+ },
+ {
+  "nodeId": "13:1967",
+  "name": "menu item \"Leek\"",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "SelectItem pl-2 (v4 puts the check on the right)"
+ },
+ {
+  "nodeId": "13:1967",
+  "name": "menu item \"Leek\"",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "SelectItem pr-8 (room for the right-hand check)"
+ },
+ {
+  "nodeId": "13:1967",
+  "name": "menu item \"Leek\"",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": "0 (override)",
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "SelectItem rounded-sm (visible on focus)"
+ },
+ {
+  "nodeId": "13:2009",
+  "name": "menu item \"Beef\"",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "SelectItem pl-2 (v4 puts the check on the right)"
+ },
+ {
+  "nodeId": "13:2009",
+  "name": "menu item \"Beef\"",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "SelectItem pr-8 (room for the right-hand check)"
+ },
+ {
+  "nodeId": "13:2009",
+  "name": "menu item \"Beef\"",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": "0 (override)",
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "SelectItem rounded-sm (visible on focus)"
+ },
+ {
+  "nodeId": "13:2010",
+  "name": "menu item \"Chicken\"",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "SelectItem pl-2 (v4 puts the check on the right)"
+ },
+ {
+  "nodeId": "13:2010",
+  "name": "menu item \"Chicken\"",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "SelectItem pr-8 (room for the right-hand check)"
+ },
+ {
+  "nodeId": "13:2010",
+  "name": "menu item \"Chicken\"",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": "0 (override)",
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "SelectItem rounded-sm (visible on focus)"
+ },
+ {
+  "nodeId": "13:2012",
+  "name": "menu item \"Lamb\"",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 32,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "SelectItem pl-2 (v4 puts the check on the right)"
+ },
+ {
+  "nodeId": "13:2012",
+  "name": "menu item \"Lamb\"",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "SelectItem pr-8 (room for the right-hand check)"
+ },
+ {
+  "nodeId": "13:2012",
+  "name": "menu item \"Lamb\"",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": "0 (override)",
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "SelectItem rounded-sm (visible on focus)"
+ },
+ {
+  "nodeId": "13:1933",
+  "name": "menu item \"Grapes\" (State=hover, selected)",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "pl-2; move the check to the right (absolute right-2)"
+ },
+ {
+  "nodeId": "13:1933",
+  "name": "menu item \"Grapes\" (State=hover, selected)",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/8",
+  "confidence": "high",
+  "note": "pr-8"
+ },
+ {
+  "nodeId": "13:1933",
+  "name": "menu item \"Grapes\" (State=hover, selected)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-sm",
+  "confidence": "high",
+  "note": "rounded-sm = 6"
+ },
+ {
+  "nodeId": "13:1933",
+  "name": "menu item \"Grapes\" (State=hover, selected)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#f1f5f9 (style slate/100) (from main)",
+  "token": "Theme/accent/accent",
+  "confidence": "high",
+  "note": "focus:bg-accent; main-owned (menu-item.md)"
+ },
+ {
+  "nodeId": "I13:1933;4:6339;4:1210",
+  "name": "check vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#334155 (style slate/700) (strokeStyle override)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "medium",
+  "note": "Item svgs get text-muted-foreground unless classed; check is size-4 only"
+ },
+ {
+  "nodeId": "13:1823",
+  "name": "hidden junk",
+  "prop": "opacity",
+  "index": 0,
+  "current": "visible=false",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Hidden leftover layer (More Tools / section / people list): delete"
+ },
+ {
+  "nodeId": "13:1968",
+  "name": "hidden junk",
+  "prop": "opacity",
+  "index": 0,
+  "current": "visible=false",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Hidden leftover layer (More Tools / section / people list): delete"
+ },
+ {
+  "nodeId": "13:2013",
+  "name": "hidden junk",
+  "prop": "opacity",
+  "index": 0,
+  "current": "visible=false",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Hidden leftover layer (More Tools / section / people list): delete"
+ },
+ {
+  "nodeId": "13:1832",
+  "name": "hidden junk",
+  "prop": "opacity",
+  "index": 0,
+  "current": "visible=false",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Hidden leftover layer (More Tools / section / people list): delete"
+ },
+ {
+  "nodeId": "13:1833",
+  "name": "hidden junk",
+  "prop": "opacity",
+  "index": 0,
+  "current": "visible=false",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Hidden leftover layer (More Tools / section / people list): delete"
+ }
+]

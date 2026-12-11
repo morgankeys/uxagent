@@ -1,0 +1,132 @@
+[
+ {
+  "nodeId": "13:2116",
+  "name": "area (track)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#f1f5f9 (style slate/100)",
+  "token": "Theme/muted/muted",
+  "confidence": "high",
+  "note": "SliderTrack bg-muted"
+ },
+ {
+  "nodeId": "13:2116",
+  "name": "area (track)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 40,
+  "token": "Radius/radius-full",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:2116",
+  "name": "area (track)",
+  "prop": "height",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "h-1.5 = 6"
+ },
+ {
+  "nodeId": "13:2117",
+  "name": "progress (range)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/primary/primary",
+  "confidence": "high",
+  "note": "SliderRange bg-primary"
+ },
+ {
+  "nodeId": "13:2117",
+  "name": "progress (range)",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 40,
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Range has no radius; clipped by the track (overflow-hidden). Bind radius-full if not clipped"
+ },
+ {
+  "nodeId": "13:2117",
+  "name": "progress (range)",
+  "prop": "height",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "h-full of track"
+ },
+ {
+  "nodeId": "13:2118",
+  "name": "indicator (thumb)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (style white)",
+  "token": "Tailwind/color/white",
+  "confidence": "high",
+  "note": "SliderThumb bg-white (fixed, not a theme token)"
+ },
+ {
+  "nodeId": "13:2118",
+  "name": "indicator (thumb)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#0f172a (style slate/900)",
+  "token": "Theme/primary/primary",
+  "confidence": "high",
+  "note": "border-primary"
+ },
+ {
+  "nodeId": "13:2118",
+  "name": "indicator (thumb)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 2,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Set 1 (border = 1px); keep raw"
+ },
+ {
+  "nodeId": "13:2118",
+  "name": "indicator (thumb)",
+  "prop": "width",
+  "index": 0,
+  "current": 20,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size-4"
+ },
+ {
+  "nodeId": "13:2118",
+  "name": "indicator (thumb)",
+  "prop": "height",
+  "index": 0,
+  "current": 20,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size-4"
+ },
+ {
+  "nodeId": "13:2118",
+  "name": "indicator (thumb)",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/sm",
+  "confidence": "high",
+  "note": "shadow-sm"
+ },
+ {
+  "nodeId": "13:2119",
+  "name": "slider",
+  "prop": "height",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/4",
+  "confidence": "medium",
+  "note": "Root is a flex row items-center; make the component an auto-layout frame as tall as the thumb (16)"
+ }
+]

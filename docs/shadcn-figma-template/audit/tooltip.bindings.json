@@ -1,0 +1,102 @@
+[
+ {
+  "nodeId": "13:896",
+  "name": "tooltip",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "TooltipContent bg-foreground (dark tooltip); the Cover instance already overrides to slate-900"
+ },
+ {
+  "nodeId": "13:896",
+  "name": "tooltip",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:896",
+  "name": "tooltip",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 7,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "px-3 py-1.5"
+ },
+ {
+  "nodeId": "13:896",
+  "name": "tooltip",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 13,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3 py-1.5"
+ },
+ {
+  "nodeId": "13:896",
+  "name": "tooltip",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 7,
+  "token": "Spacing/spacing/1_5",
+  "confidence": "high",
+  "note": "px-3 py-1.5"
+ },
+ {
+  "nodeId": "13:896",
+  "name": "tooltip",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 13,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "px-3 py-1.5"
+ },
+ {
+  "nodeId": "13:896",
+  "name": "tooltip",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "LEAVE",
+  "confidence": "low",
+  "note": "Single child; no gap in code"
+ },
+ {
+  "nodeId": "13:896",
+  "name": "tooltip",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "raw DROP_SHADOW 0,2 blur 4 #1e293b 25%",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Remove: v4 tooltip has no shadow"
+ },
+ {
+  "nodeId": "13:894",
+  "name": "Add to library",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "text-background"
+ },
+ {
+  "nodeId": "13:894",
+  "name": "Add to library",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/20",
+  "token": "Typography/text style ui/text-xs",
+  "confidence": "high",
+  "note": "text-xs (normal weight)"
+ }
+]

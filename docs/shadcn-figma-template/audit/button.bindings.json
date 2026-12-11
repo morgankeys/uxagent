@@ -1,0 +1,2402 @@
+[
+ {
+  "nodeId": "1:85",
+  "name": "button",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#9747ff",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Component-set outline (dashed #9747ff); Figma convention, leave alone."
+ },
+ {
+  "nodeId": "1:85",
+  "name": "button",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 5,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Component-set container radius; presentation only."
+ },
+ {
+  "nodeId": "1:72",
+  "name": "type=default, state=Default",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [style slate/900]",
+  "token": "Theme/primary/primary",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "1:72",
+  "name": "type=default, state=Default",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md (now 8px)."
+ },
+ {
+  "nodeId": "1:72",
+  "name": "type=default, state=Default",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:72",
+  "name": "type=default, state=Default",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:72",
+  "name": "type=default, state=Default",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:72",
+  "name": "type=default, state=Default",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:72",
+  "name": "type=default, state=Default",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "shadcn gap-2 (8). Current 10 has no effect with one child."
+ },
+ {
+  "nodeId": "1:72",
+  "name": "type=default, state=Default",
+  "prop": "height",
+  "index": 0,
+  "current": "40 (hug)",
+  "token": "Spacing/spacing/9",
+  "confidence": "medium",
+  "note": "size default h-9 = 36. Height is hug today (8+24+8); switching the label to ui/text-sm-medium (20px lh) gives 36 while hugging; or fix height to spacing/9."
+ },
+ {
+  "nodeId": "1:59",
+  "name": "label (type=default, state=Default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Text style body-medium (14/24 medium) -> text-sm font-medium (14/20)."
+ },
+ {
+  "nodeId": "1:59",
+  "name": "label (type=default, state=Default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/primary/primary-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:903",
+  "name": "type=primary button, state=hover",
+  "prop": "fill",
+  "index": 0,
+  "current": "#334155 [style slate/700]",
+  "token": "Theme/primary/primary",
+  "confidence": "high",
+  "note": "Hover: shadcn hover:bg-primary/90. Bind primary/primary and set paint opacity 90% (slate-700 is the old look)."
+ },
+ {
+  "nodeId": "13:903",
+  "name": "type=primary button, state=hover",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md (now 8px)."
+ },
+ {
+  "nodeId": "13:903",
+  "name": "type=primary button, state=hover",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:903",
+  "name": "type=primary button, state=hover",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:903",
+  "name": "type=primary button, state=hover",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:903",
+  "name": "type=primary button, state=hover",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:903",
+  "name": "type=primary button, state=hover",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "shadcn gap-2 (8). Current 10 has no effect with one child."
+ },
+ {
+  "nodeId": "13:903",
+  "name": "type=primary button, state=hover",
+  "prop": "height",
+  "index": 0,
+  "current": "40 (hug)",
+  "token": "Spacing/spacing/9",
+  "confidence": "medium",
+  "note": "size default h-9 = 36. Height is hug today (8+24+8); switching the label to ui/text-sm-medium (20px lh) gives 36 while hugging; or fix height to spacing/9."
+ },
+ {
+  "nodeId": "13:904",
+  "name": "label (type=primary button, state=hover)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Text style body-medium (14/24 medium) -> text-sm font-medium (14/20)."
+ },
+ {
+  "nodeId": "13:904",
+  "name": "label (type=primary button, state=hover)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/primary/primary-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "1:86",
+  "name": "type=destructive, state=Default",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ef4444 [style red/500]",
+  "token": "Theme/destructive/destructive",
+  "confidence": "high",
+  "note": "red-500 -> destructive (red-600 light)."
+ },
+ {
+  "nodeId": "1:86",
+  "name": "type=destructive, state=Default",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md (now 8px)."
+ },
+ {
+  "nodeId": "1:86",
+  "name": "type=destructive, state=Default",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:86",
+  "name": "type=destructive, state=Default",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:86",
+  "name": "type=destructive, state=Default",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:86",
+  "name": "type=destructive, state=Default",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:86",
+  "name": "type=destructive, state=Default",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "shadcn gap-2 (8). Current 10 has no effect with one child."
+ },
+ {
+  "nodeId": "1:86",
+  "name": "type=destructive, state=Default",
+  "prop": "height",
+  "index": 0,
+  "current": "40 (hug)",
+  "token": "Spacing/spacing/9",
+  "confidence": "medium",
+  "note": "size default h-9 = 36. Height is hug today (8+24+8); switching the label to ui/text-sm-medium (20px lh) gives 36 while hugging; or fix height to spacing/9."
+ },
+ {
+  "nodeId": "1:87",
+  "name": "label (type=destructive, state=Default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Text style body-medium (14/24 medium) -> text-sm font-medium (14/20)."
+ },
+ {
+  "nodeId": "1:87",
+  "name": "label (type=destructive, state=Default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Tailwind/color/white",
+  "confidence": "medium",
+  "note": "shadcn destructive uses literal text-white, not a token. Bind Tailwind/color/white (primitive; scopes empty but bindable by API)."
+ },
+ {
+  "nodeId": "13:905",
+  "name": "type=destructive, state=hover",
+  "prop": "fill",
+  "index": 0,
+  "current": "#dc2626 [style red/600]",
+  "token": "Theme/destructive/destructive",
+  "confidence": "high",
+  "note": "Hover: shadcn hover:bg-destructive/90. Bind destructive at 90% paint opacity."
+ },
+ {
+  "nodeId": "13:905",
+  "name": "type=destructive, state=hover",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md (now 8px)."
+ },
+ {
+  "nodeId": "13:905",
+  "name": "type=destructive, state=hover",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:905",
+  "name": "type=destructive, state=hover",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:905",
+  "name": "type=destructive, state=hover",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:905",
+  "name": "type=destructive, state=hover",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:905",
+  "name": "type=destructive, state=hover",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "shadcn gap-2 (8). Current 10 has no effect with one child."
+ },
+ {
+  "nodeId": "13:905",
+  "name": "type=destructive, state=hover",
+  "prop": "height",
+  "index": 0,
+  "current": "40 (hug)",
+  "token": "Spacing/spacing/9",
+  "confidence": "medium",
+  "note": "size default h-9 = 36. Height is hug today (8+24+8); switching the label to ui/text-sm-medium (20px lh) gives 36 while hugging; or fix height to spacing/9."
+ },
+ {
+  "nodeId": "13:906",
+  "name": "label (type=destructive, state=hover)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Text style body-medium (14/24 medium) -> text-sm font-medium (14/20)."
+ },
+ {
+  "nodeId": "13:906",
+  "name": "label (type=destructive, state=hover)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Tailwind/color/white",
+  "confidence": "medium",
+  "note": "Literal text-white in shadcn."
+ },
+ {
+  "nodeId": "1:73",
+  "name": "type=outline, state=Default",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "outline: bg-background."
+ },
+ {
+  "nodeId": "1:73",
+  "name": "type=outline, state=Default",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md (now 8px)."
+ },
+ {
+  "nodeId": "1:73",
+  "name": "type=outline, state=Default",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:73",
+  "name": "type=outline, state=Default",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:73",
+  "name": "type=outline, state=Default",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:73",
+  "name": "type=outline, state=Default",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:73",
+  "name": "type=outline, state=Default",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "shadcn gap-2 (8). Current 10 has no effect with one child."
+ },
+ {
+  "nodeId": "1:73",
+  "name": "type=outline, state=Default",
+  "prop": "height",
+  "index": 0,
+  "current": "40 (hug)",
+  "token": "Spacing/spacing/9",
+  "confidence": "medium",
+  "note": "size default h-9 = 36. Height is hug today (8+24+8); switching the label to ui/text-sm-medium (20px lh) gives 36 while hugging; or fix height to spacing/9."
+ },
+ {
+  "nodeId": "1:71",
+  "name": "label (type=outline, state=Default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Text style body-medium (14/24 medium) -> text-sm font-medium (14/20)."
+ },
+ {
+  "nodeId": "1:71",
+  "name": "label (type=outline, state=Default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": "outline sets no text colour: inherits foreground."
+ },
+ {
+  "nodeId": "1:73",
+  "name": "type=outline, state=Default",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [style slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "outline: border (border-border). Dark mode uses border-input in shadcn; binding border is the light-mode role."
+ },
+ {
+  "nodeId": "1:73",
+  "name": "type=outline, state=Default",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px border."
+ },
+ {
+  "nodeId": "1:73",
+  "name": "type=outline, state=Default",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": "outline has shadow-xs; missing in Figma."
+ },
+ {
+  "nodeId": "13:901",
+  "name": "type=outline, state=hover",
+  "prop": "fill",
+  "index": 0,
+  "current": "#f1f5f9 [style slate/100]",
+  "token": "Theme/accent/accent",
+  "confidence": "high",
+  "note": "outline hover:bg-accent."
+ },
+ {
+  "nodeId": "13:901",
+  "name": "type=outline, state=hover",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md (now 8px)."
+ },
+ {
+  "nodeId": "13:901",
+  "name": "type=outline, state=hover",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:901",
+  "name": "type=outline, state=hover",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:901",
+  "name": "type=outline, state=hover",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:901",
+  "name": "type=outline, state=hover",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:901",
+  "name": "type=outline, state=hover",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "shadcn gap-2 (8). Current 10 has no effect with one child."
+ },
+ {
+  "nodeId": "13:901",
+  "name": "type=outline, state=hover",
+  "prop": "height",
+  "index": 0,
+  "current": "40 (hug)",
+  "token": "Spacing/spacing/9",
+  "confidence": "medium",
+  "note": "size default h-9 = 36. Height is hug today (8+24+8); switching the label to ui/text-sm-medium (20px lh) gives 36 while hugging; or fix height to spacing/9."
+ },
+ {
+  "nodeId": "13:902",
+  "name": "label (type=outline, state=hover)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Text style body-medium (14/24 medium) -> text-sm font-medium (14/20)."
+ },
+ {
+  "nodeId": "13:902",
+  "name": "label (type=outline, state=hover)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/accent/accent-foreground",
+  "confidence": "high",
+  "note": "outline hover:text-accent-foreground."
+ },
+ {
+  "nodeId": "13:901",
+  "name": "type=outline, state=hover",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (raw)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "outline: border (border-border). Dark mode uses border-input in shadcn; binding border is the light-mode role."
+ },
+ {
+  "nodeId": "13:901",
+  "name": "type=outline, state=hover",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px border."
+ },
+ {
+  "nodeId": "13:901",
+  "name": "type=outline, state=hover",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": "outline has shadow-xs; missing in Figma."
+ },
+ {
+  "nodeId": "1:88",
+  "name": "type=subtle, state=Default",
+  "prop": "fill",
+  "index": 0,
+  "current": "#f1f5f9 [style slate/100]",
+  "token": "Theme/secondary/secondary",
+  "confidence": "high",
+  "note": "\"subtle\" = shadcn secondary."
+ },
+ {
+  "nodeId": "1:88",
+  "name": "type=subtle, state=Default",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md (now 8px)."
+ },
+ {
+  "nodeId": "1:88",
+  "name": "type=subtle, state=Default",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:88",
+  "name": "type=subtle, state=Default",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:88",
+  "name": "type=subtle, state=Default",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:88",
+  "name": "type=subtle, state=Default",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:88",
+  "name": "type=subtle, state=Default",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "shadcn gap-2 (8). Current 10 has no effect with one child."
+ },
+ {
+  "nodeId": "1:88",
+  "name": "type=subtle, state=Default",
+  "prop": "height",
+  "index": 0,
+  "current": "40 (hug)",
+  "token": "Spacing/spacing/9",
+  "confidence": "medium",
+  "note": "size default h-9 = 36. Height is hug today (8+24+8); switching the label to ui/text-sm-medium (20px lh) gives 36 while hugging; or fix height to spacing/9."
+ },
+ {
+  "nodeId": "1:89",
+  "name": "label (type=subtle, state=Default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Text style body-medium (14/24 medium) -> text-sm font-medium (14/20)."
+ },
+ {
+  "nodeId": "1:89",
+  "name": "label (type=subtle, state=Default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/secondary/secondary-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:907",
+  "name": "type=subtle, state=hover",
+  "prop": "fill",
+  "index": 0,
+  "current": "#e2e8f0 [style slate/200]",
+  "token": "Theme/secondary/secondary",
+  "confidence": "high",
+  "note": "Hover: shadcn hover:bg-secondary/80. Bind secondary at 80% paint opacity (slate-200 was the old look)."
+ },
+ {
+  "nodeId": "13:907",
+  "name": "type=subtle, state=hover",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md (now 8px)."
+ },
+ {
+  "nodeId": "13:907",
+  "name": "type=subtle, state=hover",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:907",
+  "name": "type=subtle, state=hover",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:907",
+  "name": "type=subtle, state=hover",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:907",
+  "name": "type=subtle, state=hover",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:907",
+  "name": "type=subtle, state=hover",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "shadcn gap-2 (8). Current 10 has no effect with one child."
+ },
+ {
+  "nodeId": "13:907",
+  "name": "type=subtle, state=hover",
+  "prop": "height",
+  "index": 0,
+  "current": "40 (hug)",
+  "token": "Spacing/spacing/9",
+  "confidence": "medium",
+  "note": "size default h-9 = 36. Height is hug today (8+24+8); switching the label to ui/text-sm-medium (20px lh) gives 36 while hugging; or fix height to spacing/9."
+ },
+ {
+  "nodeId": "13:908",
+  "name": "label (type=subtle, state=hover)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Text style body-medium (14/24 medium) -> text-sm font-medium (14/20)."
+ },
+ {
+  "nodeId": "13:908",
+  "name": "label (type=subtle, state=hover)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/secondary/secondary-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "1:90",
+  "name": "type=ghost, state=Default",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff @0% (raw)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Transparent placeholder fill; better removed (ghost has no bg). If kept, leave raw at 0%."
+ },
+ {
+  "nodeId": "1:90",
+  "name": "type=ghost, state=Default",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md (now 8px)."
+ },
+ {
+  "nodeId": "1:90",
+  "name": "type=ghost, state=Default",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:90",
+  "name": "type=ghost, state=Default",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:90",
+  "name": "type=ghost, state=Default",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:90",
+  "name": "type=ghost, state=Default",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:90",
+  "name": "type=ghost, state=Default",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "shadcn gap-2 (8). Current 10 has no effect with one child."
+ },
+ {
+  "nodeId": "1:90",
+  "name": "type=ghost, state=Default",
+  "prop": "height",
+  "index": 0,
+  "current": "40 (hug)",
+  "token": "Spacing/spacing/9",
+  "confidence": "medium",
+  "note": "size default h-9 = 36. Height is hug today (8+24+8); switching the label to ui/text-sm-medium (20px lh) gives 36 while hugging; or fix height to spacing/9."
+ },
+ {
+  "nodeId": "1:91",
+  "name": "label (type=ghost, state=Default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Text style body-medium (14/24 medium) -> text-sm font-medium (14/20)."
+ },
+ {
+  "nodeId": "1:91",
+  "name": "label (type=ghost, state=Default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:911",
+  "name": "type=ghost, state=hover",
+  "prop": "fill",
+  "index": 0,
+  "current": "#f1f5f9 [style slate/100]",
+  "token": "Theme/accent/accent",
+  "confidence": "high",
+  "note": "ghost hover:bg-accent."
+ },
+ {
+  "nodeId": "13:911",
+  "name": "type=ghost, state=hover",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md (now 8px)."
+ },
+ {
+  "nodeId": "13:911",
+  "name": "type=ghost, state=hover",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:911",
+  "name": "type=ghost, state=hover",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:911",
+  "name": "type=ghost, state=hover",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:911",
+  "name": "type=ghost, state=hover",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:911",
+  "name": "type=ghost, state=hover",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "shadcn gap-2 (8). Current 10 has no effect with one child."
+ },
+ {
+  "nodeId": "13:911",
+  "name": "type=ghost, state=hover",
+  "prop": "height",
+  "index": 0,
+  "current": "40 (hug)",
+  "token": "Spacing/spacing/9",
+  "confidence": "medium",
+  "note": "size default h-9 = 36. Height is hug today (8+24+8); switching the label to ui/text-sm-medium (20px lh) gives 36 while hugging; or fix height to spacing/9."
+ },
+ {
+  "nodeId": "13:912",
+  "name": "label (type=ghost, state=hover)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Text style body-medium (14/24 medium) -> text-sm font-medium (14/20)."
+ },
+ {
+  "nodeId": "13:912",
+  "name": "label (type=ghost, state=hover)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/accent/accent-foreground",
+  "confidence": "high",
+  "note": "ghost hover:text-accent-foreground."
+ },
+ {
+  "nodeId": "1:92",
+  "name": "type=link, state=Default",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff @0% (raw)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Transparent placeholder fill; remove or leave."
+ },
+ {
+  "nodeId": "1:92",
+  "name": "type=link, state=Default",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md (now 8px)."
+ },
+ {
+  "nodeId": "1:92",
+  "name": "type=link, state=Default",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:92",
+  "name": "type=link, state=Default",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:92",
+  "name": "type=link, state=Default",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:92",
+  "name": "type=link, state=Default",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "1:92",
+  "name": "type=link, state=Default",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "shadcn gap-2 (8). Current 10 has no effect with one child."
+ },
+ {
+  "nodeId": "1:92",
+  "name": "type=link, state=Default",
+  "prop": "height",
+  "index": 0,
+  "current": "40 (hug)",
+  "token": "Spacing/spacing/9",
+  "confidence": "medium",
+  "note": "size default h-9 = 36. Height is hug today (8+24+8); switching the label to ui/text-sm-medium (20px lh) gives 36 while hugging; or fix height to spacing/9."
+ },
+ {
+  "nodeId": "1:93",
+  "name": "label (type=link, state=Default)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "Text style body-medium (14/24 medium) -> text-sm font-medium (14/20)."
+ },
+ {
+  "nodeId": "1:93",
+  "name": "label (type=link, state=Default)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/primary/primary",
+  "confidence": "high",
+  "note": "link: text-primary."
+ },
+ {
+  "nodeId": "13:913",
+  "name": "type=link, state=hover",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff @0% (raw)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Transparent placeholder fill; remove or leave."
+ },
+ {
+  "nodeId": "13:913",
+  "name": "type=link, state=hover",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md (now 8px)."
+ },
+ {
+  "nodeId": "13:913",
+  "name": "type=link, state=hover",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:913",
+  "name": "type=link, state=hover",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:913",
+  "name": "type=link, state=hover",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:913",
+  "name": "type=link, state=hover",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "size default: px-4; py-2 with text-sm 20px line height gives h-9."
+ },
+ {
+  "nodeId": "13:913",
+  "name": "type=link, state=hover",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 10,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "shadcn gap-2 (8). Current 10 has no effect with one child."
+ },
+ {
+  "nodeId": "13:913",
+  "name": "type=link, state=hover",
+  "prop": "height",
+  "index": 0,
+  "current": "40 (hug)",
+  "token": "Spacing/spacing/9",
+  "confidence": "medium",
+  "note": "size default h-9 = 36. Height is hug today (8+24+8); switching the label to ui/text-sm-medium (20px lh) gives 36 while hugging; or fix height to spacing/9."
+ },
+ {
+  "nodeId": "13:914",
+  "name": "label (type=link, state=hover)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Medium 14/24",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": "No text style (raw Inter Medium 14/24) -> text-sm font-medium."
+ },
+ {
+  "nodeId": "13:914",
+  "name": "label (type=link, state=hover)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a (raw)",
+  "token": "Theme/primary/primary",
+  "confidence": "high",
+  "note": "link: text-primary; hover underline (keep textDecoration UNDERLINE as a node override)."
+ },
+ {
+  "nodeId": "1:94",
+  "name": "type=with icon, state=Default",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a [style slate/900]",
+  "token": "Theme/primary/primary",
+  "confidence": "high",
+  "note": "Not a shadcn variant: default variant with a leading icon."
+ },
+ {
+  "nodeId": "1:94",
+  "name": "type=with icon, state=Default",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md."
+ },
+ {
+  "nodeId": "1:94",
+  "name": "type=with icon, state=Default",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "has-[>svg]:px-3: with an icon, horizontal padding is 12 (current 16)."
+ },
+ {
+  "nodeId": "1:94",
+  "name": "type=with icon, state=Default",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/3",
+  "confidence": "medium",
+  "note": "has-[>svg]:px-3: with an icon, horizontal padding is 12 (current 16)."
+ },
+ {
+  "nodeId": "1:94",
+  "name": "type=with icon, state=Default",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "has-[>svg]:px-3: with an icon, horizontal padding is 12 (current 16)."
+ },
+ {
+  "nodeId": "1:94",
+  "name": "type=with icon, state=Default",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/3",
+  "confidence": "medium",
+  "note": "has-[>svg]:px-3: with an icon, horizontal padding is 12 (current 16)."
+ },
+ {
+  "nodeId": "1:94",
+  "name": "type=with icon, state=Default",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "gap-2."
+ },
+ {
+  "nodeId": "1:94",
+  "name": "type=with icon, state=Default",
+  "prop": "height",
+  "index": 0,
+  "current": "40 (hug)",
+  "token": "Spacing/spacing/9",
+  "confidence": "medium",
+  "note": "h-9."
+ },
+ {
+  "nodeId": "13:936",
+  "name": "type=with icon, state=hover",
+  "prop": "fill",
+  "index": 0,
+  "current": "#334155 [style slate/700]",
+  "token": "Theme/primary/primary",
+  "confidence": "high",
+  "note": "Hover: primary at 90% paint opacity."
+ },
+ {
+  "nodeId": "13:936",
+  "name": "type=with icon, state=hover",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md."
+ },
+ {
+  "nodeId": "13:936",
+  "name": "type=with icon, state=hover",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "has-[>svg]:px-3: with an icon, horizontal padding is 12 (current 16)."
+ },
+ {
+  "nodeId": "13:936",
+  "name": "type=with icon, state=hover",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/3",
+  "confidence": "medium",
+  "note": "has-[>svg]:px-3: with an icon, horizontal padding is 12 (current 16)."
+ },
+ {
+  "nodeId": "13:936",
+  "name": "type=with icon, state=hover",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "has-[>svg]:px-3: with an icon, horizontal padding is 12 (current 16)."
+ },
+ {
+  "nodeId": "13:936",
+  "name": "type=with icon, state=hover",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/3",
+  "confidence": "medium",
+  "note": "has-[>svg]:px-3: with an icon, horizontal padding is 12 (current 16)."
+ },
+ {
+  "nodeId": "13:936",
+  "name": "type=with icon, state=hover",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "gap-2."
+ },
+ {
+  "nodeId": "13:936",
+  "name": "type=with icon, state=hover",
+  "prop": "height",
+  "index": 0,
+  "current": "40 (hug)",
+  "token": "Spacing/spacing/9",
+  "confidence": "medium",
+  "note": "h-9."
+ },
+ {
+  "nodeId": "1:95",
+  "name": "label (with icon)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "1:95",
+  "name": "label (with icon)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/primary/primary-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:940",
+  "name": "label (with icon hover)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:940",
+  "name": "label (with icon hover)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/primary/primary-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "I13:2244;4:3047",
+  "name": "icon/mail vector (instance override)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#ffffff (override; main #000000)",
+  "token": "Theme/primary/primary-foreground",
+  "confidence": "high",
+  "note": "Instance override of icon stroke. Better: bind the icon main component strokes to base/foreground and override here to primary-foreground, or bind icon colour through a variable on the instance."
+ },
+ {
+  "nodeId": "I13:2244;4:3047",
+  "name": "icon/mail vector",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1.3333,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Icon geometry (lucide 2px at 24 scaled to 16)."
+ },
+ {
+  "nodeId": "I13:2244;4:3048",
+  "name": "icon/mail vector (instance override)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#ffffff (override; main #000000)",
+  "token": "Theme/primary/primary-foreground",
+  "confidence": "high",
+  "note": "Instance override of icon stroke. Better: bind the icon main component strokes to base/foreground and override here to primary-foreground, or bind icon colour through a variable on the instance."
+ },
+ {
+  "nodeId": "I13:2244;4:3048",
+  "name": "icon/mail vector",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1.3333,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Icon geometry (lucide 2px at 24 scaled to 16)."
+ },
+ {
+  "nodeId": "13:938",
+  "name": "mail vector (detached frame 13:937)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/primary/primary-foreground",
+  "confidence": "high",
+  "note": "Detached copy of icon/mail; replace frame 13:937 with an icon/mail instance."
+ },
+ {
+  "nodeId": "13:938",
+  "name": "mail vector",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1.3333,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Icon geometry."
+ },
+ {
+  "nodeId": "13:939",
+  "name": "mail vector (detached frame 13:937)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/primary/primary-foreground",
+  "confidence": "high",
+  "note": "Detached copy of icon/mail; replace frame 13:937 with an icon/mail instance."
+ },
+ {
+  "nodeId": "13:939",
+  "name": "mail vector",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1.3333,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Icon geometry."
+ },
+ {
+  "nodeId": "13:937",
+  "name": "mail (detached icon frame)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff hidden",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Hidden paint on icon frame; harmless (remove when replaced by instance)."
+ },
+ {
+  "nodeId": "13:2244",
+  "name": "icon instance frame",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff hidden (from main)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Hidden fill inherited from icon main; not a value to bind."
+ },
+ {
+  "nodeId": "13:2236",
+  "name": "icon instance frame",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff hidden (from main)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Hidden fill inherited from icon main; not a value to bind."
+ },
+ {
+  "nodeId": "13:2240",
+  "name": "icon instance frame",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff hidden (from main)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Hidden fill inherited from icon main; not a value to bind."
+ },
+ {
+  "nodeId": "13:2248",
+  "name": "icon instance frame",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff hidden (from main)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Hidden fill inherited from icon main; not a value to bind."
+ },
+ {
+  "nodeId": "13:2258",
+  "name": "icon instance frame",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff hidden (from main)",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Hidden fill inherited from icon main; not a value to bind."
+ },
+ {
+  "nodeId": "13:2231",
+  "name": "type=just icon, state=Default",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff [style white]",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "= outline + size icon-sm (32). bg-background."
+ },
+ {
+  "nodeId": "13:2231",
+  "name": "type=just icon, state=Default",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [style slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "outline border."
+ },
+ {
+  "nodeId": "13:2231",
+  "name": "type=just icon, state=Default",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px border."
+ },
+ {
+  "nodeId": "13:2231",
+  "name": "type=just icon, state=Default",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": "outline shadow-xs missing."
+ },
+ {
+  "nodeId": "13:2231",
+  "name": "type=just icon, state=Default",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md."
+ },
+ {
+  "nodeId": "13:2231",
+  "name": "type=just icon, state=Default",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "(8+16+8=32). shadcn uses a fixed size-8 instead of padding."
+ },
+ {
+  "nodeId": "13:2231",
+  "name": "type=just icon, state=Default",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "(8+16+8=32). shadcn uses a fixed size-8 instead of padding."
+ },
+ {
+  "nodeId": "13:2231",
+  "name": "type=just icon, state=Default",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "(8+16+8=32). shadcn uses a fixed size-8 instead of padding."
+ },
+ {
+  "nodeId": "13:2231",
+  "name": "type=just icon, state=Default",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "(8+16+8=32). shadcn uses a fixed size-8 instead of padding."
+ },
+ {
+  "nodeId": "13:2231",
+  "name": "type=just icon, state=Default",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "gap-2; only one visible child."
+ },
+ {
+  "nodeId": "13:2231",
+  "name": "type=just icon, state=Default",
+  "prop": "width",
+  "index": 0,
+  "current": "32 (hug)",
+  "token": "Spacing/spacing/8",
+  "confidence": "medium",
+  "note": "size icon-sm = size-8. Default \"icon\" (size-9 = 36) does not exist in Figma."
+ },
+ {
+  "nodeId": "13:2231",
+  "name": "type=just icon, state=Default",
+  "prop": "height",
+  "index": 0,
+  "current": "32 (hug)",
+  "token": "Spacing/spacing/8",
+  "confidence": "medium",
+  "note": ""
+ },
+ {
+  "nodeId": "13:2239",
+  "name": "type=just icon, state=hover",
+  "prop": "fill",
+  "index": 0,
+  "current": "#f1f5f9 [style slate/100]",
+  "token": "Theme/accent/accent",
+  "confidence": "high",
+  "note": "outline hover:bg-accent."
+ },
+ {
+  "nodeId": "13:2239",
+  "name": "type=just icon, state=hover",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [style slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "outline border."
+ },
+ {
+  "nodeId": "13:2239",
+  "name": "type=just icon, state=hover",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px border."
+ },
+ {
+  "nodeId": "13:2239",
+  "name": "type=just icon, state=hover",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": "outline shadow-xs missing."
+ },
+ {
+  "nodeId": "13:2239",
+  "name": "type=just icon, state=hover",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": "rounded-md."
+ },
+ {
+  "nodeId": "13:2239",
+  "name": "type=just icon, state=hover",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "(8+16+8=32). shadcn uses a fixed size-8 instead of padding."
+ },
+ {
+  "nodeId": "13:2239",
+  "name": "type=just icon, state=hover",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "(8+16+8=32). shadcn uses a fixed size-8 instead of padding."
+ },
+ {
+  "nodeId": "13:2239",
+  "name": "type=just icon, state=hover",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "(8+16+8=32). shadcn uses a fixed size-8 instead of padding."
+ },
+ {
+  "nodeId": "13:2239",
+  "name": "type=just icon, state=hover",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "(8+16+8=32). shadcn uses a fixed size-8 instead of padding."
+ },
+ {
+  "nodeId": "13:2239",
+  "name": "type=just icon, state=hover",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "gap-2; only one visible child."
+ },
+ {
+  "nodeId": "13:2239",
+  "name": "type=just icon, state=hover",
+  "prop": "width",
+  "index": 0,
+  "current": "32 (hug)",
+  "token": "Spacing/spacing/8",
+  "confidence": "medium",
+  "note": "size icon-sm = size-8. Default \"icon\" (size-9 = 36) does not exist in Figma."
+ },
+ {
+  "nodeId": "13:2239",
+  "name": "type=just icon, state=hover",
+  "prop": "height",
+  "index": 0,
+  "current": "32 (hug)",
+  "token": "Spacing/spacing/8",
+  "confidence": "medium",
+  "note": ""
+ },
+ {
+  "nodeId": "13:2247",
+  "name": "type=just icon circle, state=Default",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff [style white]",
+  "token": "Theme/base/background",
+  "confidence": "high",
+  "note": "= outline + size icon-lg (40) + rounded-full className."
+ },
+ {
+  "nodeId": "13:2247",
+  "name": "type=just icon circle, state=Default",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [style slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "outline border."
+ },
+ {
+  "nodeId": "13:2247",
+  "name": "type=just icon circle, state=Default",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px border."
+ },
+ {
+  "nodeId": "13:2247",
+  "name": "type=just icon circle, state=Default",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": "outline shadow-xs missing."
+ },
+ {
+  "nodeId": "13:2247",
+  "name": "type=just icon circle, state=Default",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 96,
+  "token": "Radius/radius-full",
+  "confidence": "high",
+  "note": "rounded-full is a className on icon buttons, not a cva size."
+ },
+ {
+  "nodeId": "13:2247",
+  "name": "type=just icon circle, state=Default",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "(12+16+12=40). shadcn uses a fixed size-10 instead of padding."
+ },
+ {
+  "nodeId": "13:2247",
+  "name": "type=just icon circle, state=Default",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "(12+16+12=40). shadcn uses a fixed size-10 instead of padding."
+ },
+ {
+  "nodeId": "13:2247",
+  "name": "type=just icon circle, state=Default",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "(12+16+12=40). shadcn uses a fixed size-10 instead of padding."
+ },
+ {
+  "nodeId": "13:2247",
+  "name": "type=just icon circle, state=Default",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "(12+16+12=40). shadcn uses a fixed size-10 instead of padding."
+ },
+ {
+  "nodeId": "13:2247",
+  "name": "type=just icon circle, state=Default",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "gap-2; only one visible child."
+ },
+ {
+  "nodeId": "13:2247",
+  "name": "type=just icon circle, state=Default",
+  "prop": "width",
+  "index": 0,
+  "current": "40 (hug)",
+  "token": "Spacing/spacing/10",
+  "confidence": "medium",
+  "note": "size icon-lg = size-10"
+ },
+ {
+  "nodeId": "13:2247",
+  "name": "type=just icon circle, state=Default",
+  "prop": "height",
+  "index": 0,
+  "current": "40 (hug)",
+  "token": "Spacing/spacing/10",
+  "confidence": "medium",
+  "note": ""
+ },
+ {
+  "nodeId": "13:2257",
+  "name": "type=just icon circle, state=hover",
+  "prop": "fill",
+  "index": 0,
+  "current": "#f1f5f9 [style slate/100]",
+  "token": "Theme/accent/accent",
+  "confidence": "high",
+  "note": "outline hover:bg-accent."
+ },
+ {
+  "nodeId": "13:2257",
+  "name": "type=just icon circle, state=hover",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 [style slate/200]",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "outline border."
+ },
+ {
+  "nodeId": "13:2257",
+  "name": "type=just icon circle, state=hover",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "1px border."
+ },
+ {
+  "nodeId": "13:2257",
+  "name": "type=just icon circle, state=hover",
+  "prop": "effectStyle",
+  "index": 0,
+  "current": "none",
+  "token": "Effect shadow/xs",
+  "confidence": "high",
+  "note": "outline shadow-xs missing."
+ },
+ {
+  "nodeId": "13:2257",
+  "name": "type=just icon circle, state=hover",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 96,
+  "token": "Radius/radius-full",
+  "confidence": "high",
+  "note": "rounded-full is a className on icon buttons, not a cva size."
+ },
+ {
+  "nodeId": "13:2257",
+  "name": "type=just icon circle, state=hover",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "(12+16+12=40). shadcn uses a fixed size-10 instead of padding."
+ },
+ {
+  "nodeId": "13:2257",
+  "name": "type=just icon circle, state=hover",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "(12+16+12=40). shadcn uses a fixed size-10 instead of padding."
+ },
+ {
+  "nodeId": "13:2257",
+  "name": "type=just icon circle, state=hover",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "(12+16+12=40). shadcn uses a fixed size-10 instead of padding."
+ },
+ {
+  "nodeId": "13:2257",
+  "name": "type=just icon circle, state=hover",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 12,
+  "token": "Spacing/spacing/3",
+  "confidence": "high",
+  "note": "(12+16+12=40). shadcn uses a fixed size-10 instead of padding."
+ },
+ {
+  "nodeId": "13:2257",
+  "name": "type=just icon circle, state=hover",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "gap-2; only one visible child."
+ },
+ {
+  "nodeId": "13:2257",
+  "name": "type=just icon circle, state=hover",
+  "prop": "width",
+  "index": 0,
+  "current": "40 (hug)",
+  "token": "Spacing/spacing/10",
+  "confidence": "medium",
+  "note": "size icon-lg = size-10"
+ },
+ {
+  "nodeId": "13:2257",
+  "name": "type=just icon circle, state=hover",
+  "prop": "height",
+  "index": 0,
+  "current": "40 (hug)",
+  "token": "Spacing/spacing/10",
+  "confidence": "medium",
+  "note": ""
+ },
+ {
+  "nodeId": "I13:2236;4:3498",
+  "name": "icon/plus vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from main, not overridden)",
+  "token": "Theme/base/foreground",
+  "confidence": "medium",
+  "note": "Inherited from icon/plus main (4:5460, #000000 raw). Bind on the Icons page main to base/foreground (outside this audit); outline/ghost icons use foreground / accent-foreground on hover. Listed so the instance is not overridden raw."
+ },
+ {
+  "nodeId": "I13:2236;4:3499",
+  "name": "icon/plus vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from main, not overridden)",
+  "token": "Theme/base/foreground",
+  "confidence": "medium",
+  "note": "Inherited from icon/plus main (4:5460, #000000 raw). Bind on the Icons page main to base/foreground (outside this audit); outline/ghost icons use foreground / accent-foreground on hover. Listed so the instance is not overridden raw."
+ },
+ {
+  "nodeId": "I13:2240;4:3498",
+  "name": "icon/plus vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from main, not overridden)",
+  "token": "Theme/base/foreground",
+  "confidence": "medium",
+  "note": "Inherited from icon/plus main (4:5460, #000000 raw). Bind on the Icons page main to base/foreground (outside this audit); outline/ghost icons use foreground / accent-foreground on hover. Listed so the instance is not overridden raw."
+ },
+ {
+  "nodeId": "I13:2240;4:3499",
+  "name": "icon/plus vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from main, not overridden)",
+  "token": "Theme/base/foreground",
+  "confidence": "medium",
+  "note": "Inherited from icon/plus main (4:5460, #000000 raw). Bind on the Icons page main to base/foreground (outside this audit); outline/ghost icons use foreground / accent-foreground on hover. Listed so the instance is not overridden raw."
+ },
+ {
+  "nodeId": "I13:2248;4:3498",
+  "name": "icon/plus vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from main, not overridden)",
+  "token": "Theme/base/foreground",
+  "confidence": "medium",
+  "note": "Inherited from icon/plus main (4:5460, #000000 raw). Bind on the Icons page main to base/foreground (outside this audit); outline/ghost icons use foreground / accent-foreground on hover. Listed so the instance is not overridden raw."
+ },
+ {
+  "nodeId": "I13:2248;4:3499",
+  "name": "icon/plus vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from main, not overridden)",
+  "token": "Theme/base/foreground",
+  "confidence": "medium",
+  "note": "Inherited from icon/plus main (4:5460, #000000 raw). Bind on the Icons page main to base/foreground (outside this audit); outline/ghost icons use foreground / accent-foreground on hover. Listed so the instance is not overridden raw."
+ },
+ {
+  "nodeId": "I13:2258;4:3498",
+  "name": "icon/plus vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from main, not overridden)",
+  "token": "Theme/base/foreground",
+  "confidence": "medium",
+  "note": "Inherited from icon/plus main (4:5460, #000000 raw). Bind on the Icons page main to base/foreground (outside this audit); outline/ghost icons use foreground / accent-foreground on hover. Listed so the instance is not overridden raw."
+ },
+ {
+  "nodeId": "I13:2258;4:3499",
+  "name": "icon/plus vector",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#000000 (from main, not overridden)",
+  "token": "Theme/base/foreground",
+  "confidence": "medium",
+  "note": "Inherited from icon/plus main (4:5460, #000000 raw). Bind on the Icons page main to base/foreground (outside this audit); outline/ghost icons use foreground / accent-foreground on hover. Listed so the instance is not overridden raw."
+ },
+ {
+  "nodeId": "13:2235",
+  "name": "hidden label (icon buttons)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Hidden junk layer; delete rather than bind (icon buttons have no label)."
+ },
+ {
+  "nodeId": "13:2241",
+  "name": "hidden label (icon buttons)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Hidden junk layer; delete rather than bind (icon buttons have no label)."
+ },
+ {
+  "nodeId": "13:2249",
+  "name": "hidden label (icon buttons)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Hidden junk layer; delete rather than bind (icon buttons have no label)."
+ },
+ {
+  "nodeId": "13:2259",
+  "name": "hidden label (icon buttons)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Hidden junk layer; delete rather than bind (icon buttons have no label)."
+ },
+ {
+  "nodeId": "1:99",
+  "name": "type=loading, state=Default",
+  "prop": "fill",
+  "index": 0,
+  "current": "#0f172a @50% paint opacity (raw)",
+  "token": "Theme/primary/primary",
+  "confidence": "high",
+  "note": "Bind primary/primary at 100% and express disabled as layer opacity 0.5 (shadcn disabled:opacity-50). shadcn has no loading variant: Button disabled + Spinner."
+ },
+ {
+  "nodeId": "1:99",
+  "name": "type=loading, state=Default",
+  "prop": "opacity",
+  "index": 0,
+  "current": "1 (paint 50%)",
+  "token": "LEAVE",
+  "confidence": "medium",
+  "note": "Set layer opacity 0.5 (raw; disabled convention) instead of paint opacity."
+ },
+ {
+  "nodeId": "1:99",
+  "name": "type=loading, state=Default",
+  "prop": "cornerRadius",
+  "index": 0,
+  "current": 6,
+  "token": "Radius/radius-md",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "1:99",
+  "name": "type=loading, state=Default",
+  "prop": "paddingTop",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "has-[>svg]:px-3 (icon/spinner present)."
+ },
+ {
+  "nodeId": "1:99",
+  "name": "type=loading, state=Default",
+  "prop": "paddingRight",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/3",
+  "confidence": "medium",
+  "note": "has-[>svg]:px-3 (icon/spinner present)."
+ },
+ {
+  "nodeId": "1:99",
+  "name": "type=loading, state=Default",
+  "prop": "paddingBottom",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "medium",
+  "note": "has-[>svg]:px-3 (icon/spinner present)."
+ },
+ {
+  "nodeId": "1:99",
+  "name": "type=loading, state=Default",
+  "prop": "paddingLeft",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/3",
+  "confidence": "medium",
+  "note": "has-[>svg]:px-3 (icon/spinner present)."
+ },
+ {
+  "nodeId": "1:99",
+  "name": "type=loading, state=Default",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 8,
+  "token": "Spacing/spacing/2",
+  "confidence": "high",
+  "note": "gap-2."
+ },
+ {
+  "nodeId": "1:104",
+  "name": "loading (ellipse spinner)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/primary/primary-foreground",
+  "confidence": "high",
+  "note": "Spinner colour = currentColor = primary-foreground. Replace ellipse/group with a Loader2 (spinner) icon instance."
+ },
+ {
+  "nodeId": "1:104",
+  "name": "loading",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "Icon geometry."
+ },
+ {
+  "nodeId": "1:104",
+  "name": "loading",
+  "prop": "width",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "medium",
+  "note": "size-4 icon."
+ },
+ {
+  "nodeId": "1:103",
+  "name": "label (loading)",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "body-medium",
+  "token": "Typography/text style ui/text-sm-medium",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "1:103",
+  "name": "label (loading)",
+  "prop": "fill",
+  "index": 0,
+  "current": "#ffffff (raw)",
+  "token": "Theme/primary/primary-foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:2244",
+  "name": "icon instance",
+  "prop": "width",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "medium",
+  "note": "size-4 (16) icon. Bind width+height or leave fixed 16."
+ },
+ {
+  "nodeId": "13:2236",
+  "name": "icon instance",
+  "prop": "width",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "medium",
+  "note": "size-4 (16) icon. Bind width+height or leave fixed 16."
+ },
+ {
+  "nodeId": "13:2240",
+  "name": "icon instance",
+  "prop": "width",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "medium",
+  "note": "size-4 (16) icon. Bind width+height or leave fixed 16."
+ },
+ {
+  "nodeId": "13:2248",
+  "name": "icon instance",
+  "prop": "width",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "medium",
+  "note": "size-4 (16) icon. Bind width+height or leave fixed 16."
+ },
+ {
+  "nodeId": "13:2258",
+  "name": "icon instance",
+  "prop": "width",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "medium",
+  "note": "size-4 (16) icon. Bind width+height or leave fixed 16."
+ }
+]

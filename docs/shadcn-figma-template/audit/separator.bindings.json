@@ -1,0 +1,182 @@
+[
+ {
+  "nodeId": "13:2142",
+  "name": "separator",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "demo Separator className=\"my-4\""
+ },
+ {
+  "nodeId": "13:2133",
+  "name": "top",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 4,
+  "token": "Spacing/spacing/1",
+  "confidence": "high",
+  "note": "demo space-y-1"
+ },
+ {
+  "nodeId": "13:2131",
+  "name": "Radix Primitives",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:2131",
+  "name": "Radix Primitives",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "small",
+  "token": "Typography/text style ui/label",
+  "confidence": "high",
+  "note": "text-sm leading-none font-medium"
+ },
+ {
+  "nodeId": "13:2132",
+  "name": "An open-source UI component library.",
+  "prop": "fill",
+  "index": 0,
+  "current": "#334155 (style slate/700)",
+  "token": "Theme/muted/muted-foreground",
+  "confidence": "high",
+  "note": "demo text-muted-foreground"
+ },
+ {
+  "nodeId": "13:2132",
+  "name": "An open-source UI component library.",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 14/20",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:2134",
+  "name": "Line 3 (horizontal separator)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "bg-border h-px; better a 1px rectangle/frame fill, or a separator component"
+ },
+ {
+  "nodeId": "13:2134",
+  "name": "Line 3 (horizontal separator)",
+  "prop": "strokeWeight",
+  "index": 0,
+  "current": 1,
+  "token": "LEAVE",
+  "confidence": "high",
+  "note": "h-px"
+ },
+ {
+  "nodeId": "13:2138",
+  "name": "bottom",
+  "prop": "itemSpacing",
+  "index": 0,
+  "current": 16,
+  "token": "Spacing/spacing/4",
+  "confidence": "high",
+  "note": "demo space-x-4"
+ },
+ {
+  "nodeId": "13:2138",
+  "name": "bottom",
+  "prop": "height",
+  "index": 0,
+  "current": 20,
+  "token": "Spacing/spacing/5",
+  "confidence": "high",
+  "note": "demo h-5"
+ },
+ {
+  "nodeId": "13:2137",
+  "name": "Line 4 (vertical separator)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "LINE rotated -90"
+ },
+ {
+  "nodeId": "13:2140",
+  "name": "Line 5 (vertical separator)",
+  "prop": "stroke",
+  "index": 0,
+  "current": "#e2e8f0 (style slate/200)",
+  "token": "Theme/border/border",
+  "confidence": "high",
+  "note": "LINE rotated -90"
+ },
+ {
+  "nodeId": "13:2136",
+  "name": "Blog",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:2136",
+  "name": "Blog",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 14/20",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:2139",
+  "name": "Docs",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:2139",
+  "name": "Docs",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 14/20",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:2141",
+  "name": "Source",
+  "prop": "fill",
+  "index": 0,
+  "current": "#000000 (raw)",
+  "token": "Theme/base/foreground",
+  "confidence": "high",
+  "note": ""
+ },
+ {
+  "nodeId": "13:2141",
+  "name": "Source",
+  "prop": "textStyle",
+  "index": 0,
+  "current": "raw Inter Regular 14/20",
+  "token": "Typography/text style ui/text-sm",
+  "confidence": "high",
+  "note": ""
+ }
+]
