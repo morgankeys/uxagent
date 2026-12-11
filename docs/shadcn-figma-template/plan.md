@@ -19,6 +19,15 @@ becomes one quick-start option for uxagent projects.
   their own Figma organization and change it from there. The Plugin API and MCP tools
   can't write a `.fig`, so that export is a manual step; the file size decides whether it
   needs Git LFS.
+- **Two tiers, as Tailwind expects.** The
+  [Figma ↔ Tailwind theme sync plan](https://claude.ai/artifact/P4gDoEYSqWXoaMQGBNL1Y6)
+  governs the variables. Tailwind's defaults are the primitive tier, mirrored in Figma and
+  validated but never exported. The semantic tier (shadcn's names) is what the design
+  system owns: it exports to a generated `theme.css` (`:root`, `.dark`, `@theme inline`),
+  and Figma styles bind only to it. The file doesn't fully match yet: `Radius` and
+  `Typography` mix the two tiers, text and effect styles bind primitives or raw values,
+  and the overlay binds `color/black` directly. That cleanup is UXA-20; the export is
+  UXA-22, and the validator checks are UXA-29.
 
 Working file (a duplicate, free to edit): `GeggzmrjuzaRR0IiOGPp7g`
 ("mk - shadcn ui - Design System (Community) (Copy)").
