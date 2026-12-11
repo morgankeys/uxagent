@@ -16,11 +16,10 @@ CSS 4.3 `theme.css`, and the shadcn v4 app's `globals.css` for the radius scale.
   stone, red, orange, amber, yellow, lime, green, emerald, teal, cyan, sky, blue, indigo,
   violet, purple, fuchsia, pink, rose) × shades 50, 100 … 900, 950, converted from OKLCH
   to sRGB. Plus `color/white`, `color/black`. WEB: `var(--color-neutral-500)`.
-- Scopes: none (primitives are only aliased by `Theme`), except `color/white` and
-  `color/black`. Those two are published, with fill scopes, because shadcn uses them
-  directly and they do not change with the theme: `text-white` on the destructive button,
-  `bg-white` on the slider thumb, and `bg-black/50` on overlays. They stay white and black
-  in Dark, as they do in code.
+- Scopes: none (primitives are only aliased by `Theme`), except `color/black`, which is
+  published with fill scopes for overlays (`bg-black/50`), the one place shadcn uses a
+  fixed colour that is right in both modes. Everything else follows the theme, even where
+  shadcn's code hardcodes white (decision, 2026-12-11).
 
 ### `Theme` (semantic colour, modes `Light` and `Dark`)
 
@@ -44,6 +43,7 @@ colour `neutral`, shadcn's default); the few translucent values in Dark are raw.
 | accent/accent | --accent | neutral-100 | neutral-800 | frame, shape fill |
 | accent/accent-foreground | --accent-foreground | neutral-900 | neutral-50 | text, shape fill |
 | destructive/destructive | --destructive | red-600 | red-400 | all fills, stroke |
+| destructive/destructive-foreground | --destructive-foreground | neutral-50 | neutral-50 | text, shape fill |
 | border/border | --border | neutral-200 | white 10% | stroke, frame/shape fill (separators) |
 | border/input | --input | neutral-200 | white 15% | stroke, frame/shape fill (switch track off) |
 | border/ring | --ring | neutral-400 | neutral-500 | stroke, effect |
@@ -59,7 +59,11 @@ colour `neutral`, shadcn's default); the few translucent values in Dark are raw.
 
 Fixed colours: shadcn's dialog/sheet overlay is `bg-black/50`, not a theme token: bind
 it to `Tailwind/color/black` with 50% paint opacity. The destructive button's text and
-the slider thumb bind to `Tailwind/color/white`.
+the slider thumb follow the theme instead of shadcn's hardcoded white: the text binds to
+`destructive/destructive-foreground` (defined in shadcn's own docs app; in code the Dark
+button is `bg-destructive/60`, which Figma can't model per mode, so Dark contrast looks
+lower in Figma than in the browser), and the thumb binds to `base/background` with a
+`primary/primary` border, as shadcn's earlier slider did.
 
 ### `Radius` (one mode)
 
