@@ -150,3 +150,7 @@ old slate paint styles.
 ## API after UXA-18 cleanup
 
 `menu item` 4:6163: `State` → `state` (default, hover, disabled); `type` = default, label (was `section title`: it is DropdownMenuLabel, not an item). shadcn's `variant` (default/destructive) and `inset` do not exist in the set yet.
+
+## After the menu label change (UXA-18)
+
+The `type=label` variant was removed; labels are the `menu label` set (3136:782). Variant property: `state` = default, hover, disabled.

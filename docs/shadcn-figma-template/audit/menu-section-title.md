@@ -80,3 +80,7 @@ No nested instances. No TEXT property for the label.
 ## API after UXA-18 cleanup
 
 `menu section title` 4:6348: `type` → `inset` = false (was default), true (was with padding left), as DropdownMenuLabel's `inset` prop. The broken `padding left` BOOLEAN (wired to visibility) was deleted. Still duplicated by `menu item` type=label.
+
+## After the menu label change (UXA-18)
+
+This set (4:6348) was deleted: it had no instances. The label is now the `menu label` set (3136:782), `inset` = false/true, TEXT property `label`.

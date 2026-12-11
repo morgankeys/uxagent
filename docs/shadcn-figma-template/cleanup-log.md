@@ -295,3 +295,23 @@ showcases, Cover. No regressions.
   when the icon is shown (shadcn uses px-3). Input has no TEXT property for the value and
   no file variant. All P1 work in `gaps.md`.
 - The collapsible rows are inputs in Figma but bordered divs in shadcn's demo.
+
+## Menu label and `type` decisions (UXA-18, 2026-12-11)
+
+Decisions: `type` stays as a Figma-only selector where shadcn has no matching prop (menu
+item, navigation item, avatar, table, section items, nav content, textarea). The
+duplicate label is resolved by keeping one label component.
+
+- New component set **`menu label`** (3136:782) with `inset` = false/true (pl-2 / pl-8,
+  shadcn's `data-inset`) and a TEXT property `label`. Built from the old
+  `menu item` `type=label` variant, so its bindings are unchanged (popover fill,
+  popover-foreground text, `ui/text-sm-medium`, spacing paddings). Maps to
+  DropdownMenuLabel, ContextMenuLabel, MenubarLabel and the CommandGroup heading.
+- Swapped all 5 label instances to it, keeping text, indent, text style and width:
+  command "Suggestions" (57:1153) and "Settings" (57:1245), context menu "People" (12:359,
+  inset), dropdown "My Account" (4:6364), Primitives section items "People" (12:427, inset).
+- Deleted the `menu item` `type=label` variant (12:349) and the old `menu section title`
+  set (4:6348), which had no instances. `menu item` no longer has a `type` property:
+  `state` = default, hover, disabled.
+- Screenshots of Command, Context Menu and Dropdown Menu checked: no layout change.
+- Still open (in `gaps.md`): CommandGroup headings should be `text-xs` muted-foreground.
