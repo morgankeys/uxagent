@@ -16,7 +16,11 @@ CSS 4.3 `theme.css`, and the shadcn v4 app's `globals.css` for the radius scale.
   stone, red, orange, amber, yellow, lime, green, emerald, teal, cyan, sky, blue, indigo,
   violet, purple, fuchsia, pink, rose) × shades 50, 100 … 900, 950, converted from OKLCH
   to sRGB. Plus `color/white`, `color/black`. WEB: `var(--color-neutral-500)`.
-- Scopes: none (primitives are only aliased by `Theme`).
+- Scopes: none (primitives are only aliased by `Theme`), except `color/white` and
+  `color/black`. Those two are published, with fill scopes, because shadcn uses them
+  directly and they do not change with the theme: `text-white` on the destructive button,
+  `bg-white` on the slider thumb, and `bg-black/50` on overlays. They stay white and black
+  in Dark, as they do in code.
 
 ### `Theme` (semantic colour, modes `Light` and `Dark`)
 
@@ -53,8 +57,9 @@ colour `neutral`, shadcn's default); the few translucent values in Dark are raw.
 | sidebar/sidebar-border | --sidebar-border | neutral-200 | white 10% | stroke, fill |
 | sidebar/sidebar-ring | --sidebar-ring | neutral-400 | neutral-500 | stroke, effect |
 
-Fixed overlay: shadcn's dialog/sheet overlay is `bg-black/50`, not a theme token. Bind
-it to `Tailwind/color/black` with 50% paint opacity.
+Fixed colours: shadcn's dialog/sheet overlay is `bg-black/50`, not a theme token: bind
+it to `Tailwind/color/black` with 50% paint opacity. The destructive button's text and
+the slider thumb bind to `Tailwind/color/white`.
 
 ### `Radius` (one mode)
 
