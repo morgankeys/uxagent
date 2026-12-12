@@ -133,3 +133,33 @@ Decisions for Morgan:
   raw (library constant); 13px text uses `ui/text-sm`; the description uses
   `muted-foreground`; the toast shadow uses `shadow/lg`.
 - **Sonner icons** are fixed per `type`, with no swap property.
+
+### Batch 5: Sidebar (Figma version "UXA-21: Sidebar")
+
+| Component | Primitives | Showcase |
+| --- | --- | --- |
+| sidebar menu button | COMPONENT_SET 3160:578 (size default/lg × state) | Sidebar 3162:1605 |
+| sidebar menu sub button | COMPONENT_SET 3160:585 (state default/hover/active) | Sidebar 3162:1605 |
+| sidebar group label | COMPONENT 3160:586 | Sidebar 3162:1605 |
+| sidebar menu sub | COMPONENT 3160:588 (`items` slot) | Sidebar 3162:1605 |
+| sidebar group | COMPONENT 3161:532 (`menu` slot) | Sidebar 3162:1605 |
+| sidebar | COMPONENT 3161:593 (`header`, `content`, `footer` slots) | Sidebar 3162:1605 |
+
+Sections `07` and `08` were grown to 2142 to fit their contents, and `Primitive library`
+(3146:132) to 5066 tall; nothing else on the page overlaps it.
+
+Decisions for Morgan:
+
+- **Scope**: main parts only. Collapsing to icons, the right side, floating and inset
+  variants, rail, menu actions and badges, skeleton, input, separator and `size=sm` are
+  not built. Tell me which of these the kit needs.
+- **Menu button properties**: the default and `lg` sizes have separate properties
+  (`label` vs `title`/`description`, `chevron` vs `show trailing`), because a property's
+  default value is shared by all variants. The `lg` media is a slot, so the team switcher
+  shows a logo square and the user menu an avatar.
+- **The kit's avatar is round**; sidebar-07 uses `rounded-lg`. An avatar `shape` variant
+  would close this.
+- **The kit has no Separator component**, so the inset header's vertical separator is a
+  1px frame filled with `border/border`. Same for the sidebar trigger (no ghost icon
+  button size `icon-sm` in the button set).
+- **Showcase width**: the Sidebar showcase spans two columns (1664 wide).

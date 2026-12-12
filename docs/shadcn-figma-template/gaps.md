@@ -68,7 +68,7 @@ Third-party libraries are noted only where they shape what Figma has to show.
   `orientation`: vertical (default), horizontal, responsive; `data-invalid` and
   `data-disabled` states. Deps: label, separator. The kit's input "label to the left" is
   Field horizontal.
-- [ ] **Sidebar**: app navigation shell. Parts (23): SidebarProvider, Sidebar,
+- [x] **Sidebar**: app navigation shell. Parts (23): SidebarProvider, Sidebar,
   SidebarTrigger, SidebarRail, SidebarInset, SidebarInput, SidebarHeader, SidebarFooter,
   SidebarSeparator, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarGroupAction,
   SidebarGroupContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton,
