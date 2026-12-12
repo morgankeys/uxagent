@@ -1,0 +1,93 @@
+# shadcn quickstart Figma file: build brief
+
+Figma file: `UX Agent - shadcn quickstart` (key `CyjGotTJ6Rzmqu2Xi2GxKg`). It's built from
+scratch, from shadcn/ui's code only: the **new-york-v4** registry and Tailwind CSS 4.3.
+Nothing comes from the older community kit, Material, or any other system.
+
+## Sources
+
+- Component source: the registry JSON for each component
+  (`https://ui.shadcn.com/r/styles/new-york-v4/<name>.json`, its `files[].content`).
+  A local copy is in the build scratchpad.
+- Theme: `https://ui.shadcn.com/r/styles/new-york-v4/theme-neutral.json` (`cssVars`).
+- Tailwind's defaults: `tailwindcss/theme.css` (4.3.5).
+
+## Foundations (done; don't change them)
+
+Two tiers, following the Figma ↔ Tailwind theme sync plan.
+
+| Collection | Modes | What | Use in components |
+| --- | --- | --- | --- |
+| `Tailwind` | Value | Tailwind's defaults: `color/<palette>/<shade>`, `color/white`, `color/black`, `spacing/<step>` (`1_5` = 1.5), `radius/<step>`, `text/<size>`, `line-height/<size>`, `font-weight/<name>` | Spacing (padding, gap, width, height) only. `color/white` and `color/black` only where shadcn writes `text-white` or `bg-black/50`. |
+| `Theme` | Light, Dark | shadcn's semantic tier: `color/<name>` (31, from theme-neutral, aliasing Tailwind), `radius/base` (`--radius`, 10), `radius/sm…4xl` (derived from `--radius`), `radius/xs`, `radius/full`, `font/sans` (Geist), `font/mono` (Geist Mono) | Every colour, radius and font. |
+
+Every variable's WEB code syntax is its CSS name: `color/primary` is `var(--color-primary)`,
+`radius/md` is `var(--radius-md)`, `spacing/2_5` is `calc(var(--spacing) * 2.5)`.
+
+Text styles (22): `text-xs/normal`, `text-xs/medium`, `text-sm/normal`, `text-sm/medium`,
+`text-sm/semibold`, `text-sm/medium leading-none`, `text-base/normal`, `text-base/medium`,
+`text-base/semibold leading-none`, `text-lg/semibold`, `text-lg/semibold leading-none`, and
+`typography/h1…h4, p, lead, large, small, muted, inline-code, blockquote`. They bind
+`font/sans` or `font/mono`, `text/*`, `line-height/*` and `font-weight/*`.
+
+Effect styles (9): `shadow/2xs, xs, sm, md, lg, xl, 2xl` (Tailwind's values), `ring/focus`
+(`ring-[3px] ring-ring/50`) and `ring/invalid` (`ring-destructive/20`).
+
+Icons: 48 lucide icons on the `Icons` page, as components `icon/<lucide name>` at 16px with
+a stroke bound to `color/foreground`. Add a missing one with `tools/icon-import.md`.
+
+## Building a component
+
+1. **Read the source** for the component in the registry JSON. Copy its classes exactly:
+   every size, padding, gap, radius, colour, border, shadow and text size. The Figma
+   component must be what the code renders in Light mode.
+2. **Paste `tools/helpers.js`** at the top of every `use_figma` script. It gives `VAR`,
+   `c`, `fill`, `stroke`, `pad`, `gap`, `radius`, `size`, `shadow`, `text`, `icon`, `row`,
+   `col`, `pageNamed`, `nextX`, `DARK`. See the Button script below for how they're used.
+3. **Bind everything.** Fills, strokes and text colours bind Theme colours. Padding, gap
+   and fixed widths and heights bind Tailwind spacing. Corner radii bind Theme radius.
+   Text uses a text style. Shadows and focus rings use an effect style. shadcn's opacity
+   modifiers (`bg-primary/90`, `bg-accent/50`) are paint opacity on the bound paint.
+   Disabled (`opacity-50`) is layer opacity. A value with no token (`ring-[3px]`,
+   `h-[1.15rem]`, `min-w-[8rem]`) is set raw and listed in the build log.
+4. **Name things like the code.** Each component or component set is named after its
+   shadcn export (`Button`, `DropdownMenuItem`, `CardHeader`). Variant properties use
+   shadcn's prop names and values (`variant=default`, `size=sm`). Figma-only properties
+   are lowercase: `state` (default, hover, focus, disabled, invalid) and shadcn's
+   `data-state` values where it uses them (`checked`/`unchecked`, `open`/`closed`,
+   `active`/`inactive`). Keep each set under about 70 variants: build every variant ×
+   size at state=default, and the other states only at the default size.
+5. **Expose properties.** TEXT for labels, BOOLEAN for optional parts, INSTANCE_SWAP for
+   icons and for slots that hold another component.
+6. **Compose from instances.** A part that is its own shadcn export (a menu item inside a
+   menu, a button inside a dialog footer) is an instance of that component, not a copy.
+7. **One page per shadcn component**, named as on ui.shadcn.com (`Button`, `Dropdown
+   Menu`, `Alert Dialog`). Put the component sets at the top left, stacked with 80px gaps.
+   Below them, an auto-layout frame `Examples` with instances arranged like the main demo
+   on the component's docs page, then the same examples in a frame `Examples (Dark)` with
+   `DARK(frame)` applied.
+8. **Describe each set or component**: the JSX usage, the props it maps, and anything
+   not modelled (for example `dark:` classes, animations, responsive classes).
+9. **Check it.** Screenshot each page once. Fix clipped text, overlaps, collapsed
+   auto-layout, and anything that doesn't match the code. Look at the Dark examples.
+
+Things Figma can't show are left out and noted: `dark:` overrides, hover and focus on
+nested parts, animations, `has-[]` padding changes.
+
+## Working rules
+
+- Write to Figma with one agent at a time. Never run two `use_figma` calls in parallel.
+- Use the session id you were given on every Figma call, and load the `figma:figma-use`
+  and `figma:figma-generate-library` skills first.
+- Don't change the foundations, the `Icons` page (except to add an icon), or another
+  group's pages.
+- When a group is done, save a Figma version named after it, and append its section to
+  `docs/shadcn-quickstart/build-log.md`: each page, its sets with variant counts and node
+  ids, and every raw value or deviation from the code with the reason.
+
+## Reference: Button
+
+`Button` (page `Button`) is the reference build: 6 variants × 8 sizes at state=default,
+plus hover, focus and disabled at size=default (66 variants). Properties: `label` (TEXT),
+`icon left`, `icon right` (BOOLEAN), and `icon left swap`, `icon right swap`, `icon`
+(INSTANCE_SWAP). The script is `tools/button.js`.
