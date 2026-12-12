@@ -244,14 +244,19 @@ The Select showcase (13:1448) is now a filled trigger over a select content. Sec
 `02 · Menus & navigation` grew to 2732 to hold the new parts; the rows below moved down to
 keep 56px gaps (03/04 at y 2960, 05/06 at 3584, 07/08 at 4600).
 
-**Paint opacity, second bug:** `setBoundVariableForPaint` returns a paint with opacity 1,
-and spreading it (`{...paint, opacity}`) did not always keep the new opacity. Worse,
-instances created by the plugin of a component whose bound paint is translucent came out
-at opacity 1 (the main kept its value). A file-wide check of every instance layer against
-its main found six: the destructive Alert description (`/90`) and the sidebar group label
-(`/70`) in the Sidebar primitives and showcase. They were given their main's opacity as
-an override. The helper now copies the bound paint before setting its opacity, and new
-instances are checked after they are made.
+**Paint opacity, second bug (open):** `setBoundVariableForPaint` returns a paint with
+opacity 1, and spreading it (`{...paint, opacity}`) did not always keep the new opacity;
+the helper now copies the bound paint before setting it. Separately, in the runtime the
+Figma MCP tools use, an instance of a component whose variable-bound paint is translucent
+reads and renders that paint at 100%, unless the instance has its own override; the main
+keeps its value. Setting the main's opacity on the instance works until the file is
+saved, then the override is dropped as redundant and the instance is back at 100%. Older
+instances that already had an explicit override (table cells, badges) are fine. Affected
+now: the inactive `tabs trigger` text inside `tabs list` and its showcases (60%), the
+destructive Alert description (90%), the sidebar group label (70%) and the destructive
+menu item hover (10%) where instanced. The mains are correct. This needs checking in the
+Figma app: if instances there show the right opacity, it is a tool bug only; if not,
+these paints should move to layer opacity. Morgan's call.
 
 Decisions for Morgan:
 
@@ -264,3 +269,34 @@ Decisions for Morgan:
 - **Menu separators** use the `section items` divider; there is no separate menu
   separator component.
 - **Sub-content** uses `shadow/lg`, as in the source.
+
+### Batch 8: Tabs and Dialog
+
+Figma version "UXA-21: Tabs and Dialog".
+
+| Component | What changed |
+| --- | --- |
+| tabs trigger 6:205 (was `tab item`) | 20 variants: `variant` default/line × `orientation` horizontal/vertical × `state` active/inactive/hover/focus/disabled; `label`, `show icon`, `icon` |
+| tabs list 3176:991 (was `tabs` 6:212) | set: `variant` default/line × `orientation` horizontal/vertical |
+| dialog header 3179:836 | new: `title`, `description text`, `description` |
+| dialog footer 3179:839 | new: slot `actions`, `showCloseButton` (false) |
+| dialog content 3179:850 | new: header, slot `body`, footer, `showCloseButton` (true) |
+
+The Tabs showcase (13:1492) gained an examples row (line horizontal, default vertical with
+icons, line vertical). The Dialog showcase (13:1154) is now a viewport with trigger,
+overlay and a `dialog content`; the old `dialog` 4:329 (no instances) moved to section 07
+as `dialog (old, superseded)`. Section `03 · Tabs & disclosure` grew to 1098 and 04 with
+it; rows below moved down 530 (05/06 at y 4114, 07/08 at 5130).
+
+Decisions for Morgan:
+
+- **Tabs names**: `tab item` → `tabs trigger` and `tabs` → `tabs list`, after shadcn's
+  parts. Ids and instances are unchanged.
+- **Trigger `variant`** repeats the list's variant on the trigger, because Figma can't
+  style a child from its parent's property.
+- **Trigger focus** drops `shadow/sm` for `focus/ring`: a layer takes one effect style.
+- **Tabs in Dark**: active `bg-input/30 border-input` and inactive `muted-foreground` are
+  not modelled (one token per paint).
+- **Tabs list padding** 3px (`p-[3px]`) and **dialog width** 512 (`sm:max-w-lg`) have no
+  Spacing variable; left raw like the switch height.
+- **Dialog title** stays `prose/large` (18/28 semibold), as decided above.

@@ -44,3 +44,20 @@ Instance overrides: label characters only (no raw value overrides).
 3. Triggers hug; shadcn triggers are `flex-1` (equal width). The demo's tabs list is `w-full`-ish inside `max-w-sm`; consider triggers FILL.
 4. Missing `line` variant, vertical orientation, and the `Tabs` wrapper (list + content, gap-2).
 5. Only two items hard-wired; no way to show 3+ tabs without detaching. Consider a slot or a 2/3/4 count variant.
+
+## UXA-21 group 3 (2026-12-12): `tabs list` set
+
+6:212 is now the `variant=default, orientation=horizontal` variant of the set
+`tabs list` **3176:991** (instances in "tabs and content" and on the Cover keep working).
+Variants: `variant` default / line × `orientation` horizontal / vertical (3176:940,
+3176:959, 3176:975). Each holds two `tabs trigger` instances (Account active, Password
+inactive) set to the matching variant and orientation.
+
+| | default | line |
+| --- | --- | --- |
+| fill | `muted/muted` | none |
+| radius | `radius-lg` | 0 (`rounded-none`) |
+| gap | 0 | `spacing/1` |
+
+Horizontal: height `spacing/9` (h-9), items centred. Vertical: hugs (`h-fit`, flex-col).
+Padding is 3px on all sides (`p-[3px]`), left raw: there is no 3px Spacing variable.

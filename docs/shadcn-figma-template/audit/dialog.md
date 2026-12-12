@@ -89,3 +89,21 @@ dialog  COMPONENT 4:329  vertical, hug×hug, pad 24 all, gap 16, fill #ffffff ra
 ## After UXA-18 cleanup
 
 Name and Username (3118:794, 3118:803) are \`input\` state=filled instances, values kept.
+
+## UXA-21 group 3 (2026-12-12): Dialog parts
+
+New components in section `07 · Data & overlays` on Primitives, all values bound:
+
+| Part | Node | API |
+| --- | --- | --- |
+| dialog header | 3179:836 | vertical, gap `spacing/2`; TEXT `title` (`prose/large`), TEXT `description text` + BOOLEAN `description` (`ui/text-sm`, `muted/muted-foreground`) |
+| dialog footer | 3179:839 | horizontal, gap `spacing/2`, right-aligned (`sm:justify-end`); slot `actions` (outline Cancel + default Save changes); BOOLEAN `showCloseButton` (false) adds an outline "Close" button last |
+| dialog content | 3179:850 | 512 wide (`sm:max-w-lg`, no Spacing variable), `p spacing/6`, gap `spacing/4`, `base/background`, `border/border`, `radius-lg`, `shadow/lg`; header instance, slot `body` (two `field` instances), footer instance; BOOLEAN `showCloseButton` (true) shows the X (16, 70% layer opacity, top 16 / right 16) |
+
+The showcase 13:1154 now shows a 728×560 viewport (3179:1867): an outline "Open Dialog"
+trigger, the overlay (`Tailwind/color/black` at 50%, the allowed exception) and a
+`dialog content` instance centred. The old `dialog` 4:329 had no instances; it was moved
+to section 07 and renamed `dialog (old, superseded)`, not deleted.
+
+Not modelled: the mobile layout (centred header text, stacked reversed footer), the close
+button's focus ring and open-state background, animations.
