@@ -42,17 +42,17 @@ Third-party libraries are noted only where they shape what Figma has to show.
 - [x] **Alert**: an inline callout with optional icon. Parts: Alert, AlertTitle,
   AlertDescription. Variants: default (`bg-card`), destructive. Layout changes when an
   icon is present (2-column grid). Deps: none.
-- [ ] **Table**: styled HTML table. Parts: Table, TableHeader, TableBody, TableFooter
+- [x] **Table**: styled HTML table. Parts: Table, TableHeader, TableBody, TableFooter
   (`bg-muted/50`), TableRow (hover `bg-muted/50`, `data-[state=selected]:bg-muted`),
   TableHead (`h-10 font-medium`), TableCell (`p-2`), TableCaption. Deps: none. The kit's
   `table item` primitive covers head/item, default/selected only; rebuild as Row/Head/Cell
   with a checkbox column. Data table (TanStack) is a pattern on top: table + checkbox +
   dropdown-menu + button + input + pagination.
-- [ ] **Sheet**: a dialog that slides in from an edge. Parts: Sheet, SheetTrigger,
+- [x] **Sheet**: a dialog that slides in from an edge. Parts: Sheet, SheetTrigger,
   SheetClose, SheetOverlay (`bg-black/50`), SheetContent, SheetHeader, SheetFooter,
   SheetTitle, SheetDescription. Variant: `side` top, right (default), bottom, left;
   close button. Deps: none (Radix Dialog). Needed by Sidebar on mobile.
-- [ ] **Sonner (Toast)**: toast notifications via `sonner`. Uses popover tokens
+- [x] **Sonner (Toast)**: toast notifications via `sonner`. Uses popover tokens
   (`--popover`, `--popover-foreground`, `--border`, `--radius`). Types with icons:
   default, success, info, warning, error, loading; optional description and action/cancel
   buttons. Deps: none in registry (npm `sonner`, `next-themes`).

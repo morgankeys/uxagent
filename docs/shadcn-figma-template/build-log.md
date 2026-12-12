@@ -100,3 +100,36 @@ Decisions for Morgan:
 
 Not done here: Table, Sheet, Sonner, Sidebar and the variant gaps of existing components
 (other agents).
+
+## UXA-21 group 2: Table, Sheet, Sonner, Sidebar (2026-12-12)
+
+New Primitives sections inside `Primitive library`: `07 · Data & overlays` (3155:1045) and
+`08 · Sidebar` (3155:1047). New showcases continue the row at y 4822 (Sheet, Sonner,
+Table), Sidebar below it.
+
+**Bug found and fixed:** a paint created with a bound variable and an opacity below 1 lost
+its opacity on first assignment (it came back as 100%), and instances created from it
+kept a 100% override. Affected and fixed: alert destructive description (90%), table
+hover and footer cells (50%) and their showcase instances, the sheet overlay (50%). (The
+badge's 0% borders were fixed the same way in group 1.) Every script now sets such
+opacities in a second pass and checks them.
+
+### Batch 4: Table, Sheet, Sonner (Figma version "UXA-21: Table, Sheet, Sonner")
+
+| Component | Primitives | Showcase |
+| --- | --- | --- |
+| table cell | COMPONENT_SET 3155:1074 (type head/body/footer, body hover/selected) | Table 3155:1075 |
+| sheet | COMPONENT_SET 3156:545 (side right/left/top/bottom; body + footer slots) | Sheet 3156:1267 |
+| sonner | COMPONENT_SET 3157:549 (type default/success/info/warning/error/loading) | Sonner 3157:1299 |
+
+Decisions for Morgan:
+
+- **Table is built from cells**, each carrying the row look (border, hover, selected),
+  since Figma rows are plain frames. The old `table item` set (21:1363) is superseded but
+  not deleted.
+- **Sheet overlay** is `Tailwind/color/black` at 50% (token contract's fixed overlay).
+- **Sheet title** uses `ui/text-base-medium` (same missing semibold style as Card).
+- **Sonner** follows the library's metrics where shadcn delegates to it: width 356 stays
+  raw (library constant); 13px text uses `ui/text-sm`; the description uses
+  `muted-foreground`; the toast shadow uses `shadow/lg`.
+- **Sonner icons** are fixed per `type`, with no swap property.
