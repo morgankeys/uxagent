@@ -57,3 +57,36 @@ Checked-state values (to build): box fill `primary/primary`, stroke `primary/pri
 ## API after UXA-18 cleanup
 
 `checkbox` 1:117: `state` = unchecked (both variants; there is no checked variant yet, P1), `description` = false (was state=default), true (was state=with text). `description` is a Field composition, not a Checkbox prop.
+
+## UXA-21 group 3 (2026-12-12): states added
+
+The set now has 15 variants and three properties:
+
+| Property | Values | shadcn |
+| --- | --- | --- |
+| `state` | unchecked, checked, indeterminate | Radix `data-state` |
+| `status` | default, focus, invalid, disabled | `focus-visible`, `aria-invalid`, `disabled` |
+| `description` | false, true (default status only) | label + description layout |
+
+Ids: unchecked 1:115 / 1:116 (description) / 3163:1566 focus / 3163:1570 invalid /
+3163:1574 disabled; checked 3163:1578 / 3163:1582 / 3163:1588 / 3163:1592 / 3163:1596;
+indeterminate 3163:1600 / 3163:1606 / 3163:1614 / 3163:1620 / 3163:1626.
+
+```
+box  FRAME 16 (spacing/4), radius 4 (known exception), 1px INSIDE stroke
+     unchecked: fill base/background, stroke border/input, shadow/xs
+     checked / indeterminate: fill + stroke primary/primary
+     focus: stroke border/ring + focus/ring; invalid: stroke destructive + focus/ring-destructive
+└ indicator  icon/check (indeterminate: icon/minus) 14 (spacing/3_5), primary-foreground
+disabled: 50% layer opacity on the whole checkbox (label included, as `peer-disabled`)
+```
+
+The old rectangle box was replaced by the `box` frame in both original variants, so
+existing instances keep working. Swapped in: Table selected cell (3155:1065 → checked),
+selection table header in the showcase (indeterminate), Field horizontal invalid and
+disabled variants (3153:474, 3153:481), Field showcase checkbox (checked). Checkbox
+showcase 13:1086 now shows unchecked, checked with description and disabled.
+
+Divergence: indeterminate is not styled in shadcn's source (Radix gives `data-state=
+indeterminate`, the indicator shows nothing); it was added on request with a minus icon.
+Dark mode uses `base/background` for the box; shadcn uses `dark:bg-input/30`.

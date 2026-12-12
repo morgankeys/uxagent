@@ -36,7 +36,7 @@ card  COMPONENT 3149:392  vertical, 384 (spacing/96) × hug, py spacing/6, gap s
 │                         (strokes included in layout), effect shadow/sm
 ├ header  FRAME 3149:393  horizontal, fill × hug, px spacing/6, gap spacing/2, align top
 │ ├ title + description  FRAME 3149:394  vertical, fill, gap spacing/2
-│ │ ├ title  TEXT 3149:395  ui/text-base-medium, card/card-foreground
+│ │ ├ title  TEXT 3149:395  ui/text-base-semibold, card/card-foreground
 │ │ └ description  TEXT 3149:396  ui/text-sm, muted/muted-foreground
 │ └ action  SLOT 3149:397  horizontal, hug
 │   └ button (link) INSTANCE 3149:398
@@ -57,16 +57,16 @@ card  COMPONENT 3149:392  vertical, 384 (spacing/96) × hug, py spacing/6, gap s
 | 3149:392 | effect | shadow/sm | `shadow-sm` |
 | 3149:393, 3149:401, 3149:403 | padding L/R | spacing/6 | `px-6` |
 | 3149:393, 3149:394 | gap | spacing/2 | `gap-2` |
-| 3149:395 | text / fill | ui/text-base-medium / card/card-foreground | `leading-none font-semibold` |
+| 3149:395 | text / fill | ui/text-base-semibold / card/card-foreground | `leading-none font-semibold` |
 | 3149:396 | text / fill | ui/text-sm / muted/muted-foreground | `text-sm text-muted-foreground` |
 | 3149:401 | gap | spacing/4 | Figma-only, for stacked content |
 | 3149:403 | gap | spacing/2 | Figma-only (login-01 footer `gap-2`) |
 
 ## Divergence vs shadcn
 
-- **Title style.** Code is 16px `font-semibold leading-none` (16/16). No text style has
-  that; `ui/text-base-medium` (16/24, 500) is used. A `ui/text-base-semibold` or
-  card-title style would close it (decision for Morgan).
+- **Title style.** Code is 16px `font-semibold leading-none` (16/16). Uses
+  `ui/text-base-semibold` (16/24, 600; added in UXA-21 group 3, approved by Morgan); only
+  the `leading-none` line height differs.
 - **Header grid.** CardHeader is a 2-column grid with the action spanning both rows;
   Figma uses a row (title column fills, action hugs, top aligned). Same visual result.
 - `[.border-b]:pb-6` / `[.border-t]:pt-6` (separated header/footer) are not modelled.

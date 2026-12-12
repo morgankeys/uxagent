@@ -124,6 +124,8 @@ Bound to the `Typography` variables (family, size, line height, weight).
 | ui/label | sm / 14 (leading-none) / medium | small |
 | ui/text-base | base / base / normal | p-ui |
 | ui/text-base-medium | base / base / medium | p-ui-medium |
+| ui/text-base-semibold | base / base / semibold | (new, UXA-21: CardTitle, SheetTitle) |
+| ui/text-lg-medium | lg / lg / medium | (new, UXA-21: EmptyTitle) |
 | prose/h1 | 4xl / 4xl / extrabold, -2.5% | h1 |
 | prose/h2 | 3xl / 3xl / semibold, -2.5% | h2 |
 | prose/h3 | 2xl / 2xl / semibold, -2.5% | h3 |

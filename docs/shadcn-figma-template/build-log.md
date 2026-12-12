@@ -32,6 +32,7 @@ Decisions for Morgan:
 
 - **Card title style.** shadcn's CardTitle is 16px semibold `leading-none`; no text style
   matches, so it uses `ui/text-base-medium` (16/24, 500). Add `ui/text-base-semibold`?
+  **Resolved, approved by Morgan:** `ui/text-base-semibold` added and applied (group 3).
 - **Transparent borders** (badge `border-transparent`) are a `border/border` stroke at 0%
   paint opacity, so focus and invalid only recolour the stroke.
 - **Badge destructive text** follows the theme (`destructive-foreground`), like the
@@ -56,7 +57,8 @@ Decisions for Morgan:
 
 - **Empty title style**: `text-lg font-medium` has no style; `prose/large` (semibold) is
   used. Together with the Card title, this argues for two small styles
-  (`ui/text-base-semibold`, `ui/text-lg-medium`).
+  (`ui/text-base-semibold`, `ui/text-lg-medium`). **Resolved, approved by Morgan:** both
+  added; the Empty title uses `ui/text-lg-medium` (group 3).
 - **Spinner colour** is `currentColor` in code; Figma can't inherit it, so the main is
   `base/foreground` and instances recolour the icon strokes to the surrounding foreground.
 - **Button `state=loading`** is left as is; Spinner in a button is shown as `icon start` +
@@ -129,6 +131,7 @@ Decisions for Morgan:
   not deleted.
 - **Sheet overlay** is `Tailwind/color/black` at 50% (token contract's fixed overlay).
 - **Sheet title** uses `ui/text-base-medium` (same missing semibold style as Card).
+  **Resolved, approved by Morgan:** now `ui/text-base-semibold` (group 3).
 - **Sonner** follows the library's metrics where shadcn delegates to it: width 356 stays
   raw (library constant); 13px text uses `ui/text-sm`; the description uses
   `muted-foreground`; the toast shadow uses `shadow/lg`.
@@ -163,3 +166,61 @@ Decisions for Morgan:
   1px frame filled with `border/border`. Same for the sidebar trigger (no ghost icon
   button size `icon-sm` in the button set).
 - **Showcase width**: the Sidebar showcase spans two columns (1664 wide).
+
+## UXA-21 group 3: missing variants, sizes and states (2026-12-12)
+
+**Paint bug, root cause found:** a paint bound to a variable keeps the colour it was
+created with as its stored value, and Figma's screenshots and some renders use that
+stored value. The helper created paints with black and bound them, so freshly built nodes
+could render black or lose their opacity until Figma refreshed them. The helper now
+stores the variable's resolved Light value. A check (stored colour vs resolved value) was
+run over Primitives and Components: 10 stale paints, all in this batch plus the sidebar
+group label, were fixed. Nothing older was affected.
+
+### Text styles (approved by Morgan)
+
+New text styles, bound like their siblings (`font/sans`, `text/*`, `leading/*`,
+`font-weight/*`):
+
+| Style | Value | Applied to |
+| --- | --- | --- |
+| `ui/text-base-semibold` | Inter Semi Bold 16/24 | Card title (3149:395), Sheet title in all four sides |
+| `ui/text-lg-medium` | Inter Medium 18/28 | Empty title (3151:419) |
+
+Instances follow their mains (no title had a style override). Dialog (4:329) and Alert
+Dialog (1:78) titles use `prose/large` (18/28, semibold), which matches shadcn's
+`text-lg font-semibold`; they were left as they are. The kit has no Drawer. The two
+decisions above are marked resolved, approved by Morgan.
+
+### Batch 6: Checkbox, Label, Separator, Avatar, Button, Radio, Switch
+
+Figma version "UXA-21: Checkbox, Label, Separator, Avatar, Button, Radio, Switch states".
+
+| Component | What changed |
+| --- | --- |
+| checkbox 1:117 | `state` unchecked/checked/indeterminate × `status` default/focus/invalid/disabled (+ description); box is now a frame with an indicator icon |
+| label 3164:655 | new set, `state` default/disabled, `label` text property |
+| separator 3164:658 | new set, `orientation` horizontal/vertical |
+| avatar 8:297 | new `shape` circle/rounded-lg |
+| button 1:85 | sizes xs, sm, lg, icon-xs, icon-sm, icon, icon-lg; states focus, invalid, disabled; ghost icon-sm hover |
+| radio button 13:1660 | `status` default/focus/invalid/disabled |
+| switch 9:338 | rebuilt track/thumb; `size` default/sm; `status` default/focus/disabled |
+
+Swaps: Table selected cell → checked, selection header → indeterminate; Field horizontal
+invalid/disabled → checkbox invalid/disabled; Field showcase → checked; sidebar footer
+avatar → rounded-lg; Cover version tag (21:1146) → Label primitive. Showcases updated:
+Checkbox, Label (21:1142 rebuilt as checkbox + label), Separator (lines → separator
+instances), Avatar, Button, Switch. Section `01 · Actions & inputs` was re-laid out and
+grown to 2014; everything below moved down 998.
+
+Decisions for Morgan:
+
+- **Checkbox, radio and switch use `status`** for focus/invalid/disabled, because `state`
+  already holds Radix's checked/unchecked. Buttons keep `state` (no checked value).
+- **Checkbox indeterminate** was added on request, though shadcn's source doesn't style it.
+- **Switch in Dark**: the unchecked thumb should be `foreground` in Dark but `background`
+  in Light. No Theme token does that, so it stays `background`. A `switch-thumb` token
+  would close it.
+- **Switch height** 18.4 (`h-[1.15rem]`) has no Spacing variable.
+- **Old showcase components edited, not deleted**: `label` 21:1142 and `separator` 13:2142
+  on the Components page now use the new primitives inside.

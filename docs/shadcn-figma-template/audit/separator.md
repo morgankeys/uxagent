@@ -47,3 +47,13 @@ separator  COMPONENT  vertical, hug, gap 16   13:2142
   filled border/border) and make this demo instance it.
 - Separators are LINE strokes; vertical ones are rotated lines (fragile in auto layout).
 - Description text slate/700 (code: muted-foreground); texts are #000 and raw.
+
+## UXA-21 group 3 (2026-12-12): Separator primitive
+
+New component set `separator` **3164:658** on Primitives (section 06):
+`orientation=horizontal` (3164:656, 320 × `spacing/px`) and `orientation=vertical`
+(3164:657, `spacing/px` × `spacing/6`), both filled `border/border`. Instances fill or
+are resized to their container (`w-full` / `h-full` in code).
+
+The three LINEs in this showcase component (13:2142) were replaced with separator
+instances (one horizontal filling the width, two vertical at `spacing/5`, `h-5` in the demo).

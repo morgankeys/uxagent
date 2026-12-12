@@ -38,7 +38,7 @@ empty  COMPONENT 3151:413  vertical, hug, align center, p spacing/12 (md:p-12), 
 ├ header  FRAME 3151:414  vertical, 384 (spacing/96, max-w-sm) × hug, center, gap spacing/2
 │ ├ media  FRAME 3151:415  vertical, pb spacing/2 (`mb-2`)
 │ │ └ empty media  INSTANCE 3151:416 (variant=icon)
-│ ├ title  TEXT 3151:419  prose/large, base/foreground, centred
+│ ├ title  TEXT 3151:419  ui/text-lg-medium, base/foreground, centred
 │ └ description  TEXT 3151:420  ui/text-sm, muted/muted-foreground, centred
 └ content  SLOT 3151:421  vertical, 384 (spacing/96) × hug, center, gap spacing/4
   └ actions  FRAME  horizontal, gap spacing/2: button default + button outline
@@ -49,9 +49,9 @@ empty media variant=default  hug, no fill, icon 24 (spacing/6) base/foreground
 
 ## Divergence vs shadcn
 
-- **Title** is `text-lg font-medium tracking-tight` (18/28, 500, −0.025em); no such style,
-  so `prose/large` (18/28, 600, no tracking). Decision for Morgan: a `ui/text-lg-medium`
-  style would fix this and the Card title together.
+- **Title** is `text-lg font-medium tracking-tight` (18/28, 500, −0.025em):
+  `ui/text-lg-medium` (18/28, 500; added in UXA-21 group 3, approved by Morgan). Only the
+  `tracking-tight` letter spacing differs.
 - Description `text-sm/relaxed` (14/22.75) uses `ui/text-sm` (14/20).
 - Padding is the desktop value (`md:p-12`); mobile is `p-6`.
 - `border-dashed` only shows when a `border` class is added; the main has no stroke. The

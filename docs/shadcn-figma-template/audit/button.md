@@ -173,3 +173,22 @@ Set `button` 1:85, 15 variants, vertical list ordered by variant (default, destr
 | `icon` | INSTANCE_SWAP | the leading icon (text variants) and the icon of size=icon; default icon/plus |
 
 Old → new: `type=default` / `type=primary button` (hover) → variant=default; `subtle` → secondary (label text "Subtle" → "Secondary"); `just icon` → variant=outline, size=icon (32×40 → 36×36, padding spacing/2_5); `loading` → variant=default, state=loading; `with icon` (1:94, 13:936) deleted, replaced by `icon start` + `icon` (hidden icon instance in each text variant, stroke bound to the label's colour variable); `just icon circle` (13:2247, 13:2257) deleted: `rounded-full` is a className, so it is now the composition example `3132:888` on Primitives (an outline size=icon instance with radius-full). Not yet: sizes xs/sm/lg/icon-xs/icon-sm/icon-lg, focus/disabled/invalid states, a TEXT property for the label, `px-3` when an icon is shown.
+
+## UXA-21 group 3 (2026-12-12): sizes and states
+
+The set (1:85, now 67 variants, laid out as a grid: rows = variant, columns = state and
+size; icon sizes below) adds:
+
+| Added | Variants | Values |
+| --- | --- | --- |
+| `size` xs, sm, lg | all six variants, state default | h `spacing/6` / `8` / `10`; px `spacing/2` / `3` / `6`; gap `spacing/1` / `1_5` / `2`; xs text `ui/text-xs-medium` and icon 12 |
+| `size` icon-xs, icon-sm, icon, icon-lg | default, outline, secondary, ghost (outline icon existed) | `spacing/6` / `8` / `9` / `10` square, padding `spacing/1_5` / `2` / `2_5` / `3`, icon 12 / 16 |
+| `state` hover at icon-sm | ghost | fill `accent/accent`, icon `accent-foreground` |
+| `state` focus | all six, size default | `focus/ring` (destructive: `focus/ring-destructive`); outline also gets a `border/ring` stroke |
+| `state` invalid | all six, size default | `focus/ring-destructive`; outline also gets a `destructive` stroke |
+| `state` disabled | all six, size default | 50% layer opacity |
+
+shadcn only has a border on `outline`, so `focus-visible:border-ring` and
+`aria-invalid:border-destructive` change nothing on the other variants; they get the ring
+only. Not modelled: `has-[>svg]` padding (px-3 etc. when an icon is shown), and states on
+the non-default sizes. The Button showcase now shows variants, sizes and states.

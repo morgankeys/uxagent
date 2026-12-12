@@ -36,7 +36,7 @@ Built for UXA-21 (2026-12-12). All values bound.
 side=…  COMPONENT  vertical, gap spacing/4, fill base/background, effect shadow/lg,
 │       1px INSIDE border/border on the inner edge only
 ├ header  FRAME  vertical, fill, p spacing/4, gap spacing/1_5
-│ ├ title  TEXT  ui/text-base-medium, base/foreground
+│ ├ title  TEXT  ui/text-base-semibold, base/foreground
 │ └ description  TEXT  ui/text-sm, muted/muted-foreground
 ├ body  SLOT  vertical, fill (grows on left/right), px spacing/4, gap spacing/6
 ├ footer  SLOT  vertical, fill × hug, p spacing/4, gap spacing/2  (mt-auto)
@@ -49,8 +49,8 @@ opacity (`bg-black/50`), the published fixed colour from the token contract.
 
 ## Divergence vs shadcn
 
-- Title is `font-semibold` at the inherited 16px; `ui/text-base-medium` is used (same
-  missing style as the Card title).
+- Title is `font-semibold` at the inherited 16px: `ui/text-base-semibold` (added in
+  UXA-21 group 3, approved by Morgan).
 - Width is `w-3/4 sm:max-w-sm`; Figma uses the `sm` max (384). Height 640 and the top/bottom
   width 640 are arbitrary (full viewport in code).
 - Close button focus ring and `data-[state=open]:bg-secondary` are not modelled.

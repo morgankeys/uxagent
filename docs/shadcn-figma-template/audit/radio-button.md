@@ -56,3 +56,10 @@ Full list: `radio-button.bindings.json` (23 entries).
 ## API after UXA-18 cleanup
 
 `radio button` 13:1660: `state` = unchecked (was default), checked (was selected).
+
+## UXA-21 group 3 (2026-12-12): states
+
+New variant property `status` (default, focus, invalid, disabled) on both `state` values:
+focus = outer ellipse stroke `border/ring` + `focus/ring`; invalid = `destructive` stroke +
+`focus/ring-destructive`; disabled = 50% layer opacity. Ids: 3166:693, 3166:696, 3166:699
+(unchecked), 3166:702, 3166:707, 3166:712 (checked). The set is laid out as a grid.
