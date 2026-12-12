@@ -300,3 +300,22 @@ Decisions for Morgan:
 - **Tabs list padding** 3px (`p-[3px]`) and **dialog width** 512 (`sm:max-w-lg`) have no
   Spacing variable; left raw like the switch height.
 - **Dialog title** stays `prose/large` (18/28 semibold), as decided above.
+
+## UXA-21 group 4 (2026-12-12)
+
+### UXA-20 tier alignment (documentation only)
+
+No variable or collection in Figma was renamed, moved or split. `token-contract.md` has a
+Tier table (Tailwind and Spacing primitive, Theme and Radius semantic, Typography mixed),
+and `tier-alignment.md` covers the `tier` setting from PR #16, the proposed config, the
+Typography and overlay questions, and the Figma changes Morgan would approve.
+
+Read from the file: all 61 Theme aliases resolve to `Tailwind`. The three Theme values
+that are not aliases are the raw Dark borders (`border/border` and
+`sidebar/sidebar-border` white 10%, `border/input` white 15%). Radius, Spacing and
+Typography are all raw values. The README's counts were corrected (32 Theme colours, 22
+text styles).
+
+Recommendations, for Morgan: keep Typography as one collection, exported as semantic with
+`exclude` on `text/*`, `leading/*` and `font-weight/*`; keep the overlay as the listed
+`Tailwind/color/black` 50% exception. With both, the Figma file needs no change.

@@ -10,6 +10,18 @@ CSS 4.3 `theme.css`, and the shadcn v4 app's `globals.css` for the radius scale.
 
 ## Collections
 
+Tiers (UXA-20, documentation only: see [tier-alignment.md](tier-alignment.md)). The tier
+is what `tokens.collections.<name>.tier` in `.uxagent/config.json` should say for each
+collection.
+
+| Collection | Modes | Variables | Tier | Why |
+| --- | --- | --- | --- | --- |
+| `Tailwind` | Value | 288 colours | primitive | Mirrors Tailwind v4's palette; only `Theme` aliases it |
+| `Spacing` | Value | 29 numbers | primitive | Mirrors Tailwind's 4px spacing scale |
+| `Theme` | Light, Dark | 32 colours | semantic | shadcn's colour roles; aliases `Tailwind` |
+| `Radius` | Value | 10 numbers | semantic | shadcn's `--radius` scale, not Tailwind's defaults |
+| `Typography` | Value | 2 strings, 24 numbers | mixed | `font/sans` and `font/mono` are semantic (the project's fonts); `text/*`, `leading/*` and `font-weight/*` are primitives that mirror Tailwind |
+
 ### `Tailwind` (primitives, one mode `Value`, hidden from pickers)
 
 - `color/<palette>/<shade>`: the 22 Tailwind v4 palettes (slate, gray, zinc, neutral,
