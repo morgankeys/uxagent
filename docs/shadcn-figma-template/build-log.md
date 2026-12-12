@@ -66,3 +66,37 @@ Decisions for Morgan:
   (256, 192, 128).
 - The Empty outline look (dashed border) is an instance override, since `border-dashed`
   needs an extra `border` class in code.
+
+### Batch 3: Breadcrumb, Field (Figma version "UXA-21: Breadcrumb, Field")
+
+| Component | Primitives | Showcase |
+| --- | --- | --- |
+| breadcrumb item | COMPONENT_SET 3153:422 (type link/page/ellipsis, link hover) | in Breadcrumb |
+| breadcrumb separator | COMPONENT 3153:423 | in Breadcrumb |
+| breadcrumb | COMPONENT 3153:426 (`ellipsis` toggle) | Breadcrumb 3153:1027 |
+| field | COMPONENT_SET 3153:485 (orientation × state, 6) | Field 3153:1088 |
+| field legend | COMPONENT_SET 3153:490 (variant legend, label) | in Field |
+| field separator | COMPONENT 3153:491 | in Field |
+
+Skeleton and Spinner showcases moved to y 4822 (row below the tallest frame, Field 976).
+The two new Primitives sections were trimmed to 960 tall, `Primitive library` to 2868.
+
+Final scan over everything built in UXA-21 group 1: only the checkbox `rounded-[4px]`
+inherited inside the horizontal fields (known exception).
+
+Decisions for Morgan:
+
+- **`type` on breadcrumb item** is a Figma-only part selector (link, page, ellipsis), in
+  line with the UXA-18 decision; shadcn has separate parts, not a prop.
+- **Field `responsive`** orientation is not a variant (it depends on container width).
+- **No Label primitive**: field labels are `ui/label` text. A `label` component (with
+  the disabled state from gaps.md §2) would let Field nest it, as shadcn does.
+- **Checkbox has no checked/invalid variants**, so the invalid horizontal field overrides
+  the checkbox box; fix when the checkbox gets its states (another agent's scope).
+- **Breadcrumb slash separator**: the kit's `icon/slash` is the old circle-slash, so the
+  custom-separator demo isn't shown (Icons refresh is separate work).
+- The Card's login form keeps label + input groups (the password row needs a link the
+  field has no slot for); a `field` with a label-row slot could replace them.
+
+Not done here: Table, Sheet, Sonner, Sidebar and the variant gaps of existing components
+(other agents).

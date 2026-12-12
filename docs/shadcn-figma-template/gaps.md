@@ -58,11 +58,11 @@ Third-party libraries are noted only where they shape what Figma has to show.
   buttons. Deps: none in registry (npm `sonner`, `next-themes`).
 - [x] **Skeleton**: loading placeholder (`animate-pulse rounded-md bg-accent`). No
   variants; show common shapes (line, avatar circle, card). Deps: none.
-- [ ] **Breadcrumb**: path navigation. Parts: Breadcrumb, BreadcrumbList, BreadcrumbItem,
+- [x] **Breadcrumb**: path navigation. Parts: Breadcrumb, BreadcrumbList, BreadcrumbItem,
   BreadcrumbLink (hover `text-foreground`), BreadcrumbPage (current), BreadcrumbSeparator
   (chevron, replaceable), BreadcrumbEllipsis. Deps: none (often combined with
   dropdown-menu).
-- [ ] **Field**: the current form-layout primitive (replaces most uses of Form). Parts:
+- [x] **Field**: the current form-layout primitive (replaces most uses of Form). Parts:
   FieldSet, FieldLegend (variant legend/label), FieldGroup, Field, FieldContent,
   FieldLabel, FieldTitle, FieldDescription, FieldSeparator, FieldError. Field
   `orientation`: vertical (default), horizontal, responsive; `data-invalid` and

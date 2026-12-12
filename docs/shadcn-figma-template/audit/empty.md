@@ -27,7 +27,7 @@ Built for UXA-21 (2026-12-12). All values bound.
 The nested `empty media` instance (3151:416) is exposed, so its `variant` and `icon` show
 on the `empty` instance.
 
-`empty media` 3151:412: `variant` default/icon; `icon#…` INSTANCE_SWAP, default
+`empty media` 3151:412: `variant` default/icon; `icon#3151:0` INSTANCE_SWAP, default
 `icon/folder` (4:5213).
 
 ## Anatomy
