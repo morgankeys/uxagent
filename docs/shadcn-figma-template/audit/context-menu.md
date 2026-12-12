@@ -97,3 +97,17 @@ context menu  COMPONENT 12:393  horizontal (!), hug×hug 256×360, gap 0, NO fil
 - Width 256 vs demo `w-52` (208) — fine as an example; min-w 128.
 - No trigger area shown (v4 demo: dashed `h-[150px] w-[300px] rounded-md border border-dashed
   text-sm` "Right click here").
+
+## UXA-21 group 4 (2026-12-12): rebuilt from the menu parts
+
+The showcase example is now a frame (3182:2971) following shadcn's `context-menu-demo`:
+a 300×150 dashed `border/border` area ("Right click here", `radius-md`) with a 208-wide
+`menu content` opened inside it: inset items Back ⌘[, Forward ⌘] (disabled), Reload ⌘R,
+inset sub trigger More Tools (open), a divider, `menu checkbox item`s Show Bookmarks
+(checked) and Show Full URLs, a divider, an inset `menu label` People, and `menu radio
+item`s Pedro Duarte (checked) and Colm Tuite. The sub-menu (176 wide) holds Save Page…,
+Create Shortcut…, Name Window…, Developer Tools and a destructive Delete.
+
+The old `context menu` 12:393 was moved to section 02 as `context menu (old,
+superseded)`, not deleted. The dashed area's dash pattern (4, 4) is a raw stroke setting,
+like the component-set outlines.

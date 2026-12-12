@@ -75,3 +75,14 @@ muted-foreground + ui/text-xs, shadow → shadow/md.
 - Disabled item shows only the label at 50%; shadcn dims the whole item.
 - No checkbox / radio items, labels, inset, destructive variant or sub-menu content shown.
 - Shortcut uses `detail` (12/20 medium); shadcn text-xs normal with tracking-widest.
+
+## UXA-21 group 4 (2026-12-12): rebuilt from the menu parts
+
+The Menubar showcase example is now a frame (3182:3131): a `menubar` instance with File
+(open), Edit, View and Profiles, and a `menu content` below File, 8px down: New Tab ⌘T,
+New Window ⌘N, New Incognito Window (disabled), a divider, a Share sub trigger, a divider
+and Print… ⌘P. The old `menubar and content` 13:443 (and the `context menu` it used) moved
+to section 02 as superseded, not deleted.
+
+Divergence: shadcn's menubar content is `min-w-[12rem]` (192); the example uses the
+`menu content` default width, 224.

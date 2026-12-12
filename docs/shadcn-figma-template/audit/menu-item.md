@@ -175,3 +175,16 @@ Menubar):
 Labels use the existing `menu label` set (3136:782) and separators the `section items`
 divider. Not done: the menubar trigger already had an open state; the Dropdown, Context
 and Menubar showcases were not rebuilt with the new parts.
+
+## UXA-21 group 4 (2026-12-12)
+
+- Two variants added so `inset` has every state: `variant=default, inset=true,
+  state=hover` (3182:2096) and `state=disabled` (3182:2104, children at 50% like the
+  other disabled items). The set has 9 variants.
+- **Fix:** the destructive and inset variants built in group 3 had lost the property
+  bindings (label, shortcut visibility, icons), so their instances showed "Menu Item".
+  They now use the same bindings as the default variant.
+- `right label` is now bound to the shortcut text in every variant (it was unbound, see
+  divergence 7 above).
+- `menu sub trigger` 3171:1029 gains `inset=true, state=hover` (3182:2346) and
+  `state=open` (3182:2351), with the label and icon bindings.

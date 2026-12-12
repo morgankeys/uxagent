@@ -319,3 +319,40 @@ text styles).
 Recommendations, for Morgan: keep Typography as one collection, exported as semantic with
 `exclude` on `text/*`, `leading/*` and `font-weight/*`; keep the overlay as the listed
 `Tailwind/color/black` 50% exception. With both, the Figma file needs no change.
+
+### Batch 9: menu showcases, Input Group, radio group with Field
+
+Figma version "UXA-21: Menu showcases, Input Group, Radio group with Field".
+
+| Component | What changed |
+| --- | --- |
+| Dropdown Menu showcase 13:1236 | example rebuilt from the menu parts (3182:2787), with an open sub-menu |
+| Context Menu showcase 13:1135 | example rebuilt (3182:2971): inset items, sub-menu with destructive Delete, checkbox and radio items |
+| Menubar showcase 13:1276 | example rebuilt (3182:3131): File open over a `menu content` |
+| menu item 4:6163 | inset hover and disabled variants; property bindings fixed on the destructive and inset variants; `right label` bound |
+| menu sub trigger 3171:1029 | inset hover and open variants |
+| input group addon 3184:982 | new: `align` inline-start/inline-end × `type` icon/text/button |
+| input group 3184:1019 | new: `state` default/focus/invalid/disabled; `inline-start`, `inline-end`, `value` |
+| Input Group showcase 3184:2140 | new, four examples |
+| radio button 13:1660 | new BOOLEAN `label` |
+| Radio Group showcase 13:1316 | adds a field set of horizontal `field`s with radio controls (3184:2208) |
+
+The old `dropdown menu` 4:6588, `context menu` 12:393 and `menubar and content` 13:443
+moved to section 02 as "(old, superseded)", not deleted (the Cover still uses the old
+dropdown). The textarea set (8:268) was moved inside section 01; it stuck out past the
+section's right edge. Section rows: 01/02 grew to 3228; 03/04 at y 3456, 05/06 at 4610,
+07/08 at 5626.
+
+Raw-value scan of every new or changed node: clean (the context-menu area's 4/4 dash
+pattern is a stroke setting, not a variable). Stale-colour check: clean. Light and Dark
+checked. The Dialog mobile layout was skipped as asked. The paint-opacity-in-instances
+problem is left as it is for Morgan to check in the Figma app.
+
+Decisions for Morgan:
+
+- **Input Group** builds inline addons only (icon, text, xs button). Block addons and the
+  textarea form are not built; the textarea "with button" variant stays as it is.
+- **Addon text default** is shared by both aligns ("12 results"), the same limit as the
+  select trigger had: a TEXT property has one default per set.
+- **Old menu showcase components** are kept as superseded in section 02, like the old
+  dialog and select.

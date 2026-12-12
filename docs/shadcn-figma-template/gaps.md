@@ -98,11 +98,13 @@ Third-party libraries are noted only where they shape what Figma has to show.
 - [ ] **Button Group**: joins buttons and inputs into one control. Parts: ButtonGroup,
   ButtonGroupText, ButtonGroupSeparator. Orientation: horizontal, vertical. Deps: button,
   separator.
-- [ ] **Input Group**: an input or textarea with addons. Parts: InputGroup,
+- [x] **Input Group**: an input or textarea with addons. Parts: InputGroup,
   InputGroupAddon (`align` inline-start, inline-end, block-start, block-end),
   InputGroupButton (`size` xs, sm, icon-xs, icon-sm), InputGroupText, InputGroupInput,
   InputGroupTextarea. States: focus-within ring, aria-invalid, disabled. Deps: button,
   input, textarea. The kit's textarea "with button" belongs here.
+  Done in UXA-21 for inline addons (icon, text, xs button) and the input; block-start,
+  block-end and InputGroupTextarea are not built.
 - [ ] **Input OTP**: one-time-code input. Parts: InputOTP, InputOTPGroup, InputOTPSlot
   (states empty, filled, active with blinking caret, invalid), InputOTPSeparator. Deps:
   none (npm `input-otp`).
@@ -185,12 +187,12 @@ Shared state rules from the source, to model once as a variant property `state`:
 | --- | --- | --- | --- |
 | Button | 11 "types", Default/hover | Variants map to shadcn's six: default, destructive, outline, secondary (kit "subtle"), ghost, link. Sizes: xs (h-6), sm (h-8), default (h-9), lg (h-10), icon (9), icon-xs (6), icon-sm (8), icon-lg (10). States: focus, disabled, aria-invalid. "with icon", "loading", "just icon" become boolean/instance-swap props (icon left/right, Spinner) and the icon sizes. "just icon circle" and "primary button" vs "default" are not shadcn variants: drop or demote to examples. | P1 · done (UXA-21) |
 | Input | Size default/small; State default/completed/focused/disabled; broken set | shadcn Input has no size: drop "small" (or map to Native Select/Input Group sm). States: default, placeholder, filled, focus, aria-invalid, disabled; file input. `shadow-xs`, `h-9`, `rounded-md`; dark `bg-input/30`. "label to the left" moves to Field. | P1 |
-| Textarea | default/with button; default/disabled | States focus, aria-invalid, filled, placeholder; `min-h-16` auto-grow. "with button" moves to Input Group. | P1 · done (UXA-21), except Input Group |
+| Textarea | default/with button; default/disabled | States focus, aria-invalid, filled, placeholder; `min-h-16` auto-grow. "with button" moves to Input Group. | P1 · done (UXA-21); Input Group built, without the textarea form |
 | Checkbox | default/with text | checked/unchecked, focus, aria-invalid, disabled; `rounded-[4px]`; "with text" moves to Field horizontal. (No indeterminate style in source.) | P1 · done (UXA-21) |
-| Radio Group | selected/default | focus, aria-invalid, disabled; group layout with Field. | P1 · states done (UXA-21); group layout open |
+| Radio Group | selected/default | focus, aria-invalid, disabled; group layout with Field. | P1 · done (UXA-21) |
 | Switch | on/off | `size` sm (h-3.5 w-6) / default (h-[1.15rem] w-8); focus, disabled; dark thumb colours (checked `primary-foreground`, unchecked `foreground`). | P1 · done (UXA-21); Dark thumb open |
 | Select | showcase only | Trigger `size` sm (h-8) / default (h-9), placeholder, open, focus, aria-invalid, disabled. Content `position` item-aligned / popper. Item: default, highlighted, selected (check), disabled. SelectLabel, SelectSeparator, scroll up/down buttons. | P1 · done (UXA-21), except item-aligned |
-| Dropdown Menu, Context Menu, Menubar (menu item, menu section title, section items) | item default/hover/disabled; section title | Item `variant` default / destructive; `inset`; leading icon; Shortcut (use Kbd-like `text-xs tracking-widest text-muted-foreground`). CheckboxItem and RadioItem (checked/unchecked). Label (inset). Separator. SubTrigger (with chevron, open state) + SubContent. Menubar trigger open state. | P1 · done (UXA-21); showcases not rebuilt |
+| Dropdown Menu, Context Menu, Menubar (menu item, menu section title, section items) | item default/hover/disabled; section title | Item `variant` default / destructive; `inset`; leading icon; Shortcut (use Kbd-like `text-xs tracking-widest text-muted-foreground`). CheckboxItem and RadioItem (checked/unchecked). Label (inset). Separator. SubTrigger (with chevron, open state) + SubContent. Menubar trigger open state. | P1 · done (UXA-21) |
 | Tabs (tab item, tabs, tab card) | tab item, tabs, tab card | List `variant` default (`bg-muted`) / line (underline indicator); `orientation` horizontal / vertical; trigger active, inactive, hover, focus, disabled; with icon. | P1 · done (UXA-21) |
 | Avatar | image/initials | `size` sm (6) / default (8) / lg (10); AvatarBadge (status dot, sized per avatar); AvatarGroup (overlap with `ring-background`), AvatarGroupCount. | P2 · rounded-lg shape only (UXA-21) |
 | Dialog | showcase only | Component set: Content with/without close button (`showCloseButton`), Header, Footer (buttons right-aligned, stacked on mobile), Overlay `black/50`. | P1 · done (UXA-21), except mobile layout |

@@ -63,3 +63,8 @@ New variant property `status` (default, focus, invalid, disabled) on both `state
 focus = outer ellipse stroke `border/ring` + `focus/ring`; invalid = `destructive` stroke +
 `focus/ring-destructive`; disabled = 50% layer opacity. Ids: 3166:693, 3166:696, 3166:699
 (unchecked), 3166:702, 3166:707, 3166:712 (checked). The set is laid out as a grid.
+
+## UXA-21 group 4 (2026-12-12)
+
+New BOOLEAN `label` (default true) shows or hides the radio's own text, so the radio can
+sit inside a horizontal `field` as its `control` with the field's label beside it.

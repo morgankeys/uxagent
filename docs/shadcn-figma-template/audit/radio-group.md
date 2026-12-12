@@ -45,3 +45,14 @@ indicator #000 → primary/primary, size → spacing/2, label → foreground + u
 - Indicator is pure black, not primary; wrapped in a GROUP.
 - Group gap 8 and row gap 8 (gap-3 = 12 both).
 - No disabled / focus / aria-invalid states.
+
+## UXA-21 group 4 (2026-12-12): radio group with Field
+
+The Radio Group showcase (13:1316) now also shows shadcn's Field pattern
+(`field set (radio group)` 3184:2208): a vertical frame, `spacing/80` wide, gap
+`spacing/3` (FieldSet with a radio group), holding a `field legend` variant=label
+("Subscription Plan"), a description (`ui/text-sm`, `muted/muted-foreground`) and a
+`radio group` frame (gap `spacing/3`) of three `field` orientation=horizontal instances.
+Each field's exposed `control` is swapped to `radio button` with `label` off (Monthly
+checked); the field label uses `ui/text-sm` for shadcn's `font-normal`. The old
+`radio group` component (13:1679, used on the Cover) is unchanged.
