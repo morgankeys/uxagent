@@ -91,3 +91,28 @@ nested parts, animations, `has-[]` padding changes.
 plus hover, focus and disabled at size=default (66 variants). Properties: `label` (TEXT),
 `icon left`, `icon right` (BOOLEAN), and `icon left swap`, `icon right swap`, `icon`
 (INSTANCE_SWAP). The script is `tools/button.js`.
+
+## Lessons from earlier groups
+
+- Paste `tools/helpers-ext.js` after `tools/helpers.js`. It adds `textV` for text that no
+  text style covers (it binds `font/*`, `text/*`, `font-weight/*`, `line-height/*` one by
+  one).
+- Parts that take arbitrary children get a Figma slot named `children`
+  (`component.createSlot()`). Parts with a fixed structure use exposed nested instances
+  and BOOLEAN properties. A slot's direction can't be overridden in an instance, so put a
+  frame with the needed direction inside the slot.
+- A nested instance inside an instance can't be resized. Anything a demo sizes per use
+  (an icon at `size-5`) needs a slot, where you append an instance sized first.
+- After `setProperties` swaps an instance, the swapped node can lose its layer name. Find
+  it by position or type.
+- Binding `fontFamily` on text that has a text style does nothing. Detach the style first
+  (`setTextStyleIdAsync('')`), then bind the variables.
+- CSS borders: set `strokesIncludedInLayout = true` so the border is in the box, as in
+  CSS. `border-transparent` is a 1px stroke bound to `border` at 0 opacity. `ring-2
+  ring-background` is a 2px outside stroke bound to `background`.
+- `muted`, `accent` and `secondary` match the canvas grey, so components in those colours
+  look empty on the canvas. Check them in the Examples frames.
+- A failed `use_figma` script rolls back completely, so rerunning it is safe.
+- Placeholders waiting for a later component (Group 1's login card inputs, the Label
+  demo's checkbox) are listed in the build log. The group that builds the real component
+  swaps them in.
