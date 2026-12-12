@@ -132,3 +132,14 @@ plus hover, focus and disabled at size=default (66 variants). Properties: `label
 - Instances are named after their set, not the variant. Find them by `mainComponent`.
 - Group 2 helpers in `helpers-ext.js`: `mkSlot`, `rawR`, `ring`, `addFill`, `nested`,
   `zeroR`, `join`.
+- Vertical frames shrink to their content unless `counterAxisSizingMode = 'FIXED'`
+  (`lockW()`), even after `size()` binds the width.
+- Use a layer-opacity rectangle (`tint()`) for every translucent colour (`bg-black/50`),
+  not only inside instances: plain frames render it opaque too.
+- Popups: put the trigger and the popup in a plain frame at Radix's offsets (`stage()`,
+  `relPos()`). Re-place sub menus after any width change.
+- Group 3 helpers in `helpers-ext.js`: `tint`, `recolor`, `findInst`, `findAllInst`,
+  `absAt`, `own`, `wire`, `stage`, `fitStage`, `relPos`, `fillSlot`, `lockW`.
+- Placeholders waiting for group 4: Combobox `PopoverContent (placeholder)` `51:3` and its
+  instances; the CommandDialog example's `DialogOverlay (placeholder)` and
+  `DialogContent (placeholder)` on the Command page.

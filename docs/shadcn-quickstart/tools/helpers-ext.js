@@ -64,3 +64,35 @@ const join = (nodes, dir = 'HORIZONTAL') => nodes.forEach((n, i) => { const H = 
   if (i > 0) { for (const k of H ? ['topLeftRadius','bottomLeftRadius'] : ['topLeftRadius','topRightRadius']) if (k in n) zeroR(n, k); if (n.strokes && n.strokes.length) { if (H) n.strokeLeftWeight = 0; else n.strokeTopWeight = 0; } }
   if (i < nodes.length - 1) for (const k of H ? ['topRightRadius','bottomRightRadius'] : ['bottomLeftRadius','bottomRightRadius']) if (k in n) zeroR(n, k); });
 // ---- end group 2 extras ----
+// ---- group 3 extras ----
+// Group 3 (menus). Paste after the group 2 extras.
+// A translucent colour that survives instances (bg-accent/50, bg-destructive/10, bg-black/50): a
+// rectangle behind the content, absolute, stretched, with a full-opacity variable fill and a layer
+// opacity. Call it after the node's content is in, so it takes the node's size. For Tailwind colours
+// (bg-black/50) make the rectangle by hand with c('black','Tailwind').
+const tint = (n, color, op, r) => { const x = figma.createRectangle(); x.name = `bg (${color}/${Math.round(op * 100)})`; fill(x, color); x.opacity = op; n.insertChild(0, x); x.layoutPositioning = 'ABSOLUTE'; x.x = 0; x.y = 0; x.resize(n.width, n.height); x.constraints = { horizontal: 'STRETCH', vertical: 'STRETCH' }; if (r) radius(x, r); return x; };
+// Recolour every icon Vector under a node (after an INSTANCE_SWAP, which drops the colour).
+const recolor = (n, color, col) => { for (const v of n.findAll(x => x.type === 'VECTOR' && x.name === 'Vector')) v.strokes = [paint(color, 1, col)]; return n; };
+// Nested instances of a component, or of any variant of a set.
+const findInst = (n, main) => n.findOne(x => x.type === 'INSTANCE' && (x.mainComponent.id === main.id || (x.mainComponent.parent && x.mainComponent.parent.id === main.id)));
+const findAllInst = (n, main) => n.findAll(x => x.type === 'INSTANCE' && (x.mainComponent.id === main.id || (x.mainComponent.parent && x.mainComponent.parent.id === main.id)));
+// An absolutely positioned child of an auto-layout parent (Radix ItemIndicator `absolute left-2`).
+const absAt = (parent, n, x, y, cons) => { parent.appendChild(n); n.layoutPositioning = 'ABSOLUTE'; n.x = x; n.y = y; if (cons) n.constraints = cons; return n; };
+// A layer of the component itself, not one inside a nested instance (a Shortcut's `text`, say).
+const own = (k, name) => k.findOne(x => { if (x.name !== name) return false; for (let p = x.parent; p && p !== k; p = p.parent) if (p.type === 'INSTANCE') return false; return true; });
+// Add set/component properties and point the named layers of every variant at them.
+// defs: [[prop, 'TEXT'|'BOOLEAN'|'INSTANCE_SWAP', default, layer, 'characters'|'visible'|'mainComponent'], ...]
+// One layer can take several (an icon's `visible` and `mainComponent`).
+const wire = (owner, defs) => { const vs = owner.type === 'COMPONENT_SET' ? owner.children : [owner]; for (const [prop, type, def, layer, field] of defs) { const key = owner.addComponentProperty(prop, type, def); for (const v of vs) { const n = own(v, layer); if (n) n.componentPropertyReferences = { ...(n.componentPropertyReferences || {}), [field]: key }; } } };
+// A free-placed composition (a trigger with its popup placed by x/y, as Radix does), then fit it.
+const stage = name => { const f = figma.createFrame(); f.name = name; f.fills = []; f.clipsContent = false; return f; };
+const fitStage = f => { let w = 0, h = 0; for (const ch of f.children) { w = Math.max(w, ch.x + ch.width); h = Math.max(h, ch.y + ch.height); } f.resize(Math.ceil(w), Math.ceil(h)); return f; };
+// Position of a nested node relative to an ancestor (place a sub menu at its sub trigger:
+// x = p.x + p.w, y = p.y - 5).
+const relPos = (anc, n) => { const a = anc.absoluteBoundingBox, b = n.absoluteBoundingBox; return { x: b.x - a.x, y: b.y - a.y, w: b.width, h: b.height }; };
+// Replace an instance's `children` slot content, each child Fill width where it can be.
+const fillSlot = (inst, nodes, name = 'children') => { const s = clearSlot(slotOf(inst, name)); for (const n of nodes) { s.appendChild(n); try { n.layoutSizingHorizontal = 'FILL'; } catch (e) {} } return inst; };
+// Fixed width on a VERTICAL auto-layout frame. size(k, w, null) binds the width but leaves the
+// counter axis hugging, so the frame shrinks to its content (or minWidth); set FIXED first.
+const lockW = (k, w) => { k.counterAxisSizingMode = 'FIXED'; k.resize(w, k.height); return k; };
+// ---- end group 3 extras ----

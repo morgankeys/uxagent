@@ -392,3 +392,187 @@ Conventions decided in this group:
   `mainComponent.name` or `mainComponent.parent.id`.
 - `children.indexOf(node)` can return −1 for a node found with `findAll` inside an instance
   slot; compare ids instead.
+
+## Group 3
+
+Dropdown Menu, Context Menu, Menubar, Command, Combobox, Navigation Menu.
+Figma version: "Group 3: menus" (`2432194376855147277`).
+
+Demos: dropdown-menu-demo, dropdown-menu-checkboxes, context-menu-demo, menubar-demo,
+command-demo, combobox-demo and navigation-menu-demo were fetched from the registry.
+dropdown-menu-radio-group and command-dialog-demo returned 403 (Vercel security checkpoint), so
+those two were rebuilt from the docs.
+
+Conventions decided in this group:
+
+- **Menu rows** (items, checkbox and radio items, sub triggers) have a fixed width that fits their
+  content (214 in a `w-56` DropdownMenuContent, 182 in a 192 MenubarContent, 300 for CommandItem)
+  and are Fill container inside a content slot. Their text fills the row, so `ml-auto` shortcuts and
+  chevrons sit at the right.
+- **`state`** for menu rows: `default`, `focus` (Radix highlighted: `focus:bg-accent
+  text-accent-foreground`; `selected` on CommandItem, which is cmdk's `data-selected`), `disabled`
+  (opacity 0.5), `open` on sub triggers (`data-[state=open]`). Checkbox and radio items add
+  `data-state` checked/unchecked. `inset` is a variant (`data-[inset]:pl-8`).
+- **Shortcuts** are exposed nested instances behind a BOOLEAN `shortcut`; set their text on the
+  nested instance. Leading icons are BOOLEAN `icon` + INSTANCE_SWAP `icon swap` (default off).
+- **Radix ItemIndicator** (`absolute left-2 size-3.5`) is an absolutely positioned 14px frame at
+  x 8, centred vertically, holding the 16px CheckIcon or the 8px filled CircleIcon (hidden when
+  unchecked).
+- **Popups are placed by x/y** in a plain frame (`stage()`), like Radix: DropdownMenuContent 4px
+  under its trigger (sideOffset 4, align start), MenubarContent at the trigger's x − 4 and 8px
+  below (alignOffset −4, sideOffset 8), sub menus at the sub trigger's right edge and 5px above it
+  so their first item lines up, NavigationMenuContent 6px under its item (`mt-1.5`), PopoverContent
+  4px under its trigger. The context menu opens at a pointer position inside its trigger.
+- **Translucent backgrounds** (`bg-destructive/10`, `bg-accent/50`, `bg-black/50`) are a `bg`
+  rectangle with layer opacity (`tint()`), never a paint opacity (see the notes).
+- Icons added to the Icons page: `icon/calculator` (`44:13`), `icon/smile` (`44:21`),
+  `icon/circle-help` (`44:28`).
+- **Shared parts.** Context Menu and Menubar reuse the Dropdown Menu components wherever shadcn's
+  classes are identical: `DropdownMenuItem` is ContextMenuItem and MenubarItem;
+  `DropdownMenuCheckboxItem` / `DropdownMenuRadioItem` are ContextMenuCheckboxItem /
+  ContextMenuRadioItem; `DropdownMenuLabel` is MenubarLabel; `DropdownMenuSeparator` and
+  `DropdownMenuShortcut` are the Context Menu and Menubar separators and shortcuts;
+  `DropdownMenuContent` is ContextMenuContent; `DropdownMenuSubContent` is ContextMenuSubContent
+  and MenubarSubContent. Where the classes differ they have their own sets (below).
+
+### Dropdown Menu (page `45:2`)
+
+- `DropdownMenuShortcut` `45:3` (TEXT `text`). Raw: `tracking-widest` is 10% letter spacing.
+- `DropdownMenuLabel` set `45:9`, 2 variants: `inset` (false, true). TEXT `text`.
+- `DropdownMenuSeparator` `45:10`: 4px padding top and bottom (`my-1`) around a 1px `border` line.
+- `DropdownMenuItem` set `45:86`, 12 variants: `variant` (default, destructive) × `inset` ×
+  `state` (default, focus, disabled). Properties `text`, `icon`, `icon swap`, `shortcut`.
+  Destructive focus is a `bg (destructive/10)` rectangle at 10% opacity; text and icon
+  `destructive`.
+- `DropdownMenuCheckboxItem` set `45:117` and `DropdownMenuRadioItem` set `45:148`, 6 variants
+  each: `data-state` (unchecked, checked) × `state` (default, focus, disabled). TEXT `text`.
+- `DropdownMenuSubTrigger` set `45:185`, 6 variants: `inset` × `state` (default, focus, open).
+  Properties `text`, `icon`, `icon swap`; chevron in `muted-foreground`.
+- `DropdownMenuGroup` `45:186` (no styles, `children` slot). DropdownMenuRadioGroup is not a
+  component (no styles); the radio items sit directly in the content.
+- `DropdownMenuContent` `45:224`: `children` slot, width 224 bound to `spacing/56` (the demos'
+  `w-56`), raw `minWidth` 128 (`min-w-[8rem]`), shadow-md. `DropdownMenuSubContent` `45:238`:
+  shadow-lg, raw width and minWidth 128.
+- Item text binds `popover-foreground` (inherited from the content), labels too.
+- Not modelled: `-mx-1` on the separator, `dark:data-[variant=destructive]:focus:bg-destructive/20`,
+  Radix max height and animations. The trigger is a Button instance (`asChild`), not a component.
+- Examples `46:508`, Dark `46:509`: dropdown-menu-demo (Invite users sub menu open),
+  dropdown-menu-checkboxes, **dropdown-menu-radio-group (rebuilt)** (Panel Position: Top, Bottom
+  checked, Right), and a "parts and states" menu (icons, inset, focus, disabled, destructive).
+
+### Context Menu (page `47:2`)
+
+- `ContextMenuLabel` set `47:7`, 2 variants: `inset`. Own set because it adds `text-foreground`.
+- `ContextMenuSubTrigger` set `47:44`, 6 variants: `inset` × `state` (default, focus, open). Own
+  set because it has no `gap-2`.
+- Everything else is the Dropdown Menu components (see Shared parts).
+- Example: context-menu-demo. The trigger is a plain frame (ContextMenuTrigger has no styles; the
+  demo's classes): 300 × 150 raw, `rounded-md`, 1px `border` stroke with a raw [3, 3] dash pattern
+  (`border-dashed`). Content `w-52` and sub content `w-44` are width bindings on the instances.
+  The menu opens at a raw pointer position (160, 100) inside the trigger. Examples `47:221`, Dark
+  `47:222`.
+
+### Menubar (page `48:2`)
+
+- `MenubarTrigger` set `48:9`, 3 variants: `state` (default, focus, open). TEXT `text`.
+- `Menubar` `48:10`: height `spacing/9`, `p-1`, border, `shadow-xs`; `children` slot (gap-1) with
+  four triggers.
+- `MenubarContent` `48:20`: raw width and minWidth 192 (`min-w-[12rem]`), shadow-md, `children`
+  slot. In code it grows to its widest item; the View menu example is a raw 240.
+- `MenubarCheckboxItem` set `48:66` and `MenubarRadioItem` set `48:97`, 6 variants each (as the
+  Dropdown ones). Own sets because they are `rounded-xs`.
+- `MenubarSubTrigger` set `48:122`, 6 variants: `inset` × `state`. Own set: no gap, and the chevron
+  takes the text colour (no `[&_svg]` muted rule).
+- Examples `48:508`, Dark `48:509`: menubar-demo four times, with File, Edit (Find sub menu open),
+  View and Profiles open.
+
+### Command (page `49:2`)
+
+- `CommandShortcut` `49:3` (same classes as DropdownMenuShortcut; own component for the export).
+- `CommandItem` set `49:29`, 3 variants: `state` (default, selected, disabled). Properties `text`,
+  `icon` (default on), `icon swap`, `shortcut`, `check` (a trailing CheckIcon for the combobox
+  demo's `ml-auto` check).
+- `CommandGroup` `49:30`: `p-1`, heading frame (`px-2 py-1.5 text-xs font-medium
+  text-muted-foreground`), TEXT `heading`, BOOLEAN `show heading`, `children` slot. Width 308.
+- `CommandSeparator` `49:55` (1px `border`, `-mx-1` not modelled), `CommandEmpty` `49:56` (`py-6`,
+  centred, TEXT `text`).
+- `CommandInput` set `49:66`, 2 variants: `state` (default = placeholder, filled). TEXT `value`.
+  Height `spacing/9`, bottom border only; the search icon is at 50% layer opacity.
+- `CommandList` `49:67`: `children` slot, raw `maxHeight` 300 (`max-h-[300px]`), clips.
+- `Command` `49:85`: `children` slot (CommandInput + CommandList), raw width 450 (the demo's
+  `md:min-w-[450px]`).
+- Examples `50:655`, Dark `50:656`: command-demo (`rounded-lg border shadow-md` as instance
+  overrides; the first item is `selected`, as cmdk highlights it), a "no results" Command with
+  CommandEmpty, and **command-dialog-demo (rebuilt)**: "Press" + a Kbd instance `⌘J` (the demo
+  writes its own `<kbd>`), then the open dialog: **DialogOverlay and DialogContent are placeholder
+  frames** (`bg-black/50` rectangle; `rounded-lg border bg-background shadow-lg`, width 512 for
+  `sm:max-w-lg`, a 70% `x` close icon at top-4 right-4), for group 4 to swap for the Dialog
+  components. CommandDialog's classes are instance overrides: input height `spacing/12`, groups
+  `px-2` (later groups `pt-0`), items `py-3`. The list clips at 300 as in code. Not modelled: the
+  dialog's `size-5` svgs (nested icons in instances can't be resized), the sr-only DialogHeader.
+
+### Combobox (page `51:2`)
+
+- shadcn's Combobox docs example is a composition (Popover + Command + Button); it is built from
+  instances, with no combobox component. (The local registry copy also has a Base UI `combobox`
+  ui file with `Combobox*` exports; that is not modelled here.)
+- **`PopoverContent (placeholder)` `51:3`**: a local component from PopoverContent's classes
+  (`w-72` bound to `spacing/72`, `p-4`, `rounded-md border bg-popover shadow-md`, `children`
+  slot). Group 4 builds Popover and swaps these instances for the real PopoverContent.
+- Trigger: a Button instance (outline) at a raw 200 width (`w-[200px]`), `justify-between`
+  (space between), `icon right` on with `chevrons-up-down` at 50% opacity.
+- Popup: PopoverContent placeholder at 200 wide with padding 0 (`w-[200px] p-0`), holding a
+  Command with CommandInput "Search framework..." and a CommandList > CommandGroup (no heading)
+  of five CommandItems (icon off, `check` on the selected value). The `opacity-0` check on
+  unselected items is hidden rather than transparent.
+- Examples `51:513`, Dark `51:514`: closed, open, open with Next.js selected.
+
+### Navigation Menu (page `52:2`)
+
+- `NavigationMenuTrigger` set `52:29`, 5 variants: `data-state=closed` × `state` (default, hover,
+  focus, disabled) and `data-state=open`. TEXT `label`. Open is a `bg (accent/50)` rectangle with
+  the chevron turned 180°. Raw: chevron frame top padding 2 (`relative top-[1px]` moves the
+  centred 12px icon down 1px).
+- `NavigationMenuLink` set `52:53`, 6 variants: `trigger style` (false, true =
+  `className={navigationMenuTriggerStyle()}`) × `state` (false: default, hover, active, focus;
+  true: default, hover). `children` slot (gap-1); default content is the demo's ListItem.
+  Active is `bg (accent/50)`. Width 240 for trigger style false. Raw: description leading-snug
+  137.5%, `line-clamp-2` as maxLines 2.
+- `NavigationMenuContent` set `52:82`, 2 variants: `viewport` (true = padding only; false = its
+  own surface: border, `bg-popover`, `rounded-md`, `shadow` = `shadow/sm`). Padding `p-2 pr-2.5`.
+- `NavigationMenuViewport` `52:83` (surface + slot), `NavigationMenuIndicator` `52:99` (raw 100
+  wide, `h-1.5`, an 8px `border` square rotated 45° with `rounded-tl-sm` and shadow-md at 60%
+  down, clipped), `NavigationMenuItem` `52:101` (no styles, slot), `NavigationMenuList` `52:108`
+  (slot, gap-1), `NavigationMenu` `52:124` (slot).
+- Example: navigation-menu-demo at desktop (`viewport={isMobile}` = false), five times with Home,
+  Components, List, Simple and With Icon open. Home: `lg:w-[500px]` grid with raw column widths
+  210.86 / 281.14 (`grid-cols-[.75fr_1fr]` minus gap-2) and the hero link (`rounded-md p-6
+  justify-end`, a linear gradient from `muted` at 50% to `muted` with both stops bound to
+  `color/muted`, title `text-lg font-medium` with `mt-4 mb-2` as padding 16 / 8, description
+  leading-tight 125%). Components: 600 wide (`lg:w-[600px]`), two columns of raw 296. List,
+  Simple and With Icon: 300 / 200 / 200 wide; their three links share one `<li>`, so `gap-4` does
+  not separate them. Examples `53:1138`, Dark `53:1139`.
+- Not modelled: hover/focus text colour on slot text (slot children keep their own colours),
+  responsive classes (`md:`, `lg:` take the desktop value), animations, the indicator in the demo.
+
+### Notes for the next groups
+
+- **A vertical auto-layout frame hugs its width until you set `counterAxisSizingMode = 'FIXED'`.**
+  `size(k, w, null)` binds the width but the frame still hugs, so DropdownMenuContent shrank to its
+  128 `minWidth`. Use `lockW()` (or `fixW()`) for fixed widths.
+- **Paint opacity on a variable fill rendered opaque even on a plain frame** (the command dialog's
+  `bg-black/50` overlay, not an instance). Use a `tint()` rectangle with layer opacity for every
+  translucent colour.
+- **Popups are free-placed.** A stage frame without auto layout holds the trigger and the popup at
+  Radix's offsets; compute sub menu positions with `relPos()` after the content is filled (and
+  again after any width change: the Dropdown sub menu had to be re-placed after the fix above).
+- **Nested slots fill fine through instances**: a Command instance's slot holds a CommandList
+  instance whose slot holds CommandGroup instances whose slots hold items.
+- Instance padding and height overrides bound to spacing variables work (CommandDialog's `py-3`,
+  `h-12`), but nested icons still can't be resized (`size-5`).
+- Gradient fills accept bound colour variables on their stops (`gradientStops[i].boundVariables.
+  color`) without an error. On the canvas the `from-muted/50` end is hard to tell from `muted`, so
+  check a stop's alpha in the UI before relying on it.
+- **Group 4**: swap the Combobox page's `PopoverContent (placeholder)` instances, and the Command
+  page's `DialogOverlay (placeholder)` / `DialogContent (placeholder)` frames in
+  command-dialog-demo, for the real Popover and Dialog components.
