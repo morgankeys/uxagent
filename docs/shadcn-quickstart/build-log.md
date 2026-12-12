@@ -576,3 +576,200 @@ Conventions decided in this group:
 - **Group 4**: swap the Combobox page's `PopoverContent (placeholder)` instances, and the Command
   page's `DialogOverlay (placeholder)` / `DialogContent (placeholder)` frames in
   command-dialog-demo, for the real Popover and Dialog components.
+
+## Group 4
+
+Dialog, Alert Dialog, Sheet, Drawer, Popover, Hover Card, Tooltip, Sonner.
+Figma version: "Group 4: overlays" (`2432198821054789592`).
+
+Demos: dialog-demo, alert-dialog-demo, sheet-demo, sheet-side, drawer-demo, popover-demo,
+tooltip-demo and sonner-types were fetched from the registry. hover-card-demo and sonner-demo
+returned 403 (Vercel security checkpoint), so those two were rebuilt from the docs. Sonner's toast
+styles come from the `sonner` package itself (2.0.8, `dist/index.mjs`), not from shadcn's classes.
+
+Conventions decided in this group:
+
+- **Overlays sit on a viewport stand-in.** Dialogs, sheets and drawers are shown in a `viewport()`
+  frame (800 × 600, or smaller for secondary examples): a clipped frame with a `background` fill and
+  a `border` edge, no auto layout. The page behind is the demo's trigger, centred. A DialogOverlay
+  instance is stretched over the whole frame (`fixed inset-0`), then the content is placed by x/y:
+  dialogs centred, sheets and drawers against their edge.
+- **`bg-black/50`** is DialogOverlay's `bg (black/50)` rectangle: Tailwind `color/black` at layer
+  opacity 0.5, stretched (the `tint()` rule).
+- **Shared overlay parts.** One overlay and one description serve all four families, because the
+  classes are identical: `DialogOverlay` is AlertDialogOverlay, SheetOverlay and DrawerOverlay;
+  `DialogDescription` is AlertDialogDescription, SheetDescription and DrawerDescription;
+  `SheetTitle` is DrawerTitle; `SheetFooter` is DrawerFooter. Where classes differ the part has its
+  own component (below).
+- **Close buttons** (DialogContent, SheetContent) are a 16px `close` frame holding `icon/x`,
+  absolute at top-4 right-4 with MAX/MIN constraints, `radius/xs`, layer opacity 0.7, behind a
+  BOOLEAN `close button` (`showCloseButton`, default on).
+- **`mt-auto`** on a footer in a fixed-height column (SheetContent and DrawerContent right/left) is a
+  `mt-auto (spacer)` frame with `layoutGrow = 1` before the footer.
+- **Single-side borders** (`border-l`, `border-t`) are a 1px `border` stroke with the other side
+  weights at 0 (`sides()`).
+- **Popups** use the group 3 stage rule: Popover and Hover Card centred on the trigger, 4px below
+  (`popBelow()`); Tooltip 5px from its trigger on its side (`placeSide()`), because Radix adds the
+  5px arrow height to `sideOffset={0}`.
+- **Breakpoints take the desktop value** (`sm:` and `md:`), as before: DialogHeader is left aligned,
+  DialogFooter is a right-aligned row, DrawerHeader has a `breakpoint` variant for both.
+- No icons were added: `x`, `minus`, `plus`, `circle-check`, `info`, `triangle-alert`, `octagon-x`,
+  `loader-circle` and `circle-alert` were already there.
+- **Group 3 placeholders swapped.** Combobox page: the four `PopoverContent (placeholder)` instances
+  are now PopoverContent instances `62:487`, `62:575`, `62:665`, `62:753` (raw width 200 and padding
+  0 for `w-[200px] p-0`, holding a clone of the original Command); the placeholder component `51:3` is
+  deleted and the Examples frames moved up to y = 0. Command page: the two `DialogOverlay
+  (placeholder)` frames are replaced by `CommandDialog (open)` frames `57:555` and `57:634`, each a
+  640 × 520 frame with a DialogOverlay instance (`57:556`, `57:635`) and a DialogContent instance
+  (`57:558`, `57:637`) with padding 0 and clipping (`overflow-hidden p-0`) holding the original
+  Command instance; the close X now comes from DialogContent.
+
+### Dialog (page `57:2`)
+
+- `DialogOverlay` `57:3`: 480 × 320 default, no auto layout, the `bg (black/50)` rectangle stretched.
+  Resize instances to the viewport.
+- `DialogTitle` `57:5` (`text-lg/semibold leading-none`), `DialogDescription` `57:7`
+  (`text-sm/normal`, `muted-foreground`), both TEXT `text`, width 462.
+- `DialogHeader` `57:9`: gap-2, exposed DialogTitle and DialogDescription, BOOLEAN `description`.
+- `DialogFooter` `57:14`: right-aligned row, gap-2, `children` slot (gap-2) with Cancel (outline) and
+  Save changes; BOOLEAN `close button` (default off) shows an outline "Close" Button after the slot
+  (`showCloseButton`).
+- `DialogContent` `57:38`: width 512 (`sm:max-w-lg`), `p-6`, `rounded-lg`, `border`, `background`,
+  `shadow/lg`, `children` slot (gap-4) holding a header and footer; BOOLEAN `close button`.
+- Raw: the parts' 462 default width (512 minus p-6 and the 1px border each side; they are Fill
+  inside the content). Not modelled: fade/zoom animations, the close button's hover/focus ring,
+  `data-[state=open]:bg-accent`, the stacked footer below `sm`.
+- Examples `57:183`, Dark `57:184`: dialog-demo closed, dialog-demo open (content at
+  `sm:max-w-[425px]`, two Label + Input fields in a gap-4 grid with gap-3 each), and a props example
+  (close button off, footer close button on).
+
+### Alert Dialog (page `58:2`)
+
+- `AlertDialogTitle` `58:3`: `text-lg/semibold` (normal leading). Own component: DialogTitle has
+  `leading-none`.
+- `AlertDialogMedia` `58:5`: a 64px (`size-16`) `rounded-md bg-muted` box with a 32px INSTANCE_SWAP
+  `icon` (`circle-alert`); `mb-2` is an 8px bottom padding on the component.
+- `AlertDialogHeader` set `58:38`, 4 variants: `size` (default, sm) × `media` (false, true). gap-1.5.
+  size=default is left aligned; with media it is a row (media, then title and description, gap-x-6).
+  size=sm is centred (text and media). BOOLEAN `description`.
+- `AlertDialogFooter` set `58:71`, 2 variants: `size` default (right-aligned row) and sm (two
+  equal-width buttons, `grid-cols-2`). `children` slot (gap-2).
+- `AlertDialogContent` set `58:106`, 2 variants: `size` default (512) and sm (320, `max-w-xs`). Own
+  set: no close button, and the size prop. `children` slot (gap-4).
+- Reused: DialogOverlay (AlertDialogOverlay), DialogDescription (AlertDialogDescription), Button
+  (AlertDialogAction = variant default, AlertDialogCancel = outline; they have no classes of their
+  own).
+- Raw: part widths 462 / 270. Not modelled: animations, the stacked footer below `sm`.
+- Examples `58:256`, Dark `58:257`: alert-demo closed and open; size=sm with media and size=default
+  with media (a destructive "Delete" action) to show the props. The destructive button's
+  `dark:bg-destructive/60` is not modelled (Group 1's Button).
+
+### Sheet (page `59:2`)
+
+- `SheetTitle` `59:3`: `font-semibold text-foreground` at the inherited `text-base` (textV, base,
+  semibold, bound line height). Width 351.
+- `SheetHeader` `59:5`: `p-4 gap-1.5`, exposed SheetTitle and SheetDescription (DialogDescription),
+  BOOLEAN `description`. Width 383.
+- `SheetFooter` `59:10`: `p-4`, `children` slot (gap-2) with full-width Save changes and Close.
+- `SheetContent` set `59:110`, 4 variants: `side` top `59:28`, right `59:48`, bottom `59:69`, left
+  `59:89`. `bg-background shadow-lg gap-4`, one-side border, `children` slot (gap-4), BOOLEAN
+  `close button`. Right/left: width 384 (`w-3/4 sm:max-w-sm`), raw height 600 (`h-full` of the
+  stand-in viewport), spacer before the footer. Top/bottom: raw width 800 (`inset-x-0`), hug height.
+- Not modelled: slide animations, `data-[state=open]:bg-secondary` on the close button.
+- Examples `59:496`, Dark `59:497`: the "Open" trigger and sheet-side's 2 × 2 trigger grid;
+  sheet-demo open on the right (the body is `flex-1`, so it grows); sheet-side open on all four sides
+  (`grid-cols-4` rows: Label right aligned in a raw quarter-width cell, Input filling three columns;
+  no `px` on that body, as in the demo).
+
+### Drawer (page `61:2`)
+
+- `DrawerHeader` set `61:13`, 2 variants: `breakpoint` md (desktop: gap-1.5, left) and base (mobile
+  top/bottom: gap-0.5, centred). `p-4`. Exposed DrawerTitle (SheetTitle) and DrawerDescription
+  (DialogDescription), BOOLEAN `description`.
+- `DrawerContent` set `61:125`, 4 variants: `direction` top `61:14`, right `61:50`, bottom `61:75`,
+  left `61:100`. `bg-background`, no shadow, `children` slot (no gap). Bottom: `rounded-t-lg
+  border-t` and the handle bar (raw width 100, height `spacing/2`, `radius/full`, `muted`; `mt-4` is a
+  top padding on the content). Top: `rounded-b-lg border-b`. Right/left: 384 × raw 600, border-l/r,
+  spacer before the footer. Top/bottom: raw width 800.
+- Reused: DialogOverlay (DrawerOverlay), SheetFooter (DrawerFooter), SheetTitle (DrawerTitle),
+  DialogDescription (DrawerDescription).
+- Not modelled: vaul drag, `mt-24 max-h-[80vh]`, animations.
+- Example: drawer-demo, a bottom drawer whose inner `mx-auto w-full max-w-sm` column is 384 wide:
+  header, Minus/Plus outline icon Buttons at `spacing/8` with `radius/full`, "350" (`text-7xl`
+  bold, leading-none, raw −5% tracking for `tracking-tighter`), "CALORIES/DAY" (raw 11.2px for
+  `text-[0.70rem]`, raw 150% leading, muted), and the bar chart (raw: 120 high, Recharts' 5px margins,
+  13 bars at 80% of each band, heights `goal / 400 × 110`, `foreground` at layer opacity 0.9; the demo
+  writes `hsl(var(--foreground))`, which is not a valid colour with v4's oklch variables, so the
+  rendered colour may differ). Plus the four directions with the default content. Examples
+  `61:342`, Dark `61:343`.
+
+### Popover (page `62:2`)
+
+- `PopoverTitle` `62:3` (`text-sm/medium`, `popover-foreground`), `PopoverDescription` `62:5`
+  (`text-sm/normal`, muted), both TEXT `text`, width 254.
+- `PopoverHeader` `62:7`: gap-1, exposed title and description, BOOLEAN `description`.
+- `PopoverContent` `62:12`: width 288 bound to `spacing/72`, `p-4 rounded-md border bg-popover
+  shadow-md`, `children` slot holding a PopoverHeader.
+- Examples `62:109`, Dark `62:110`: popover-demo closed and open (content `w-80` = 320; "Dimensions"
+  `text-base` medium leading-none; four `grid-cols-3` rows with the Label in a raw third-width cell
+  and the Input at `spacing/8` height), and a PopoverHeader example.
+
+### Hover Card (page `63:2`)
+
+- `HoverCardContent` `63:3`: as PopoverContent but `w-64` (`spacing/64`, 256), so its own component.
+  `children` slot (default content: a PopoverTitle instance as sample text).
+- Example: **hover-card-demo (rebuilt)**: a link Button "@nextjs", the card at `w-80` with Avatar
+  (default size; the image is the muted placeholder, as in Group 1), and a `space-y-1` column:
+  "@nextjs" `text-sm/semibold`, the description `text-sm/normal`, "Joined December 2021"
+  `text-xs/normal` muted. Examples `63:45`, Dark `63:46`.
+
+### Tooltip (page `64:2`)
+
+- `TooltipContent` set `64:15`, 4 variants: `side` top, right, bottom, left. `bg-foreground px-3
+  py-1.5 rounded-md`, `text-xs/normal` in `background`, TEXT `text`. The arrow is a 10px rectangle
+  rotated 45°, raw 2px radius, `foreground`, centred 2px inside the edge that faces the trigger
+  (`translate-y-[calc(-50%_-_2px)]`), with constraints that keep it on that edge. The component does
+  not clip, so the tip shows about 4px outside.
+- Not modelled: `text-balance`, animations, align start/end.
+- Examples `64:72`, Dark `64:73`: tooltip-demo (closed, and open above "Hover"), and the four sides
+  around Top/Right/Bottom/Left buttons.
+
+### Sonner (page `65:2`)
+
+- `Toast` set `65:54`, 6 variants: `type` default, success, info, warning, error, loading (shadcn's
+  lucide icons: circle-check, info, triangle-alert, octagon-x, loader-circle, in
+  `popover-foreground`). Properties `title`, `description`, `description text`, `action`, `action
+  label`. Named `Toast` because shadcn exports only `Toaster`, which renders sonner's toasts.
+- Bound (shadcn's overrides): fill `popover`, 1px `border`, text `popover-foreground`, `radius/base`
+  (`--border-radius: var(--radius)`), padding `spacing/4`, gap `spacing/1_5`, action height
+  `spacing/6` and padding `spacing/2`, action fill `popover-foreground` with `popover` text
+  (`text-xs/medium`).
+- **Approximated** (sonner's CSS, no tokens): width 356; font size 13px with the title at weight 500 /
+  150% and the description at 400 / 140%; the description's `#3f3f3f` is Tailwind `neutral/700`
+  (Light) and its dark `#e8e8e8` is `neutral/200` as an override in the Dark examples; content gap
+  2px; the icon's −3px / 4px margins are a raw 13px left padding and a 4px gap after the icon;
+  action radius 4px; shadow `0 4px 12px rgba(0,0,0,.1)` as a raw effect. Sonner sets `system-ui`;
+  Geist (`font/sans`) is bound instead.
+- Not modelled: swipe, stacking animation, close button, `richColors`, `invert`, promise transitions.
+- Examples `65:176`, Dark `65:177`: **sonner-demo (rebuilt)** (a toast with description and "Undo"
+  action at the bottom right, 24px from the viewport edges), sonner-types (six buttons and the six
+  toasts expanded, 14px apart), and a collapsed Toaster of three toasts (the two behind are scaled
+  0.95 / 0.9 around their centre, 14px and 28px up, their content hidden, as sonner does).
+
+### Notes for the next groups
+
+- **Moving a node out of an instance's slot fails.** `slot.appendChild(node)` with a node that lives
+  in another instance's slot leaves a stale id ("node does not exist"). Clone it into the new slot,
+  then remove the old instance. A node in a plain frame moves fine.
+- **Overrides on a freshly cloned Dark frame may not stick.** Recolouring nested text in the
+  `examples()` Dark clone in the same script left the Light colour; the same assignment in a
+  follow-up call worked. Verify Dark overrides with a screenshot.
+- **Wrapping auto-layout frames collapse** to the height given in `resize()` unless
+  `counterAxisSizingMode = 'AUTO'` is set after the resize (the Sheet trigger grid and the 2 × 2
+  example grid were clipped to 10px).
+- Text alignment on a text node inside a nested instance needs that node's font loaded first, even
+  though it has a text style: load Geist Regular/Medium/SemiBold/Bold at the top of the script.
+- Resizing a top-level instance of a hugging vertical component (`d.resize(425, d.height)`) keeps the
+  height hugging.
+- A slot-only content component's default children are just an example; examples always replace them
+  with `fillSlot()`.

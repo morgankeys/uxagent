@@ -140,6 +140,14 @@ plus hover, focus and disabled at size=default (66 variants). Properties: `label
   `relPos()`). Re-place sub menus after any width change.
 - Group 3 helpers in `helpers-ext.js`: `tint`, `recolor`, `findInst`, `findAllInst`,
   `absAt`, `own`, `wire`, `stage`, `fitStage`, `relPos`, `fillSlot`, `lockW`.
-- Placeholders waiting for group 4: Combobox `PopoverContent (placeholder)` `51:3` and its
-  instances; the CommandDialog example's `DialogOverlay (placeholder)` and
-  `DialogContent (placeholder)` on the Command page.
+- You can't move a node out of an instance's slot. Clone it into the new place, then
+  remove the old instance.
+- Overrides on a freshly cloned Dark frame may not stick in the same script. Check the
+  screenshot and re-apply them in a follow-up call.
+- A wrap auto-layout frame needs `counterAxisSizingMode = 'AUTO'` after `resize()`, or it
+  collapses.
+- Load the Geist fonts at the top of a script before setting text alignment on nested
+  instances.
+- Dialogs, sheets and drawers sit on an 800×600 stand-in viewport (`viewport()`).
+- Group 4 helpers in `helpers-ext.js`: `viewport`, `centerIn`, `overlayIn`, `sides`,
+  `spacer`, `popBelow`, `placeSide`, `diamond`.

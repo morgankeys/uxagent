@@ -96,3 +96,23 @@ const fillSlot = (inst, nodes, name = 'children') => { const s = clearSlot(slotO
 // counter axis hugging, so the frame shrinks to its content (or minWidth); set FIXED first.
 const lockW = (k, w) => { k.counterAxisSizingMode = 'FIXED'; k.resize(w, k.height); return k; };
 // ---- end group 3 extras ----
+// ---- group 4 extras ----
+// Group 4 (overlays). Paste after the group 3 extras.
+// A page stand-in for overlays: a clipped frame with a `background` fill and a `border` edge (no auto layout).
+const viewport = (name, w = 800, h = 600) => { const f = figma.createFrame(); f.name = name; f.resize(w, h); fill(f, 'background'); stroke(f, 'border'); f.clipsContent = true; return f; };
+// Centre a child in a free-placed frame (dialogs: fixed top-[50%] left-[50%] translate -50%).
+const centerIn = (f, n, dy = 0) => { n.x = Math.round((f.width - n.width) / 2); n.y = Math.round((f.height - n.height) / 2) + dy; return n; };
+// A DialogOverlay instance (`fixed inset-0`) stretched over a viewport. Pass the DialogOverlay component.
+const overlayIn = (f, ovMain) => { const o = ovMain.createInstance(); f.appendChild(o); o.resize(f.width, f.height); o.x = 0; o.y = 0; return o; };
+// A single-side CSS border (border-l, border-t, ...): s = 't' | 'r' | 'b' | 'l'. Stroke the node first.
+const sides = (n, s) => { n.strokeTopWeight = s === 't' ? 1 : 0; n.strokeRightWeight = s === 'r' ? 1 : 0; n.strokeBottomWeight = s === 'b' ? 1 : 0; n.strokeLeftWeight = s === 'l' ? 1 : 0; return n; };
+// `mt-auto` on a footer in a fixed-height column: put this before the footer and set layoutGrow = 1 after appending.
+const spacer = () => { const s = figma.createFrame(); s.name = 'mt-auto (spacer)'; s.fills = []; s.resize(1, 1); return s; };
+// A popup under its trigger in a stage (Radix side=bottom, align=center, sideOffset px).
+const popBelow = (st, trig, pop, off = 4) => { st.appendChild(trig); st.appendChild(pop); const w = Math.max(trig.width, pop.width); trig.x = Math.round((w - trig.width) / 2); trig.y = 0; pop.x = Math.round((w - pop.width) / 2); pop.y = trig.height + off; return fitStage(st); };
+// A popup on any side of a trigger that is already placed in a stage (align=center).
+const placeSide = (trig, pop, side, off) => { if (side === 'top') { pop.x = trig.x + (trig.width - pop.width) / 2; pop.y = trig.y - off - pop.height; } if (side === 'bottom') { pop.x = trig.x + (trig.width - pop.width) / 2; pop.y = trig.y + trig.height + off; } if (side === 'left') { pop.x = trig.x - off - pop.width; pop.y = trig.y + (trig.height - pop.height) / 2; } if (side === 'right') { pop.x = trig.x + trig.width + off; pop.y = trig.y + (trig.height - pop.height) / 2; } pop.x = Math.round(pop.x); pop.y = Math.round(pop.y); return pop; };
+// A square of side s rotated 45° and centred on (cx, cy), absolute in an auto-layout parent (Radix arrow:
+// size-2.5 rotate-45 rounded-[2px]). r is a raw corner radius; cons keeps it on an edge when the parent resizes.
+const diamond = (parent, cx, cy, s, r, color, cons) => { const d = figma.createRectangle(); d.name = 'arrow'; d.resize(s, s); d.cornerRadius = r; fill(d, color); parent.appendChild(d); d.layoutPositioning = 'ABSOLUTE'; const k = Math.SQRT1_2, h = s / 2; d.relativeTransform = [[k, k, cx - h * k - h * k], [-k, k, cy + h * k - h * k]]; if (cons) d.constraints = cons; return d; };
+// ---- end group 4 extras ----
