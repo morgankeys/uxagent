@@ -208,3 +208,187 @@ Conventions decided in this group (the next groups can reuse them):
   in those colours look empty on the canvas. The Examples frames show them properly.
 - A failed `use_figma` script rolled back completely here, pages included, so a rerun didn't
   leave duplicates.
+
+## Group 2
+
+Input, Textarea, Checkbox, Radio Group, Switch, Slider, Progress, Toggle, Toggle Group, Button
+Group, Input Group, Input OTP, Native Select, Select, Field, Form.
+Figma version: "Group 2: form controls" (`2432189797961073496`).
+
+Demos: input, textarea, checkbox, slider, progress, button-group, input-group, input-otp,
+native-select and select were fetched from the registry. radio-group, switch, toggle,
+toggle-group, field and form returned 403 (Vercel security checkpoint), so those demos were
+rebuilt from the docs.
+
+Conventions decided in this group:
+
+- **`state`** (Figma-only) holds the interaction states: `default`, `focus` (border `ring` +
+  `ring/focus`), `invalid` (border `destructive` + `ring/invalid`), `disabled` (opacity 0.5),
+  and `filled` / `hover` / `active` where they matter. Checkbox, RadioGroupItem, Switch, Toggle
+  and Select use the `data-state` values (`checked`/`unchecked`, `on`/`off`).
+- **Rings need a fill and clipping.** A `ring/*` effect (DROP_SHADOW, spread 3) renders nothing
+  on a node without a fill or with `clipsContent = false`. Ring variants get
+  `clipsContent = true` and, when they have no fill, `background` at 2% (`ring()` in
+  `tools/helpers-ext.js`). A paint opacity of 0.01 is silently stored as 1; 0.02 sticks.
+- **Values and placeholders** are a TEXT property `value`; `default` shows it in
+  `muted-foreground` as a placeholder, `filled` in `foreground`.
+- **Composite controls wrap exposed instances**: ToggleGroupItem wraps a Toggle,
+  InputGroupButton wraps a Button, FormLabel wraps a Label, so their props stay reachable.
+- **Joined groups** (ButtonGroup, ToggleGroup spacing 0) square the inner corners and drop the
+  doubled inner border (`join()`); ToggleGroupItem has a `position` variant (first, middle,
+  last, spaced) for this.
+- Icons added to the Icons page: `icon/bookmark` (`24:100`), `icon/heart` (`24:105`).
+- Group 1 placeholders swapped: Label page checkbox placeholders `12:9` / `12:15` are now
+  Checkbox instances `26:72` / `26:73`; the four login-card inputs on the Card page are Input
+  instances `26:168`, `26:171`, `26:174`, `26:177` (Fill width).
+
+### Input (page `25:2`)
+
+- `Input` set `25:18`, 5 variants: `state` (default, filled, focus, invalid, disabled).
+  Property `value`. Width 320 bound to `spacing/80`. Examples `25:21`, Dark `25:22`.
+- Not modelled: `dark:bg-input/30`, file input styles, `md:text-sm` (text-sm throughout).
+
+### Textarea (page `25:25`)
+
+- `Textarea` set `25:36`, 5 variants (as Input). `minHeight` bound to `spacing/16`
+  (`min-h-16`). Examples `25:39`, Dark `25:40`.
+
+### Checkbox (page `26:2`)
+
+- `Checkbox` set `26:19`, 8 variants: `data-state` (unchecked, checked) × `state` (default,
+  focus, invalid, disabled). Raw 4px radius (`rounded-[4px]`). Checked keeps the `primary`
+  border on invalid (as the CSS does).
+- Example: checkbox-demo, 4 rows; the card row uses Tailwind `blue/50`, `blue/600` (and in
+  Dark `blue/950`, `blue/900`, `blue/700`) as overrides for the `dark:` classes. Examples
+  `26:44`, Dark `26:45`.
+
+### Radio Group (page `27:2`)
+
+- `RadioGroupItem` set `27:19`, 8 variants (as Checkbox). The indicator is `icon/circle` at
+  8px with a `primary` fill.
+- `RadioGroup` component `27:20`: `children` slot, gap-3, with the Default / Comfortable /
+  Compact rows (rebuilt demo). Examples `27:52`, Dark `27:53`.
+
+### Switch (page `28:2`)
+
+- `Switch` set `28:19`, 8 variants: `size` (default, sm) × `data-state`, plus `state` focus and
+  disabled at size default. Raw height 18.4 (`h-[1.15rem]`). Examples `28:30`, Dark `28:31`
+  (Dark overrides for `dark:data-[state=unchecked]:bg-input/80` and the dark thumb colours).
+
+### Slider (page `29:2`)
+
+- `Slider` set `29:39`, 9 variants: `orientation`, `value` presets 0/25/50/75/100, `state`
+  hover / focus / disabled, vertical. Built with constraints, not auto layout. Raw: the thumb
+  ring is spread 4 (`ring-4`) with `shadow-sm`. `value` is a preset, not the numeric prop.
+  Examples `29:44`, Dark `29:45`.
+
+### Progress (page `29:50`)
+
+- `Progress` set `29:77`, 13 variants: `value` 0, 10 … 100, plus 13 and 66 (the demo animates
+  13 → 66). Track `primary/20` is a rectangle `track (primary/20)` with layer opacity 0.2 (see
+  the notes). Examples `29:80`, Dark `29:81`.
+
+### Toggle (page `30:2`)
+
+- `Toggle` set `30:83`, 20 variants: `variant` (default, outline) × `size` (default, sm, lg) ×
+  `data-state` (off, on) = 12, plus `state` hover / focus / invalid / disabled per variant.
+  Properties `label`, `show label`, `show icon`, `icon`. `minWidth` bound per size.
+- Example: rebuilt toggle-demo (Bookmark, outline sm; off, and on with the svg in
+  `blue/500`). Examples `30:95`, Dark `30:96`.
+
+### Toggle Group (page `31:2`)
+
+- `ToggleGroupItem` set `31:129`, 24 variants: `variant` × `size` × `position` (first, middle,
+  last, spaced), wrapping an exposed Toggle. `ToggleGroup` component `31:130` (`children` slot).
+- Examples: rebuilt toggle-group-demo (spacing 2, Star / Heart / Bookmark) plus a joined
+  B / I / U group. Examples `31:213`, Dark `31:214`.
+
+### Button Group (page `32:2`)
+
+- `ButtonGroupText` `32:3`, `ButtonGroupSeparator` `32:7`, `ButtonGroup` set `32:36`
+  (`orientation` horizontal, vertical; `children` slot). In examples the separator and text
+  are Fill height (32 / 36) inside the group.
+- Examples: button-group-demo, separator, text + input, vertical. Examples `32:199`, Dark
+  `32:200`.
+
+### Input Group (page `33:2`)
+
+- `InputGroupText` `33:3`; `InputGroupAddon` set `33:18` (`align` inline-start, inline-end,
+  block-start, block-end); `InputGroupButton` set `33:95` (16 variants, wraps an exposed
+  Button); `InputGroupInput` `33:96`; `InputGroupTextarea` `33:99`; `InputGroup` set `33:146`
+  (`layout` inline, block, plus `state` focus, invalid = 4).
+- Raw: addon padding 4.8 (`py-1.5` at `text-sm` em), InputGroupButton radius 5
+  (`rounded-[calc(var(--radius)-5px)]`); `size-3.5` svg on xs not modelled. Ghost/outline
+  buttons inherit `muted-foreground` from the addon: their text and icon carry that override.
+- Examples: input-group-demo (4 rows). The demo's Tabler icons became lucide `info`, `plus`,
+  `check`. Examples `34:204`, Dark `34:205`.
+
+### Input OTP (page `35:2`)
+
+- `InputOTPSlot` set `35:39`, 12 variants: `position` (first, middle, last) × `state`
+  (default, active, invalid, active-invalid). Properties `char`, `show char`, `caret`.
+- `InputOTPGroup` `35:40`, `InputOTPSeparator` `35:51`, `InputOTP` `35:54`. Group and
+  container slots don't clip, so the active slot's ring shows. Examples `35:154`, Dark `35:155`.
+
+### Native Select (page `36:2`)
+
+- `NativeSelect` set `36:23`, 5 variants: `size=default` × `state` (default, filled, focus,
+  invalid, disabled). Examples `36:28`, Dark `36:29`.
+
+### Select (page `38:2`)
+
+- `SelectTrigger` set `38:31` (7: size default/sm × states), `SelectItem` set `38:68` (6:
+  default, focus = highlighted `accent`, disabled, selected with check), `SelectLabel`
+  `38:69`, `SelectSeparator` `38:71`, `SelectScrollUpButton` `38:73`,
+  `SelectScrollDownButton` `38:76`, `SelectContent` `38:79` (BOOLEANs for the scroll buttons,
+  `children` slot with p-1).
+- Raw: SelectContent `minWidth` 128 (`min-w-[8rem]`); the separator's `-mx-1` overhang is not
+  modelled.
+- Examples: closed trigger, the open select-demo (trigger `state=default`, since focus moves
+  into the list), and an open scrollable list with groups. Examples `38:235`, Dark `38:236`.
+
+### Field (page `39:2`)
+
+- `FieldTitle` `39:3`, `FieldDescription` `39:5`, `FieldLegend` `39:11`, `FieldError` set
+  `39:16` (single, multiple), `FieldSeparator` set `39:23` (content false/true), `FieldContent`
+  `39:27`, `Field` set `39:63` (`orientation` vertical, horizontal, responsive), `FieldLabel`
+  `39:127`, `FieldLabel (choice card)` set `40:1175` (`39:64` unchecked, `39:94` checked),
+  `FieldGroup` `39:128`, `FieldSet` `39:148`.
+- The choice card is a separate set: it contains a Field, which contains a FieldLabel, and
+  `combineAsVariants` silently drops variants that would make a cycle. Its checked `primary/5`
+  background is a `bg (primary/5)` rectangle with layer opacity 0.05.
+- Raw: legend-to-description gap −6, responsive Field input width 200. Not modelled:
+  FieldSeparator `-my-2`, container queries.
+- Example: rebuilt field-demo at 448 wide, plus a "parts and states" column. Examples
+  `40:2670`, Dark `40:2671`.
+
+### Form (page `41:2`)
+
+- `FormLabel` set `41:9` (`data-error` false, true = `destructive` text; wraps an exposed
+  Label), `FormControl` `41:10` (Radix Slot: no styles, a `children` slot holding the control),
+  `FormDescription` `41:14`, `FormMessage` `41:16`, `FormItem` `41:18` (`children` slot,
+  gap-2). FormField and Form are react-hook-form wiring with no visuals. Default width 384.
+- Example: rebuilt form-demo (Username, Input "shadcn", description, Submit; space-y-6) and
+  the same form with an error (FormLabel data-error, Input invalid, FormMessage). Examples
+  `41:79`, Dark `41:80`.
+
+### Notes for the next groups
+
+- **Paint opacity on a variable-bound fill is lost in instances.** A fill bound to a colour
+  variable at, say, 5% shows correctly on the main component, but every instance renders it at
+  100%. For `bg-primary/5`, `bg-primary/20` and the like, use a child rectangle with the
+  full-opacity variable fill and a layer opacity (Progress track, choice card). The 2% ring
+  fills turn into opaque `background` in instances too, which is harmless on a `background`
+  surface but shows on `card` in Dark.
+- **Group 1's focus rings probably don't render.** Button and Badge focus/invalid variants
+  have no `clipsContent` (and some no fill), so their `ring/*` spread is invisible. Not fixed
+  here, as those pages belong to Group 1.
+- **Slots** default to a fixed 100px size and a white fill: set both sizing modes to AUTO and
+  `fills = []` (`mkSlot()`). An instance can override a slot's `itemSpacing`, but not its
+  `layoutMode` (it breaks to NONE). `createSlot` exists on components only.
+- **Swapped icons lose nested overrides.** After an INSTANCE_SWAP, recolour the new icon's
+  Vector (e.g. `muted-foreground` in InputGroupButton).
+- Instances are named after the component set, not the variant: find them by
+  `mainComponent.name` or `mainComponent.parent.id`.
+- `children.indexOf(node)` can return −1 for a node found with `findAll` inside an instance
+  slot; compare ids instead.

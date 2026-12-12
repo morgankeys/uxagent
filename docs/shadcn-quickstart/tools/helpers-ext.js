@@ -45,3 +45,22 @@ const examples = (page, nodes, o = {}) => {
   return [ex, dk];
 };
 // ---- end extras ----
+// ---- group 2 extras ----
+// Added in Group 2 (form controls). Paste after the group 1 extras.
+// A `children` slot on a COMPONENT (createSlot does not exist on frames). Both axes hug, no gap,
+// no fill: a new slot defaults to a fixed 100px size and a white fill, so set both.
+const mkSlot = (k, dir = 'HORIZONTAL') => { const s = k.createSlot(); s.name = 'children'; s.layoutMode = dir; s.primaryAxisSizingMode = 'AUTO'; s.counterAxisSizingMode = 'AUTO'; s.itemSpacing = 0; s.fills = []; return s; };
+// A raw corner radius on all four corners (unbinds radius/*), e.g. rounded-[4px].
+const rawR = (n, r) => { for (const k of ['topLeftRadius','topRightRadius','bottomLeftRadius','bottomRightRadius']) { n.setBoundVariable(k, null); n[k] = r; } return n; };
+// A focus/invalid ring. A DROP_SHADOW spread only renders when the node has a fill and clips
+// content, so a node without a fill gets `background` at 2% (0.01 is silently stored as 1).
+const ring = async (n, kind = 'focus') => { await n.setEffectStyleIdAsync(ES('ring/' + kind).id); n.clipsContent = true; if (!n.fills.length) n.fills = [paint('background', 0.02)]; return n; };
+const addFill = (parent, n) => { parent.appendChild(n); n.layoutSizingHorizontal = 'FILL'; return n; };
+const nested = (inst, name) => inst.findOne(n => n.type === 'INSTANCE' && n.name === name);
+const zeroR = (n, key) => { n.setBoundVariable(key, null); n[key] = 0; };
+// Joined items (ButtonGroup, ToggleGroup spacing=0): square the inner corners and drop the
+// doubled inner border, like `[&>*:not(:first-child)]:rounded-l-none border-l-0`.
+const join = (nodes, dir = 'HORIZONTAL') => nodes.forEach((n, i) => { const H = dir === 'HORIZONTAL';
+  if (i > 0) { for (const k of H ? ['topLeftRadius','bottomLeftRadius'] : ['topLeftRadius','topRightRadius']) if (k in n) zeroR(n, k); if (n.strokes && n.strokes.length) { if (H) n.strokeLeftWeight = 0; else n.strokeTopWeight = 0; } }
+  if (i < nodes.length - 1) for (const k of H ? ['topRightRadius','bottomRightRadius'] : ['bottomLeftRadius','bottomRightRadius']) if (k in n) zeroR(n, k); });
+// ---- end group 2 extras ----

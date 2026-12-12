@@ -116,3 +116,19 @@ plus hover, focus and disabled at size=default (66 variants). Properties: `label
 - Placeholders waiting for a later component (Group 1's login card inputs, the Label
   demo's checkbox) are listed in the build log. The group that builds the real component
   swaps them in.
+- A colour-variable fill below full opacity (`bg-primary/20`) renders at 100% in
+  instances. Use a child rectangle with a full-opacity fill and set the layer's opacity
+  instead.
+- A ring's spread only renders when the node has a fill and clips its content. Give ring
+  variants a `background` fill at 2% (0.01 is stored as 1). That fill turns opaque in
+  instances, which only shows on `card` in Dark.
+- A new slot is 100px fixed with a white fill. Set both sizing modes to AUTO and clear the
+  fill. Slots exist only on components, and an instance can override a slot's gap but not
+  its direction.
+- `combineAsVariants` silently drops a variant that would make a component cycle (a
+  variant containing an instance of its own set). Make that variant its own set.
+- An icon swapped through INSTANCE_SWAP loses its colour override; recolour it after the
+  swap.
+- Instances are named after their set, not the variant. Find them by `mainComponent`.
+- Group 2 helpers in `helpers-ext.js`: `mkSlot`, `rawR`, `ring`, `addFill`, `nested`,
+  `zeroR`, `join`.
