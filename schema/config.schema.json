@@ -111,6 +111,11 @@
       "description": "The design tokens: their prefix, where the generated stylesheet goes, and the settings of `npx uxagent design-tokens`.",
       "patternProperties": { "^\\$": {} },
       "properties": {
+        "engine": {
+          "enum": ["tailwind", null],
+          "default": null,
+          "description": "The styling engine that provides the primitive tier. \"tailwind\": `npx uxagent design-tokens` writes only the semantic tier, as Tailwind's theme.css, with the names Figma declares and no namespace; collections with `\"tier\": \"primitive\"` are read to resolve aliases and not written. null: no engine, and every collection is written under the namespace."
+        },
         "namespace": {
           "type": ["string", "null"],
           "pattern": "^[A-Za-z]([A-Za-z0-9-]*[A-Za-z0-9])?$",
@@ -119,7 +124,7 @@
         },
         "css": {
           "type": ["string", "null"],
-          "description": "The stylesheet `npx uxagent design-tokens` generates, relative to the project root. Default: tokens.css in <designSystem>/tokens. The validator never checks it."
+          "description": "The stylesheet `npx uxagent design-tokens` generates, relative to the project root. Default: tokens.css in <designSystem>/tokens, or theme.css there when `engine` is \"tailwind\". The validator never checks it."
         },
         "webNames": { "type": "boolean", "default": true, "description": "Use the web names the Figma export declares for its variables." },
         "webNamePrefix": { "type": ["string", "null"], "description": "The prefix those web names carry, which is swapped for the namespace. null finds it; \"\" says there is none." },
@@ -130,6 +135,7 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "tier": { "enum": ["primitive", "semantic"], "default": "semantic", "description": "With an `engine`: \"primitive\" for a collection that mirrors the engine's own defaults (Tailwind's palette, spacing, type scale). It is read to resolve aliases and never written, because the engine provides it. \"semantic\": the design system's own, written." },
               "prefix": { "type": "string", "description": "Put after the namespace in names derived from the variable's path." },
               "dropGroups": { "type": "array", "items": { "type": "string" }, "description": "Leading groups left out of derived names." },
               "exclude": { "type": "array", "items": { "type": "string" }, "description": "Variables not written. `*` is any one group or name." },

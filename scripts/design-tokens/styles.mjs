@@ -20,6 +20,7 @@
 //   }
 import fs from 'node:fs';
 import { PipelineError } from './errors.mjs';
+import { cssPrefix } from './tokens.mjs';
 
 export const STYLE_NAME = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 const PROPERTY = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
@@ -71,23 +72,25 @@ export function styleProblems(styles, namespace, names, rel) {
   const problems = [];
   for (const s of styles) {
     for (const [prop, token] of Object.entries(s.properties)) {
-      if (!names.has(`--${namespace}-${token}`)) {
-        problems.push(`${rel}: the style \`${s.name}\` sets ${prop} from \`${token}\`, but the export has no --${namespace}-${token}. Correct the style, or export the variable.`);
+      if (!names.has(`${cssPrefix(namespace)}${token}`)) {
+        problems.push(`${rel}: the style \`${s.name}\` sets ${prop} from \`${token}\`, but the export has no ${cssPrefix(namespace)}${token}. Correct the style, or export the variable.`);
       }
     }
   }
   return problems;
 }
 
-export const className = (namespace, name) => `${namespace}-${name}`;
+export const className = (namespace, name) => (namespace ? `${namespace}-${name}` : name);
 
-// The CSS for the style classes, or '' when there are none.
-export function renderStyles(styles, namespace, rel) {
+// The CSS for the style classes, or '' when there are none. With Tailwind each style is a
+// custom utility (`@utility <name>`), so variants like `md:` and `hover:` work on it.
+export function renderStyles(styles, namespace, rel, engine = null) {
   if (!styles.length) return '';
   const blocks = styles.map((s) => {
     const label = s.figma ? ` /* ${String(s.figma).replace(/\*\//g, '* /')} */` : '';
-    const decls = Object.entries(s.properties).map(([prop, token]) => `  ${prop}: var(--${namespace}-${token});`);
-    return `.${className(namespace, s.name)} {${label}\n${decls.join('\n')}\n}`;
+    const decls = Object.entries(s.properties).map(([prop, token]) => `  ${prop}: var(${cssPrefix(namespace)}${token});`);
+    const head = engine === 'tailwind' ? `@utility ${className(namespace, s.name)}` : `.${className(namespace, s.name)}`;
+    return `${head} {${label}\n${decls.join('\n')}\n}`;
   });
-  return `/* Styles from ${rel}: one utility class per compound style. */\n${blocks.join('\n\n')}`;
+  return `/* Styles from ${rel}: one ${engine === 'tailwind' ? 'Tailwind utility' : 'utility class'} per compound style. */\n${blocks.join('\n\n')}`;
 }

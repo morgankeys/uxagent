@@ -1,6 +1,6 @@
 {
   "name": "uxagent",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "description": "Design-system guardrails and agent skills for AI agents, installed into any repo: an existing codebase or a new prototype workspace.",
   "keywords": [
     "design-system",

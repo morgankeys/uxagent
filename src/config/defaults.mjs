@@ -53,6 +53,11 @@ export const PROTOTYPES_DIR = 'Code';
 // is not set.
 export const DEFAULT_NAMESPACE = 'ds';
 
+// Styling engines `tokens.engine` can name. An engine provides the primitive tier itself
+// (Tailwind's defaults), so the token build writes only the semantic tier, with the
+// engine's own names and no namespace.
+export const ENGINES = ['tailwind'];
+
 export const DEFAULT_VALIDATE = {
   include: null, // the style files under every app's folder when null
   ignore: ['**/node_modules/**'],

@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readZip, safeEntryPath } from './zip.mjs';
-import { collect, formatColor, formatValue, isTranslucent, kebab, MODE_FILE, modeOf } from './tokens.mjs';
+import { collect, cssPrefix, formatColor, formatValue, isTranslucent, kebab, MODE_FILE, modeOf } from './tokens.mjs';
 import { checkAlpha } from './guard.mjs';
 import { PipelineError } from './errors.mjs';
 import { targetKey } from './settings.mjs';
@@ -89,7 +89,31 @@ export function readSources(tokensDir, root) {
   return sources;
 }
 
-export const modeSelector = (namespace, collection, mode) => `[data-${namespace}-${kebab(collection)}="${kebab(mode)}"]`;
+export const modeSelector = (namespace, collection, mode) => `[data-${namespace ? `${namespace}-` : ''}${kebab(collection)}="${kebab(mode)}"]`;
+
+// Where a mode goes when the settings do not say, for a styling engine: Tailwind projects
+// (and shadcn) switch to dark with the `.dark` class.
+const ENGINE_MODES = { tailwind: { dark: '.dark' } };
+
+// ---- Tailwind ----------------------------------------------------------------------------
+//
+// Tailwind v4 reads its theme from CSS variables in named namespaces (`--color-*`,
+// `--radius-*`, ...): a variable declared in `@theme` makes the matching utilities
+// (`bg-*`, `rounded-*`). The semantic tier is written the way shadcn writes it:
+// - a name outside those namespaces (`--primary`, `--radius`) is a plain variable, with a
+//   value per mode under :root and the other modes' selectors; a colour among them is
+//   also mapped into the theme, `--color-primary: var(--primary)` under `@theme inline`,
+//   so `bg-primary` exists and follows the mode;
+// - a name inside a namespace (`--radius-md`, `--font-sans`, `--text-sm`) with one value
+//   in every mode is declared in `@theme`, replacing Tailwind's default of that name;
+// - a name inside a namespace whose value changes by mode is a problem: Tailwind cannot
+//   switch a theme variable by mode. Give it a plain name and it is mapped as above.
+export const TAILWIND_NAMESPACES = [
+  'color', 'font', 'text', 'font-weight', 'tracking', 'leading', 'breakpoint', 'container', 'spacing',
+  'radius', 'shadow', 'inset-shadow', 'drop-shadow', 'text-shadow', 'blur', 'perspective', 'aspect', 'ease', 'animate',
+];
+export const inTailwindNamespace = (name) => name === '--spacing' || TAILWIND_NAMESPACES.some((ns) => name.startsWith(`--${ns}-`));
+const THEME_KEY = '@theme';
 
 // Where each collection's modes go. Returns { plan, modes } where plan is
 // { collection: { default, order: [mode], targets: { mode: [{ media?, selector }] } } }.
@@ -101,6 +125,7 @@ export const modeSelector = (namespace, collection, mode) => `[data-${namespace}
 // - Order: the default mode, then the modes in the order the settings list them, then the
 //   rest alphabetically. Media queries are written in this order, so list wider ones last.
 export function planModes(sources, { namespace, settings = {}, defaultModes = {} }) {
+  const engineModes = ENGINE_MODES[settings.engine] ?? {};
   const modes = new Map();
   for (const s of sources) {
     if (!modes.has(s.collection)) modes.set(s.collection, []);
@@ -139,7 +164,7 @@ export function planModes(sources, { namespace, settings = {}, defaultModes = {}
     const targets = {};
     for (const mode of order) {
       if (mode === def) targets[mode] = [{ selector: ':root' }, ...(mapped[mode] ?? []).filter((t) => t.media || t.selector !== ':root')];
-      else targets[mode] = mapped[mode] ?? [{ selector: modeSelector(namespace, collection, mode) }];
+      else targets[mode] = mapped[mode] ?? [{ selector: engineModes[mode.toLowerCase()] ?? modeSelector(namespace, collection, mode) }];
     }
     plan[collection] = { default: def, order, targets };
   }
@@ -147,17 +172,40 @@ export function planModes(sources, { namespace, settings = {}, defaultModes = {}
 }
 
 // Build the CSS text and manifest object from collected tokens.
-export function render(tokens, { plan, header, formatColorFn = formatColor }) {
+export function render(tokens, { plan, header, formatColorFn = formatColor, settings = {} }) {
   const problems = [];
   const values = new Map();
+  const tier = (t) => settings.collections?.[t.collection]?.tier ?? 'semantic';
   for (const t of tokens) {
     if (!plan[t.collection].targets[t.mode].length) continue;
+    // The primitive tier is the engine's own: read for the aliases, never written.
+    if (settings.engine && tier(t) === 'primitive') continue;
     try {
       values.set(t, formatValue(t, { formatColorFn }));
     } catch (err) {
       problems.push(`${t.name} (${t.collection}, ${t.mode}) ${err.message}. Check ${t.file}.`);
     }
   }
+
+  // With Tailwind, a namespaced name with one value in every mode goes into @theme
+  // instead of the mode blocks (see TAILWIND_NAMESPACES).
+  const tailwind = settings.engine === 'tailwind';
+  const themed = new Set(); // names declared in @theme
+  if (tailwind) {
+    const byName = new Map();
+    for (const [t, value] of values) {
+      if (!byName.has(t.name)) byName.set(t.name, []);
+      byName.get(t.name).push({ t, value });
+    }
+    for (const [name, list] of byName) {
+      if (!inTailwindNamespace(name)) continue;
+      if (new Set(list.map((x) => x.value)).size > 1) {
+        const t = list[0].t;
+        problems.push(`${name} (${t.collection}) has a different value in each mode, but it is named like a Tailwind theme variable, and Tailwind's theme cannot change by mode. Give it a name outside Tailwind's namespaces in Figma (its code syntax, like var(--primary)): it is then written per mode, and a colour is mapped into the theme.`);
+      } else themed.add(name);
+    }
+  }
+  const inTheme = (t) => themed.has(t.name);
 
   // One block for every collection's default mode under :root, then one block per
   // collection, mode, and target, in plan order.
@@ -175,7 +223,12 @@ export function render(tokens, { plan, header, formatColorFn = formatColor }) {
       });
     }
   }
+  const theme = new Map(); // name → value, for @theme
   for (const [t, value] of values) {
+    if (inTheme(t)) {
+      if (!theme.has(t.name)) theme.set(t.name, value);
+      continue;
+    }
     const p = plan[t.collection];
     p.targets[t.mode].forEach((_, i) => {
       if (t.mode === p.default && i === 0) {
@@ -197,6 +250,17 @@ export function render(tokens, { plan, header, formatColorFn = formatColor }) {
     if (b.target.media) parts.push(`/* ${b.label} */\n@media ${b.target.media} {\n  ${b.target.selector} {\n${indent(b.lines, 4)}\n  }\n}`);
     else parts.push(`/* ${b.label} */\n${b.target.selector} {\n${indent(b.lines, 2)}\n}`);
   }
+  if (tailwind) {
+    if (theme.size) {
+      parts.push(`/* Tailwind theme: the design system's own values for Tailwind's names. */\n@theme {\n${indent([...theme].map(([n, v]) => `${n}: ${v};`), 2)}\n}`);
+    }
+    // Plain colour names become utilities through the theme, pointing at the variable so
+    // they follow the mode.
+    const mapped = [...new Map([...values.keys()].filter((t) => t.type === 'color' && !inTheme(t) && !inTailwindNamespace(t.name)).map((t) => [t.name, t])).keys()];
+    if (mapped.length) {
+      parts.push(`/* Tailwind utilities for the semantic colours: bg-primary, text-muted-foreground, ... */\n@theme inline {\n${indent(mapped.map((n) => `--color-${n.slice(2)}: var(${n});`), 2)}\n}`);
+    }
+  }
   const css = `${parts.join('\n\n')}\n`;
 
   // One manifest entry per CSS variable. The default mode's token wins; other modes fill
@@ -212,16 +276,16 @@ export function render(tokens, { plan, header, formatColorFn = formatColor }) {
     if (t.hidden) e.hidden = true;
   }
   const sorted = Object.fromEntries(Object.keys(manifest).sort().map((k) => [k, manifest[k]]));
-  const keysFor = (t) => plan[t.collection].targets[t.mode].map(targetKey);
+  const keysFor = (t) => (inTheme(t) ? [THEME_KEY] : plan[t.collection].targets[t.mode].map(targetKey));
   return { css, manifest: sorted, problems, keysFor, written: [...values.keys()] };
 }
 
-export function headerFor(sourceDir, namespace) {
+export function headerFor(sourceDir, namespace, engine = null) {
   return [
     '/*',
     ` * ${HEADER_MARK} from ${sourceDir}/.`,
     ' * Do not edit by hand. Change the export or the transform, then run it again.',
-    ` * Namespace: ${namespace}`,
+    engine ? ` * Engine: ${engine}. Only the semantic tier is written; ${engine} provides the primitives.` : ` * Namespace: ${namespace}`,
     ' */',
   ].join('\n');
 }
@@ -275,12 +339,15 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styl
       2,
     );
   }
-  const { plan, modes } = planModes(sources, { namespace, settings, defaultModes });
-  const collected = collect(sources, namespace, settings);
+  // A styling engine's names have no namespace.
+  const engine = settings.engine ?? null;
+  const ns = engine ? '' : namespace;
+  const { plan, modes } = planModes(sources, { namespace: ns, settings, defaultModes });
+  const collected = collect(sources, ns, settings);
   const { tokens } = collected;
-  const rendered = render(tokens, { plan, header: headerFor(`${rel(tokensDir)}/unpacked`, namespace), formatColorFn });
+  const rendered = render(tokens, { plan, header: headerFor(`${rel(tokensDir)}/unpacked`, namespace, engine), formatColorFn, settings });
   const stylesRel = stylesPath ? rel(stylesPath) : '';
-  const allProblems = [...collected.problems, ...rendered.problems, ...styleProblems(styles, namespace, new Set(Object.keys(rendered.manifest)), stylesRel)];
+  const allProblems = [...collected.problems, ...rendered.problems, ...styleProblems(styles, ns, new Set(Object.keys(rendered.manifest)), stylesRel)];
   if (allProblems.length) {
     const err = new PipelineError('The export has problems; nothing was written.');
     err.problems = allProblems;
@@ -288,7 +355,7 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styl
   }
 
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  const stylesCss = renderStyles(styles, namespace, stylesRel);
+  const stylesCss = renderStyles(styles, ns, stylesRel, engine);
   fs.writeFileSync(out, stylesCss ? `${rendered.css}\n${stylesCss}\n` : rendered.css);
   fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
   fs.writeFileSync(manifestPath, `${JSON.stringify(rendered.manifest, null, 2)}\n`);
@@ -311,8 +378,10 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styl
         alsoDefault: p.targets[p.default].slice(1).map(targetKey),
       };
     }),
-    namespace,
-    previousNamespace: previousNamespace && previousNamespace !== namespace ? previousNamespace : undefined,
+    namespace: ns,
+    engine,
+    primitives: Object.entries(settings.collections ?? {}).filter(([, c]) => engine && c.tier === 'primitive').map(([name]) => name),
+    previousNamespace: previousNamespace && !engine && previousNamespace !== ns ? previousNamespace : undefined,
     variables: Object.keys(rendered.manifest).length,
     named: { web: count((t) => t.named === 'web'), derived: count((t) => t.named === 'derived') },
     webPrefix: collected.webPrefix,
@@ -329,7 +398,7 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styl
     alphaFailures,
     styles: {
       file: stylesRel,
-      classes: styles.map((s) => `.${className(namespace, s.name)}`),
+      classes: styles.map((s) => `${engine ? '' : '.'}${className(ns, s.name)}`),
       unbound: styles.flatMap((s) => Object.entries(s.unbound).map(([prop, value]) => ({ style: s.name, prop, value }))),
     },
     out: rel(out),

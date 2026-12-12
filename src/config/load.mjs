@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   initialApp,
-  AGENT_TOOLS, CONFIG_REL, CONFIG_VERSION, DEFAULT_APP, DEFAULT_MODE, DEFAULT_NAMESPACE, DEFAULT_PATHS,
+  AGENT_TOOLS, CONFIG_REL, CONFIG_VERSION, DEFAULT_APP, DEFAULT_MODE, DEFAULT_NAMESPACE, DEFAULT_PATHS, ENGINES,
   CUSTOM_DIR, DEFAULT_VALIDATE, LOCK_REL, MODES, MODULES, PROTOTYPES_DIR, ROLES, STACK_FACTS, STATE_DIR,
 } from './defaults.mjs';
 
@@ -167,6 +167,10 @@ function resolveTokens(rawTokens, paths) {
     throw new ConfigError(`\`tokens\` in ${CONFIG_REL} must be an object, for example { "namespace": "ds" }.`);
   }
   const { css, ...settings } = rawTokens ?? {};
+  const engine = settings.engine ?? null;
+  if (engine !== null && !ENGINES.includes(engine)) {
+    throw new ConfigError(`\`tokens.engine\` in ${CONFIG_REL} is \`${JSON.stringify(engine)}\`. Use ${list(ENGINES.map((e) => `"${e}"`))}, or null when no styling engine provides the primitives.`);
+  }
   const namespace = settings.namespace ?? DEFAULT_NAMESPACE;
   if (typeof namespace !== 'string' || !/^[A-Za-z][A-Za-z0-9-]*[A-Za-z0-9]$|^[A-Za-z]$/.test(namespace)) {
     throw new ConfigError(
@@ -178,7 +182,9 @@ function resolveTokens(rawTokens, paths) {
   }
   return {
     namespace,
-    css: css ? posix(css) : `${paths.tokens}/tokens.css`,
+    engine,
+    // With a styling engine the file is the theme the engine reads (Tailwind: theme.css).
+    css: css ? posix(css) : `${paths.tokens}/${engine === 'tailwind' ? 'theme.css' : 'tokens.css'}`,
     settings: { ...settings, namespace },
   };
 }

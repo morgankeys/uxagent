@@ -8,6 +8,15 @@ minor release (0.1 to 0.2) can change how things work.
 `npx uxagent customize --changes` reads to show what changed in a skill or script you
 customized.
 
+## 0.1.0-alpha.2 (unreleased)
+
+- `npx uxagent design-tokens` can write a Tailwind v4 theme. Set `tokens.engine` to
+  `"tailwind"` in `.uxagent/config.json` and mark the collection that mirrors Tailwind's
+  defaults with `"tier": "primitive"`. The build then writes only the semantic tier, to
+  `theme.css`, with the names Figma declares and no namespace: values per mode under
+  `:root` and `.dark`, the colours mapped under `@theme inline`, and names in Tailwind's
+  namespaces under `@theme`. This is the token build for the shadcn starter.
+
 ## 0.1.0-alpha.1 (2026-12-09)
 
 The first alpha, for testers, on npm under `next`: `npm install -D -E uxagent@next`.
