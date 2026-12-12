@@ -154,3 +154,24 @@ old slate paint styles.
 ## After the menu label change (UXA-18)
 
 The `type=label` variant was removed; labels are the `menu label` set (3136:782). Variant property: `state` = default, hover, disabled.
+
+## UXA-21 group 3 (2026-12-12): variants and new menu parts
+
+`menu item` 4:6163 gains `variant` (default, destructive) and `inset` (false, true):
+7 variants. Destructive: label and icon `destructive/destructive`, hover fill
+`destructive/destructive` at 10% paint opacity (shadcn `focus:bg-destructive/10`);
+inset adds `pl-8`.
+
+New sets in section `02 · Menus & navigation` (shared by Dropdown Menu, Context Menu and
+Menubar):
+
+| Part | Node | API |
+| --- | --- | --- |
+| menu checkbox item | 3171:975 | `checked` false/true × `state` default, hover, disabled; TEXT `label`, BOOLEAN `shortcut` + TEXT `shortcut text` |
+| menu radio item | 3171:1000 | same API; indicator is a filled `size-2` circle |
+| menu sub trigger | 3171:1029 | `inset` × `state` closed, hover, open (open = `accent` fill, like shadcn's `data-[state=open]:bg-accent`); chevron right |
+| menu content | 3171:1082 | `type` content (224, `shadow/md`) / sub-content (160, `shadow/lg`); slot `items` |
+
+Labels use the existing `menu label` set (3136:782) and separators the `section items`
+divider. Not done: the menubar trigger already had an open state; the Dropdown, Context
+and Menubar showcases were not rebuilt with the new parts.

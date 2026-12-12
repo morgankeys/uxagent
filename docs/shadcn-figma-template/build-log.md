@@ -224,3 +224,43 @@ Decisions for Morgan:
 - **Switch height** 18.4 (`h-[1.15rem]`) has no Spacing variable.
 - **Old showcase components edited, not deleted**: `label` 21:1142 and `separator` 13:2142
   on the Components page now use the new primitives inside.
+
+### Batch 7: Textarea, Select, Menu parts
+
+Figma version "UXA-21: Textarea states, Select parts, Menu parts".
+
+| Component | What changed |
+| --- | --- |
+| textarea 8:268 | `state` filled, focus, invalid added (default keeps the placeholder look) |
+| select trigger 3170:721 | new set: `size` default/sm × `state` placeholder/filled/focus/invalid/disabled; TEXT `placeholder` and `value` |
+| select item 3170:746 | new set: default, highlighted, selected, disabled |
+| select label 3170:747, select separator 3170:749, select scroll button 3170:757, select content 3170:758 | new |
+| menu item 4:6163 | `variant` default/destructive, `inset` false/true |
+| menu checkbox item 3171:975, menu radio item 3171:1000 | new: `checked` × default/hover/disabled, optional shortcut |
+| menu sub trigger 3171:1029 | new: `inset` × closed/hover/open |
+| menu content 3171:1082 | new: `type` content (`shadow/md`) / sub-content (`shadow/lg`), slot `items` |
+
+The Select showcase (13:1448) is now a filled trigger over a select content. Section
+`02 · Menus & navigation` grew to 2732 to hold the new parts; the rows below moved down to
+keep 56px gaps (03/04 at y 2960, 05/06 at 3584, 07/08 at 4600).
+
+**Paint opacity, second bug:** `setBoundVariableForPaint` returns a paint with opacity 1,
+and spreading it (`{...paint, opacity}`) did not always keep the new opacity. Worse,
+instances created by the plugin of a component whose bound paint is translucent came out
+at opacity 1 (the main kept its value). A file-wide check of every instance layer against
+its main found six: the destructive Alert description (`/90`) and the sidebar group label
+(`/70`) in the Sidebar primitives and showcase. They were given their main's opacity as
+an override. The helper now copies the bound paint before setting its opacity, and new
+instances are checked after they are made.
+
+Decisions for Morgan:
+
+- **Textarea `default`** still shows the placeholder, so existing instances don't change;
+  `filled` shows a value.
+- **Select open state** is a composition (trigger + content), not a variant.
+- **Select item check** is `muted-foreground`, as in the source, not `foreground`.
+- **Old `select` and `select options`** (no instances) were moved into section 02, not
+  deleted.
+- **Menu separators** use the `section items` divider; there is no separate menu
+  separator component.
+- **Sub-content** uses `shadow/lg`, as in the source.

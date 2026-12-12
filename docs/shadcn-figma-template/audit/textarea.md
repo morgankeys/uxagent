@@ -61,3 +61,19 @@ Full list: `textarea.bindings.json` (76 entries).
 6. Fill white vs transparent; stroke slate-300 (role input: correct token).
 7. Text is 14px (desktop `md:text-sm`); fine.
 8. Redundant wrappers (component → Frame 3 → Group).
+
+## UXA-21 group 3 (2026-12-12): states
+
+`textarea` 8:268 `state` now has default, filled, focus, invalid, disabled for
+`type=default` (7 variants; `type=with button` keeps default and disabled).
+
+| state | How it is drawn |
+| --- | --- |
+| default | placeholder text `muted/muted-foreground` (kept as it was, so existing instances don't change) |
+| filled | value text `base/foreground` |
+| focus | `border/ring` stroke + `focus/ring` effect style |
+| invalid | `destructive/destructive` stroke + `focus/ring-destructive` |
+| disabled | 50% layer opacity (unchanged) |
+
+Not done: the GROUP wrapper, fixed 80 height and `with button` (→ Input Group) are left
+as in the audit above. The set was re-gridded (1156 × 824).

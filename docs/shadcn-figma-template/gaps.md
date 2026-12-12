@@ -183,16 +183,16 @@ Shared state rules from the source, to model once as a variant property `state`:
 
 | Component | Kit has | Missing | P |
 | --- | --- | --- | --- |
-| Button | 11 "types", Default/hover | Variants map to shadcn's six: default, destructive, outline, secondary (kit "subtle"), ghost, link. Sizes: xs (h-6), sm (h-8), default (h-9), lg (h-10), icon (9), icon-xs (6), icon-sm (8), icon-lg (10). States: focus, disabled, aria-invalid. "with icon", "loading", "just icon" become boolean/instance-swap props (icon left/right, Spinner) and the icon sizes. "just icon circle" and "primary button" vs "default" are not shadcn variants: drop or demote to examples. | P1 |
+| Button | 11 "types", Default/hover | Variants map to shadcn's six: default, destructive, outline, secondary (kit "subtle"), ghost, link. Sizes: xs (h-6), sm (h-8), default (h-9), lg (h-10), icon (9), icon-xs (6), icon-sm (8), icon-lg (10). States: focus, disabled, aria-invalid. "with icon", "loading", "just icon" become boolean/instance-swap props (icon left/right, Spinner) and the icon sizes. "just icon circle" and "primary button" vs "default" are not shadcn variants: drop or demote to examples. | P1 · done (UXA-21) |
 | Input | Size default/small; State default/completed/focused/disabled; broken set | shadcn Input has no size: drop "small" (or map to Native Select/Input Group sm). States: default, placeholder, filled, focus, aria-invalid, disabled; file input. `shadow-xs`, `h-9`, `rounded-md`; dark `bg-input/30`. "label to the left" moves to Field. | P1 |
-| Textarea | default/with button; default/disabled | States focus, aria-invalid, filled, placeholder; `min-h-16` auto-grow. "with button" moves to Input Group. | P1 |
-| Checkbox | default/with text | checked/unchecked, focus, aria-invalid, disabled; `rounded-[4px]`; "with text" moves to Field horizontal. (No indeterminate style in source.) | P1 |
-| Radio Group | selected/default | focus, aria-invalid, disabled; group layout with Field. | P1 |
-| Switch | on/off | `size` sm (h-3.5 w-6) / default (h-[1.15rem] w-8); focus, disabled; dark thumb colours (checked `primary-foreground`, unchecked `foreground`). | P1 |
-| Select | showcase only | Trigger `size` sm (h-8) / default (h-9), placeholder, open, focus, aria-invalid, disabled. Content `position` item-aligned / popper. Item: default, highlighted, selected (check), disabled. SelectLabel, SelectSeparator, scroll up/down buttons. | P1 |
-| Dropdown Menu, Context Menu, Menubar (menu item, menu section title, section items) | item default/hover/disabled; section title | Item `variant` default / destructive; `inset`; leading icon; Shortcut (use Kbd-like `text-xs tracking-widest text-muted-foreground`). CheckboxItem and RadioItem (checked/unchecked). Label (inset). Separator. SubTrigger (with chevron, open state) + SubContent. Menubar trigger open state. | P1 |
+| Textarea | default/with button; default/disabled | States focus, aria-invalid, filled, placeholder; `min-h-16` auto-grow. "with button" moves to Input Group. | P1 · done (UXA-21), except Input Group |
+| Checkbox | default/with text | checked/unchecked, focus, aria-invalid, disabled; `rounded-[4px]`; "with text" moves to Field horizontal. (No indeterminate style in source.) | P1 · done (UXA-21) |
+| Radio Group | selected/default | focus, aria-invalid, disabled; group layout with Field. | P1 · states done (UXA-21); group layout open |
+| Switch | on/off | `size` sm (h-3.5 w-6) / default (h-[1.15rem] w-8); focus, disabled; dark thumb colours (checked `primary-foreground`, unchecked `foreground`). | P1 · done (UXA-21); Dark thumb open |
+| Select | showcase only | Trigger `size` sm (h-8) / default (h-9), placeholder, open, focus, aria-invalid, disabled. Content `position` item-aligned / popper. Item: default, highlighted, selected (check), disabled. SelectLabel, SelectSeparator, scroll up/down buttons. | P1 · done (UXA-21), except item-aligned |
+| Dropdown Menu, Context Menu, Menubar (menu item, menu section title, section items) | item default/hover/disabled; section title | Item `variant` default / destructive; `inset`; leading icon; Shortcut (use Kbd-like `text-xs tracking-widest text-muted-foreground`). CheckboxItem and RadioItem (checked/unchecked). Label (inset). Separator. SubTrigger (with chevron, open state) + SubContent. Menubar trigger open state. | P1 · done (UXA-21); showcases not rebuilt |
 | Tabs (tab item, tabs, tab card) | tab item, tabs, tab card | List `variant` default (`bg-muted`) / line (underline indicator); `orientation` horizontal / vertical; trigger active, inactive, hover, focus, disabled; with icon. | P1 |
-| Avatar | image/initials | `size` sm (6) / default (8) / lg (10); AvatarBadge (status dot, sized per avatar); AvatarGroup (overlap with `ring-background`), AvatarGroupCount. | P2 |
+| Avatar | image/initials | `size` sm (6) / default (8) / lg (10); AvatarBadge (status dot, sized per avatar); AvatarGroup (overlap with `ring-background`), AvatarGroupCount. | P2 · rounded-lg shape only (UXA-21) |
 | Dialog | showcase only | Component set: Content with/without close button (`showCloseButton`), Header, Footer (buttons right-aligned, stacked on mobile), Overlay `black/50`. | P1 |
 | Alert Dialog | showcase only ("alter dialog") | `size` default / sm (sm centres header and stacks footer); AlertDialogMedia (icon slot); Action = Button default, Cancel = Button outline. | P2 |
 | Accordion (accordion item) | open/closed | disabled, focus-visible on trigger, hover underline; chevron rotation per state. | P2 |
@@ -201,8 +201,8 @@ Shared state rules from the source, to model once as a variant property `state`:
 | Popover | showcase only | New parts PopoverHeader, PopoverTitle, PopoverDescription; `w-72 p-4 shadow-md`. | P2 |
 | Progress | showcase only | Track `primary/20`, indicator `primary`; value examples 0/33/66/100. | P2 |
 | Slider | showcase only | Orientation horizontal/vertical; single and range (two thumbs); thumb focus, hover; disabled. | P2 |
-| Separator | showcase only | Orientation horizontal / vertical as a component. | P2 |
-| Label | showcase only | Disabled state (`group-data-[disabled=true]`, `peer-disabled`); `ui/label` style. | P2 |
+| Separator | showcase only | Orientation horizontal / vertical as a component. | P2 · done (UXA-21) |
+| Label | showcase only | Disabled state (`group-data-[disabled=true]`, `peer-disabled`); `ui/label` style. | P2 · done (UXA-21) |
 | Tooltip | showcase only | Inverted colours `bg-foreground text-background`, arrow; `side` top/right/bottom/left; Kbd inside. | P2 |
 | Hover Card | showcase only | `w-64 p-4 shadow-md`; side variants. | P3 |
 | Scroll Area (scroll list item) | scroll list item | ScrollBar vertical/horizontal, thumb `bg-border`. | P3 |
