@@ -47,3 +47,12 @@ Full list: `avatar.bindings.json` (12 entries).
 ## API after UXA-18 cleanup
 
 `avatar` 8:297: `type` = fallback (was avatar initials, AvatarFallback), image (was avatar image, AvatarImage). Part selector, not a code prop; `size` not added (P2).
+
+## UXA-21 group 3 (2026-12-12): shape
+
+New variant property `shape`: `circle` (8:295, 8:296) and `rounded-lg` (3164:659 fallback,
+3164:663 image). The rounded variants clip to `radius-lg`; the ellipse is replaced by a
+rectangle `shape` bound to `radius-lg`. shadcn has no shape prop: sidebar-07 and the
+avatar demo pass `rounded-lg` as a className. The sidebar footer avatar now uses it. The
+Avatar showcase shows circle image, rounded-lg image and fallback. Sizes sm/lg, badge and
+group are still missing (P2).

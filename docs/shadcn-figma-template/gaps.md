@@ -33,42 +33,42 @@ Third-party libraries are noted only where they shape what Figma has to show.
 
 ### P1
 
-- [ ] **Card**: a surface for grouped content (`rounded-xl border bg-card shadow-sm py-6 gap-6`).
+- [x] **Card**: a surface for grouped content (`rounded-xl border bg-card shadow-sm py-6 gap-6`).
   Parts: Card, CardHeader, CardTitle, CardDescription, CardAction (top-right slot),
   CardContent, CardFooter. No variants. Deps: none. Used by chart, login and dashboard blocks.
-- [ ] **Badge**: a small status label. Variants: default, secondary, destructive, outline,
+- [x] **Badge**: a small status label. Variants: default, secondary, destructive, outline,
   ghost, link; hover only when rendered as a link (`[a&]:hover`), focus-visible ring,
   aria-invalid. Deps: none.
-- [ ] **Alert**: an inline callout with optional icon. Parts: Alert, AlertTitle,
+- [x] **Alert**: an inline callout with optional icon. Parts: Alert, AlertTitle,
   AlertDescription. Variants: default (`bg-card`), destructive. Layout changes when an
   icon is present (2-column grid). Deps: none.
-- [ ] **Table**: styled HTML table. Parts: Table, TableHeader, TableBody, TableFooter
+- [x] **Table**: styled HTML table. Parts: Table, TableHeader, TableBody, TableFooter
   (`bg-muted/50`), TableRow (hover `bg-muted/50`, `data-[state=selected]:bg-muted`),
   TableHead (`h-10 font-medium`), TableCell (`p-2`), TableCaption. Deps: none. The kit's
   `table item` primitive covers head/item, default/selected only; rebuild as Row/Head/Cell
   with a checkbox column. Data table (TanStack) is a pattern on top: table + checkbox +
   dropdown-menu + button + input + pagination.
-- [ ] **Sheet**: a dialog that slides in from an edge. Parts: Sheet, SheetTrigger,
+- [x] **Sheet**: a dialog that slides in from an edge. Parts: Sheet, SheetTrigger,
   SheetClose, SheetOverlay (`bg-black/50`), SheetContent, SheetHeader, SheetFooter,
   SheetTitle, SheetDescription. Variant: `side` top, right (default), bottom, left;
   close button. Deps: none (Radix Dialog). Needed by Sidebar on mobile.
-- [ ] **Sonner (Toast)**: toast notifications via `sonner`. Uses popover tokens
+- [x] **Sonner (Toast)**: toast notifications via `sonner`. Uses popover tokens
   (`--popover`, `--popover-foreground`, `--border`, `--radius`). Types with icons:
   default, success, info, warning, error, loading; optional description and action/cancel
   buttons. Deps: none in registry (npm `sonner`, `next-themes`).
-- [ ] **Skeleton**: loading placeholder (`animate-pulse rounded-md bg-accent`). No
+- [x] **Skeleton**: loading placeholder (`animate-pulse rounded-md bg-accent`). No
   variants; show common shapes (line, avatar circle, card). Deps: none.
-- [ ] **Breadcrumb**: path navigation. Parts: Breadcrumb, BreadcrumbList, BreadcrumbItem,
+- [x] **Breadcrumb**: path navigation. Parts: Breadcrumb, BreadcrumbList, BreadcrumbItem,
   BreadcrumbLink (hover `text-foreground`), BreadcrumbPage (current), BreadcrumbSeparator
   (chevron, replaceable), BreadcrumbEllipsis. Deps: none (often combined with
   dropdown-menu).
-- [ ] **Field**: the current form-layout primitive (replaces most uses of Form). Parts:
+- [x] **Field**: the current form-layout primitive (replaces most uses of Form). Parts:
   FieldSet, FieldLegend (variant legend/label), FieldGroup, Field, FieldContent,
   FieldLabel, FieldTitle, FieldDescription, FieldSeparator, FieldError. Field
   `orientation`: vertical (default), horizontal, responsive; `data-invalid` and
   `data-disabled` states. Deps: label, separator. The kit's input "label to the left" is
   Field horizontal.
-- [ ] **Sidebar**: app navigation shell. Parts (23): SidebarProvider, Sidebar,
+- [x] **Sidebar**: app navigation shell. Parts (23): SidebarProvider, Sidebar,
   SidebarTrigger, SidebarRail, SidebarInset, SidebarInput, SidebarHeader, SidebarFooter,
   SidebarSeparator, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarGroupAction,
   SidebarGroupContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton,
@@ -79,10 +79,10 @@ Third-party libraries are noted only where they shape what Figma has to show.
   (h-12), active, hover, disabled. SidebarMenuSubButton `size` sm/md. Uses the
   `sidebar-*` tokens and widths 16rem / 3rem (icon) / 18rem (mobile). Deps: button,
   separator, sheet, tooltip, input, skeleton, `use-mobile` hook.
-- [ ] **Spinner**: loading indicator (`Loader2Icon`, `size-4 animate-spin`). No variants;
+- [x] **Spinner**: loading indicator (`Loader2Icon`, `size-4 animate-spin`). No variants;
   size by class. Deps: none. Replaces the kit's button `type=loading` (compose Spinner +
   Button).
-- [ ] **Empty**: empty-state block. Parts: Empty, EmptyHeader, EmptyMedia (variant
+- [x] **Empty**: empty-state block. Parts: Empty, EmptyHeader, EmptyMedia (variant
   default / icon: `size-10 rounded-lg bg-muted`), EmptyTitle, EmptyDescription,
   EmptyContent. Deps: none (usually holds buttons).
 
@@ -98,11 +98,13 @@ Third-party libraries are noted only where they shape what Figma has to show.
 - [ ] **Button Group**: joins buttons and inputs into one control. Parts: ButtonGroup,
   ButtonGroupText, ButtonGroupSeparator. Orientation: horizontal, vertical. Deps: button,
   separator.
-- [ ] **Input Group**: an input or textarea with addons. Parts: InputGroup,
+- [x] **Input Group**: an input or textarea with addons. Parts: InputGroup,
   InputGroupAddon (`align` inline-start, inline-end, block-start, block-end),
   InputGroupButton (`size` xs, sm, icon-xs, icon-sm), InputGroupText, InputGroupInput,
   InputGroupTextarea. States: focus-within ring, aria-invalid, disabled. Deps: button,
   input, textarea. The kit's textarea "with button" belongs here.
+  Done in UXA-21 for inline addons (icon, text, xs button) and the input; block-start,
+  block-end and InputGroupTextarea are not built.
 - [ ] **Input OTP**: one-time-code input. Parts: InputOTP, InputOTPGroup, InputOTPSlot
   (states empty, filled, active with blinking caret, invalid), InputOTPSeparator. Deps:
   none (npm `input-otp`).
@@ -183,17 +185,17 @@ Shared state rules from the source, to model once as a variant property `state`:
 
 | Component | Kit has | Missing | P |
 | --- | --- | --- | --- |
-| Button | 11 "types", Default/hover | Variants map to shadcn's six: default, destructive, outline, secondary (kit "subtle"), ghost, link. Sizes: xs (h-6), sm (h-8), default (h-9), lg (h-10), icon (9), icon-xs (6), icon-sm (8), icon-lg (10). States: focus, disabled, aria-invalid. "with icon", "loading", "just icon" become boolean/instance-swap props (icon left/right, Spinner) and the icon sizes. "just icon circle" and "primary button" vs "default" are not shadcn variants: drop or demote to examples. | P1 |
+| Button | 11 "types", Default/hover | Variants map to shadcn's six: default, destructive, outline, secondary (kit "subtle"), ghost, link. Sizes: xs (h-6), sm (h-8), default (h-9), lg (h-10), icon (9), icon-xs (6), icon-sm (8), icon-lg (10). States: focus, disabled, aria-invalid. "with icon", "loading", "just icon" become boolean/instance-swap props (icon left/right, Spinner) and the icon sizes. "just icon circle" and "primary button" vs "default" are not shadcn variants: drop or demote to examples. | P1 · done (UXA-21) |
 | Input | Size default/small; State default/completed/focused/disabled; broken set | shadcn Input has no size: drop "small" (or map to Native Select/Input Group sm). States: default, placeholder, filled, focus, aria-invalid, disabled; file input. `shadow-xs`, `h-9`, `rounded-md`; dark `bg-input/30`. "label to the left" moves to Field. | P1 |
-| Textarea | default/with button; default/disabled | States focus, aria-invalid, filled, placeholder; `min-h-16` auto-grow. "with button" moves to Input Group. | P1 |
-| Checkbox | default/with text | checked/unchecked, focus, aria-invalid, disabled; `rounded-[4px]`; "with text" moves to Field horizontal. (No indeterminate style in source.) | P1 |
-| Radio Group | selected/default | focus, aria-invalid, disabled; group layout with Field. | P1 |
-| Switch | on/off | `size` sm (h-3.5 w-6) / default (h-[1.15rem] w-8); focus, disabled; dark thumb colours (checked `primary-foreground`, unchecked `foreground`). | P1 |
-| Select | showcase only | Trigger `size` sm (h-8) / default (h-9), placeholder, open, focus, aria-invalid, disabled. Content `position` item-aligned / popper. Item: default, highlighted, selected (check), disabled. SelectLabel, SelectSeparator, scroll up/down buttons. | P1 |
-| Dropdown Menu, Context Menu, Menubar (menu item, menu section title, section items) | item default/hover/disabled; section title | Item `variant` default / destructive; `inset`; leading icon; Shortcut (use Kbd-like `text-xs tracking-widest text-muted-foreground`). CheckboxItem and RadioItem (checked/unchecked). Label (inset). Separator. SubTrigger (with chevron, open state) + SubContent. Menubar trigger open state. | P1 |
-| Tabs (tab item, tabs, tab card) | tab item, tabs, tab card | List `variant` default (`bg-muted`) / line (underline indicator); `orientation` horizontal / vertical; trigger active, inactive, hover, focus, disabled; with icon. | P1 |
-| Avatar | image/initials | `size` sm (6) / default (8) / lg (10); AvatarBadge (status dot, sized per avatar); AvatarGroup (overlap with `ring-background`), AvatarGroupCount. | P2 |
-| Dialog | showcase only | Component set: Content with/without close button (`showCloseButton`), Header, Footer (buttons right-aligned, stacked on mobile), Overlay `black/50`. | P1 |
+| Textarea | default/with button; default/disabled | States focus, aria-invalid, filled, placeholder; `min-h-16` auto-grow. "with button" moves to Input Group. | P1 · done (UXA-21); Input Group built, without the textarea form |
+| Checkbox | default/with text | checked/unchecked, focus, aria-invalid, disabled; `rounded-[4px]`; "with text" moves to Field horizontal. (No indeterminate style in source.) | P1 · done (UXA-21) |
+| Radio Group | selected/default | focus, aria-invalid, disabled; group layout with Field. | P1 · done (UXA-21) |
+| Switch | on/off | `size` sm (h-3.5 w-6) / default (h-[1.15rem] w-8); focus, disabled; dark thumb colours (checked `primary-foreground`, unchecked `foreground`). | P1 · done (UXA-21); Dark thumb open |
+| Select | showcase only | Trigger `size` sm (h-8) / default (h-9), placeholder, open, focus, aria-invalid, disabled. Content `position` item-aligned / popper. Item: default, highlighted, selected (check), disabled. SelectLabel, SelectSeparator, scroll up/down buttons. | P1 · done (UXA-21), except item-aligned |
+| Dropdown Menu, Context Menu, Menubar (menu item, menu section title, section items) | item default/hover/disabled; section title | Item `variant` default / destructive; `inset`; leading icon; Shortcut (use Kbd-like `text-xs tracking-widest text-muted-foreground`). CheckboxItem and RadioItem (checked/unchecked). Label (inset). Separator. SubTrigger (with chevron, open state) + SubContent. Menubar trigger open state. | P1 · done (UXA-21) |
+| Tabs (tab item, tabs, tab card) | tab item, tabs, tab card | List `variant` default (`bg-muted`) / line (underline indicator); `orientation` horizontal / vertical; trigger active, inactive, hover, focus, disabled; with icon. | P1 · done (UXA-21) |
+| Avatar | image/initials | `size` sm (6) / default (8) / lg (10); AvatarBadge (status dot, sized per avatar); AvatarGroup (overlap with `ring-background`), AvatarGroupCount. | P2 · rounded-lg shape only (UXA-21) |
+| Dialog | showcase only | Component set: Content with/without close button (`showCloseButton`), Header, Footer (buttons right-aligned, stacked on mobile), Overlay `black/50`. | P1 · done (UXA-21), except mobile layout |
 | Alert Dialog | showcase only ("alter dialog") | `size` default / sm (sm centres header and stacks footer); AlertDialogMedia (icon slot); Action = Button default, Cancel = Button outline. | P2 |
 | Accordion (accordion item) | open/closed | disabled, focus-visible on trigger, hover underline; chevron rotation per state. | P2 |
 | Command | showcase only | CommandDialog (close button optional), CommandInput (with search icon), List, Empty, Group with heading, Separator, Item default/selected/disabled, Shortcut. | P2 |
@@ -201,8 +203,8 @@ Shared state rules from the source, to model once as a variant property `state`:
 | Popover | showcase only | New parts PopoverHeader, PopoverTitle, PopoverDescription; `w-72 p-4 shadow-md`. | P2 |
 | Progress | showcase only | Track `primary/20`, indicator `primary`; value examples 0/33/66/100. | P2 |
 | Slider | showcase only | Orientation horizontal/vertical; single and range (two thumbs); thumb focus, hover; disabled. | P2 |
-| Separator | showcase only | Orientation horizontal / vertical as a component. | P2 |
-| Label | showcase only | Disabled state (`group-data-[disabled=true]`, `peer-disabled`); `ui/label` style. | P2 |
+| Separator | showcase only | Orientation horizontal / vertical as a component. | P2 · done (UXA-21) |
+| Label | showcase only | Disabled state (`group-data-[disabled=true]`, `peer-disabled`); `ui/label` style. | P2 · done (UXA-21) |
 | Tooltip | showcase only | Inverted colours `bg-foreground text-background`, arrow; `side` top/right/bottom/left; Kbd inside. | P2 |
 | Hover Card | showcase only | `w-64 p-4 shadow-md`; side variants. | P3 |
 | Scroll Area (scroll list item) | scroll list item | ScrollBar vertical/horizontal, thumb `bg-border`. | P3 |

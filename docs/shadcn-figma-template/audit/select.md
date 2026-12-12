@@ -98,3 +98,25 @@ INSTANCE_SWAP icon / secondary icon, TEXT label / right label.
   "default" and "Default".
 - Width 204 fixed for both; content `min-w-[8rem]` and matches trigger width via `--radix-select-trigger-width`.
 - No scroll buttons.
+
+## UXA-21 group 3 (2026-12-12): Select parts
+
+New primitives in section `02 · Menus & navigation`, bound to Theme, Spacing and Radius
+variables, `ui/*` text styles and `shadow/*` / `focus/*` effect styles:
+
+| Part | Node | API |
+| --- | --- | --- |
+| select trigger | 3170:721 | `size` default (h-9) / sm (h-8) × `state` placeholder, filled, focus, invalid, disabled; TEXT `placeholder` ("Select a fruit", shown in placeholder and disabled) and `value` ("Apple", shown in the others) |
+| select item | 3170:746 | `state` default, highlighted (`accent`), selected (check right, `muted-foreground` per the source), disabled; TEXT `label`, BOOLEAN `show icon`, INSTANCE_SWAP `icon` |
+| select label | 3170:747 | TEXT `label`; `ui/text-xs`, `muted-foreground` |
+| select separator | 3170:749 | a `separator` instance (3164:658, `border/border`, 1px) with `my-1` |
+| select scroll button | 3170:757 | `direction` up / down |
+| select content | 3170:758 | popper content: `popover`, `border`, `radius-md`, `shadow/md`, `p-1`; slot `items` (Fruits label + 5 items) |
+
+Trigger: `shadow/xs`, `border/input`, `radius-md`, chevron `muted-foreground` at 50%
+opacity; focus `border/ring` + `focus/ring`; invalid `destructive` + `focus/ring-destructive`;
+disabled 50% layer opacity. The open state is a composition (trigger + content), as in
+the Select showcase 13:1448, not a variant. `position` item-aligned is not drawn.
+
+The old `select` (8:302) and `select options` (13:2034) had no instances; they were moved
+into section 02 (not deleted) and are superseded by the parts above.

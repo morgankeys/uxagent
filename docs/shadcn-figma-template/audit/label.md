@@ -50,3 +50,14 @@ Cover instance 21:1146 overrides characters only.
 - Text is pure black (#000), not a theme colour.
 - Cover instance (21:1146) uses the label as a plain version tag "v1.0.0", so the stray
   checkbox square renders next to it.
+
+## UXA-21 group 3 (2026-12-12): Label primitive
+
+New component set `label` **3164:655** on Primitives (section 06): `state=default`
+(3164:651) and `state=disabled` (3164:653, 50% layer opacity). Text `ui/label`,
+`base/foreground`, TEXT property `label` (default "Email"), gap `spacing/2`.
+
+This Components-page `label` (21:1142) was rebuilt as the shadcn demo: a checked
+`checkbox` instance (its own text hidden) + a `label` instance "Accept terms and
+conditions". The Cover's version tag (21:1146) was swapped to the new Label primitive with
+"v1.0.0", which removes the stray checkbox square noted above.

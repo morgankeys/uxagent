@@ -87,3 +87,17 @@ dropdown menu  COMPONENT 4:6588  vertical, hug×hug 224×424, gap 0, counter CEN
 - **Copy typos**: "Biling", "Suppor", "Profile Item"; "Github" → "GitHub" with a users icon.
 - **Icon colours** set per vector by strokeStyleId overrides; several vectors were missed.
   Bind icon colour once in the menu item main.
+
+## UXA-21 group 4 (2026-12-12): rebuilt from the menu parts
+
+The showcase example is now a frame (3182:2787) following shadcn's `dropdown-menu-demo`:
+an outline "Open" button, a `menu content` instance (224, `shadow/md`) whose `items` slot
+holds a `menu label` ("My Account"), `menu item`s with shortcuts (Profile ⇧⌘P, Billing
+⌘B, Settings ⌘S, Keyboard shortcuts ⌘K), `section items` dividers, a `menu sub trigger`
+(Invite users, open), New Team ⌘+T, GitHub, Support, API (disabled) and Log out ⇧⌘Q.
+The open sub-menu is a `menu content` type=sub-content (Email, Message, divider, More…)
+4px to the right of the trigger.
+
+The old `dropdown menu` 4:6588 was moved to section `02 · Menus & navigation` on
+Primitives as `dropdown menu (old, superseded)`, not deleted; the Cover instance
+(13:2363) still points at it.

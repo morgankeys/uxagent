@@ -52,3 +52,23 @@ Dark-mode note: shadcn thumb is `primary-foreground` when checked and `foregroun
 ## API after UXA-18 cleanup
 
 `switch` 9:338: `state` = unchecked (was off), checked (was on). No `size` yet (P1).
+
+## UXA-21 group 3 (2026-12-12): rebuilt with sizes and states
+
+The `toggle` group in both variants was replaced by an auto-layout `track` frame (radius
+full, 1px side padding for the transparent border, `shadow/xs`) with an ellipse `thumb`.
+Properties now: `state` (unchecked, checked), `size` (default, sm), `status` (default,
+focus, disabled); 12 variants.
+
+| | default | sm |
+| --- | --- | --- |
+| track | 32 (`spacing/8`) × 18.4 (`h-[1.15rem]`, no Spacing variable) | `spacing/6` × `spacing/3_5` |
+| thumb | `spacing/4` | `spacing/3` |
+
+Unchecked track `border/input`, checked `primary/primary`. Thumb: unchecked
+`base/background`, checked `primary/primary-foreground` (matches shadcn in Light and in
+Dark). Focus: `border/ring` stroke + `focus/ring`; disabled: 50% layer opacity.
+
+Divergence: in Dark shadcn draws the unchecked thumb `foreground` and the unchecked track
+`input/80`; with one Theme token per paint the Figma thumb stays `background` (dark) in
+Dark mode. A `switch-thumb` token (background / foreground) would fix it: Morgan's call.

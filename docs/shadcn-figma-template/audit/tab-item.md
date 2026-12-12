@@ -69,3 +69,33 @@ state=selected | unselected  COMPONENT HORIZONTAL pad 6/12/6/12 gap 10, hug, rad
 ## API after UXA-18 cleanup
 
 `tab item` 6:205: `state` = active (was selected), inactive (was unselected), as Radix `data-state`.
+
+## UXA-21 group 3 (2026-12-12): renamed `tabs trigger`, all variants and states
+
+The set 6:205 is now `tabs trigger` (shadcn's TabsTrigger). The two old variants were kept
+(their ids and instances survive) and 18 were added: `variant` default / line ×
+`orientation` horizontal / vertical × `state` active, inactive, hover, focus, disabled.
+`variant` mirrors the list's variant, because the trigger's look depends on it.
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `label` | TEXT | Account |
+| `show icon` | BOOLEAN | false |
+| `icon` | INSTANCE_SWAP | icon 4:5354 (16, `spacing/4`) |
+
+Anatomy: horizontal auto layout, `px spacing/2 py spacing/1`, gap `spacing/1_5`,
+`radius-md`, text `ui/text-sm-medium`. Vertical triggers are `spacing/32` wide and
+left-aligned (`w-full justify-start`).
+
+| state | default variant | line variant |
+| --- | --- | --- |
+| active | `base/background` fill, `shadow/sm`, text `base/foreground` | no fill; 2px `base/foreground` indicator 5px below (horizontal) or 4px right (vertical) |
+| inactive | text `base/foreground` at 60% paint opacity | same |
+| hover | text `base/foreground` | same |
+| focus | active look + `border/ring` stroke + `focus/ring` (replaces `shadow/sm`: one effect style per layer) | active look + ring |
+| disabled | inactive look at 50% layer opacity | same |
+
+Divergences: in Dark shadcn draws the active trigger `border-input bg-input/30` and the
+inactive text `muted-foreground`; the Figma trigger uses one token per paint
+(`base/background`, `base/foreground`/60) in both modes. `h-[calc(100%-1px)]` is not
+modelled (trigger hugs to 28).
