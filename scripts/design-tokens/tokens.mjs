@@ -28,6 +28,10 @@
 import { unitRule, weightFor } from './units.mjs';
 
 export const DEFAULT_NAMESPACE = 'ds';
+
+// What every variable name starts with: `--<namespace>-`, or just `--` when there is no
+// namespace (a styling engine's own names, such as Tailwind's).
+export const cssPrefix = (namespace) => (namespace ? `--${namespace}-` : '--');
 export const MODE_FILE = /\.tokens\.json$/i;
 
 // `On Primary` → `on-primary`, `onPrimary` → `on-primary`, `Body/Large` → `body-large`.
@@ -182,11 +186,16 @@ export function collect(sources, namespace, settings = {}) {
   }
 
   // Names.
-  const webPrefix = findWebPrefix(
-    raw.filter((t) => t.web).map((t) => ({ name: t.web, collection: t.collection })),
-    namespace,
-    settings.webNamePrefix,
-  );
+  // With a styling engine there is no namespace: web names are the engine's own names, so
+  // nothing is stripped from them unless the settings name a prefix.
+  const webPrefix = settings.engine
+    ? { prefix: settings.webNamePrefix ?? '', how: settings.webNamePrefix ? 'settings' : 'none' }
+    : findWebPrefix(
+      raw.filter((t) => t.web).map((t) => ({ name: t.web, collection: t.collection })),
+      namespace,
+      settings.webNamePrefix,
+    );
+  const pre = cssPrefix(namespace);
   // A web name that more than one variable declares does not say which of them it means.
   // None of them gets it: each is named from its path, so no token is lost and none is
   // picked by guesswork. The build says which, and how to settle it.
@@ -203,16 +212,16 @@ export function collect(sources, namespace, settings = {}) {
       const p = webPrefix.prefix;
       rest = p && t.web.startsWith(`${p}-`) ? t.web.slice(p.length + 1) : t.web;
       if (claims.get(t.web).size > 1) {
-        shared.set(`--${namespace}-${rest}`, [...claims.get(t.web)]);
+        shared.set(`${pre}${rest}`, [...claims.get(t.web)]);
         rest = undefined;
       }
     }
     if (rest) {
-      t.name = `--${namespace}-${rest}`;
+      t.name = `${pre}${rest}`;
       t.named = 'web';
     } else {
       const cs = colSettings(settings, t.collection);
-      t.name = `--${namespace}-${[cs.prefix, joinKebab(dropLeading(t.path, cs.dropGroups))].filter(Boolean).join('-')}`;
+      t.name = `${pre}${[cs.prefix, joinKebab(dropLeading(t.path, cs.dropGroups))].filter(Boolean).join('-')}`;
       t.named = 'derived';
     }
     t.unitName = joinKebab(t.path);

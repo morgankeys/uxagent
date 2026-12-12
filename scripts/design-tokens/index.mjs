@@ -54,6 +54,14 @@ token manifest.
      .<namespace>-<style>, setting each of the style's properties from its token.
   5. Checks that every translucent colour kept its alpha, and fails if one did not.
 
+With \`tokens.engine\` "tailwind" it writes Tailwind's theme instead: only the semantic
+tier, with the names Figma declares and no namespace. Collections marked
+"tier": "primitive" mirror Tailwind's defaults; they resolve the aliases and are not
+written. Plain names get a value per mode (Dark goes under .dark), and each colour is
+mapped into @theme inline (--color-primary: var(--primary)); names in Tailwind's
+namespaces (--radius-md, --font-sans) go into @theme. Compound styles become @utility
+rules. The file is theme.css unless \`tokens.css\` says otherwise.
+
 Options:
 Every default below comes from .uxagent/config.json when the project has one (the
 folder from \`paths\`, \`tokens.css\`, \`validate.manifest\`, \`tokens.namespace\`, and the
@@ -182,6 +190,9 @@ export async function cli(argv = [], io = {}) {
   };
 
   try {
+    if (sub === 'rename-namespace' && (config?.tokens.engine ?? null)) {
+      throw new PipelineError(`rename-namespace has nothing to do: with \`tokens.engine\` "${config.tokens.engine}" the token names have no namespace.`, 2);
+    }
     if (sub === 'rename-namespace') return doRename(opts, v, rest, { say, abs, config });
 
     // Settings: `--settings <file>` replaces the ones under `tokens` in the config. The
@@ -193,6 +204,9 @@ export async function cli(argv = [], io = {}) {
     opts.namespace = v.namespace !== undefined
       ? checkNamespace(v.namespace)
       : settings.namespace ?? config?.tokens.namespace ?? DEFAULT_NAMESPACE;
+    if (sub === 'review' && settings.engine) {
+      throw new PipelineError(`design-tokens review does not work yet with \`tokens.engine\` "${settings.engine}": it finds token uses by their namespace, and ${settings.engine} names have none.`, 2);
+    }
     if (sub === 'review') return doReview(opts, v, rest, { say, abs, rel, config });
 
     const defaultModes = {};
@@ -225,8 +239,12 @@ function printBuild(r, { say, warn, config }) {
     const others = c.others.map((o) => (o.where.length ? `${o.mode} under ${o.where.join(', ')}` : `${o.mode} not written`)).join('; ');
     say(`  ${c.collection}: ${c.modes.length === 1 ? `one mode (${c.default})${also ? `, under :root${also}` : ''}` : `${c.default} under :root${also}; ${others}`}`);
   }
-  say(`Wrote ${r.out}: ${r.variables} variables, each starting --${r.namespace}-.`);
-  if (r.named.web) {
+  if (r.engine) {
+    say(`Wrote ${r.out}: ${r.variables} semantic variables for ${r.engine}, with the names Figma declares and no namespace.`);
+    if (r.primitives.length) say(`  Read ${r.primitives.join(', ')} for the aliases and did not write ${r.primitives.length === 1 ? 'it' : 'them'}: ${r.engine} provides the primitive tier.`);
+    else say(`  Note: no collection has "tier": "primitive", so every collection was written. Mark the one that mirrors ${r.engine}'s defaults in \`tokens.collections\`.`);
+  } else say(`Wrote ${r.out}: ${r.variables} variables, each starting --${r.namespace}-.`);
+  if (r.named.web && !r.engine) {
     const swap = r.webPrefix.prefix === r.namespace ? '' : r.webPrefix.prefix ? `, with the export's prefix \`${r.webPrefix.prefix}\` replaced by \`${r.namespace}\`${r.webPrefix.how === 'found' ? ' (found from the names; set webNamePrefix in the settings if that is wrong)' : ''}` : '';
     say(`  ${r.named.web} named from the web name Figma declares${swap}; ${r.named.derived} from their path.`);
   }
@@ -263,7 +281,9 @@ function printBuild(r, { say, warn, config }) {
     warn(`  npx uxagent design-tokens rename-namespace --from ${r.previousNamespace} --to ${r.namespace} --dry-run${config ? '' : ' <source folders>'}`);
     warn('then again without --dry-run.');
   }
-  if (!config) {
+  if (r.engine) {
+    // No namespace to settle.
+  } else if (!config) {
     say(`\nNote: no .uxagent/config.json was found here or above, so the defaults were used (${r.tokensDir}/, ${r.out}, ${r.manifest}) and the namespace is ${r.namespace}. The validator needs the project's config: run \`npx uxagent setup\`, and put \`tokens.namespace\` there.`);
   } else if (r.namespace !== config.tokens.namespace) {
     warn(`\nNote: this run used the namespace ${r.namespace}, but \`tokens.namespace\` in .uxagent/config.json is ${config.tokens.namespace}. The validator reads the config, so it will not find these tokens. Set \`tokens.namespace\` to ${r.namespace}.`);

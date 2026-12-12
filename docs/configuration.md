@@ -143,8 +143,9 @@ command line wins over the config for that run.
 | Option | Type | Default | What it does | Read by |
 | --- | --- | --- | --- | --- |
 | `tokens` | object | `{ "namespace": null }` | The token settings. | `design-tokens`, `design-validator` |
+| `tokens.engine` | `"tailwind"` or `null` | `null` | The styling engine that provides the primitive tier. With `"tailwind"`, the token script writes Tailwind's theme: only the semantic tier, with the names Figma declares and no namespace, each mode's values under its selector (a Dark mode under `.dark`), the colours mapped under `@theme inline`, and names in Tailwind's namespaces (`--radius-md`) under `@theme`. Collections with `"tier": "primitive"` resolve the aliases and are not written. `design-tokens review` and `rename-namespace` do not work with an engine yet. | `design-tokens` |
 | `tokens.namespace` | text or `null` | `"ds"` | The prefix every token variable gets, written without dashes: `"ds"` gives `--ds-color-primary`. This is the one place the prefix is set. `null` means not chosen yet: `ds` is used, and the setup item for the prefix stays open until a prefix is written here. Letters, digits, and dashes, starting with a letter. To change it once tokens are in use, run `npx uxagent design-tokens rename-namespace --from <old> --to <new>`, which rewrites the names in the code, then set the new prefix here and rebuild. A prefix that a Figma export declares never overrides this one. | `design-tokens`, `design-validator`, `setup --status` |
-| `tokens.css` | text or `null` | `tokens.css` in `design-system/tokens/` | The stylesheet the token script generates. The validator never checks it. | `design-tokens`, `design-validator`, `stack-setup` (it imports this file in a prototype's global stylesheet) |
+| `tokens.css` | text or `null` | `tokens.css` in `design-system/tokens/`, or `theme.css` there with `tokens.engine` `"tailwind"` | The stylesheet the token script generates. The validator never checks it. | `design-tokens`, `design-validator`, `stack-setup` (it imports this file in a prototype's global stylesheet) |
 | `tokens.webNames` | true or false | `true` | Use the web names a Figma export declares for its variables (their code syntax). With `false`, names come from each variable's path. | `design-tokens` |
 | `tokens.webNamePrefix` | text or `null` | `null` | The prefix those web names carry, which is replaced by the namespace. `null` finds it; `""` says there is none. | `design-tokens` |
 | `tokens.collections` | object | `{}` | Settings for one variable collection, keyed by its name, which is the file name of its export zip. A collection the exports do not have stops the build. | `design-tokens` |
@@ -153,6 +154,7 @@ Each entry under `tokens.collections`:
 
 | Option | Type | Default | What it does | Read by |
 | --- | --- | --- | --- | --- |
+| `tokens.collections.<name>.tier` | `"primitive"` or `"semantic"` | `"semantic"` | With `tokens.engine`: `"primitive"` marks the collection that mirrors the engine's defaults (for Tailwind: the palette, spacing, and type scale). It is read to resolve aliases and never written, because the engine provides it. Without an engine it changes nothing. | `design-tokens` |
 | `tokens.collections.<name>.prefix` | text | none | Put after the namespace in names made from a variable's path: `"sys-color"` gives `--ds-sys-color-…`. | `design-tokens` |
 | `tokens.collections.<name>.dropGroups` | list of text | `[]` | Leading groups left out of names made from the path. | `design-tokens` |
 | `tokens.collections.<name>.exclude` | list of text | `[]` | Variables not written. `*` matches any one group or name, for example `"Old/*"`. | `design-tokens` |
@@ -286,6 +288,26 @@ A prototype workspace with one prototype, `shop`, added by `npx uxagent stack-se
     "exemptions": [],
     "components": { "allow": [] },
     "ignore": ["**/node_modules/**", "Code/shop/dist/**"]
+  }
+}
+```
+
+### Tailwind and shadcn
+
+The token settings of a project whose design system is the shadcn starter: Tailwind is the
+styling engine, the `Tailwind` collection mirrors its defaults, and the theme goes where
+the global CSS in `components.json` imports it.
+
+```json
+{
+  "tokens": {
+    "engine": "tailwind",
+    "css": "src/styles/theme.css",
+    "collections": {
+      "Tailwind": { "tier": "primitive" },
+      "Spacing": { "tier": "primitive" },
+      "Theme": { "defaultMode": "Light" }
+    }
   }
 }
 ```
