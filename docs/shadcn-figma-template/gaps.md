@@ -56,7 +56,7 @@ Third-party libraries are noted only where they shape what Figma has to show.
   (`--popover`, `--popover-foreground`, `--border`, `--radius`). Types with icons:
   default, success, info, warning, error, loading; optional description and action/cancel
   buttons. Deps: none in registry (npm `sonner`, `next-themes`).
-- [ ] **Skeleton**: loading placeholder (`animate-pulse rounded-md bg-accent`). No
+- [x] **Skeleton**: loading placeholder (`animate-pulse rounded-md bg-accent`). No
   variants; show common shapes (line, avatar circle, card). Deps: none.
 - [ ] **Breadcrumb**: path navigation. Parts: Breadcrumb, BreadcrumbList, BreadcrumbItem,
   BreadcrumbLink (hover `text-foreground`), BreadcrumbPage (current), BreadcrumbSeparator
@@ -79,10 +79,10 @@ Third-party libraries are noted only where they shape what Figma has to show.
   (h-12), active, hover, disabled. SidebarMenuSubButton `size` sm/md. Uses the
   `sidebar-*` tokens and widths 16rem / 3rem (icon) / 18rem (mobile). Deps: button,
   separator, sheet, tooltip, input, skeleton, `use-mobile` hook.
-- [ ] **Spinner**: loading indicator (`Loader2Icon`, `size-4 animate-spin`). No variants;
+- [x] **Spinner**: loading indicator (`Loader2Icon`, `size-4 animate-spin`). No variants;
   size by class. Deps: none. Replaces the kit's button `type=loading` (compose Spinner +
   Button).
-- [ ] **Empty**: empty-state block. Parts: Empty, EmptyHeader, EmptyMedia (variant
+- [x] **Empty**: empty-state block. Parts: Empty, EmptyHeader, EmptyMedia (variant
   default / icon: `size-10 rounded-lg bg-muted`), EmptyTitle, EmptyDescription,
   EmptyContent. Deps: none (usually holds buttons).
 

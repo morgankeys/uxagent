@@ -42,3 +42,27 @@ Decisions for Morgan:
 - **Alert icon** is one swap property for both variants (default `icon/alert-circle`).
 - Translucent tokens: alert destructive description = `destructive` at 90% paint opacity
   (`text-destructive/90`).
+
+### Batch 2: Skeleton, Spinner, Empty (Figma version "UXA-21: Skeleton, Spinner, Empty")
+
+| Component | Primitives | Showcase |
+| --- | --- | --- |
+| skeleton | COMPONENT 3151:402 | Skeleton 3152:847 |
+| spinner | COMPONENT 3151:403 (icon/loader-2) | Spinner 3152:872 |
+| empty media | COMPONENT_SET 3151:412 (variant default, icon) | in Empty |
+| empty | COMPONENT 3151:413 (content slot) | Empty 3152:802 |
+
+Decisions for Morgan:
+
+- **Empty title style**: `text-lg font-medium` has no style; `prose/large` (semibold) is
+  used. Together with the Card title, this argues for two small styles
+  (`ui/text-base-semibold`, `ui/text-lg-medium`).
+- **Spinner colour** is `currentColor` in code; Figma can't inherit it, so the main is
+  `base/foreground` and instances recolour the icon strokes to the surrounding foreground.
+- **Button `state=loading`** is left as is; Spinner in a button is shown as `icon start` +
+  icon swapped to `spinner` + 50% layer opacity. Whoever rebuilds the button variants
+  should drop `loading` for this.
+- Skeleton demo sizes (`w-[250px]`, `w-[200px]`, `h-[125px]`) snap to Spacing variables
+  (256, 192, 128).
+- The Empty outline look (dashed border) is an instance override, since `border-dashed`
+  needs an extra `border` class in code.
