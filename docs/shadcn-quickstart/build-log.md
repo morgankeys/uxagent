@@ -773,3 +773,238 @@ Conventions decided in this group:
   height hugging.
 - A slot-only content component's default children are just an example; examples always replace them
   with `fillSlot()`.
+
+## Group 5
+
+Accordion, Collapsible, Tabs, Table, Breadcrumb, Pagination, Scroll Area, Resizable, Carousel,
+Calendar, Chart.
+Figma version: "Group 5: layout and data" (`2432203207310978394`).
+
+Demos fetched from the registry: accordion-demo, collapsible-demo, tabs-demo, table-demo,
+breadcrumb-demo, pagination-demo, scroll-area-demo, scroll-area-horizontal-demo, resizable-demo,
+resizable-handle, resizable-vertical, carousel-demo, carousel-orientation, calendar-demo,
+date-picker-with-range, chart-bar-demo, chart-bar-demo-tooltip, chart-bar-demo-legend,
+chart-tooltip-demo, chart-area-interactive, chart-area-stacked. tabs-demo, pagination-demo,
+scroll-area-demo, resizable-demo, carousel-demo, date-picker-with-range and chart-tooltip-demo
+returned 403 (Vercel security checkpoint) at first and came through on a retry. calendar-range
+returned 404 (no such registry item), so the range calendar was built from calendar-demo plus
+date-picker-with-range. Rebuilt from the docs: the Tabs line, vertical and disabled examples and the
+Breadcrumb custom separator example.
+
+Conventions decided in this group:
+
+- **Transparent borders** (`border border-transparent`, e.g. TabsTrigger) are a stroke whose paint
+  has `visible: false`, not opacity 0 (see the notes). A hidden stroke takes no layout space, so
+  where the 1px matters it is a raw padding.
+- **Translucent paints** (`border-border/50`): bind the paint, put it on the node, then reassign it
+  with the opacity (`{ ...n.strokes[0], opacity: 0.5 }`). `paint(name, 0.5)` alone loses the opacity.
+  Fills still use `tint()` where a rectangle is simpler.
+- **Charts are static drawings.** Recharts renders SVG from data, so there is no Chart component:
+  the Chart page has the HTML parts (tooltip, legend) as components, and the charts are frames of
+  rectangles, lines and vectors, bound to `color/chart-1…5`, `border` (grid, at 50%) and
+  `muted-foreground` (ticks). Redraw them for new data.
+- **States the code does not have as props are a `state` variant** (hover, selected, focus), as
+  before: AccordionTrigger, TableRow, BreadcrumbLink, PaginationLink, CalendarDayButton.
+- New icons on the Icons page: `icon/slash` `72:4` (SlashIcon, Breadcrumb's custom separator) and
+  `icon/trending-up` `72:10` (the chart cards' footer). Already there: chevron-down/up/left/right,
+  chevrons-up-down, more-horizontal, grip-vertical, arrow-left/right, calendar.
+
+### Accordion (page `67:2`)
+
+- `AccordionTrigger` set `67:28`, 5 variants: `data-state` closed × `state` default, hover, focus,
+  disabled, plus open default. Raw width 448; `py-4 gap-4 rounded-md`, `text-sm/medium` filling the
+  row, TEXT `text`. The chevron-down sits in a frame with a 2px (`translate-y-0.5`) top padding, in
+  `muted-foreground`, rotated 180° when open. Hover underlines the text; focus is `ring()`; disabled
+  is opacity 0.5.
+- `AccordionContent` `67:29`: `pb-4`, a vertical `children` slot.
+- `AccordionItem` set `67:62`, 4 variants: `data-state` × `last` (the last item has no
+  `border-b`). Bottom border via `sides()`, exposed trigger and content.
+- `Accordion` `67:63`: a `children` slot.
+- Examples `67:196`, Dark `67:197`: accordion-demo with item 1 open (its default), and with item 3
+  open. The content slot has gap-4 and two paragraphs (`flex flex-col gap-4 text-balance`).
+
+### Collapsible (page `68:2`)
+
+- `Collapsible` `68:3`, `CollapsibleTrigger` `68:7` (a slot holding a ghost icon-sm Button with
+  chevrons-up-down), `CollapsibleContent` `68:14`. They have no classes in shadcn, so they are just
+  slots: Collapsible and CollapsibleContent are a fixed raw 350 with the slot on Fill.
+- Examples `68:68`, Dark `68:69`: collapsible-demo closed and open. Rows are `rounded-md border px-4
+  py-2` in `font-mono text-sm`; the slot's gap override is `gap(..., 2)`.
+
+### Tabs (page `69:2`)
+
+- `TabsTrigger` set `69:66`, 14 variants: `variant` (default, line) × `orientation` × `data-state`
+  × `state` (default, hover, focus, disabled). Raw height 29 (`h-[calc(100%-1px)]` of the 36px list
+  minus its 3px padding). Inactive text and icon at layer opacity 0.6 (`text-foreground/60`,
+  rendered on the child, not the frame). Active default: `background` fill + `shadow/sm`. Line: a 2px
+  `foreground` `indicator (after)` rectangle 5px below (`-bottom-1.25`), or 4px to the right when
+  vertical. The transparent border is a `visible: false` stroke. Properties `label`, `icon` (BOOLEAN)
+  and `icon swap`.
+- `TabsList` set `69:137`, 4 variants: `variant` × `orientation`. Default: raw 3px padding, h-9,
+  `muted`, `rounded-lg`. Line: transparent, gap-1. `children` slot.
+- `TabsContent` `69:138`: 384, a slot. `Tabs` set `69:173`: `orientation`, slot gap-2; horizontal is
+  fixed 384.
+- Examples `70:660`, Dark `70:661`: tabs-demo with Account and with Password active (a Card whose
+  CardContent slot has gap-6 and Label + Input pairs in gap-3 columns, footer Button); **line
+  variant (rebuilt)**; **vertical and vertical line (rebuilt)**, TabsContent resized to 200;
+  **disabled trigger (rebuilt)**. The icons demo was skipped.
+
+### Table (page `71:2`)
+
+- `TableHead` set `71:7`: `align` left/right, `h-10 px-2`, `text-sm/medium`, TEXT `text`.
+- `TableCell` set `71:16`: `align` × `weight` (normal, medium), `p-2`, TEXT `text`. Text only.
+- `TableRow` set `71:58`, 4 variants: `state` default, hover, selected at `last=false`, plus default
+  at `last=true` (no border-b). Raw width 600. Hover is a `muted` 50% `tint()`, selected a `muted`
+  fill. `children` slot: the first cell fixed at 100 (`w-[100px]`), the others Fill.
+- `TableHeader` `71:59`, `TableBody` `71:87`, `TableFooter` `71:141` (border-t, `muted` 50% tint,
+  `font-medium`), `TableCaption` `71:164` (`pt-4`, centred, `text-sm/normal` muted, TEXT `text`),
+  `Table` `71:166`.
+- Examples `71:1190`, Dark `71:1191`: table-demo (7 invoices, footer total "$2,500.00", caption) and a
+  row states table (INV002 hover, INV004 and INV005 selected).
+
+### Breadcrumb (page `73:2`)
+
+- `BreadcrumbLink` set `73:7`: `state` default (muted-foreground) and hover (foreground). TEXT `text`.
+- `BreadcrumbPage` `73:8` (foreground, normal weight), `BreadcrumbSeparator` `73:10` (chevron-right
+  at 14px, `[&>svg]:size-3.5`, INSTANCE_SWAP `icon`), `BreadcrumbEllipsis` `73:13` (size-9 with
+  more-horizontal at 16), `BreadcrumbItem` `73:16` (slot gap-1.5), `BreadcrumbList` `73:20` (slot
+  gap-2.5, `text-sm` muted, wrap), `Breadcrumb` `73:52`.
+- Examples `73:496`, Dark `73:497`: breadcrumb-demo (the ellipsis resized to 16, `size-4`, inside a
+  `DropdownMenuTrigger` frame); the same with the menu open (DropdownMenuContent locked to 128 wide,
+  Documentation / Themes / GitHub, 4px below the trigger, align start); **custom separator
+  (rebuilt)** with `icon/slash` and Home in the hover state. List instances are set back to Hug
+  after `fillSlot()`.
+
+### Pagination (page `75:2`)
+
+- `PaginationLink` set `75:44`, 5 variants: `size` icon/default × `isActive`, plus icon inactive
+  hover. It wraps an exposed Button: outline when active, ghost when not. `size=icon` is Button
+  size=default with the width bound to `spacing/9` and padding 0, because the numbered links render
+  as square text buttons.
+- `PaginationPrevious` `75:45` and `PaginationNext` `75:53`: ghost Button with chevron-left/right and
+  the label, `px-2.5` (`pad(b, { l: 2.5, r: 2.5 })`) and `gap-1`.
+- `PaginationEllipsis` `75:61` (size-9, more-horizontal), `PaginationItem` `75:64`,
+  `PaginationContent` `75:71` (slot gap-1), `Pagination` `75:163` (centred).
+- Examples `75:795`, Dark `75:796`: pagination-demo with page 2 active (its default) and with page 1.
+
+### Scroll Area (page `76:2`)
+
+- `ScrollBar` set `76:7`: `orientation` vertical/horizontal. The track is `p-px` with a 1px
+  transparent border (a raw 2px padding on the border side, since a hidden stroke takes no space),
+  so the thumb is 7px thick (`w-2.5` minus 3px). The thumb is `bg-border rounded-full` and Fills the
+  track; the track's end padding sets the thumb length (default 60).
+- `ScrollArea` set `76:18`: `scrollbar` vertical (192 × 288, `spacing/48` × `spacing/72`) and
+  horizontal (384 × 192). Clips; the slot has `p-4`; the ScrollBar is an exposed absolute instance.
+- Raw: thumb lengths are worked out by hand (viewport / content × track).
+- Examples `76:359`, Dark `76:360`: scroll-area-demo (border and `radius/md` as overrides, 50 tags
+  with `my-2` Separators, thumb 44px) and scroll-area-horizontal-demo (three 300 × 400 muted image
+  stand-ins, "Photo by " plus the artist in semibold, thumb 152px, height 458).
+
+### Resizable (page `77:2`)
+
+- `ResizableHandle` set `77:13`: `direction` × `withHandle`. A 1px (`spacing/px`) `border` line; the
+  grip is a `spacing/3` × `spacing/4` `rounded-xs border bg-border` box with grip-vertical at 10px,
+  rotated 90° when vertical.
+- `ResizablePanel` `77:14`: 200 × 200, a slot. `ResizablePanelGroup` set `77:40`: `direction`,
+  default 450 × 200.
+- Examples `77:205`, Dark `77:206`: resizable-demo (223.5 / 223.5 with a nested vertical group at
+  49.25 / 147.75, i.e. 25% / 75% of 197), resizable-handle (111.75 / 335.25 with the grip) and
+  resizable-vertical; `rounded-lg border` as overrides. Panel text is `text-base` semibold (textV),
+  `p-6`, centred.
+
+### Carousel (page `79:2`)
+
+- `CarouselPrevious` set `79:24` and `CarouselNext` set `79:45`: `orientation` × `disabled`. An
+  exposed outline icon-sm Button with `radius/full` and arrow-left/right, rotated −90° when vertical;
+  disabled is opacity 0.5.
+- `CarouselItem` set `79:52`: `orientation`, `pl-4` / `pt-4`, a slot.
+- `CarouselContent` set `79:75`: a clipping frame without auto layout (raw 320 wide) with the slot at
+  x −16 (`-ml-4`) or y −16 (`-mt-4`).
+- `Carousel` set `79:118`: a vertical frame with a slot and exposed absolute Previous/Next at −48
+  (`-left-12`, `-right-12`, or `-top-12`/`-bottom-12`, rotated).
+- Examples `79:697`, Dark `79:698`: carousel-demo (5 slides, Card 312 wide, a square CardContent at
+  `p-6` with the number in `text-4xl` semibold, Previous disabled; the wrapper is padded 48 so the
+  arrows show) and carousel-orientation (vertical, 200 high, items `pt-1`; the first item has `pt-4`
+  standing in for the `-mt-1` the instance cannot take; `text-3xl`).
+
+### Calendar (page `80:2`)
+
+- `CalendarDayButton` set `80:42`, 13 variants on `state`: default, hover, focused, today, selected,
+  today-selected, range-start, range-middle, range-middle-row-start, range-middle-row-end,
+  range-end, outside, disabled. The cell (`td`) is 32 (`spacing/8`, `--cell-size`); a `button` frame
+  Fills it with `radius/md`. Range cells carry the `accent` band with the outer corners rounded.
+  Text: `text-sm` leading-none (textV), TEXT `day`.
+- `CalendarWeekday` `80:43`: raw 12.8px (`text-[0.8rem]`), 150% leading, muted, width `spacing/8`.
+- `CalendarCaption` set `80:59`: `captionLayout` label/dropdown. Dropdown: two `border-input
+  shadow-xs rounded-md` roots with the caption label `h-8 pl-2 pr-1` and chevron-down at 14px. TEXT
+  `label`, `month`, `year`.
+- `CalendarNav` `80:60`: 224 wide, exposed ghost icon-sm `button_previous` and `button_next`.
+- `CalendarMonth` set `80:382`: `captionLayout`. Caption plus `month_grid` (gap-2): the weekdays row
+  and 6 week rows of day instances. BOOLEAN `week 6` (default off). Default: December 2026, today 12.
+- `Calendar` `80:383`: `p-3 bg-background`, slot (row, gap-4), exposed CalendarNav stretched across
+  the top at (12, 12). 248 × 291.
+- Examples `83:1921`, Dark `83:1922`: calendar-demo (dropdown caption, `rounded-md border shadow-sm`,
+  12 today and selected); a one-month range (January 2022, `rounded-lg border`); date-picker-with-
+  range (an outline Button 300 wide, `justify-start`, `text-sm/normal` "Jan 20, 2022 - Feb 09, 2022"
+  with the calendar icon, and under it a PopoverContent with padding 0 and its width unbound to hug
+  (490 × 333) holding a transparent two-month Calendar, range Jan 20 – Feb 9, 4px below).
+- Not modelled: week numbers, the `rtl` chevrons, the dropdown menus open.
+
+### Chart (page `85:2`)
+
+- `color/chart-1…5` were already in Theme (Light and Dark). The demos' config maps `desktop` to
+  chart-1 and `mobile` to chart-2.
+- `ChartTooltipIndicator` set `85:6`: `indicator` dot (10 × 10, `spacing/2_5`), line (`spacing/1`
+  wide, stretches to the row) and dashed (3 wide: `w-0` plus a 1.5px dashed border, dash 3 / 2). Raw
+  2px radius (`rounded-[2px]`). Fill (dot, line) or stroke (dashed) bound to `chart-1`; recolour per
+  series.
+- `ChartTooltipItem` set `85:40`, 5 variants: `indicator` dot/line/dashed with `nestLabel=false`,
+  and line/dashed with `nestLabel=true` (the single-item layout: label above the name, aligned to
+  the end; dashed gets `my-0.5`). gap-2, items centred for dot. Name `muted-foreground`, value
+  `font-mono font-medium`, both `text-xs` leading-none (textV). Properties `name`, `value`, `label`,
+  `show indicator` (`!hideIndicator`).
+- `ChartTooltipContent` `85:41`: 128 (`min-w-[8rem]`), `px-2.5 py-1.5 gap-1.5 rounded-lg
+  bg-background shadow/xl`, border `border` at paint opacity 0.5. Label `text-xs/medium`, TEXT
+  `label`, BOOLEAN `show label` (`!hideLabel`); `children` slot (gap-1.5) of items.
+- `ChartLegendItem` `85:56`: gap-1.5, an 8px (`spacing/2`) raw-2px-radius swatch in `chart-1`,
+  `text-xs/normal`, TEXT `label`. `ChartLegendContent` set `85:75`: `verticalAlign` bottom (`pt-3`) /
+  top (`pb-3`), centred, slot gap-4.
+- Not modelled: `ChartContainer` and `ChartStyle` (they only set CSS variables and the Recharts
+  container), the config `icon` option, `labelFormatter`/`formatter`.
+- Examples `86:362`, Dark `86:363`, all **static drawings**:
+  - chart-bar-demo with chart-bar-demo-legend's grid, X axis and legend, and chart-bar-demo-tooltip's
+    tooltip hovering March (cursor `muted` band). 560 × 315 (`aspect-video`), Recharts' 5px margin,
+    30px axis, 28px legend; ticks 0–320 by 80; 10% category gap, 4px bar gap, radius 4. The demo's
+    config uses `#2563eb` / `#60a5fa`; the drawing binds `chart-1` / `chart-2` instead, like the
+    other chart demos.
+  - chart-area-stacked in a Card 480 wide: a 430 × 242 chart (12px side margins), ticks 0–600 by 150,
+    `type="natural"` curves computed with d3's natural cubic spline as vectors, fills at layer opacity
+    0.4 and 1px strokes; footer "Trending up by 5.2% this month" with trending-up.
+  - chart-tooltip-demo's four tooltips (without the hand-drawn labels and arrows), plus two-item
+    line and single-item dashed.
+
+### Notes for the next groups
+
+- **Paint opacity on a bound paint is lost.** `n.fills = [paint(name, 0.5)]` stores opacity 1 (and
+  `0` became 1 too). Assign the bound paint, then reassign `{ ...n.fills[0], opacity }`. For a
+  transparent border use `visible: false`. A hidden stroke takes no layout space.
+- **A bound paint equal to the main component's renders black.** Overriding an instance's fill with
+  the same variable the main uses (`chart-1` on a `chart-1` indicator) left the colour at 0,0,0.
+  Only override when the variable differs, or call `resetOverrides()` on that nested instance.
+- **Vectors are normalised.** After `vectorPaths = [...]` the path is moved so its bounds start at
+  0,0. Read the first `M x y` back and set `v.x = wantX - x`, `v.y = wantY - y`.
+- **Nodes inside an instance's slot cannot be moved or resized** ("cannot be overridden in an
+  instance: relative-transform"). Build a frame completely before `fillSlot()`, or clone it out,
+  fix it, remove the old one and append the clone. In the Carousel the slot offset became padding.
+- **A child hidden by a BOOLEAN property is missing from the instance's `.children`.** Turn the
+  property on, fill the content, then set the real value (Calendar `week 6`).
+- **A slot in a fixed-width container needs Fill inside the component,** or resizing an instance
+  does not stretch it (Collapsible).
+- **`fillSlot()` sets Fill;** set the child back to Hug where it should hug (BreadcrumbList).
+- **Resizing a layer inside an instance can be ignored silently** (the ScrollBar thumb). Drive sizes
+  with padding or Fill instead.
+- `pad(n, x, null)` throws ("No variable spacing/null"); use `pad(n, { l, r })` for one axis.
+- `resize()` on a HORIZONTAL component fixes its counter axis; set `counterAxisSizingMode = 'AUTO'`
+  after it or rows that should grow (nested tooltip items) stay at the resized height.
+- In the Calendar today-selected state the `accent` corners of the today cell show behind the
+  primary button, as in code.

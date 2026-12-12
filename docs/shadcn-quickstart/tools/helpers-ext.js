@@ -116,3 +116,21 @@ const placeSide = (trig, pop, side, off) => { if (side === 'top') { pop.x = trig
 // size-2.5 rotate-45 rounded-[2px]). r is a raw corner radius; cons keeps it on an edge when the parent resizes.
 const diamond = (parent, cx, cy, s, r, color, cons) => { const d = figma.createRectangle(); d.name = 'arrow'; d.resize(s, s); d.cornerRadius = r; fill(d, color); parent.appendChild(d); d.layoutPositioning = 'ABSOLUTE'; const k = Math.SQRT1_2, h = s / 2; d.relativeTransform = [[k, k, cx - h * k - h * k], [-k, k, cy + h * k - h * k]]; if (cons) d.constraints = cons; return d; };
 // ---- end group 4 extras ----
+// ---- group 5 extras ----
+// Group 5 (layout and data). Paste after the group 4 extras.
+// A transparent border (`border border-transparent`): a stroke with visible:false. It takes no layout space.
+const hideStroke = (n, weight = 1) => { stroke(n, 'border', weight); n.strokes = [{ ...n.strokes[0], visible: false }]; return n; };
+// A translucent bound paint (`border-border/50`). paint(name, op) loses the opacity, so set it after binding.
+// key = 'fills' or 'strokes'. Stroke or fill the node first.
+const paintOp = (n, key, op) => { n[key] = [{ ...n[key][0], opacity: op }]; return n; };
+// fillSlot(), then Hug instead of Fill (lists that should hug their content).
+const hugSlot = (inst, nodes, name = 'children') => { fillSlot(inst, nodes, name); for (const n of nodes) try { n.layoutSizingHorizontal = 'HUG'; } catch (e) {} return inst; };
+// Recharts `type="natural"` (d3 curveNatural): cubic segments through points X[i], Y[i].
+const naturalCtrl = x => { const n = x.length - 1, a = [], b = [], r = []; a[0] = 0; b[0] = 2; r[0] = x[0] + 2 * x[1]; for (let i = 1; i < n - 1; ++i) { a[i] = 1; b[i] = 4; r[i] = 4 * x[i] + 2 * x[i + 1]; } a[n - 1] = 2; b[n - 1] = 7; r[n - 1] = 8 * x[n - 1] + x[n]; for (let i = 1; i < n; ++i) { const m = a[i] / b[i - 1]; b[i] -= m; r[i] -= m * r[i - 1]; } a[n - 1] = r[n - 1] / b[n - 1]; for (let i = n - 2; i >= 0; --i) a[i] = (r[i] - a[i + 1]) / b[i]; b[n - 1] = (x[n] + a[n - 1]) / 2; for (let i = 0; i < n - 1; ++i) b[i] = 2 * x[i + 1] - a[i + 1]; return [a, b]; };
+const naturalSegs = (X, Y) => { const [ax, bx] = naturalCtrl(X), [ay, by] = naturalCtrl(Y); return X.slice(0, -1).map((_, i) => ({ c1: [ax[i], ay[i]], c2: [bx[i], by[i]], p0: [X[i], Y[i]], p1: [X[i + 1], Y[i + 1]] })); };
+// Path text for segments, forwards or backwards (to close a stacked area along the series below).
+const segPath = (s, back) => (back ? [...s].reverse() : s).map(g => back ? `C ${g.c2[0]} ${g.c2[1]} ${g.c1[0]} ${g.c1[1]} ${g.p0[0]} ${g.p0[1]}` : `C ${g.c1[0]} ${g.c1[1]} ${g.c2[0]} ${g.c2[1]} ${g.p1[0]} ${g.p1[1]}`).join(' ');
+// A vector whose path starts with `M x y` in parent coordinates. Figma normalises the path to its bounds,
+// so the node is moved back by the offset of the first point. Do this before the frame goes into a slot.
+const vecAt = (parent, name, d) => { const v = figma.createVector(); v.name = name; parent.appendChild(v); v.vectorPaths = [{ windingRule: 'NONZERO', data: d }]; const [, x0, y0] = d.match(/^M\s*([-\d.e]+)[\s,]+([-\d.e]+)/).map(Number); const [, x1, y1] = v.vectorPaths[0].data.match(/^M\s*([-\d.e]+)[\s,]+([-\d.e]+)/).map(Number); v.x = x0 - x1; v.y = y0 - y1; return v; };
+// ---- end group 5 extras ----

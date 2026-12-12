@@ -151,3 +151,18 @@ plus hover, focus and disabled at size=default (66 variants). Properties: `label
 - Dialogs, sheets and drawers sit on an 800×600 stand-in viewport (`viewport()`).
 - Group 4 helpers in `helpers-ext.js`: `viewport`, `centerIn`, `overlayIn`, `sides`,
   `spacer`, `popBelow`, `placeSide`, `diamond`.
+- Opacity on a bound paint is lost, at any value. Assign the bound paint first, then
+  reassign it as `{...paint, opacity}` (`paintOp()`). For a transparent border, use a
+  stroke with `visible: false` (`hideStroke()`): a hidden stroke takes no layout space.
+- An instance override with the same colour variable as the main component renders
+  black. Use `resetOverrides()` instead.
+- Vectors are normalized to their bounds after `vectorPaths` is set; move them back
+  (`vecAt()`).
+- Layers inside an instance's slot can't be moved or resized. Build the content
+  completely before `fillSlot()`, which sets Fill (use `hugSlot()` where it should hug). A
+  slot in a fixed-width container needs Fill inside the component.
+- A child hidden by a BOOLEAN property is missing from the instance's `.children`.
+- `pad(n, x, null)` throws; use `pad(n, {l, r})`. `resize()` on a horizontal component
+  fixes its height; set `counterAxisSizingMode = 'AUTO'` after it.
+- Group 5 helpers in `helpers-ext.js`: `hideStroke`, `paintOp`, `hugSlot`, `naturalCtrl`,
+  `naturalSegs`, `segPath`, `vecAt`.
