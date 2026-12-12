@@ -134,3 +134,17 @@ const segPath = (s, back) => (back ? [...s].reverse() : s).map(g => back ? `C ${
 // so the node is moved back by the offset of the first point. Do this before the frame goes into a slot.
 const vecAt = (parent, name, d) => { const v = figma.createVector(); v.name = name; parent.appendChild(v); v.vectorPaths = [{ windingRule: 'NONZERO', data: d }]; const [, x0, y0] = d.match(/^M\s*([-\d.e]+)[\s,]+([-\d.e]+)/).map(Number); const [, x1, y1] = v.vectorPaths[0].data.match(/^M\s*([-\d.e]+)[\s,]+([-\d.e]+)/).map(Number); v.x = x0 - x1; v.y = y0 - y1; return v; };
 // ---- end group 5 extras ----
+// ---- group 6 extras ----
+// Group 6 (sidebar and chat). Paste after the group 5 extras.
+// An outside stroke ring (ring-2 ring-sidebar-ring, ring-3 ring-card, shadow-[0_0_0_1px_...]): takes no layout space.
+const outRing = (n, color, w = 2) => { n.strokes = [paint(color)]; n.strokeWeight = w; n.strokeAlign = 'OUTSIDE'; return n; };
+// Single-line truncated text that fills its row (truncate). Append it first.
+const trunc = t => { t.layoutSizingHorizontal = 'FILL'; t.textAutoResize = 'HEIGHT'; t.maxLines = 1; t.textTruncation = 'ENDING'; return t; };
+// Append and set sizing in one step (w/h: 'FILL' | 'FIXED' | 'HUG').
+const add = (parent, n, w = 'FILL', h) => { parent.appendChild(n); if (w) n.layoutSizingHorizontal = w; if (h) n.layoutSizingVertical = h; return n; };
+// Restack page-level nodes from y = 0 with 80px gaps (asSet and combineAsVariants append before place() runs).
+// Returns the y where the Examples frames go.
+const stack = (page, nodes) => { let y = 0; for (const n of nodes) { n.x = 0; n.y = y; y += n.height + 80; } return y; };
+// Make a hugging text instance (BubbleContent) wrap at a width: max-w-[80%] and similar. Works inside slots.
+const wrapAt = (inst, w) => { inst.layoutSizingHorizontal = 'FIXED'; inst.resize(w, inst.height); for (const t of inst.findAll(n => n.type === 'TEXT')) { t.layoutSizingHorizontal = 'FILL'; t.textAutoResize = 'HEIGHT'; } inst.layoutSizingVertical = 'HUG'; return inst; };
+// ---- end group 6 extras ----

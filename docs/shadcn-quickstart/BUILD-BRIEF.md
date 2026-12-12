@@ -166,3 +166,8 @@ plus hover, focus and disabled at size=default (66 variants). Properties: `label
   fixes its height; set `counterAxisSizingMode = 'AUTO'` after it.
 - Group 5 helpers in `helpers-ext.js`: `hideStroke`, `paintOp`, `hugSlot`, `naturalCtrl`,
   `naturalSegs`, `segPath`, `vecAt`.
+- Expose nested instances only after appending them to their component
+  (`isExposedInstance` throws before that).
+- Set example columns back to hug height after `resize()`, and turn off clipping wherever
+  content hangs outside its frame (bubble reactions, rings).
+- Group 6 helpers in `helpers-ext.js`: `outRing`, `trunc`, `add`, `stack`, `wrapAt`.

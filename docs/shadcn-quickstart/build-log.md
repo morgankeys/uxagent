@@ -1008,3 +1008,218 @@ Conventions decided in this group:
   after it or rows that should grow (nested tooltip items) stay at the resized height.
 - In the Calendar today-selected state the `accent` corners of the today cell show behind the
   primary button, as in code.
+
+## Group 6
+
+Sidebar, Attachment, Bubble, Marker, Message, Message Scroller, Direction.
+Figma version: "Group 6: sidebar and chat" (`2432206307210030293`).
+
+Demos fetched from the registry: sidebar-demo, sidebar-07, sidebar-01. The chat demos
+(attachment-demo, attachment-states, bubble-demo, marker-demo, message-demo,
+message-scroller-demo) return 404 from `r/styles/new-york-v4/`: they are not registry items yet.
+Their source was taken from the docs pages (the code embedded in the page payload; the docs
+preview them in the "base-rhea" style with `theme-blue`). The components themselves were built from
+the new-york-v4 sources, so the colours and the Button are new-york's. `MessageAnimated` (how the
+message-scroller demo renders a message) is not published, so its messages were composed from
+Message and Bubble: user turns as `align="end"` with a default Bubble, assistant turns with a ghost
+Bubble and no avatar.
+
+Conventions decided in this group:
+
+- **Rings that take no space are outside strokes** (`outRing()`): `ring-2 ring-sidebar-ring` (focus),
+  `shadow-[0_0_0_1px_var(--sidebar-border)]` (outline menu buttons), `ring-3 ring-card`
+  (BubbleReactions).
+- **No align-self in Figma.** `self-end` children are handled by the parent: MessageContent align=end
+  aligns its slot right, and a lone end Bubble in an example sits in a right-aligned row.
+- **Parent-driven styles become a variant on the child** when the child is its own component:
+  BubbleContent has the same `variant` as its Bubble, AttachmentMedia and AttachmentDescription have
+  a `state` (error, busy) mirroring the Attachment's `data-state`, MessageFooter has `align`.
+- **Emoji are Geist text.** Figma renders them with a colour emoji fallback. Setting the range to
+  "Noto Color Emoji" draws nothing in renders.
+- **The border colour is `color/border`** wherever a component says `border-*` without a colour
+  (Tailwind v4 base `border-border`), including the Sidebar's `border-r`; `sidebar-border` only where
+  the code names it.
+- New icons on the Icons page (lucide-static 1.91.0): square-terminal `89:6`, bot `89:16`, book-open
+  `89:22`, settings-2 `89:30`, frame `89:38`, chart-pie `89:44`, map `89:51`, gallery-vertical-end
+  `89:58`, git-branch `89:65`, file-code `89:73`, paperclip `89:78`, rotate-cw `89:84`, file-text
+  `89:93`, clock `89:99`, refresh-cw `89:107`, file-warning `89:114`.
+
+### Sidebar (page `90:2`)
+
+- `SidebarMenuButton` set `90:160`, 21 variants: `variant` (default, outline) × `size` (default, sm,
+  lg) × `isActive` at state default (12), hover, focus and disabled for both variants at size default
+  (6), and `collapsed=true` (default inactive, default active, lg: 3). Width 239. TEXT `label` and
+  `description`, INSTANCE_SWAP `icon` and `trailing`, BOOLEAN `trailing` and `media`. lg has a media
+  instance (default `SidebarLogo (example)`) and a two-line column at `leading-tight` (raw 125%).
+  Active: `sidebar-accent` fill and medium weight. Focus: 2px outside `sidebar-ring` stroke. Outline:
+  `background` fill and a 1px outside `sidebar-border` stroke. Collapsed: 32 × 32 (`size-8 p-2`), lg
+  collapsed keeps the 32 media box.
+- `SidebarMenuSubButton` set `90:189`, 7 variants: `size` (md, sm) × `isActive` at state default,
+  plus hover, focus and disabled at md. Width 190, `h-7 px-2`.
+- `SidebarMenuAction` set `90:27` (default, hover, focus; ellipsis icon), `SidebarGroupAction` set
+  `90:17` (default, hover, focus; plus icon), `SidebarMenuBadge` `90:28` (raw `min-w-5` 20, `h-5`
+  `text-xs/medium` tabular).
+- `SidebarMenuSkeleton` set `90:195`: `showIcon` false/true. The text bar is raw 156, or 139 with the
+  icon (shadcn picks a random 50–90%; 70% here).
+- `SidebarGroupLabel` `90:6`: `h-8 px-2 text-xs/medium`, text at layer opacity 0.7
+  (`text-sidebar-foreground/70`), width 239.
+- `SidebarSeparator` `90:196` (`mx-2` around a Separator in `sidebar-border`), `SidebarInput`
+  `90:198` (an exposed Input, `h-8 bg-background shadow-none`), `SidebarTrigger` `90:201` (an
+  exposed ghost icon Button at `size-7` with panel-left), `SidebarRail` set `90:211` (default,
+  hover: raw 16 × 300 with the 2px line at x 8 in `sidebar-border`).
+- `SidebarMenuSubItem` `91:39`, `SidebarMenuSub` `91:43` (raw left 15 / right 13 padding for
+  `mx-3.5` plus `translate-x-px`, then `border-l border-sidebar-border px-2.5 py-0.5`, slot gap-1),
+  `SidebarMenuItem` `91:63` (exposed button; BOOLEAN `sub`, `action`, `badge`, the action and badge
+  absolute at `right-1 top-1.5`), `SidebarMenu` `91:90` (slot gap-1), `SidebarGroupContent` `91:129`,
+  `SidebarGroup` `91:161` (`p-2`, width 255, BOOLEAN `action` at `top-3.5 right-3`),
+  `SidebarHeader` `91:202`, `SidebarContent` `91:290` (clips), `SidebarFooter` `91:252`.
+- `Sidebar` set `91:3052`, 13 variants: `side` × `variant` (sidebar, floating, inset) at
+  `collapsible=offcanvas, state=expanded` (6), the same 6 at `collapsible=icon, state=collapsed`,
+  and `collapsible=none`. Width 255 (16rem), raw height 600. Collapsed: 48 (`--sidebar-width-icon`
+  3rem), or raw 66 for floating and inset (3rem + `spacing(4)` + 2px). Floating: `p-2` around a
+  `rounded-lg border shadow-sm` box. `variant=sidebar` has the `border-r` (or `border-l`) in
+  `color/border`. offcanvas collapsed (the sidebar off screen) is not drawn.
+- `SidebarInset` set `91:3076`, 3 variants: default (`bg-background`), inset expanded, inset
+  collapsed. Inset is raw 8 padding around a `main` box with `rounded-xl` and `shadow/sm` (`m-2
+  ml-0`, or `ml-2` when collapsed). Raw 768 × 600.
+- `SidebarProvider` set `91:3213`: `inset` false/true (`bg-sidebar` when true). Raw 1024 × 600, a
+  row slot.
+- `SidebarLogo (example)` `90:3`: sidebar-07's logo box (`size-8 rounded-lg bg-sidebar-primary` with
+  gallery-vertical-end). It is an example part, not a shadcn export.
+- Examples `95:3830`, Dark `95:3831`:
+  - sidebar-demo: the Application group (Home, Inbox, Calendar, Search, Settings) and a trigger.
+  - sidebar-07 expanded: TeamSwitcher (lg button with logo, chevrons-up-down), NavMain with
+    Playground open (sub items), Projects with "More" at 0.7, NavUser (Avatar, image off "CN",
+    `rounded-lg`), and an inset with the `h-16` header (trigger, vertical separator, Breadcrumb) and
+    the `bg-muted/50` boxes.
+  - sidebar-07 collapsed to icons, with TooltipContent side=right "Playground" 5px from the button.
+  - "parts and states (collapsible=none)" (`96:2456`, Dark `96:2637`): active item with badge 24,
+    hover with badge 3, menu action, disabled, focus, outline, sm, group action, separator, a
+    skeleton group, and a footer.
+
+### Attachment (page `99:2`)
+
+- `Attachment` set `99:326`, 11 variants: `size` (default, sm, xs) × `orientation` (horizontal,
+  vertical) at state done (6), idle, uploading, processing and error horizontal (4), and uploading
+  vertical. BOOLEAN `actions`. `rounded-xl` (xs `rounded-lg`) `border bg-card`; with content the
+  padding is `px-2.5 py-2` / `px-2 py-1.5` / `px-1.5 py-1` and the gap 2 / 2.5 / 1.5 (on the slot
+  too). Horizontal: raw width 280 (`min-w-40 w-fit`; examples fill, as the demos use `w-full`).
+  Vertical: `w-30`, raw 120 (no spacing/30 token); the media fills the width and the actions sit
+  absolute at `top-3 right-3`. idle: dashed border (raw dash 3/3). error: `border-destructive/30`
+  (paint opacity), destructive media and description.
+- `AttachmentMedia` set `99:59`, 11 variants: `variant` (icon, image) × `size` (default `w-10`, sm
+  `w-8`, xs `w-7 rounded-md` with a 14px svg) horizontal, vertical (98, svg 24), plus `state=error`
+  (`bg-destructive/10` tint, destructive icon) and `state=busy` image (opacity 0.6, both
+  orientations). INSTANCE_SWAP `icon`. Images are placeholders (muted-foreground at 25% with an image
+  icon), as the demo's Unsplash photos cannot be loaded.
+- `AttachmentContent` `99:13` (slot; `px-1` set on the instance when vertical), `AttachmentTitle`
+  set `99:7` (`size` default text-sm, sm text-xs; truncate, medium, raw 125%), `AttachmentDescription`
+  set `99:12` (`state` default, error at 80% opacity; `mt-0.5` as top padding), `AttachmentActions`
+  `99:66` (slot), `AttachmentAction` `99:60` (an exposed ghost icon-xs Button with x),
+  `AttachmentTrigger` `99:72` (an empty 160 × 58 box: it is an invisible `absolute inset-0` button),
+  `AttachmentGroup` `99:73` (slot `gap-3`, `py-1`, clips).
+- Examples `99:670`, Dark `99:671`: attachment-demo (three vertical images in a group, uploading
+  with a Spinner, done), attachment-states (idle, uploading, processing, error with retry and remove,
+  done with check), and the sizes and orientations.
+- Not modelled: the title shimmer while busy, the hover background with a trigger, focus-within
+  ring, scroll fade in the group.
+
+### Bubble (page `101:2`)
+
+- `BubbleContent` set `101:19`, 7 variants: `variant` (default, secondary, muted, tinted, outline,
+  ghost, destructive). `rounded-xl border border-transparent px-3 py-2 text-sm`, `leading-relaxed`
+  (raw 162.5%), TEXT `text`. The text hugs; `wrapAt()` makes it wrap at a width.
+  - tinted is `oklch(from var(--primary) 0.93 calc(c*0.4) h)` (dark 0.3), which has no token: a
+    `primary` tint at 10% over the surface. With the neutral primary this gives #e8e8e8 in light
+    (exact) and about #202020 in dark (code: #2e2e2e).
+  - destructive is `bg-destructive/10` in both modes (dark is /20 in code).
+  - ghost has no fill, padding or radius.
+- `Bubble` set `101:135`, 14 variants: `variant` × `align` (start, end). A vertical `gap-1` with a
+  slot holding the BubbleContent of the same variant; align=end aligns the slot right. BOOLEAN
+  `reactions` shows an exposed BubbleReactions pinned bottom right (`bottom-0 translate-y-3/4
+  right-3`: y = height − a quarter of the pill).
+- `BubbleReactions` set `101:32`, 4 variants: `side` × `align` (where it sits; the Bubble places it).
+  `rounded-full bg-muted px-1.5 py-0.5`, slot gap-1, `ring-3 ring-card` as a 3px outside stroke.
+- `BubbleGroup` `101:136`: slot `gap-2`.
+- Examples `101:330`, Dark `101:331`: bubble-demo (with the 👍 and 👍🔥👀+2 reactions) and each
+  variant start and end.
+
+### Marker (page `102:2`)
+
+- `Marker` set `102:25`, 3 variants: `variant` (default, separator, border). Raw width 384,
+  `min-h-4 gap-2 text-sm text-muted-foreground`. separator: `h-px bg-border` lines on both sides,
+  gap 12 (gap-2 plus `mr-1`/`ml-1`), no icon. border: `border-b pb-2`. BOOLEAN `icon`.
+- `MarkerIcon` `102:3`: `size-4`, INSTANCE_SWAP `icon` (git-branch). Recolour a swapped icon or
+  Spinner to `muted-foreground`.
+- `MarkerContent` `102:6`: TEXT `text` in `muted-foreground`.
+- Examples `102:73`, Dark `102:74`: marker-demo (git-branch, Spinner "Thinking...", separator
+  "Conversation compacted", search "Explored 4 files") and the three variants. The shimmer on
+  "Thinking..." is not modelled.
+
+### Message (page `104:2`)
+
+- `Message` set `104:102`, 4 variants: `align` (start, end) × `footer` (false, true). Raw width 384,
+  `gap-2`, items aligned to the bottom (the avatar is `self-end`); end puts the avatar last
+  (`flex-row-reverse`). footer=true wraps the avatar in a frame with a raw 32 bottom padding
+  (`-translate-y-8`) and adds a MessageFooter to the content. BOOLEAN `avatar`; the avatar and
+  content are exposed.
+- `MessageContent` set `104:33`, 2 variants: `align`. Slot `gap-2.5`; end aligns the slot right
+  (children `self-end`).
+- `MessageAvatar` `104:10`: `min-w-8 rounded-full bg-muted`, clips, an exposed Avatar with image off
+  and fallback "R" (the demo's `/avatars/*.png` are not available).
+- `MessageHeader` `104:3` and `MessageFooter` set `104:9` (`align` start, end: justify-end):
+  `px-3 text-xs/medium muted-foreground`, raw width 300 (fill in a MessageContent).
+- `MessageGroup` `104:103`: slot `gap-2`.
+- Examples `104:434`, Dark `104:435`: message-demo (ME and R avatars, "Delivered" footer, a
+  BubbleGroup with a 👍 reaction, Marker "**Oliver** is typing..." with the name in medium), and a
+  header, a MessageGroup, and a ghost Bubble without an avatar.
+
+### Message Scroller (page `107:2`)
+
+- `MessageScroller` `107:46`: raw 384 × 400, clips; an exposed `viewport` (Fill) and an exposed
+  MessageScrollerButton at `bottom-4`, centred (BOOLEAN `button`).
+- `MessageScrollerViewport` `107:36` (slot, clips), `MessageScrollerContent` `107:28` (slot `gap-8`,
+  24 padding from the demo's `p-(--card-spacing)`), `MessageScrollerItem` `107:25` (slot).
+- `MessageScrollerButton` set `107:24`, 4 variants: `direction` (end, start) × `active`. An exposed
+  secondary icon-sm Button with `bg-background`; start uses an arrow-up swap (an icon inside an
+  instance cannot be rotated); active=false is opacity 0. new-york's Button has no `border` class, so
+  `border-border` draws nothing and the button is white on a white card (as in code).
+- Examples `107:531`, Dark `107:532`: the message-scroller-demo card (h-140 = 560, `max-w-sm`,
+  `gap-0`). Header "New Chat" / "How can I help you today?" with `gap-1`, `border-b` and `pb-6`, an
+  outline icon Button with rotate-cw. The scroller holds the composed conversation: a user turn with
+  an Attachment (message-list.tsx) and a Bubble, an assistant turn with a Marker "Explored 4 files"
+  and a ghost Bubble, a separator Marker "Conversation compacted", a second user turn, and an
+  assistant Marker with a Spinner "Thinking...". The Attachment and Markers were added to show the
+  chat components together (the demo only streams text). Footer: a block InputGroup whose textarea
+  is the demo's `h-14 px-3 py-2.5` div with the next message clamped to two lines, and a block-end
+  addon (`pt-1`) with an outline plus and a default arrow-up InputGroupButton (`ml-auto` as
+  space-between). Below: "Demo is read only. Press send to send messages." Not modelled: the
+  dropdown menu on the plus button, the tooltip on reset, the Empty state, scroll fade.
+
+### Direction (page `107:703`)
+
+- No components. A note frame `107:704`: DirectionProvider wraps Radix's DirectionProvider
+  (`Direction` from radix-ui) to set `ltr`/`rtl` for every primitive below it, takes `dir` or
+  `direction`, renders only its children; `useDirection` reads it. RTL screens are drawn by mirroring
+  the layout.
+
+### Notes for later
+
+- **`isExposedInstance` needs the instance inside a component first.** Set it after `appendChild`,
+  or it throws "Instance must be contained within a component".
+- **An instance's children cannot be rotated** ("cannot be overridden in an instance:
+  relative-transform"): swap to a mirrored icon instead (arrow-up for a rotated arrow-down).
+- **`hugSlot()` collapses fixed-width instances** (a vertical Attachment went to about 20px). Set
+  them back with `layoutSizingHorizontal = 'FIXED'` and `resize()`.
+- **`col()` frames that are resized become fixed height.** Set `primaryAxisSizingMode = 'AUTO'`
+  after `resize()`, or example columns collapse to 10px.
+- **Slots and example frames clip by default.** Absolute children that hang outside (bubble
+  reactions, a popover) need `clipsContent = false` on the slot and on every frame around them.
+- **Swapping an icon then recolouring with the main component's variable renders black**; recolour
+  only when the colour differs.
+- **Nodes inside an instance's slot go stale after `fillSlot()` moves them**; find them again with
+  `findAllInst()`.
+- `tint()` needs an auto-layout parent: use `col()`, not `createFrame()`.
+- There is no `spacing/30` token (`w-30`); 120 is raw.
+- `bg-muted` and `bg-accent` parts (MessageAvatar, muted bubbles, the skeleton) are nearly invisible
+  on the grey canvas; check them in the Examples frames.
