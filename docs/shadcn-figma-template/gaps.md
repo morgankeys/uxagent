@@ -33,13 +33,13 @@ Third-party libraries are noted only where they shape what Figma has to show.
 
 ### P1
 
-- [ ] **Card**: a surface for grouped content (`rounded-xl border bg-card shadow-sm py-6 gap-6`).
+- [x] **Card**: a surface for grouped content (`rounded-xl border bg-card shadow-sm py-6 gap-6`).
   Parts: Card, CardHeader, CardTitle, CardDescription, CardAction (top-right slot),
   CardContent, CardFooter. No variants. Deps: none. Used by chart, login and dashboard blocks.
-- [ ] **Badge**: a small status label. Variants: default, secondary, destructive, outline,
+- [x] **Badge**: a small status label. Variants: default, secondary, destructive, outline,
   ghost, link; hover only when rendered as a link (`[a&]:hover`), focus-visible ring,
   aria-invalid. Deps: none.
-- [ ] **Alert**: an inline callout with optional icon. Parts: Alert, AlertTitle,
+- [x] **Alert**: an inline callout with optional icon. Parts: Alert, AlertTitle,
   AlertDescription. Variants: default (`bg-card`), destructive. Layout changes when an
   icon is present (2-column grid). Deps: none.
 - [ ] **Table**: styled HTML table. Parts: Table, TableHeader, TableBody, TableFooter

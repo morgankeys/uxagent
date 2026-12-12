@@ -34,6 +34,7 @@ Design System" kit). Checkpoint saved in its version history as "Variable-driven
 | `audit/` | One structural spec and one binding map per component and page. |
 | `binding-log.md` | What the binding passes did, page by page. |
 | `cleanup-log.md` | Renames, deletions, rebuilt doc pages, remaining raw values. |
+| `build-log.md` | Components built after the cleanup (UXA-21 onwards): node ids and open decisions. |
 | `tools/` | The `use_figma` scripts used: `apply-bindings.js`, `scan-raw.js`. |
 
 ## Not done yet
