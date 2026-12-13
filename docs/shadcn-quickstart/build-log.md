@@ -1223,3 +1223,65 @@ Conventions decided in this group:
 - There is no `spacing/30` token (`w-30`); 120 is raw.
 - `bg-muted` and `bg-accent` parts (MessageAvatar, muted bubbles, the skeleton) are nearly invisible
   on the grey canvas; check them in the Examples frames.
+
+## Cover and Foundations
+
+Figma version: "Cover and Foundations" (`2432214691496210473`).
+
+### Cover (page `0:1`)
+
+- `Cover` frame `109:2`, 1920×1080, horizontal auto-layout, `background` fill, padding and gap
+  `spacing/24`. Left column `109:3`: Badge (secondary) "Figma design library", title
+  (`109:13`), subtitle (`typography/lead`, `muted-foreground`), a Separator, the sources and
+  versions (registry, theme neutral, Tailwind 4.3.5, lucide, Geist) and a one-line note.
+- Showcase: `Showcase (Light)` `109:39` and `Showcase (Dark)` `109:223` (a clone with
+  `DARK()`). Each holds a Card instance (`109:41` in Light) with a login form built from real
+  instances: CardHeader (action off), Label + Input (`state=filled`), Switch (checked) + Label,
+  and CardFooter with Button default "Login" and outline "Login with Google"; then a Button row
+  (default, secondary, outline, ghost, outline icon) and a Badge row (default, secondary,
+  destructive, outline).
+- Raw: the title uses `textV` at `text/6xl`, `font-weight/extrabold`, `line-height/6xl`, with
+  tracking −2.5% raw (`tracking-tight`); no text style is that large.
+- Not done: the file thumbnail. `figma.setFileThumbnailNodeAsync` is "not a supported API" in
+  `use_figma`; set it by hand (right-click the Cover frame, "Set as thumbnail").
+
+### Foundations (page `5:2`)
+
+Seven 1440-wide auto-layout section frames, stacked with 80px gaps, each with a
+`typography/h2` title and a `typography/muted` description, padding `spacing/16`.
+
+- `How the tokens work` `110:136`: three cards (Tailwind primitives → Theme semantic tier →
+  Components) with `icon/arrow-right` between them.
+- `Theme colours` `110:157`: all 31 Theme `color/*` variables in shadcn's groups (Base, Card and
+  popover, Primary/secondary/muted/accent, Destructive, Border/input/ring, Chart, Sidebar). Each
+  row: a Light swatch, a Dark swatch (a frame with the Theme mode set to Dark), the token, the
+  theme.css name (`--primary`), the `@theme inline` name (`--color-primary`, from the WEB code
+  syntax), and the Tailwind primitive it aliases in Light and Dark (read from the variables).
+  Dark `border`, `input` and `sidebar-border` are shown as "white / 10% (raw)" and "15%".
+- `Tailwind palette` `110:500`: 26 palettes × 11 shades as 96×32 swatches bound to the hidden
+  Tailwind `color/<palette>/<shade>` variables, plus `white` and `black`; labelled as the
+  mirrored primitives, not for direct use.
+- `Typography` `111:169`: all 22 text styles with a sample (shadcn's Typography demo text for
+  `typography/*`) and the spec read from the style (family, size, weight, line height,
+  tracking) plus the variables it binds.
+- `Spacing` `111:307`: the 35 spacing steps in two columns; each bar's width is bound to its
+  variable (`spacing/0` stays unbound at 0.01px, since a zero width can't be set).
+- `Radius` `111:489`: Theme `radius/xs, sm, md, lg, xl, 2xl, 3xl, 4xl, full, base` as 96px boxes
+  with the CSS variable, px value and the `calc(var(--radius) ± n)` derivation; the
+  description notes `--radius` = 0.625rem (10px).
+- `Shadows and rings` `111:544`: the 9 effect styles on `card` tiles (`radius/lg`) with
+  Tailwind's values; `ring/focus` and `ring/invalid` tiles also carry the `ring` /
+  `destructive` border the components pair them with. Light only: the effect colours are raw.
+
+Raw values and notes:
+
+- Fixed widths for table columns and labels (48, 96, 120, 160 to 340px) and the swatch sizes
+  (38×38, 96×32, 96×96, 224×120) are layout-only and raw.
+- The Dark swatch is wrapped twice (`Dark` > `surface`, both in Dark mode): a first fix for
+  what looked like a Light surface. The plugin's own render was correct all along;
+  `get_screenshot` draws the Dark `border` (white at 10%) much lighter than it is. Check Dark
+  swatches with `node.screenshot()`.
+- The Shadows grid has `clipsContent = false` and `spacing/12` bottom padding so the larger
+  shadows aren't cut off.
+- Not modelled in the text styles (noted on the page): blockquote's italic and `border-l-2 pl-6`,
+  inline-code's `bg-muted` padding and radius, h2's `border-b pb-2`.
