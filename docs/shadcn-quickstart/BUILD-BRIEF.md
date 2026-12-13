@@ -171,3 +171,8 @@ plus hover, focus and disabled at size=default (66 variants). Properties: `label
 - Set example columns back to hug height after `resize()`, and turn off clipping wherever
   content hangs outside its frame (bubble reactions, rings).
 - Group 6 helpers in `helpers-ext.js`: `outRing`, `trunc`, `add`, `stack`, `wrapAt`.
+- QA pass: a bound paint's opacity is dropped in every instance, so every translucent
+  token colour is a back rectangle with layer opacity (`tintOf`, `strokeTint`). An
+  instance override with a bound paint also loses the variable's own alpha (Dark `input`
+  and `border`). Rings need a raw white fill at 0.1% and clipping (`ringFill`, `ringOn`).
+  A transparent border is a raw black stroke at opacity 0 (`clearStroke`).

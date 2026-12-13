@@ -1285,3 +1285,81 @@ Raw values and notes:
   shadows aren't cut off.
 - Not modelled in the text styles (noted on the page): blockquote's italic and `border-l-2 pl-6`,
   inline-code's `bg-muted` padding and radius, h2's `border-b pb-2`.
+
+## QA pass
+
+Figma version "QA pass". The helpers are under `// ---- QA extras ----` in `tools/helpers-ext.js`
+(`ringFill`, `ringOn`, `clearStroke`, `backRect`, `tintOf`, `strokeTint`).
+
+### What we learned
+
+- **When a paint is bound to a variable, its opacity is dropped in every instance.** This applies to
+  fills and strokes. The main component shows `bg-primary/90`, but every instance renders and reads
+  opacity 1. Raw (unbound) paints keep their opacity. So a translucent token colour is modelled as a
+  layer: a stretched, absolute back rectangle with the bound colour and a layer opacity (`tintOf`,
+  `strokeTint`).
+- **An instance override with a bound paint loses the variable's own alpha.** In Dark, `input` and
+  `border` are white at 15% and 10%. Overridden, they render as opaque white or at the wrong opacity.
+  `resetOverrides()` does not bring them back. That is why `dark:bg-input/30` and `dark:border-input`
+  are not modelled. Re-cloning the frame was the only fix that worked.
+- **A ring (spread 3) renders only when the node has a visible fill and clips its content.** A
+  bound `background` fill at 2% turns opaque in instances, and opacity 0 renders no ring. A raw white
+  fill at 0.1% works (`ringFill`, `ringOn`).
+- **A raw `{black, opacity 0}` stroke keeps its 1px in the box** (`border-transparent`,
+  `clearStroke`). Before, several variants had a visible bound border at 1.
+- **Binding the effect styles to `color/ring` and `color/destructive` sets alpha to 1** (full-opacity
+  rings). `ring/focus` and `ring/invalid` stay raw: rgb 0.63 at 0.5, and red-600 at 0.2, spread 3.
+
+### Fixes by page
+
+- **Button:** hover tints were moved to layers: default primary/90, destructive/90, secondary/80.
+  All six focus variants (`6:225`, `6:243` invalid, `6:261`, `6:279`, `6:297`, `6:315`) now clip and
+  have a ring fill, and the ring shows.
+- **Badge:** transparent borders on the ten variants that showed a 1px border. Hover tints at /90 on
+  primary, secondary and destructive. The rings show on the three focus and three invalid variants.
+- **Item:** transparent borders. The muted/50 fill and the accent/50 hover are now layers. The rings
+  show on the three focus variants.
+- **Alert:** in the destructive variant, AlertDescription has layer opacity 0.9
+  (`text-destructive/90`).
+- **Switch:** transparent borders on the six non-focus variants. In Examples (Dark), the unchecked
+  switch was invisible (its input/80 override was lost). It is now raw white at 12%, which is
+  input/80 in Dark.
+- **Card:** Examples (Dark) was re-cloned from Light after a test override broke it. The new id is
+  `114:13296`, at the same place.
+- **Form control ring variants** (`25:12, 25:14, 25:30, 25:32, 26:4, 26:5, 27:4, 27:5, 27:10,
+  27:13, 30:55, 30:59, 30:71, 30:75, 33:122, 33:134, 35:6` to `35:36`, `36:11, 36:15, 38:19,
+  38:23`): the bound `background` fills at 2% turned opaque in instances. They were replaced with
+  the raw ring fill. Accordion `67:13` and Calendar `80:10` had an opaque background that the source
+  does not have; they got the ring fill too.
+- **Tabs:** the inactive focus triggers (`69:15`, `69:46`) now have a ring fill and clip content.
+- **Chart:** the ChartTooltipContent border is now a border/50 layer. The two tooltip rows were set
+  to not clip content, because they were clipping the shadows and borders.
+- **Attachment:** the error variant's border is now a destructive/30 layer.
+- **Sidebar:** the inset paddings of 8 are bound to `spacing/2`.
+- **Message:** the avatar bottom padding of 32 is bound to `spacing/8`.
+- **Message Scroller:** the header icon button was squeezed to 18×36 in the CardAction slot. It is
+  now fixed at 36×36 in Light and Dark. No other squeezed icon buttons were found in the file.
+- **Bubble:** removed the stray empty 1×1 frame "spacer" (`101:193`). This was the only removal.
+
+Visual pass: every page's Examples and Examples (Dark) frames were screenshotted, plus Cover,
+Foundations and Icons. Ring variant instances were checked together on one composite.
+
+### Still raw, and why
+
+- Values already accepted as raw earlier in the log: Navigation Menu pad 2, Tooltip and Chart
+  radius 2 (`rounded-[2px]`), Sonner's CSS values (gap 2, radius 4, pads 13 and 4), Tabs pad 3,
+  Scroll Area thumb padding, Sidebar pads 13 and 15.
+- No token exists for: Avatar group gap −8, Field gap −6 (negative), Checkbox radius 4.
+- Added in this pass, on purpose: transparent strokes (`#000` at 0), ring fills (white at 0.1%),
+  Switch Dark unchecked (white at 12%), the effect style colours. Bubble's `#000` at 0 strokes are
+  transparent too.
+
+### Not fixed
+
+- `dark:bg-input/30` and `dark:border-input` on the outline Button, Input and the active Tabs
+  trigger. An override cannot express them, because the variable's alpha is lost. In Dark they show
+  the Light treatment.
+- Input OTP active slot: the left side of the ring is partly covered by the neighbouring slot. This
+  is minor.
+- Form: the error example's value "s" shows in the muted colour. This is minor.
+- The Button page has only the component set, with no Examples frames. Nothing was added.

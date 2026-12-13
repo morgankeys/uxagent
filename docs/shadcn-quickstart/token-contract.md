@@ -20,8 +20,8 @@ component inspected in Dev Mode shows the class's variable.
 | Figma path | CSS (WEB code syntax) | Scopes |
 | --- | --- | --- |
 | `color/<palette>/<shade>`: 26 palettes × 50…950, plus `color/white` and `color/black` | `var(--color-red-500)` | none (hidden) |
-| `spacing/0` … `spacing/96` (35 steps; `spacing/0_5` is 0.5) | `calc(var(--spacing) * 2.5)` | gap, width and height |
-| `radius/xs` … `radius/4xl` (2, 4, 6, 8, 12, 16, 24, 32), `radius/full` (9999) | `var(--radius-md)` | none (hidden) |
+| `spacing/0` … `spacing/96` (35 steps; `spacing/2_5` is 2.5) | `calc(var(--spacing) * 2.5)`; `spacing/px` is `1px` | gap, width and height |
+| `radius/xs` … `radius/4xl` (2, 4, 6, 8, 12, 16, 24, 32), `radius/full` (9999) | `var(--radius-md)`; `radius/full` is `calc(infinity * 1px)` | none (hidden) |
 | `text/xs` … `text/9xl` | `var(--text-sm)` | font size |
 | `line-height/*` | `var(--text-sm--line-height)` | line height |
 | `font-weight/thin` … `font-weight/black` | `var(--font-weight-medium)` | font weight |
@@ -114,7 +114,7 @@ them, so they are raw rather than aliases.
 | `radius/lg` | `var(--radius-lg)` = `var(--radius)` | aliases `radius/base` |
 | `radius/xl` | `var(--radius-xl)` = `calc(var(--radius) + 4px)` | 14 |
 | `radius/2xl` … `radius/4xl` | `calc(var(--radius) + 8px)` … `+ 16px` | 18, 22, 26 |
-| `radius/xs`, `radius/full` | Tailwind's | alias `Tailwind` |
+| `radius/xs`, `radius/full` | `var(--radius-xs)`, `calc(infinity * 1px)` | alias `Tailwind` |
 
 ### Fonts
 
@@ -126,12 +126,13 @@ them, so they are raw rather than aliases.
 ## Styles
 
 - **Text styles (22):** `text-<size>/<weight>` for the sizes and weights shadcn's
-  components use, and `typography/h1` … `typography/blockquote` from shadcn's Typography
+  components use (with a `leading-none` variant where components set it), and `typography/h1` … `typography/blockquote` from shadcn's Typography
   page. They bind `font/*` from Theme and size, weight and line height from Tailwind.
   Geist has no italic, so the blockquote is upright.
 - **Effect styles (9):** `shadow/2xs` … `shadow/2xl` with Tailwind's values, plus
-  `ring/focus` (`ring-ring/50`, spread 3) and `ring/invalid` (`ring-destructive/20`). The
-  build log's QA section says whether the ring colours follow the theme in Dark.
+  `ring/focus` (`ring-ring/50`, spread 3) and `ring/invalid` (`ring-destructive/20`). Their colours are
+  Light-mode values: binding them to a variable drops the alpha, so they don't follow the
+  theme in Dark.
 
 ## What is raw on purpose
 

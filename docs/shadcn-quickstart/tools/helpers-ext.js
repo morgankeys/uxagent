@@ -148,3 +148,24 @@ const stack = (page, nodes) => { let y = 0; for (const n of nodes) { n.x = 0; n.
 // Make a hugging text instance (BubbleContent) wrap at a width: max-w-[80%] and similar. Works inside slots.
 const wrapAt = (inst, w) => { inst.layoutSizingHorizontal = 'FIXED'; inst.resize(w, inst.height); for (const t of inst.findAll(n => n.type === 'TEXT')) { t.layoutSizingHorizontal = 'FILL'; t.textAutoResize = 'HEIGHT'; } inst.layoutSizingVertical = 'HUG'; return inst; };
 // ---- end group 6 extras ----
+
+// ---- QA extras ----
+// QA pass. Paste after the group 6 extras. Found here: paint opacity on a variable-bound paint is
+// dropped in every instance (fills and strokes read opacity 1 there), even when the main component
+// shows it. Raw (unbound) paints keep their opacity. So translucent colours are layers with opacity.
+// A ring's spread needs a visible fill and clipping. A raw white fill at 0.1% is enough, and stays
+// invisible in instances and in Dark (opacity 0 renders no ring; a bound background turns opaque).
+const ringFill = n => { n.fills = [{ type: 'SOLID', color: { r: 1, g: 1, b: 1 }, opacity: 0.001 }]; return n; };
+const ringOn = async (n, kind = 'focus') => { await n.setEffectStyleIdAsync(ES('ring/' + kind).id); n.clipsContent = true; if (!n.fills.filter(p => p.visible !== false).length) ringFill(n); return n; };
+// `border-transparent` that keeps its 1px in the box: a raw stroke at opacity 0 (CSS `transparent`).
+const clearStroke = n => { n.strokes = [{ type: 'SOLID', color: { r: 0, g: 0, b: 0 }, opacity: 0 }]; return n; };
+// A stretched, absolute rectangle at the back of an auto-layout node, with the node's corner radii (bound or raw).
+const backRect = (n, name) => { const x = figma.createRectangle(); x.name = name; x.fills = []; n.insertChild(0, x); x.layoutPositioning = 'ABSOLUTE'; x.x = 0; x.y = 0; x.resize(n.width, n.height); x.constraints = { horizontal: 'STRETCH', vertical: 'STRETCH' };
+  for (const k of ['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomRightRadius']) { const b = n.boundVariables && n.boundVariables[k]; if (b) x.setBoundVariable(k, __vars.find(v => v.id === b.id)); else x[k] = n[k]; } return x; };
+// Replace a node's own fill with a translucent layer (bg-primary/90, bg-accent/50) that survives instances.
+const tintOf = (n, color, op) => { n.fills = []; const x = backRect(n, `bg (${color}/${Math.round(op * 100)})`); fill(x, color); x.opacity = op; return x; };
+// Replace a node's stroke with a translucent one (border-destructive/30, border-border/50): a back
+// rectangle with the full-opacity stroke and a layer opacity. The node keeps its stroke weight in the
+// box as a transparent raw stroke.
+const strokeTint = (n, color, op) => { const w = typeof n.strokeWeight === 'number' ? n.strokeWeight : 1, dash = n.dashPattern; const x = backRect(n, `border (${color}/${Math.round(op * 100)})`); stroke(x, color, w, 'INSIDE'); if (dash && dash.length) x.dashPattern = dash; x.opacity = op; clearStroke(n); return x; };
+// ---- end QA extras ----
