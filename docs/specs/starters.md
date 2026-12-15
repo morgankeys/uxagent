@@ -229,7 +229,7 @@ checks it and reports what's missing, and never changes it.
 
 ## The Figma file (UXA-23)
 
-- The source file is `CyjGotTJ6Rzmqu2Xi2GxKg` ("UX Agent - shadcn quickstart"). It
+- The source file is `CyjGotTJ6Rzmqu2Xi2GxKg` ("shadcn UI - Code to Figma"). It
   replaces the community-kit file `GeggzmrjuzaRR0IiOGPp7g`. How it's built is in
   `docs/shadcn-quickstart/`, which is for working on the package and isn't shipped.
 - **The repo holds the `.fig`** (decision 3), saved with Figma's "Save local copy", at
