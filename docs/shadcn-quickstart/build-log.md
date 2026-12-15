@@ -246,7 +246,7 @@ Conventions decided in this group:
 
 - `Input` set `25:18`, 5 variants: `state` (default, filled, focus, invalid, disabled).
   Property `value`. Width 320 bound to `spacing/80`. Examples `25:21`, Dark `25:22`.
-- Not modelled: `dark:bg-input/30`, file input styles, `md:text-sm` (text-sm throughout).
+- Not modelled: `dark:bg-input/30` (fixed: see "Namespace and Dark helpers"), file input styles, `md:text-sm` (text-sm throughout).
 
 ### Textarea (page `25:25`)
 
@@ -1305,7 +1305,8 @@ Figma version "QA pass". The helpers are under `// ---- QA extras ----` in `tool
 - **An instance override with a bound paint loses the variable's own alpha.** In Dark, `input` and
   `border` are white at 15% and 10%. Overridden, they render as opaque white or at the wrong opacity.
   `resetOverrides()` does not bring them back. That is why `dark:bg-input/30` and `dark:border-input`
-  are not modelled. Re-cloning the frame was the only fix that worked.
+  were not modelled here (fixed later with mode-switching variables on the main components; see
+  "Namespace and Dark helpers"). Re-cloning the frame was the only fix that worked.
 - **A ring (spread 3) renders only when the node has a visible fill and clips its content.** A
   bound `background` fill at 2% turns opaque in instances, and opacity 0 renders no ring. A raw white
   fill at 0.1% works (`ringFill`, `ringOn`).
@@ -1360,9 +1361,9 @@ Foundations and Icons. Ring variant instances were checked together on one compo
 
 ### Not fixed
 
-- `dark:bg-input/30` and `dark:border-input` on the outline Button, Input and the active Tabs
-  trigger. An override cannot express them, because the variable's alpha is lost. In Dark they show
-  the Light treatment.
+- Fixed in "Namespace and Dark helpers": `dark:bg-input/30` and `dark:border-input` on the outline
+  Button, Input and the active Tabs trigger. An override cannot express them, because the variable's
+  alpha is lost, so they are now `figma-only/` variables bound on the main components.
 - Input OTP active slot: the left side of the ring is partly covered by the neighbouring slot. This
   is minor.
 - Form: the error example's value "s" shows in the muted colour. This is minor.
@@ -1386,8 +1387,8 @@ Figma version: "Button examples" (`2433300257926364351`). Fills the gap noted un
 - Icon added: `icon/circle-fading-arrow-up` (`117:168`) with `tools/icon-import.md`.
 - Raw / deviations: button-loading's `disabled` is layer opacity 0.5 on the size=sm instance (the
   set has state=disabled only at size=default). button-with-icon uses Tabler's `IconGitBranch` in the
-  source; lucide `git-branch` is used. Not modelled: `dark:bg-input/30 dark:border-input` on outline
-  and `dark:bg-destructive/60` (see "QA pass", Not fixed), `animate-spin` on the Spinner.
+  source; lucide `git-branch` is used. Not modelled: `dark:bg-destructive/60` (see "QA pass", Not fixed;
+  the outline's `dark:bg-input/30 dark:border-input` is fixed in "Namespace and Dark helpers"), `animate-spin` on the Spinner.
 
 ## Type wrapper and ring variables
 
@@ -1496,3 +1497,82 @@ Notes:
   `parent` chain ends at the slot frame (`parent` is null). These are not orphans.
 - `tools/helpers.js` now has `sectionNamed(group, name)`, which opens the group page and
   finds or adds the component's Section; `tools/button.js` uses it.
+
+## Namespace and Dark helpers
+
+Figma versions: "Before namespace and Dark helpers" (`2433321629149916810`), then "Namespace and
+Dark helpers" (`2433322195537485324`). Decided by Morgan: the design system's own variables are
+namespaced, and the `dark:` looks are modelled with Figma-only variables.
+
+Variables (`Theme` is now 86):
+
+- **Namespace.** The WEB code syntax of the 78 Theme token variables changed from `var(--<name>)`
+  to `var(--shadcnui-<name>)` (0 left with the old form; the Tailwind collection is unchanged).
+  For example `var(--color-primary)` → `var(--shadcnui-color-primary)`, `var(--radius)` →
+  `var(--shadcnui-radius)`, `var(--font-sans)` → `var(--shadcnui-font-sans)`,
+  `var(--text-sm--line-height)` → `var(--shadcnui-text-sm--line-height)`. `radius/full` was
+  `calc(infinity * 1px)` and is now `var(--shadcnui-radius-full)`; `radius/xs` is
+  `var(--shadcnui-radius-xs)`. `theme.css` will map these onto shadcn's and Tailwind's names.
+- **Rings renamed.** `ring/focus` → `figma-only/ring-focus` (`VariableID:120:175`), `ring/invalid`
+  → `figma-only/ring-invalid` (`VariableID:120:176`). Values, scopes, descriptions and the
+  `color-mix(…)` code syntax are unchanged. The `ring/focus` and `ring/invalid` effect styles
+  still bind them (checked after the rename).
+- **Six Dark helpers**, hidden from publishing, as are the rings: `figma-only/field-bg`
+  (`126:136`), `field-bg-hover` (`126:137`), `outline-bg` (`126:138`), `outline-bg-hover`
+  (`126:139`), `outline-border` (`126:140`), `tab-border` (`126:141`). Values, scopes and the
+  classes they stand for are in `token-contract.md`, "Figma-only helpers". The bg ones are
+  scoped to fills, the borders to stroke colour. WEB code syntax is the `dark:` class.
+
+Button test (Button set `6:327`, the 11 outline variants): fill bound to `figma-only/outline-bg`
+(hover `6:255`: `outline-bg-hover`), stroke to `figma-only/outline-border` (focus `6:261` keeps its
+`ring` border). No back-rectangle tint was on these variants, so none was removed. Instances of
+the default, hover and icon variants in a temporary Light and a Dark frame, sampled from
+`node.screenshot()` at scale 1:
+
+| | Light | Dark | Expected Dark |
+| --- | --- | --- | --- |
+| background | 255 | 10 | neutral-950 |
+| outline fill | 255 | 21 | 10 + 245 × 4.5% = 21 |
+| outline hover fill | 245 | 27 | 10 + 245 × 7.5% = 28 |
+| border | 229 | 56 | 21 + 234 × 15% = 56 |
+
+So the variable's own alpha survives in instances when nothing overrides the paint. Light is
+unchanged. None of the 247 outline Button instances overrides fill or stroke. The Button Dark
+examples (`119:293`) read fill 21 and border 56.
+
+Applied to the main components:
+
+- **Input** `25:18`, **Textarea** `25:36`, **SelectTrigger** `38:31`, **NativeSelect** `36:23`,
+  **InputGroup** `33:146` and **InputOTPSlot** `35:39` (38 variants): fill `figma-only/field-bg`
+  (`bg-transparent dark:bg-input/30`). The borders are `border-input` already, which is right in
+  Dark. The focus, invalid and active variants keep their raw 0.1% ring fill under the new fill,
+  so the rings still render.
+- **InputGroupInput** `33:96` and **InputGroupTextarea** `33:99`: the nested Input (`33:97`) and
+  Textarea (`33:100`) instances have their fill cleared (`dark:bg-transparent` in the source).
+  Without it the input part of an InputGroup was doubled in Dark (30 against 21).
+- **TabsTrigger** active, variant=default (`69:3` horizontal, `69:23` vertical): fill
+  `figma-only/outline-bg`, stroke `figma-only/tab-border` (it was a hidden `border` stroke).
+  `strokesIncludedInLayout` is now off on these two, so they keep the size of the inactive
+  triggers (71 × 29), whose stroke stays hidden. The line variant is unchanged (transparent
+  border, no fill).
+- **Shadow styles**: `shadow/2xs` … `shadow/2xl` now have `showShadowBehindNode` off. With it on,
+  the active trigger's `shadow-sm` showed through its translucent Dark fill (42 instead of 48 over
+  `muted`); CSS never draws a box-shadow under its own box. After the change: 47. Opaque fills
+  look the same as before.
+- Spot-checks in Dark (screenshots): Input, Input Group, Input OTP, Textarea, Select and Native
+  Select Examples (Dark), Tabs Examples (Dark) `70:661`, Button Examples (Dark) `119:293`. Light:
+  Input Group Examples `34:204` and the temporary Light frames. Temporary frames deleted.
+- Overrides: no instance overrode the fill or stroke of these components, except SidebarInput's
+  Input (`90:199`), which is `bg-background` on purpose. In shadcn it keeps `dark:bg-input/30`
+  too, so in Dark it shows `background` instead of input/30. Left as it is (minor).
+- Descriptions updated on the eight sets, and on Foundations the Theme tier card (`110:150`) and
+  the Shadows and rings description (`111:547`).
+
+Not done:
+
+- SelectTrigger and NativeSelect have no hover variant, so `figma-only/field-bg-hover`
+  (`dark:hover:bg-input/50`) is created but bound nowhere yet.
+- `dark:bg-destructive/60` (destructive Button), `dark:text-muted-foreground` on Tabs triggers,
+  and SidebarInput's Dark fill are still not modelled.
+- The Foundations colour swatches still label `--color-<name>`, the names components read, not
+  the namespaced `--shadcnui-` ones.

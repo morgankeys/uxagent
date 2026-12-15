@@ -11,8 +11,10 @@ shadcn/ui only: the new-york-v4 registry, its `theme-neutral` theme, and Tailwin
   (`:root`, `.dark` and `@theme inline`), and the only tier components bind for colour,
   radius, font and type.
 
-Every variable's WEB code syntax is the CSS that Tailwind or shadcn uses for it, so a
-component inspected in Dev Mode shows the class's variable.
+Every variable has a WEB code syntax, so a component inspected in Dev Mode shows a CSS
+variable. The `Tailwind` tier uses Tailwind's own names (`var(--color-red-500)`). The
+`Theme` tier is the design system's own, so its names carry the `shadcnui` namespace
+(`var(--shadcnui-color-primary)`); see "Namespace" below.
 
 ## `Tailwind` (one mode, `Value`; 367 variables)
 
@@ -31,13 +33,25 @@ below, and nothing in the file binds them directly.
 The palettes are Tailwind 4.3.5's, converted from OKLCH to sRGB. Where two palettes share
 a value (neutral, zinc and mauve at 50), the Theme aliases neutral.
 
-## `Theme` (modes `Light` and `Dark`; 80 variables)
+## `Theme` (modes `Light` and `Dark`; 86 variables)
+
+### Namespace
+
+The design system's own variables are namespaced `shadcnui`: every Theme token's WEB code
+syntax is `var(--shadcnui-<name>)`, where `<name>` is the CSS name shadcn or Tailwind uses
+(`color/primary` is `var(--shadcnui-color-primary)`, `radius/base` is
+`var(--shadcnui-radius)`, `line-height/sm` is `var(--shadcnui-text-sm--line-height)`). So
+they never collide with Tailwind's own variables. The generated `theme.css` defines the
+`--shadcnui-*` values and maps them onto the names shadcn and Tailwind read, for example
+`--color-primary: var(--shadcnui-color-primary)` and `--radius: var(--shadcnui-radius)`.
+The CSS columns below give those mapped names. The `figma-only/` variables keep their own
+code syntax and are not exported (see "Figma-only helpers").
 
 ### Colour
 
 The values are shadcn's `theme-neutral`. Each `color/<name>` has the WEB code syntax
-`var(--color-<name>)`, the name `@theme inline` gives it, and stands for the `--<name>`
-that `:root` and `.dark` set. Three Dark values are white at an opacity, as shadcn writes
+`var(--shadcnui-color-<name>)`, which `theme.css` maps onto `--color-<name>` (the name
+`@theme inline` gives it) and stands for the `--<name>` that `:root` and `.dark` set. Three Dark values are white at an opacity, as shadcn writes
 them, so they are raw rather than aliases.
 
 ### Base
@@ -83,20 +97,6 @@ them, so they are raw rather than aliases.
 | `color/input` | `--input` | neutral-200 | white at 15% (raw) |
 | `color/ring` | `--ring` | neutral-400 | neutral-500 |
 
-### Ring colours
-
-The colours of the `ring/focus` and `ring/invalid` effect styles. They carry the alpha of
-shadcn's opacity modifier, so they are raw colours rather than aliases (as Dark `border`
-is). Scope: effect colour only.
-
-| Figma variable | CSS (WEB code syntax) | Light | Dark |
-| --- | --- | --- | --- |
-| `ring/focus` | `color-mix(in oklab, var(--ring) 50%, transparent)` (`ring-ring/50`) | neutral-400 at 50% | neutral-500 at 50% |
-| `ring/invalid` | `color-mix(in oklab, var(--destructive) 20%, transparent)` (`ring-destructive/20`) | red-600 at 20% | red-400 at 40% |
-
-Dark `ring/invalid` is 40% because shadcn adds `dark:ring-destructive/40`; the variable's
-description says so, since the code syntax can only hold the Light opacity.
-
 ### Chart
 
 | Figma variable | CSS | Light | Dark |
@@ -130,7 +130,7 @@ description says so, since the code syntax can only hold the Light opacity.
 | `radius/lg` | `var(--radius-lg)` = `var(--radius)` | aliases `radius/base` |
 | `radius/xl` | `var(--radius-xl)` = `calc(var(--radius) + 4px)` | 14 |
 | `radius/2xl` … `radius/4xl` | `calc(var(--radius) + 8px)` … `+ 16px` | 18, 22, 26 |
-| `radius/xs`, `radius/full` | `var(--radius-xs)`, `calc(infinity * 1px)` | alias `Tailwind` |
+| `radius/xs`, `radius/full` | `var(--radius-xs)`, `var(--radius-full)` (Tailwind writes `calc(infinity * 1px)`) | alias `Tailwind` |
 
 ### Fonts
 
@@ -142,19 +142,49 @@ description says so, since the code syntax can only hold the Light opacity.
 ### Type
 
 The kit's own type scale, so designers edit these and not Tailwind's. Each aliases the
-`Tailwind` variable of the same name in both modes, and has the same WEB code syntax as
-it: a Tailwind project changes its type scale by redefining those names in `@theme`, and
-the export only writes values that differ from Tailwind's.
+`Tailwind` variable of the same name in both modes. Its WEB code syntax is the namespaced
+form of Tailwind's name (`var(--shadcnui-text-sm)`), which `theme.css` maps onto
+`--text-sm` in `@theme`, so a Tailwind project's type scale follows the kit; the export
+only writes values that differ from Tailwind's.
 
 | Figma variable | CSS (WEB code syntax) | Value | Scopes |
 | --- | --- | --- | --- |
-| `text/xs` … `text/9xl` (13) | `var(--text-sm)` | aliases `Tailwind/text/*` | font size |
-| `line-height/xs` … `line-height/9xl` (13) | `var(--text-sm--line-height)` | aliases `Tailwind/line-height/*` | line height |
-| `font-weight/thin` … `font-weight/black` (9) | `var(--font-weight-medium)` | aliases `Tailwind/font-weight/*` | font weight |
+| `text/xs` … `text/9xl` (13) | `var(--shadcnui-text-sm)` | aliases `Tailwind/text/*` | font size |
+| `line-height/xs` … `line-height/9xl` (13) | `var(--shadcnui-text-sm--line-height)` | aliases `Tailwind/line-height/*` | line height |
+| `font-weight/thin` … `font-weight/black` (9) | `var(--shadcnui-font-weight-medium)` | aliases `Tailwind/font-weight/*` | font weight |
 
 There are no tracking variables. Figma binds `letterSpacing` to a number variable in
 pixels only (binding switches the unit from percent to pixels), so Tailwind's
 `--tracking-*` em values can't be expressed. Tracking stays raw percent.
+
+### Figma-only helpers
+
+The `figma-only/` group holds 8 colour variables that exist only to make the Figma
+components right. The export leaves the whole `figma-only/` group out of `theme.css`, and
+they are hidden from publishing. They carry an alpha or switch by mode where shadcn uses an
+opacity modifier or a `dark:` class, so the main components show the right look in both
+modes with no instance overrides. Where alpha is needed they are raw sRGB with alpha (as
+Dark `border` is); otherwise they alias. Each one's description names the class it stands
+for, and its WEB code syntax is that class.
+
+| Figma variable | Stands for | Light | Dark | Scopes |
+| --- | --- | --- | --- | --- |
+| `figma-only/ring-focus` | `ring-ring/50` (WEB `color-mix(in oklab, var(--ring) 50%, transparent)`) | neutral-400 at 50% | neutral-500 at 50% | effect colour |
+| `figma-only/ring-invalid` | `ring-destructive/20 dark:ring-destructive/40` (WEB `color-mix(in oklab, var(--destructive) 20%, transparent)`) | red-600 at 20% | red-400 at 40% | effect colour |
+| `figma-only/field-bg` | `bg-transparent dark:bg-input/30` | transparent | white at 4.5% | fills |
+| `figma-only/field-bg-hover` | `dark:hover:bg-input/50` | transparent | white at 7.5% | fills |
+| `figma-only/outline-bg` | `bg-background dark:bg-input/30` | `color/background` | white at 4.5% | fills |
+| `figma-only/outline-bg-hover` | `hover:bg-accent dark:hover:bg-input/50` | `color/accent` | white at 7.5% | fills |
+| `figma-only/outline-border` | `border dark:border-input` | `color/border` | `color/input` | stroke |
+| `figma-only/tab-border` | `border-transparent dark:data-[state=active]:border-input` | transparent | `color/input` | stroke |
+
+Dark `input` is white at 15%, so `input/30` is white at 4.5% and `input/50` white at 7.5%.
+Transparent is black at 0%. The two ring variables are the colours of the `ring/focus` and
+`ring/invalid` effect styles; Dark `ring-invalid` is 40% because shadcn adds
+`dark:ring-destructive/40`. They bind on: the outline Button (`outline-bg`,
+`outline-bg-hover` on hover, `outline-border`); Input, Textarea, SelectTrigger,
+NativeSelect, InputGroup and InputOTPSlot (`field-bg`); the active TabsTrigger of the
+default variant (`outline-bg`, `tab-border`).
 
 ## Styles
 
@@ -164,9 +194,11 @@ pixels only (binding switches the unit from percent to pixels), so Tailwind's
   Geist has no italic, so the blockquote is upright.
 - **Effect styles (9):** `shadow/2xs` … `shadow/2xl` with Tailwind's values, plus
   `ring/focus` (`ring-ring/50`, spread 3) and `ring/invalid` (`ring-destructive/20`). The
-  two rings bind their colour to the Theme variables `ring/focus` and `ring/invalid`. An
-  effect colour bound to a variable takes the variable's alpha, so the variables carry it,
-  and the rings follow Light and Dark.
+  two rings bind their colour to the Theme variables `figma-only/ring-focus` and
+  `figma-only/ring-invalid`. An effect colour bound to a variable takes the variable's
+  alpha, so the variables carry it, and the rings follow Light and Dark. As in CSS, no
+  shadow is drawn behind its node (`showShadowBehindNode` is off), so a shadow doesn't
+  show through a translucent fill.
 
 ## What is raw on purpose
 

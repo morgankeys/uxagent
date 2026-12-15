@@ -19,10 +19,14 @@ Two tiers, following the Figma ↔ Tailwind theme sync plan.
 | Collection | Modes | What | Use in components |
 | --- | --- | --- | --- |
 | `Tailwind` | Value | Tailwind's defaults: `color/<palette>/<shade>`, `color/white`, `color/black`, `spacing/<step>` (`1_5` = 1.5), `radius/<step>`, `text/<size>`, `line-height/<size>`, `font-weight/<name>` | Spacing (padding, gap, width, height) only. `color/white` and `color/black` only where shadcn writes `text-white` or `bg-black/50`. The type variables are hidden alias targets; never bind them. |
-| `Theme` | Light, Dark | shadcn's semantic tier: `color/<name>` (31, from theme-neutral, aliasing Tailwind), `radius/base` (`--radius`, 10), `radius/sm…4xl` (derived from `--radius`), `radius/xs`, `radius/full`, `font/sans` (Geist), `font/mono` (Geist Mono), `text/*`, `line-height/*`, `font-weight/*` (aliasing Tailwind's), `ring/focus` and `ring/invalid` (raw, with alpha, for the ring effect styles) | Every colour, radius, font and type size, weight and line height. |
+| `Theme` | Light, Dark | shadcn's semantic tier: `color/<name>` (31, from theme-neutral, aliasing Tailwind), `radius/base` (`--radius`, 10), `radius/sm…4xl` (derived from `--radius`), `radius/xs`, `radius/full`, `font/sans` (Geist), `font/mono` (Geist Mono), `text/*`, `line-height/*`, `font-weight/*` (aliasing Tailwind's), and the `figma-only/` group (not exported): `ring-focus` and `ring-invalid` (raw, with alpha, for the ring effect styles) and six Dark helpers for `dark:` classes (see the lessons) | Every colour, radius, font and type size, weight and line height. |
 
-Every variable's WEB code syntax is its CSS name: `color/primary` is `var(--color-primary)`,
-`radius/md` is `var(--radius-md)`, `spacing/2_5` is `calc(var(--spacing) * 2.5)`.
+Every variable's WEB code syntax is a CSS name. Tailwind's keep Tailwind's names
+(`spacing/2_5` is `calc(var(--spacing) * 2.5)`). The Theme tier is namespaced:
+`color/primary` is `var(--shadcnui-color-primary)`, `radius/md` is
+`var(--shadcnui-radius-md)`, and `theme.css` maps them onto shadcn's and Tailwind's names
+(`--color-primary: var(--shadcnui-color-primary)`). A new Theme variable follows the same
+pattern; a `figma-only/` one is never exported.
 
 Text styles (22): `text-xs/normal`, `text-xs/medium`, `text-sm/normal`, `text-sm/medium`,
 `text-sm/semibold`, `text-sm/medium leading-none`, `text-base/normal`, `text-base/medium`,
@@ -32,7 +36,8 @@ Text styles (22): `text-xs/normal`, `text-xs/medium`, `text-sm/normal`, `text-sm
 
 Effect styles (9): `shadow/2xs, xs, sm, md, lg, xl, 2xl` (Tailwind's values), `ring/focus`
 (`ring-[3px] ring-ring/50`) and `ring/invalid` (`ring-destructive/20`). The two rings' colours
-bind the Theme variables `ring/focus` and `ring/invalid`, so they follow Light and Dark.
+bind the Theme variables `figma-only/ring-focus` and `figma-only/ring-invalid`, so they
+follow Light and Dark. No shadow is drawn behind its node, as in CSS.
 
 Icons: 48 lucide icons on the `Icons` page, as components `icon/<lucide name>` at 16px with
 a stroke bound to `color/foreground`. Add a missing one with `tools/icon-import.md`.
@@ -95,8 +100,9 @@ a stroke bound to `color/foreground`. Add a missing one with `tools/icon-import.
 9. **Check it.** Screenshot each component's Section once. Fix clipped text, overlaps, collapsed
    auto-layout, and anything that doesn't match the code. Look at the Dark examples.
 
-Things Figma can't show are left out and noted: `dark:` overrides, hover and focus on
-nested parts, animations, `has-[]` padding changes.
+Things Figma can't show are left out and noted: hover and focus on nested parts,
+animations, `has-[]` padding changes, and `dark:` overrides that have no `figma-only/`
+helper yet (see the last lesson).
 
 ## Working rules
 
@@ -208,3 +214,12 @@ plus hover, focus and disabled at size=default (66 variants). Properties: `label
   instance sublayer (`I…;<id>`) whose last id is the real node, so rebind that node. To
   tell a real instance override from a stale inherited read, check the top instance's
   `overrides` for the node's id.
+- Namespace and Dark helpers: model a `dark:` class with a `figma-only/` Theme variable that
+  switches by mode (`figma-only/field-bg` is transparent in Light and white at 4.5% in Dark
+  for `bg-transparent dark:bg-input/30`), and bind it on the main component, never as an
+  instance override. A variable's own alpha survives in instances when nothing overrides
+  the paint; it is lost once an instance overrides it. Keep a ring variant's raw ring fill
+  and add the helper fill on top. Shadow styles have `showShadowBehindNode` off, because
+  in CSS a box-shadow never shows through the element's own translucent fill. A stroke
+  that becomes visible counts in layout when `strokesIncludedInLayout` is on, so turn that
+  off where the sibling variants keep a hidden stroke, or their sizes differ.
