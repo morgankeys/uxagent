@@ -175,24 +175,18 @@ A custom stack ("Vue 3 with UnoCSS") is chosen in the conversation, not with a f
 - **Production mode:** not copied (decision 6).
 
 The component files are copies of shadcn's `new-york-v4` registry at a pinned commit,
-kept in `starters/shadcn/stacks/react/`. The starter's theme decisions are applied to
-them:
+kept in `starters/shadcn/stacks/react/`, unchanged. The Figma file follows shadcn's code
+as it is (destructive `text-white`, slider `bg-white`, overlays `bg-black/50`), so the
+starter adds no tokens shadcn doesn't have and patches nothing.
 
-| Component | shadcn | Starter |
-| --- | --- | --- |
-| Button `destructive` | `text-white` | `text-destructive-foreground` |
-| Badge `destructive` | `text-white` | `text-destructive-foreground` |
-| Slider thumb | `bg-white` | `bg-background` |
-| Overlays (dialog, sheet, drawer, alert dialog) | `bg-black/50` | Unchanged, or `bg-overlay` if UXA-20 adds an overlay token |
-
-`tools/refresh-shadcn.mjs` downloads the registry items at a given commit, applies the
-changes above as small, named patches, and fails loudly when a patch no longer applies.
-It isn't shipped.
+`tools/refresh-shadcn.mjs` downloads the registry items at a given commit. It isn't
+shipped.
 
 ### None
 
 Setup copies the generic files to `design-system/components/`, one Markdown file per
-component, taken from the Figma audit specs:
+component, taken from the Figma file's components and
+`docs/shadcn-quickstart/build-log.md`:
 
 ```
 design-system/components/button.md
@@ -234,7 +228,8 @@ checks it and reports what's missing, and never changes it.
 
 ## The Figma file (UXA-23)
 
-- The source file is `GeggzmrjuzaRR0IiOGPp7g` ("UX Agent - shadcn quickstart").
+- The source file is `CyjGotTJ6Rzmqu2Xi2GxKg` ("UX Agent - shadcn quickstart"). It
+  replaces the community-kit file `GeggzmrjuzaRR0IiOGPp7g`.
 - **Ship it as a Figma Community file** (decision 3). A user duplicates it into their own
   workspace with one click. Community files are free to publish.
 - Also attach the `.fig` (saved with Figma's "Save local copy") to each GitHub release
