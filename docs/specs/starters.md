@@ -16,7 +16,7 @@ belongs to the project, and setup never applies it again.
 | --- | --- | --- |
 | 1 | When setup asks about a starter | Ask on the first run in a bare folder, in both modes. In an existing codebase, never ask; `--starter` still works when given (see [The question](#the-question-uxa-25)). |
 | 2 | How the components get into code for the default stack | Ship pinned copies of shadcn's component files in the package, with the starter's theme changes applied, rather than running `shadcn init` and `shadcn add` at setup time. The copies are deterministic, testable and work offline. A `tools/` script refreshes them from the registry. |
-| 3 | Where the `.fig` lives | Not in the npm package and not copied into projects. Publish the file to the Figma Community, and keep the `.fig` as a GitHub release asset for people who can't use the Community. Setup prints the link. This avoids Git LFS and keeps the package small. |
+| 3 | Where the `.fig` lives | **Decided:** committed to the repo in `starters/shadcn/figma/`, but left out of the npm package. Setup downloads it from GitHub, pinned to the release tag, into the project, and tells the user to import it into Figma. The package stays small. Publishing to the Figma Community is outside this project: if it ever happens, that copy is synced from the repo. See [The Figma file](#the-figma-file-uxa-23). |
 | 4 | Where Code Connect mappings live (UXA-24) | In the starter, beside the component copies of the default stack, with the Figma file key left as a placeholder. Setup and `figma-connect` fill it in from `figma.library` once the user has their own copy. |
 | 5 | Prototype mode: which code the default stack makes | A new `stack-setup` stack, `shadcn`: Vite, React, TypeScript, Tailwind v4 and the starter's components. It is offered only in a workspace whose starter is shadcn, and it's the default there. |
 | 6 | Production mode: whether the starter's components are copied into an existing app | No. Production mode installs the tokens, docs and Figma link only. The user adds components with shadcn's own CLI, and the UXA-28 checks report what is missing. |
@@ -104,13 +104,14 @@ rules decide everything else.
 | `design-system/README.md` | The starter's version: what the system is, where it came from, and how to change it | Seeded (starter's version) |
 | `design-system/guidelines/components.md` | A registry row for every component in the starter, with its Figma name. The Code column is filled in when there is code | Seeded (starter's version) |
 | `design-system/guidelines/*.md` | Colour, type, shape and layout guidelines written for the starter's tokens | Seeded (starter's version) |
-| `design-system/starter.md` | Where the Figma file is, how to copy it into the user's Figma, how to set `figma.library`, and what a one-time scaffold means | Seeded |
+| `design-system/starter.md` | Where the Figma file is, how to import it into the user's Figma, how to set `figma.library`, what a one-time scaffold means, and the rules for agents working in the file (below) | Seeded |
+| `design-system/figma/shadcn-quickstart.fig` | The starter's Figma file, downloaded from GitHub at setup (see [The Figma file](#the-figma-file-uxa-23)). The user imports it into Figma | Downloaded once |
 
 Then setup runs `npx uxagent design-tokens`, so `theme.css` exists before the first
 prototype. It prints:
 
-- the Figma Community link, with the one step the user takes (copy the file into their
-  own Figma, then give `/uxagent-setup` the link);
+- where the `.fig` is, with the one step the user takes (drag it into Figma, then give
+  `/uxagent-setup` the new file's link);
 - `figma-library` as an open checklist item, as today.
 
 `--check` reports the starter's files like any other seed, and `--status` lists the open
@@ -125,7 +126,7 @@ A starter is a folder in the package, `starters/<name>/`, with a `starter.json`:
   "name": "shadcn",
   "title": "shadcn/ui",
   "summary": "shadcn/ui on Tailwind v4, neutral theme, Light and Dark.",
-  "figma": { "community": "https://www.figma.com/community/file/<id>", "release": "shadcn-starter.fig" },
+  "figma": { "file": "figma/shadcn-quickstart.fig", "sha256": "<checksum>" },
   "config": { "tokens": { … }, "validate": { … } },
   "seeds": "seeds/",
   "stacks": {
@@ -229,21 +230,55 @@ checks it and reports what's missing, and never changes it.
 ## The Figma file (UXA-23)
 
 - The source file is `CyjGotTJ6Rzmqu2Xi2GxKg` ("UX Agent - shadcn quickstart"). It
-  replaces the community-kit file `GeggzmrjuzaRR0IiOGPp7g`.
-- **Ship it as a Figma Community file** (decision 3). A user duplicates it into their own
-  workspace with one click. Community files are free to publish.
-- Also attach the `.fig` (saved with Figma's "Save local copy") to each GitHub release
-  that changes it. `starter.json` names the asset, and `design-system/starter.md` links
-  to it. Then the npm package carries no large binary, and the repo needs no Git LFS.
-- **Refreshing:** a release step in `docs/releasing.md`: publish the Community update,
-  save a local copy, and attach it to the release. The tokens zips in
-  `starters/shadcn/seeds/` are exported from the same version in the same step.
+  replaces the community-kit file `GeggzmrjuzaRR0IiOGPp7g`. How it's built is in
+  `docs/shadcn-quickstart/`, which is for working on the package and isn't shipped.
+- **The repo holds the `.fig`** (decision 3), saved with Figma's "Save local copy", at
+  `starters/shadcn/figma/shadcn-quickstart.fig`. It is the file of record. If it's ever
+  published to the Figma Community, that copy is synced from the repo.
+- **It isn't in the npm package.** `package.json` ships `starters/` but leaves out
+  `starters/*/figma/`. A test runs `npm pack --dry-run` and fails if a `.fig` is in it.
+- **Setup downloads it into the project**, from
+  `https://raw.githubusercontent.com/morgankeys/uxagent/v<version>/starters/shadcn/figma/shadcn-quickstart.fig`
+  (the repository comes from `package.json`, the version is the installed one). It writes
+  it to `design-system/figma/shadcn-quickstart.fig` and tells the user to drag it into
+  Figma, then give `/uxagent-setup` the new file's link, which becomes `figma.library`.
+  - It checks the download against the `sha256` in `starter.json`, and writes nothing if
+    they differ.
+  - If the download fails (offline, a proxy, an unreleased version), setup carries on,
+    prints the link to download it by hand, and leaves `starter-figma` open.
+  - It never overwrites a `.fig` that's already there, and it doesn't download again on
+    later runs. `--check` doesn't report the file missing once `figma.library` is set, so
+    the user can delete it after importing.
+  - An installed version with no tag (a local checkout) downloads from `main` and says so.
+- **Pinned to the release tag**, so a project gets the file that matches its skills and
+  its token export. A Figma change reaches projects only in a new release.
+- **Checksum:** `npm test` fails if the `.fig`'s checksum doesn't match `starter.json`, so
+  the two can't drift.
+- **Refreshing:** a release step in `docs/releasing.md`: save a local copy from the source
+  file, commit it in `starters/shadcn/figma/`, update the checksum, and export the token
+  zips in `starters/shadcn/seeds/` from the same Figma version, before the release is
+  tagged. The build log records which Figma version each `.fig` came from.
+- **Size:** GitHub warns above 50 MB and refuses files above 100 MB. Check the size after
+  the first export; under 50 MB it needs no Git LFS.
 - `design-system/starter.md` says plainly that the project works in its own copy, so later
   changes to the starter don't reach it.
 
-If Morgan prefers the `.fig` in the repo, it goes in `starters/shadcn/figma/`. Above about
-10 MB it needs Git LFS, and it would make every install of uxagent bigger. That's the
-reason for the recommendation.
+### Rules for agents working in the file
+
+A project's agent learns most of the file by reading it through the Figma connection. What
+it can't easily work out goes in a short section of `design-system/starter.md`:
+
+- Edit the `Theme` variables, never the hidden `Tailwind` ones. `Tailwind` mirrors
+  Tailwind's defaults and is never exported.
+- `Theme` variables are namespaced: their code syntax is `var(--shadcnui-…)`. A renamed
+  namespace (`npx uxagent design-tokens rename-namespace`) changes them all.
+- The `figma-only/` group draws what Figma can't (Dark fills with alpha, ring colours).
+  It's never exported; change it only to match a `Theme` change.
+- `npx uxagent design-tokens` turns the exported variables into `theme.css`, which maps
+  the namespaced names to the ones shadcn reads.
+
+It is a seeded file rather than a library file under `agents/`, because it applies only to
+projects that chose this starter, and library files reach every project.
 
 ## Code Connect (UXA-24)
 
@@ -253,7 +288,7 @@ reason for the recommendation.
   key, though node ids survive duplication. So the files hold a placeholder,
   `https://www.figma.com/design/<FIGMA_LIBRARY>/?node-id=1-87`. `figma-connect` puts in
   the key from `figma.library` the first time it runs, and says so. (To verify: node ids
-  survive a Community duplicate and a `.fig` import.)
+  survive a `.fig` import.)
 - Figma-only `type` selectors map to sub-components. For example, menu item
   `type=label` maps to `DropdownMenuLabel`.
 - `/figma-connect` reads `starter` in the config. With the shadcn starter and the default
@@ -264,7 +299,8 @@ reason for the recommendation.
 1. UXA-22 (draft PR #16): `tokens.engine`, which everything else uses.
 2. UXA-25: the `starters/` folder, `starter.json`, the `--starter` question, seeding, and
    the `starter` config key. Tests use a tiny test starter, not shadcn.
-3. UXA-23: publish the Figma file, export the token zips into `starters/shadcn/seeds/`.
+3. UXA-23: commit the `.fig` and its checksum, the download in setup, and the token zips
+   in `starters/shadcn/seeds/`.
 4. UXA-26: the `shadcn` stack in `stack-setup`, the component copies and the refresh tool;
    then the generic files for `none`.
 5. UXA-28: the config checks in `setup --check`.
