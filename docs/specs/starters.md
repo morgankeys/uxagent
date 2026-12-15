@@ -15,7 +15,7 @@ belongs to the project, and setup never applies it again.
 | # | Decision | Recommendation |
 | --- | --- | --- |
 | 1 | When setup asks about a starter | Ask on the first run in a bare folder, in both modes. In an existing codebase, never ask; `--starter` still works when given (see [The question](#the-question-uxa-25)). |
-| 2 | How the components get into code for the default stack | Ship pinned copies of shadcn's component files in the package, with the starter's theme changes applied, rather than running `shadcn init` and `shadcn add` at setup time. The copies are deterministic, testable and work offline. A `tools/` script refreshes them from the registry. |
+| 2 | How the components get into code for the default stack | Ship pinned, unchanged copies of shadcn's component files in the package, rather than running `shadcn init` and `shadcn add` at setup time. The copies are deterministic, testable and work offline. A `tools/` script refreshes them from the registry. |
 | 3 | Where the `.fig` lives | **Decided:** committed to the repo in `starters/shadcn/figma/`, but left out of the npm package. Setup downloads it from GitHub, pinned to the release tag, into the project, and tells the user to import it into Figma. The package stays small. Publishing to the Figma Community is outside this project: if it ever happens, that copy is synced from the repo. See [The Figma file](#the-figma-file-uxa-23). |
 | 4 | Where Code Connect mappings live (UXA-24) | In the starter, beside the component copies of the default stack, with the Figma file key left as a placeholder. Setup and `figma-connect` fill it in from `figma.library` once the user has their own copy. |
 | 5 | Prototype mode: which code the default stack makes | A new `stack-setup` stack, `shadcn`: Vite, React, TypeScript, Tailwind v4 and the starter's components. It is offered only in a workspace whose starter is shadcn, and it's the default there. |
@@ -81,15 +81,20 @@ the config:
 ```json
 "tokens": {
   "engine": "tailwind",
+  "namespace": "shadcnui",
   "collections": {
     "Tailwind": { "tier": "primitive" },
-    "Spacing": { "tier": "primitive" },
-    "Theme": { "defaultMode": "Light" }
+    "Theme": { "defaultMode": "Light", "exclude": ["figma-only/*"] }
   }
 },
 "figma": { "site": null, "library": null },
 "validate": { "components": { "allow": ["radix-ui", "@radix-ui/*", "lucide-react", "sonner", "vaul"] } }
 ```
+
+The exact shape of the `tokens` settings is UXA-22's to decide: its criteria now ask for
+the namespaced bridge (`--shadcnui-*` mapped to shadcn's and Tailwind's names), which
+draft PR #16 doesn't do yet. The example shows the intent: Tailwind is read for aliases
+and never written, and the `figma-only/` group is left out.
 
 ### What a starter installs
 
