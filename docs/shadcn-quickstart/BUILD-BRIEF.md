@@ -18,8 +18,8 @@ Two tiers, following the Figma ↔ Tailwind theme sync plan.
 
 | Collection | Modes | What | Use in components |
 | --- | --- | --- | --- |
-| `Tailwind` | Value | Tailwind's defaults: `color/<palette>/<shade>`, `color/white`, `color/black`, `spacing/<step>` (`1_5` = 1.5), `radius/<step>`, `text/<size>`, `line-height/<size>`, `font-weight/<name>` | Spacing (padding, gap, width, height) only. `color/white` and `color/black` only where shadcn writes `text-white` or `bg-black/50`. |
-| `Theme` | Light, Dark | shadcn's semantic tier: `color/<name>` (31, from theme-neutral, aliasing Tailwind), `radius/base` (`--radius`, 10), `radius/sm…4xl` (derived from `--radius`), `radius/xs`, `radius/full`, `font/sans` (Geist), `font/mono` (Geist Mono) | Every colour, radius and font. |
+| `Tailwind` | Value | Tailwind's defaults: `color/<palette>/<shade>`, `color/white`, `color/black`, `spacing/<step>` (`1_5` = 1.5), `radius/<step>`, `text/<size>`, `line-height/<size>`, `font-weight/<name>` | Spacing (padding, gap, width, height) only. `color/white` and `color/black` only where shadcn writes `text-white` or `bg-black/50`. The type variables are hidden alias targets; never bind them. |
+| `Theme` | Light, Dark | shadcn's semantic tier: `color/<name>` (31, from theme-neutral, aliasing Tailwind), `radius/base` (`--radius`, 10), `radius/sm…4xl` (derived from `--radius`), `radius/xs`, `radius/full`, `font/sans` (Geist), `font/mono` (Geist Mono), `text/*`, `line-height/*`, `font-weight/*` (aliasing Tailwind's), `ring/focus` and `ring/invalid` (raw, with alpha, for the ring effect styles) | Every colour, radius, font and type size, weight and line height. |
 
 Every variable's WEB code syntax is its CSS name: `color/primary` is `var(--color-primary)`,
 `radius/md` is `var(--radius-md)`, `spacing/2_5` is `calc(var(--spacing) * 2.5)`.
@@ -28,10 +28,11 @@ Text styles (22): `text-xs/normal`, `text-xs/medium`, `text-sm/normal`, `text-sm
 `text-sm/semibold`, `text-sm/medium leading-none`, `text-base/normal`, `text-base/medium`,
 `text-base/semibold leading-none`, `text-lg/semibold`, `text-lg/semibold leading-none`, and
 `typography/h1…h4, p, lead, large, small, muted, inline-code, blockquote`. They bind
-`font/sans` or `font/mono`, `text/*`, `line-height/*` and `font-weight/*`.
+`font/sans` or `font/mono`, `text/*`, `line-height/*` and `font-weight/*`, all from Theme.
 
 Effect styles (9): `shadow/2xs, xs, sm, md, lg, xl, 2xl` (Tailwind's values), `ring/focus`
-(`ring-[3px] ring-ring/50`) and `ring/invalid` (`ring-destructive/20`).
+(`ring-[3px] ring-ring/50`) and `ring/invalid` (`ring-destructive/20`). The two rings' colours
+bind the Theme variables `ring/focus` and `ring/invalid`, so they follow Light and Dark.
 
 Icons: 48 lucide icons on the `Icons` page, as components `icon/<lucide name>` at 16px with
 a stroke bound to `color/foreground`. Add a missing one with `tools/icon-import.md`.
@@ -95,8 +96,8 @@ plus hover, focus and disabled at size=default (66 variants). Properties: `label
 ## Lessons from earlier groups
 
 - Paste `tools/helpers-ext.js` after `tools/helpers.js`. It adds `textV` for text that no
-  text style covers (it binds `font/*`, `text/*`, `font-weight/*`, `line-height/*` one by
-  one).
+  text style covers (it binds the Theme `font/*`, `text/*`, `font-weight/*`, `line-height/*`
+  one by one; never the hidden Tailwind type variables).
 - Parts that take arbitrary children get a Figma slot named `children`
   (`component.createSlot()`). Parts with a fixed structure use exposed nested instances
   and BOOLEAN properties. A slot's direction can't be overridden in an instance, so put a
@@ -176,3 +177,11 @@ plus hover, focus and disabled at size=default (66 variants). Properties: `label
   instance override with a bound paint also loses the variable's own alpha (Dark `input`
   and `border`). Rings need a raw white fill at 0.1% and clipping (`ringFill`, `ringOn`).
   A transparent border is a raw black stroke at opacity 0 (`clearStroke`).
+- Type wrapper and rings: binding an effect colour to a variable takes the variable's
+  alpha and follows the mode, so a ring colour with an opacity needs its own variable with
+  the alpha built in (`ring/focus`, `ring/invalid`). `letterSpacing` binds to a number
+  variable in pixels only, so tracking stays raw percent. Text inside a slot of an
+  instance inside a main component is not found by `page.findAll`; it shows up as an
+  instance sublayer (`I…;<id>`) whose last id is the real node, so rebind that node. To
+  tell a real instance override from a stale inherited read, check the top instance's
+  `overrides` for the node's id.

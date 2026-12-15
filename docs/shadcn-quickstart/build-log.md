@@ -1384,3 +1384,63 @@ Figma version: "Button examples" (`2433300257926364351`). Fills the gap noted un
   set has state=disabled only at size=default). button-with-icon uses Tabler's `IconGitBranch` in the
   source; lucide `git-branch` is used. Not modelled: `dark:bg-input/30 dark:border-input` on outline
   and `dark:bg-destructive/60` (see "QA pass", Not fixed), `animate-spin` on the Spinner.
+
+## Type wrapper and ring variables
+
+Figma versions: "Before type wrapper and rings" (`2433306451250480624`), then "Type wrapper and
+ring variables" (`2433308366820501334`). Decided by Morgan: designers edit the kit's own type
+variables, not Tailwind's, and the focus rings follow the mode.
+
+Variables (`Theme` is now 80):
+
+- 35 Theme type variables: `text/xs` … `text/9xl` (13), `line-height/xs` … `line-height/9xl`
+  (13), `font-weight/thin` … `font-weight/black` (9). Each aliases the Tailwind variable of the
+  same name in Light and Dark, has the same WEB code syntax (`var(--text-sm)`,
+  `var(--text-sm--line-height)`, `var(--font-weight-medium)`), and is scoped to font size, line
+  height or font weight. The 35 Tailwind type variables are now hidden (scopes `[]`).
+- `ring/focus` (`VariableID:120:175`): Light neutral-400 at 50%, Dark neutral-500 at 50%. WEB
+  `color-mix(in oklab, var(--ring) 50%, transparent)`.
+- `ring/invalid` (`VariableID:120:176`): Light red-600 at 20%, Dark red-400 at 40%
+  (`dark:ring-destructive/40`, noted in the description). WEB
+  `color-mix(in oklab, var(--destructive) 20%, transparent)`.
+- Both ring variables are raw (the alpha can't alias), use the Tailwind variables' exact sRGB, and
+  are scoped to effect colour only.
+
+Rebinding:
+
+- Text styles: all 22, 61 bindings (size, line height, weight; the `leading-none` styles have a
+  raw line height). `font/*` was already Theme.
+- Text nodes bound directly (from `textV`), by page, nodes / bindings:
+  - Authored nodes on the page: Cover 1/3, Alert 1/3, Empty 2/5, Item 2/4, Field 4/10,
+    Dropdown Menu 1/3, Command 1/3, Navigation Menu 4/8, Sheet 1/3, Sonner 12/12,
+    Collapsible 2/6, Resizable 1/3, Calendar 14/27, Chart 12/24, Sidebar 8/16, Attachment 4/8,
+    Bubble 11/26, Marker 1/3, Message 3/9, Message Scroller 3/9, Direction 5/15. Total 93/201.
+  - Text in a slot of an instance inside a main component (not found by `page.findAll`; found
+    through the instance sublayer `I…;<id>` and rebound at `<id>`): Kbd 2/6, Alert 2/4,
+    Navigation Menu 22/46, Drawer 4/6, Popover 2/4, Collapsible 8/24, Scroll Area 6/12,
+    Resizable 14/42, Carousel 20/60, Chart 4/8, Bubble 8/24, Message Scroller 2/6. Total 94/242.
+  - Instance overrides with their own binding, rebound on the instance: Badge 6 (the count
+    badges' text), Field 3 (two "Same as shipping address" labels and one other), Message 2.
+    Each kept its width and height; the Badge examples were checked in Light and Dark.
+  - All other pages had no direct type bindings.
+- Final scan of all 64 pages: 0 text nodes bound to a Tailwind `text/*`, `line-height/*` or
+  `font-weight/*`; 0 text styles bound to them.
+- Effect styles: `ring/focus` and `ring/invalid` now bind their shadow colour to the Theme ring
+  variables (`setBoundVariableForEffect`). This replaces "the focus rings are Light-mode colours"
+  under Foundations and the raw ring colours under "QA pass": binding an effect colour takes the
+  variable's alpha, so a variable with the alpha built in works.
+- Ring test: Button focus and destructive focus instances in a temporary Light and Dark frame,
+  sampled from `node.screenshot()`: Light focus (207,207,207) and invalid (250,204,206); Dark focus
+  (63,63,63) and invalid (108,46,47), which are neutral-500 at 50% and red-400 at 40% over
+  `background`. Input, Checkbox and Badge focus/invalid matched in Dark. The temporary frames were
+  deleted.
+- Foundations text updated: the Typography description (`111:172`), the Theme tier card
+  (`110:150`), the Components card (`110:156`) and the Shadows and rings description (`111:547`).
+  The Shadows and rings tiles are still shown in Light only.
+
+Not done:
+
+- Tracking. Binding `letterSpacing` to a number variable switches the unit to pixels (tested:
+  `{PERCENT, -2.5}` became `{PIXELS, -2.5}`), so Tailwind's em `--tracking-*` can't be expressed.
+  Tracking stays raw percent (`tracking-tight` −2.5%, `tracking-tighter` −5%, `tracking-widest`
+  10%), as listed in earlier sections.

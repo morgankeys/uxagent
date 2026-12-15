@@ -1,16 +1,17 @@
 // ---- group 1 extras ----
 const WT = { normal: 'Regular', medium: 'Medium', semibold: 'SemiBold' };
-// textV: text with font/size/weight/line-height variables bound one by one, for text no style covers.
-// lh: undefined = bound line-height/<size>; a number = Tailwind leading multiplier (raw %); 'none' = 100%. tracking: raw % (tracking-tight = -2.5).
+// textV: text with the Theme font/size/weight/line-height variables bound one by one, for text no style covers.
+// Bind Theme's text/*, line-height/*, font-weight/* (they alias Tailwind's); the Tailwind ones are hidden alias targets.
+// lh: undefined = bound line-height/<size>; a number = Tailwind leading multiplier (raw %); 'none' = 100%. tracking: raw % (tracking-tight = -2.5); Figma binds letterSpacing in px only, so there is no tracking variable.
 const textV = async (str, o = {}) => {
   const { size = 'sm', weight = 'normal', lh, tracking, color = 'foreground', opacity, col, mono } = o;
   const font = { family: mono ? 'Geist Mono' : 'Geist', style: WT[weight] };
   await figma.loadFontAsync(font);
   const t = figma.createText(); t.fontName = font; t.characters = str;
   t.setBoundVariable('fontFamily', VAR(mono ? 'font/mono' : 'font/sans', 'Theme'));
-  t.setBoundVariable('fontSize', VAR('text/' + size, 'Tailwind'));
-  t.setBoundVariable('fontWeight', VAR('font-weight/' + weight, 'Tailwind'));
-  if (lh === undefined) t.setBoundVariable('lineHeight', VAR('line-height/' + size, 'Tailwind'));
+  t.setBoundVariable('fontSize', VAR('text/' + size, 'Theme'));
+  t.setBoundVariable('fontWeight', VAR('font-weight/' + weight, 'Theme'));
+  if (lh === undefined) t.setBoundVariable('lineHeight', VAR('line-height/' + size, 'Theme'));
   else t.lineHeight = { unit: 'PERCENT', value: (lh === 'none' ? 1 : lh) * 100 };
   if (tracking) t.letterSpacing = { unit: 'PERCENT', value: tracking };
   fill(t, color, opacity, col); t.name = str.length > 24 ? 'Text' : str; return t;
