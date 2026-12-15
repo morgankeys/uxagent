@@ -1271,7 +1271,11 @@ Seven 1440-wide auto-layout section frames, stacked with 80px gaps, each with a
   description notes `--radius` = 0.625rem (10px).
 - `Shadows and rings` `111:544`: the 9 effect styles on `card` tiles (`radius/lg`) with
   Tailwind's values; `ring/focus` and `ring/invalid` tiles also carry the `ring` /
-  `destructive` border the components pair them with. Light only: the effect colours are raw.
+  `destructive` border the components pair them with. Shown in both modes: a `Light` panel
+  `124:138` (holding the original `Cards` `111:548`) and a `Dark` panel `124:140` (Theme mode
+  Dark, tiles in `124:142`), so the rings show their Dark colours (focus grey, invalid red); the
+  shadows keep Tailwind's raw black in both, as shadcn's do. Figma version "Foundations: rings in
+  Dark" (`2433316505252327988`).
 
 Raw values and notes:
 
@@ -1436,7 +1440,7 @@ Rebinding:
   deleted.
 - Foundations text updated: the Typography description (`111:172`), the Theme tier card
   (`110:150`), the Components card (`110:156`) and the Shadows and rings description (`111:547`).
-  The Shadows and rings tiles are still shown in Light only.
+  The Shadows and rings tiles were still shown in Light only; see "Cover and Foundations" for the Dark panel added later.
 
 Not done:
 
