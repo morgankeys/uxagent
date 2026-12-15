@@ -44,7 +44,7 @@ a stroke bound to `color/foreground`. Add a missing one with `tools/icon-import.
    component must be what the code renders in Light mode.
 2. **Paste `tools/helpers.js`** at the top of every `use_figma` script. It gives `VAR`,
    `c`, `fill`, `stroke`, `pad`, `gap`, `radius`, `size`, `shadow`, `text`, `icon`, `row`,
-   `col`, `pageNamed`, `nextX`, `DARK`. See the Button script below for how they're used.
+   `col`, `sectionNamed`, `nextX`, `DARK`. See the Button script below for how they're used.
 3. **Bind everything.** Fills, strokes and text colours bind Theme colours. Padding, gap
    and fixed widths and heights bind Tailwind spacing. Corner radii bind Theme radius.
    Text uses a text style. Shadows and focus rings use an effect style. shadcn's opacity
@@ -62,14 +62,37 @@ a stroke bound to `color/foreground`. Add a missing one with `tools/icon-import.
    icons and for slots that hold another component.
 6. **Compose from instances.** A part that is its own shadcn export (a menu item inside a
    menu, a button inside a dialog footer) is an instance of that component, not a copy.
-7. **One page per shadcn component**, named as on ui.shadcn.com (`Button`, `Dropdown
-   Menu`, `Alert Dialog`). Put the component sets at the top left, stacked with 80px gaps.
-   Below them, an auto-layout frame `Examples` with instances arranged like the main demo
-   on the component's docs page, then the same examples in a frame `Examples (Dark)` with
-   `DARK(frame)` applied.
+7. **One Section per shadcn component, on its group page.** The Section is named as on
+   ui.shadcn.com (`Button`, `Dropdown Menu`, `Alert Dialog`). Inside it, put the component
+   sets at the top left, stacked with 80px gaps. Below them, an auto-layout frame
+   `Examples` with instances arranged like the main demo on the component's docs page,
+   then the same examples in a frame `Examples (Dark)` with `DARK(frame)` applied. Size the
+   Section to fit its content with 100px padding (140px at the top, for its title). On the
+   group page, the Sections are stacked at x = 0 in the order below, with 200px gaps.
+   The file's pages, in order:
+
+   | Page | Components (one Section each) |
+   | --- | --- |
+   | `Cover` | |
+   | `Foundations` | |
+   | `Icons` | |
+   | `Buttons & Actions` | Button, Button Group, Toggle, Toggle Group, Kbd |
+   | `Forms` | Input, Input Group, Input OTP, Textarea, Checkbox, Radio Group, Switch, Slider, Select, Native Select, Combobox, Calendar, Label, Field, Form |
+   | `Menus and navigation` | Dropdown Menu, Context Menu, Menubar, Command, Navigation Menu, Breadcrumb, Pagination, Tabs, Sidebar |
+   | `Overlays` | Dialog, Alert Dialog, Sheet, Drawer, Popover, Hover Card, Tooltip, Sonner |
+   | `Data display` | Card, Item, Table, Avatar, Badge, Chart, Carousel, Aspect Ratio, Empty |
+   | `Feedback` | Alert, Progress, Skeleton, Spinner |
+   | `Layout` | Accordion, Collapsible, Separator, Scroll Area, Resizable, Direction |
+   | `Chat` | Attachment, Bubble, Marker, Message, Message Scroller |
+
+   A new component goes in a new Section on the group page it fits, appended to the
+   bottom of the stack. Don't add a page for it. The helpers that take a `page` (`nextX`,
+   `place`, `examples`, `stack`, `combineAsVariants`) work the same with the Section in its
+   place. `sectionNamed(group, name)` opens the group page and finds or adds the Section;
+   `pageNamed` makes a page, so don't use it for components.
 8. **Describe each set or component**: the JSX usage, the props it maps, and anything
    not modelled (for example `dark:` classes, animations, responsive classes).
-9. **Check it.** Screenshot each page once. Fix clipped text, overlaps, collapsed
+9. **Check it.** Screenshot each component's Section once. Fix clipped text, overlaps, collapsed
    auto-layout, and anything that doesn't match the code. Look at the Dark examples.
 
 Things Figma can't show are left out and noted: `dark:` overrides, hover and focus on
@@ -81,14 +104,14 @@ nested parts, animations, `has-[]` padding changes.
 - Use the session id you were given on every Figma call, and load the `figma:figma-use`
   and `figma:figma-generate-library` skills first.
 - Don't change the foundations, the `Icons` page (except to add an icon), or another
-  group's pages.
+  component's Section.
 - When a group is done, save a Figma version named after it, and append its section to
-  `docs/shadcn-quickstart/build-log.md`: each page, its sets with variant counts and node
+  `docs/shadcn-quickstart/build-log.md`: each component's Section, its sets with variant counts and node
   ids, and every raw value or deviation from the code with the reason.
 
 ## Reference: Button
 
-`Button` (page `Button`) is the reference build: 6 variants × 8 sizes at state=default,
+`Button` (Section `Button` on the `Buttons & Actions` page) is the reference build: 6 variants × 8 sizes at state=default,
 plus hover, focus and disabled at size=default (66 variants). Properties: `label` (TEXT),
 `icon left`, `icon right` (BOOLEAN), and `icon left swap`, `icon right swap`, `icon`
 (INSTANCE_SWAP). The script is `tools/button.js`.

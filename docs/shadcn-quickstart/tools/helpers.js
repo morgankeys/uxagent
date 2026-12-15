@@ -34,5 +34,8 @@ const col = (props = {}) => figma.createAutoLayout('VERTICAL', { fills: [], ...p
 // Put a page's content to the right of what is there.
 const nextX = page => page.children.reduce((m, n) => Math.max(m, n.x + n.width), 0) + (page.children.length ? 160 : 0);
 const pageNamed = async name => { let p = figma.root.children.find(x => x.name === name); if (!p) { p = figma.createPage(); p.name = name; } await figma.setCurrentPageAsync(p); return p; };
+// A component lives in a Section named after it, on its group page (see BUILD-BRIEF.md).
+// Finds the group page (never creates one) and the Section, creating the Section below the last one.
+const sectionNamed = async (group, name) => { const p = figma.root.children.find(x => x.name === group); if (!p) throw new Error('No page ' + group); await figma.setCurrentPageAsync(p); let s = p.children.find(n => n.type === 'SECTION' && n.name === name); if (!s) { s = figma.createSection(); s.name = name; s.x = 0; s.y = p.children.reduce((m, n) => Math.max(m, n.y + n.height), 0) + (p.children.length ? 200 : 0); s.resizeWithoutConstraints(1200, 800); p.appendChild(s); } return s; };
 const DARK = node => node.setExplicitVariableModeForCollection(__cols.find(x => x.name === 'Theme'), __cols.find(x => x.name === 'Theme').modes.find(m => m.name === 'Dark').modeId);
 // ---- end helpers ----

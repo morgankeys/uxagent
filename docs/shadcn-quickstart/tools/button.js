@@ -1,4 +1,4 @@
-const page = await pageNamed('Button');
+const page = await sectionNamed('Buttons & Actions', 'Button'); // the Button Section
 const V = ['default','destructive','outline','secondary','ghost','link'];
 const SZ = { default:{h:9,px:4,gap:2,ts:'text-sm/medium',ic:16}, xs:{h:6,px:2,gap:1,ts:'text-xs/medium',ic:12}, sm:{h:8,px:3,gap:1.5,ts:'text-sm/medium',ic:16}, lg:{h:10,px:6,gap:2,ts:'text-sm/medium',ic:16}, icon:{s:9,ic:16}, 'icon-xs':{s:6,ic:12}, 'icon-sm':{s:8,ic:16}, 'icon-lg':{s:10,ic:16} };
 const look = (v, state) => {

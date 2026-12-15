@@ -1448,3 +1448,51 @@ Not done:
   `{PERCENT, -2.5}` became `{PIXELS, -2.5}`), so Tailwind's em `--tracking-*` can't be expressed.
   Tracking stays raw percent (`tracking-tight` −2.5%, `tracking-tighter` −5%, `tracking-widest`
   10%), as listed in earlier sections.
+
+## Page regrouping
+
+The 61 component pages were combined onto 8 group pages, with each component in a Figma
+Section named after it. The file now has 11 pages. Every top-level node of a component page
+was moved into its Section with `appendChild`, keeping its position relative to the others,
+and the emptied page was deleted. The page ids in the sections above are the old pages',
+which no longer exist; this table supersedes them. Figma versions: "Before page regrouping"
+and "Pages grouped".
+
+Node ids did not change: every component set, component and frame (`Examples`,
+`Examples (Dark)` and the rest) keeps the id listed in the sections above. Checked per
+component: the top-level node ids before and after the move, and the ids of every
+`COMPONENT` and `COMPONENT_SET`. Instances still resolve: every instance in each Section (the first 400 in Sidebar, Calendar
+and Attachment, which have more) has its `mainComponent`, and so do 536 sampled instances in
+the Examples frames.
+The Kbd test (moved first) kept its 2 instances on the Command page pointing at `Kbd` `14:3`.
+
+Sections are stacked at x = 0 with 200px gaps, in the order below, each sized to its
+content with 100px padding (140px at the top, for the title).
+
+| Page | Page id | Section (component: Section id) | Sets + components |
+| --- | --- | --- | --- |
+| Cover | `0:1` | | |
+| Foundations | `5:2` | | |
+| Icons | `5:3` | | |
+| Buttons & Actions | `125:186` | Button `125:314`, Button Group `125:423`, Toggle `125:456`, Toggle Group `125:605`, Kbd `125:187` | 4 + 117 |
+| Forms | `125:606` | Input `125:609`, Input Group `125:792`, Input OTP `125:926`, Textarea `125:929`, Checkbox `125:948`, Radio Group `125:988`, Switch `125:997`, Slider `125:1004`, Select `125:1169`, Native Select `125:1181`, Combobox `125:1360`, Calendar `125:2872`, Label `125:2875`, Field `125:3240`, Form `125:3306` | 24 + 154 |
+| Menus and navigation | `125:3307` | Dropdown Menu `125:3708`, Context Menu `125:3857`, Menubar `125:4228`, Command `125:4528`, Navigation Menu `125:5218`, Breadcrumb `125:5442`, Pagination `125:5730`, Tabs `125:6053`, Sidebar `125:8007` | 30 + 208 |
+| Overlays | `125:8008` | Dialog `125:8138`, Alert Dialog `125:8324`, Sheet `125:8723`, Drawer `125:9024`, Popover `125:9121`, Hover Card `125:9157`, Tooltip `125:9214`, Sonner `125:9374` | 8 + 44 |
+| Data display | `125:9375` | Card `125:9466`, Item `125:9673`, Table `125:10145`, Avatar `125:10209`, Badge `125:10261`, Chart `125:10548`, Carousel `125:10813`, Aspect Ratio `125:10814`, Empty `125:10890` | 20 + 119 |
+| Feedback | `125:10891` | Alert `125:10952`, Progress `125:10957`, Skeleton `125:10958`, Spinner `125:10987` | 2 + 19 |
+| Layout | `125:10988` | Accordion `125:11124`, Collapsible `125:11171`, Separator `125:11172`, Scroll Area `125:11515`, Resizable `125:11614`, Direction `125:11615` | 7 + 27 |
+| Chat | `125:11616` | Attachment `125:12295`, Bubble `125:12504`, Marker `125:12577`, Message `125:12902`, Message Scroller `125:13154` | 12 + 81 |
+
+The sets + components counts match the totals on the old pages. One Section per group page
+was screenshotted (Kbd, Checkbox, Breadcrumb, Tooltip, Badge, Alert, Accordion, Marker):
+nothing overlaps, and no Section overlaps another or clips its content.
+
+Notes:
+
+- Counting instances with `findAllWithCriteria` gives more after the move than before for
+  most components, with none broken. A page's search doesn't reach into the content of
+  slots in instances; a Section's does.
+- `getInstancesAsync()` also returns instances inside slot frames of instances, whose
+  `parent` chain ends at the slot frame (`parent` is null). These are not orphans.
+- `tools/helpers.js` now has `sectionNamed(group, name)`, which opens the group page and
+  finds or adds the component's Section; `tools/button.js` uses it.

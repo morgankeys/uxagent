@@ -6,6 +6,11 @@ component, built on variables that match shadcn's and Tailwind's CSS. It is buil
 shadcn's own code only: the new-york-v4 registry, its `theme-neutral` theme, Tailwind
 CSS 4.3.5 and lucide icons.
 
+The file has 11 pages: `Cover`, `Foundations`, `Icons`, then eight group pages
+(`Buttons & Actions`, `Forms`, `Menus and navigation`, `Overlays`, `Data display`,
+`Feedback`, `Layout`, `Chat`). Each component is a Section named after it on its group
+page; the list is in [`BUILD-BRIEF.md`](BUILD-BRIEF.md).
+
 ## How it fits uxagent
 
 - **Opt-in, never a default.** A user who starts from scratch can ask setup for a design
@@ -29,6 +34,6 @@ CSS 4.3.5 and lucide icons.
 | File | What it is |
 | --- | --- |
 | [`token-contract.md`](token-contract.md) | Every variable, its tier, and the CSS it stands for. |
-| [`build-log.md`](build-log.md) | The ids of every page and component, and every value set by hand, with its reason. |
+| [`build-log.md`](build-log.md) | The ids of every page, Section and component, and every value set by hand, with its reason. |
 | [`BUILD-BRIEF.md`](BUILD-BRIEF.md) | How a component is built, and the Figma quirks found along the way. Read it before changing the file. |
 | [`tools/`](tools/) | The helpers pasted into every Figma script, the Button build as the reference, and how to add a lucide icon. |
