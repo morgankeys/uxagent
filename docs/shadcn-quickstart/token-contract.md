@@ -3,8 +3,7 @@
 The variables in the Figma file "UX Agent - shadcn quickstart"
 (`CyjGotTJ6Rzmqu2Xi2GxKg`), and the CSS each one stands for. The file is built from
 shadcn/ui only: the new-york-v4 registry, its `theme-neutral` theme, and Tailwind CSS
-4.3.5's `theme.css`. It follows the two tiers of the Tailwind plan in
-[`../shadcn-figma-template/plan.md`](../shadcn-figma-template/plan.md):
+4.3.5's `theme.css`. It follows the two tiers described in [`README.md`](README.md):
 
 - **`Tailwind`** mirrors Tailwind's default theme. It is there so the Theme tier can alias
   it and so the validator can check it against Tailwind. It is never exported.
