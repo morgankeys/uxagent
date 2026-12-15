@@ -18,11 +18,12 @@ page; the list is in [`BUILD-BRIEF.md`](BUILD-BRIEF.md).
   baked into uxagent's defaults.
 - **True to shadcn.** Every value comes from shadcn's code and the Tailwind theme it
   builds on. Nothing comes from Material Design or any other system.
-- **The file ships with the starter.** The finished file is saved as a `.fig` (Figma's
-  "Save local copy") and added to the package, so a user imports it into their own Figma
-  organization and changes it there. The Figma tools can't write a `.fig`, so that is a
-  manual step. A project works in its own copy: later changes to the template don't
-  reach it.
+- **The file ships with the starter, from the repo.** The finished file is saved as a
+  `.fig` (Figma's "Save local copy") and committed to the repo, but left out of the npm
+  package. Setup downloads it into a project, pinned to the release tag, and the user
+  imports it into their own Figma and changes it there (UXA-23, and "The Figma file" in
+  the starters spec). The Figma tools can't write a `.fig`, so saving it is a manual
+  step. A project works in its own copy: later changes to the template don't reach it.
 - **Two tiers, as Tailwind expects.** The
   [Figma ↔ Tailwind theme sync plan](https://claude.ai/artifact/P4gDoEYSqWXoaMQGBNL1Y6)
   governs the variables. `Tailwind` mirrors Tailwind's defaults: it is validated, never

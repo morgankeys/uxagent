@@ -33,7 +33,7 @@ below, and nothing in the file binds them directly.
 The palettes are Tailwind 4.3.5's, converted from OKLCH to sRGB. Where two palettes share
 a value (neutral, zinc and mauve at 50), the Theme aliases neutral.
 
-## `Theme` (modes `Light` and `Dark`; 86 variables)
+## `Theme` (modes `Light` and `Dark`; 90 variables)
 
 ### Namespace
 
