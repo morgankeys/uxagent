@@ -1362,4 +1362,25 @@ Foundations and Icons. Ring variant instances were checked together on one compo
 - Input OTP active slot: the left side of the ring is partly covered by the neighbouring slot. This
   is minor.
 - Form: the error example's value "s" shows in the muted colour. This is minor.
-- The Button page has only the component set, with no Examples frames. Nothing was added.
+- The Button page had only the component set, with no Examples frames. Filled later; see "Button examples" below.
+
+## Button examples
+
+Figma version: "Button examples" (`2433300257926364351`). Fills the gap noted under "QA pass".
+
+- Button page (`6:2`): `Examples` `119:159` and `Examples (Dark)` `119:293` at y = 404, below the
+  `Button` set `6:327` (unchanged). Vertical frame, `background` fill, padding `spacing/10`, gap
+  `spacing/8`; every example is a Button instance.
+- Demos rebuilt from the registry JSON (all fetched, none blocked): button-demo (outline "Button" +
+  outline icon `arrow-up`, gap-2); button-default, button-secondary, button-destructive,
+  button-outline, button-ghost, button-link (one frame each, in a row at gap-4); button-with-icon
+  (outline sm, `icon left` = `git-branch`, "New Branch"); button-loading (outline sm, `icon left swap`
+  = the `Spinner` component `14:105`, "Submit"); button-icon (outline icon,
+  `circle-fading-arrow-up`); button-rounded (outline icon `arrow-up`, radius bound to `radius/full`
+  on the instance); button-size (sm/icon-sm, default/icon, lg/icon-lg with `arrow-up-right`, groups
+  gap-2 `items-start`, gap-8 between groups). button-as-child is not shown (same look as default).
+- Icon added: `icon/circle-fading-arrow-up` (`117:168`) with `tools/icon-import.md`.
+- Raw / deviations: button-loading's `disabled` is layer opacity 0.5 on the size=sm instance (the
+  set has state=disabled only at size=default). button-with-icon uses Tabler's `IconGitBranch` in the
+  source; lucide `git-branch` is used. Not modelled: `dark:bg-input/30 dark:border-input` on outline
+  and `dark:bg-destructive/60` (see "QA pass", Not fixed), `animate-spin` on the Spinner.
