@@ -662,7 +662,7 @@ Conventions decided in this group:
 - Raw: part widths 462 / 270. Not modelled: animations, the stacked footer below `sm`.
 - Examples `58:256`, Dark `58:257`: alert-demo closed and open; size=sm with media and size=default
   with media (a destructive "Delete" action) to show the props. The destructive button's
-  `dark:bg-destructive/60` is not modelled (Group 1's Button).
+  `dark:bg-destructive/60` is now modelled (fixed in "Dark gaps and notes").
 
 ### Sheet (page `59:2`)
 
@@ -1387,8 +1387,8 @@ Figma version: "Button examples" (`2433300257926364351`). Fills the gap noted un
 - Icon added: `icon/circle-fading-arrow-up` (`117:168`) with `tools/icon-import.md`.
 - Raw / deviations: button-loading's `disabled` is layer opacity 0.5 on the size=sm instance (the
   set has state=disabled only at size=default). button-with-icon uses Tabler's `IconGitBranch` in the
-  source; lucide `git-branch` is used. Not modelled: `dark:bg-destructive/60` (see "QA pass", Not fixed;
-  the outline's `dark:bg-input/30 dark:border-input` is fixed in "Namespace and Dark helpers"), `animate-spin` on the Spinner.
+  source; lucide `git-branch` is used. Not modelled: `animate-spin` on the Spinner. (`dark:bg-destructive/60` is
+  fixed in "Dark gaps and notes"; the outline's `dark:bg-input/30 dark:border-input` in "Namespace and Dark helpers".)
 
 ## Type wrapper and ring variables
 
@@ -1564,15 +1564,108 @@ Applied to the main components:
   Input Group Examples `34:204` and the temporary Light frames. Temporary frames deleted.
 - Overrides: no instance overrode the fill or stroke of these components, except SidebarInput's
   Input (`90:199`), which is `bg-background` on purpose. In shadcn it keeps `dark:bg-input/30`
-  too, so in Dark it shows `background` instead of input/30. Left as it is (minor).
+  too, so in Dark it shows `background` instead of input/30. Fixed in "Dark gaps and notes".
 - Descriptions updated on the eight sets, and on Foundations the Theme tier card (`110:150`) and
   the Shadows and rings description (`111:547`).
 
 Not done:
 
-- SelectTrigger and NativeSelect have no hover variant, so `figma-only/field-bg-hover`
-  (`dark:hover:bg-input/50`) is created but bound nowhere yet.
-- `dark:bg-destructive/60` (destructive Button), `dark:text-muted-foreground` on Tabs triggers,
-  and SidebarInput's Dark fill are still not modelled.
+- Fixed in "Dark gaps and notes": SelectTrigger and NativeSelect now have a hover variant bound to
+  `figma-only/field-bg-hover`; `dark:bg-destructive/60` (destructive Button),
+  `dark:text-muted-foreground` on Tabs triggers and SidebarInput's Dark fill are now modelled.
 - The Foundations colour swatches still label `--color-<name>`, the names components read, not
   the namespaced `--shadcnui-` ones.
+
+## Dark gaps and notes
+
+Figma versions: "Before Dark gaps and notes" (`2433331842046147477`), then "Dark gaps and notes"
+(`2433325653530721830`). Approved by Morgan: the last four Dark gaps from "Namespace and Dark
+helpers", and notes on the Sonner and Chart Sections.
+
+New `figma-only/` Theme variables (`Theme` is now 90), hidden from publishing, described and with
+the `dark:`-class WEB code syntax like the others (values in `token-contract.md`):
+
+| Variable | Id | Light | Dark | Scopes |
+| --- | --- | --- | --- | --- |
+| `figma-only/destructive-bg` | `VariableID:127:5294` | alias `color/destructive` | red-400 at 60% | fills |
+| `figma-only/destructive-bg-hover` | `VariableID:127:5295` | red-600 at 90% | red-400 at 60% | fills |
+| `figma-only/tab-text` | `VariableID:127:5296` | neutral-950 at 60% | alias `color/muted-foreground` | text, stroke |
+| `figma-only/sidebar-input-bg` | `VariableID:127:5297` | alias `color/background` | white at 4.5% | fills |
+
+Pixel checks: `get_screenshot` at scale 1 of instances (temporary Light and Dark frames on
+`background`, deleted afterwards, and the `Examples (Dark)` frames), read with Pillow.
+
+- **Destructive Button** (set `6:327`). Fill `destructive-bg` on the 8 state=default variants
+  (`6:39` … `6:72`), disabled `6:249` and focus `6:243`. Hover `6:237`: its back rectangle
+  `bg (destructive/90)` (`114:160`, layer opacity 0.9) was removed and the fill is now
+  `destructive-bg-hover`. Why hover is 60% in Dark: in shadcn's class list `hover:bg-destructive/90`
+  and `dark:bg-destructive/60` both have specificity (0,2,0) (`.x:hover` and `.x:is(.dark *)`), and
+  Tailwind 4.3.5 registers the `dark` variant after `hover` (`@custom-variant dark` keeps the
+  original order), so the `dark:` rule comes later in the CSS and wins while hovering. Light hover
+  stays destructive/90 over the page, as the back rectangle drew it. Focus `6:243` had a 1px
+  `destructive` stroke; the destructive variant has no `border` class, so it is now a transparent
+  raw stroke (kept for the same 78px width as the other focus variants), otherwise the Dark edge
+  showed opaque red-400 around the 60% fill. Its ring stays `ring/invalid`, which is
+  `ring-destructive/20 dark:ring-destructive/40`, as shadcn's destructive focus.
+
+  | | Light | expected | Dark | expected |
+  | --- | --- | --- | --- | --- |
+  | default | (231,0,11) | red-600 | (157,64,66) | red-400 × 0.6 over 10 = (157,64,66) |
+  | hover | (233,25,35) | red-600 × 0.9 over white = (233,25,35) | (157,64,66) | as default |
+  | focus fill / edge | (231,0,11) | | (157,64,66) | no visible edge |
+  | focus ring | (250,204,206) | red-600 20% over white | (108,46,47) | red-400 40% over 10 |
+  | disabled | (243,127,133) | 50% layer | (84,37,38) | 50% layer |
+
+  Button Examples: Light `button-destructive` `119:192` (231,0,11), Dark `119:302` (157,64,66).
+  No instance overrides the fill or stroke of these variants (4 instances, all of `6:39`, including
+  the Alert Dialog actions).
+- **Tabs trigger text** (set `TabsTrigger` `69:66`). The registry has `text-foreground/60` (not
+  `text-foreground`) with `dark:text-muted-foreground`, and active `text-foreground` in both modes;
+  hover is `hover:text-foreground dark:hover:text-foreground`. So `tab-text` is foreground at 60% in
+  Light (it was a 60% layer opacity on the label and icon) and `muted-foreground` in Dark. Applied
+  to the 8 inactive variants of both variants, line included (the classes are on the trigger, not
+  the list): `69:7`, `69:15` (focus), `69:19` (disabled), `69:27`, `69:36`, `69:46`, `69:51`,
+  `69:61`. Label fill `tab-text`, label and icon layer opacity back to 1, and the hidden icon's
+  Vector stroke (`I<icon>;5:57`) bound to `tab-text`, because the svg uses `currentColor`. Active and
+  hover variants stay `foreground`. Checked with the icon on: inactive label and icon Light 108
+  (10 × 0.6 + 255 × 0.4 = 108), Dark 161 (neutral-400); active 10 / 250. Tabs Examples (Dark)
+  `70:661`: inactive 161 on `muted` (38) and on `background`, active 250. No instance overrides the
+  label or icon fill or opacity.
+- **SidebarInput** (`90:198`). `SidebarInput` renders `<Input className="h-8 w-full bg-background
+  shadow-none">`, and Input's `cn()` runs tailwind-merge: `bg-background` replaces `bg-transparent`,
+  while `dark:bg-input/30` has another variant and stays. So Dark is input/30 over the sidebar, not
+  `background`; the drawing (an instance override of `background` on the nested Input `90:199`) was
+  wrong in Dark. The override on `90:199` is now `sidebar-input-bg`. The variable's alpha survives:
+  an instance of SidebarInput on `sidebar` reads Light fill 255, border 229; Dark fill 33
+  (23 + 232 × 4.5% = 33), border 66. Sidebar Examples (Dark) instance `96:2637`: sidebar 23, input
+  33, border 66; Examples `96:2456`: 250 / 255 / 229. No other component was needed, and no override
+  was removed (the 14 SidebarInput instances override only width and height).
+- **Select and Native Select hover.** New variants `size=default, state=hover`: SelectTrigger
+  `127:10195` in `38:31`, NativeSelect `127:10198` in `36:23`, cloned from state=default and filled
+  with `field-bg-hover` (shadcn has only `dark:hover:bg-input/50`, so Light is unchanged). They sit
+  before the focus variant in each set's wrap layout (SelectTrigger: row 1 ends with hover; Native
+  Select: default, sm, hover / focus, invalid, disabled); the sets keep their sizes (800 × 152,
+  640 × 152). Instances: Light 255 for default and hover; Dark default 21, hover 28
+  (10 + 245 × 7.5% = 28), hover border 62.
+- Descriptions updated on Button `6:327`, TabsTrigger `69:66`, SidebarInput `90:198`, SelectTrigger
+  `38:31` and NativeSelect `36:23` (the Dark sentences, and `hover` in the state list).
+
+Notes, drawn like the Direction note (`107:704`, cloned: 640 wide, `background` fill, `border`
+stroke, radius 12, padding 40 and gap 16 bound, title Geist SemiBold 20/28 `foreground`, lead
+14/20 `foreground`, body and links 14/20 `muted-foreground`). The links are real hyperlinks,
+underlined. Each note sits at (100, 140) in its Section; the Section's content moved down by the
+note's height + 80 and the Section grew by the same amount.
+
+- **Sonner** (`Overlays` page, Section `125:9374`): `Sonner (note)` `127:12215` (278 high); content
+  moved down 358, Section now 4290 × 1546. It is the last Section on the page. Links: Sonner docs
+  (https://sonner.emilkowal.ski/) and shadcn Sonner page (https://ui.shadcn.com/docs/components/sonner).
+  (The brief said the Feedback page; Sonner is on Overlays, as in "Page regrouping".)
+- **Chart** (`Data display` page, Section `125:10548`): `Chart (note)` `127:12221` (258 high);
+  content moved down 338, Section now 2488 × 2347. Carousel `125:10813`, Aspect Ratio `125:10814`
+  and Empty `125:10890` moved down 338 to keep the 200px gaps. Links: shadcn Chart page
+  (https://ui.shadcn.com/docs/components/chart) and Recharts (https://recharts.org/).
+- One screenshot of each note: nothing clipped, links underlined.
+
+Found, not changed (outside this brief): the focus variants of the default, secondary, ghost and
+link Buttons draw a 1px `ring` stroke and are 2px wider than state=default, but those variants
+have no `border` class, so in CSS `focus-visible:border-ring` paints nothing.

@@ -159,7 +159,7 @@ pixels only (binding switches the unit from percent to pixels), so Tailwind's
 
 ### Figma-only helpers
 
-The `figma-only/` group holds 8 colour variables that exist only to make the Figma
+The `figma-only/` group holds 12 colour variables that exist only to make the Figma
 components right. The export leaves the whole `figma-only/` group out of `theme.css`, and
 they are hidden from publishing. They carry an alpha or switch by mode where shadcn uses an
 opacity modifier or a `dark:` class, so the main components show the right look in both
@@ -177,14 +177,27 @@ for, and its WEB code syntax is that class.
 | `figma-only/outline-bg-hover` | `hover:bg-accent dark:hover:bg-input/50` | `color/accent` | white at 7.5% | fills |
 | `figma-only/outline-border` | `border dark:border-input` | `color/border` | `color/input` | stroke |
 | `figma-only/tab-border` | `border-transparent dark:data-[state=active]:border-input` | transparent | `color/input` | stroke |
+| `figma-only/tab-text` | `text-foreground/60 dark:text-muted-foreground` | neutral-950 at 60% | `color/muted-foreground` | text, stroke |
+| `figma-only/destructive-bg` | `bg-destructive dark:bg-destructive/60` | `color/destructive` | red-400 at 60% | fills |
+| `figma-only/destructive-bg-hover` | `hover:bg-destructive/90 dark:bg-destructive/60` | red-600 at 90% | red-400 at 60% | fills |
+| `figma-only/sidebar-input-bg` | `bg-background dark:bg-input/30` (SidebarInput) | `color/background` | white at 4.5% | fills |
 
 Dark `input` is white at 15%, so `input/30` is white at 4.5% and `input/50` white at 7.5%.
 Transparent is black at 0%. The two ring variables are the colours of the `ring/focus` and
 `ring/invalid` effect styles; Dark `ring-invalid` is 40% because shadcn adds
 `dark:ring-destructive/40`. They bind on: the outline Button (`outline-bg`,
 `outline-bg-hover` on hover, `outline-border`); Input, Textarea, SelectTrigger,
-NativeSelect, InputGroup and InputOTPSlot (`field-bg`); the active TabsTrigger of the
-default variant (`outline-bg`, `tab-border`).
+NativeSelect, InputGroup and InputOTPSlot (`field-bg`); the hover variants of SelectTrigger and
+NativeSelect (`field-bg-hover`); the active TabsTrigger of the default variant (`outline-bg`,
+`tab-border`); the inactive TabsTriggers of both variants (`tab-text`, on the label and the icon
+stroke); the destructive Button (`destructive-bg`, and `destructive-bg-hover` on hover); and
+SidebarInput's nested Input (`sidebar-input-bg`).
+
+Destructive hover in Dark stays at 60%: `hover:bg-destructive/90` and `dark:bg-destructive/60`
+have the same specificity, and Tailwind sorts the `dark` variant after `hover`, so the `dark:`
+rule wins while hovering. SidebarInput is `cn(inputClasses, "bg-background …")`: tailwind-merge
+drops Input's `bg-transparent` for `bg-background` but keeps `dark:bg-input/30`, which has a
+different variant.
 
 ## Styles
 

@@ -19,7 +19,7 @@ Two tiers, following the Figma ↔ Tailwind theme sync plan.
 | Collection | Modes | What | Use in components |
 | --- | --- | --- | --- |
 | `Tailwind` | Value | Tailwind's defaults: `color/<palette>/<shade>`, `color/white`, `color/black`, `spacing/<step>` (`1_5` = 1.5), `radius/<step>`, `text/<size>`, `line-height/<size>`, `font-weight/<name>` | Spacing (padding, gap, width, height) only. `color/white` and `color/black` only where shadcn writes `text-white` or `bg-black/50`. The type variables are hidden alias targets; never bind them. |
-| `Theme` | Light, Dark | shadcn's semantic tier: `color/<name>` (31, from theme-neutral, aliasing Tailwind), `radius/base` (`--radius`, 10), `radius/sm…4xl` (derived from `--radius`), `radius/xs`, `radius/full`, `font/sans` (Geist), `font/mono` (Geist Mono), `text/*`, `line-height/*`, `font-weight/*` (aliasing Tailwind's), and the `figma-only/` group (not exported): `ring-focus` and `ring-invalid` (raw, with alpha, for the ring effect styles) and six Dark helpers for `dark:` classes (see the lessons) | Every colour, radius, font and type size, weight and line height. |
+| `Theme` | Light, Dark | shadcn's semantic tier: `color/<name>` (31, from theme-neutral, aliasing Tailwind), `radius/base` (`--radius`, 10), `radius/sm…4xl` (derived from `--radius`), `radius/xs`, `radius/full`, `font/sans` (Geist), `font/mono` (Geist Mono), `text/*`, `line-height/*`, `font-weight/*` (aliasing Tailwind's), and the `figma-only/` group (not exported): `ring-focus` and `ring-invalid` (raw, with alpha, for the ring effect styles) and ten Dark helpers for `dark:` classes (see the lessons and `token-contract.md`) | Every colour, radius, font and type size, weight and line height. |
 
 Every variable's WEB code syntax is a CSS name. Tailwind's keep Tailwind's names
 (`spacing/2_5` is `calc(var(--spacing) * 2.5)`). The Theme tier is namespaced:
@@ -223,3 +223,10 @@ plus hover, focus and disabled at size=default (66 variants). Properties: `label
   in CSS a box-shadow never shows through the element's own translucent fill. A stroke
   that becomes visible counts in layout when `strokesIncludedInLayout` is on, so turn that
   off where the sibling variants keep a hidden stroke, or their sizes differ.
+- Dark gaps: a bound paint set on a nested instance *inside a main component* (SidebarInput's
+  Input, a TabsTrigger's icon Vector) keeps the variable's own alpha in instances; it is an
+  override on an instance placed on the canvas that loses it. A hidden nested instance shows no
+  `children` in the API; make it visible, edit its sublayers, and hide it again. Component sets
+  here use wrap auto-layout, so a new variant's place is its child index, not `x`/`y`. To check
+  pixels, take `get_screenshot` of a top-level node (an instance inside an `Examples (Dark)` frame
+  keeps its Dark mode), download it and read pixels with Pillow; at scale 1 the values are exact.
