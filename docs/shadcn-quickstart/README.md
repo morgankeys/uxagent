@@ -1,6 +1,6 @@
 # shadcn quickstart Figma file
 
-The Figma file [UX Agent - shadcn quickstart](https://www.figma.com/design/CyjGotTJ6Rzmqu2Xi2GxKg/UX-Agent---shadcn-quickstart)
+The Figma file [shadcn UI - Code to Figma](https://www.figma.com/design/CyjGotTJ6Rzmqu2Xi2GxKg/shadcn-UI---Code-to-Figma)
 (`CyjGotTJ6Rzmqu2Xi2GxKg`) is the Figma half of the shadcn starter: every shadcn/ui
 component, built on variables that match shadcn's and Tailwind's CSS. It is built from
 shadcn's own code only: the new-york-v4 registry, its `theme-neutral` theme, Tailwind

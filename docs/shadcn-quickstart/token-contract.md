@@ -1,6 +1,6 @@
 # shadcn quickstart: token contract
 
-The variables in the Figma file "UX Agent - shadcn quickstart"
+The variables in the Figma file "shadcn UI - Code to Figma"
 (`CyjGotTJ6Rzmqu2Xi2GxKg`), and the CSS each one stands for. The file is built from
 shadcn/ui only: the new-york-v4 registry, its `theme-neutral` theme, and Tailwind CSS
 4.3.5's `theme.css`. It follows the two tiers described in [`README.md`](README.md):

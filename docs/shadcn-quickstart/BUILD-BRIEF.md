@@ -1,6 +1,6 @@
 # shadcn quickstart Figma file: build brief
 
-Figma file: `UX Agent - shadcn quickstart` (key `CyjGotTJ6Rzmqu2Xi2GxKg`). It's built from
+Figma file: `shadcn UI - Code to Figma` (key `CyjGotTJ6Rzmqu2Xi2GxKg`). It's built from
 scratch, from shadcn/ui's code only: the **new-york-v4** registry and Tailwind CSS 4.3.
 Nothing comes from the older community kit, Material, or any other system.
 
