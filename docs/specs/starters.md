@@ -200,7 +200,10 @@ A custom stack ("Vue 3 with UnoCSS") is chosen in the conversation, not with a f
   mode doesn't scaffold a framework, so in a bare folder the user or their agent adds one
   (Vite, Next.js) around these files afterwards. In an existing codebase, a file that is
   already there is never overwritten: setup reports it, and the UXA-28 checks say what's
-  missing.
+  missing. The script stays deterministic and leaves the clean-up to the agent:
+  `/uxagent-setup` reads that report and offers to reconcile each file it left alone
+  (merge the starter's version into the existing one, or keep the project's), asking
+  before it changes the project's code.
 
 The component files are copies of shadcn's `new-york-v4` registry at a pinned commit,
 kept in `starters/shadcn/stacks/react/`, unchanged. The Figma file follows shadcn's code
