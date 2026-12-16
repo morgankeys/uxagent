@@ -18,7 +18,7 @@ belongs to the project, and setup never applies it again.
 | 2 | How the components get into code for the default stack | **Decided:** ship pinned, unchanged copies of shadcn's component files in the package, rather than running `shadcn init` and `shadcn add` at setup time. The copies are deterministic, testable and work offline. A `tools/` script refreshes them from the registry. |
 | 3 | Where the `.fig` lives | **Decided:** committed to the repo in `starters/shadcn/figma/`, but left out of the npm package. Setup downloads it from GitHub, pinned to the release tag, into the project, and tells the user to import it into Figma. The package stays small. Publishing to the Figma Community is outside this project: if it ever happens, that copy is synced from the repo. See [The Figma file](#the-figma-file-uxa-23). |
 | 4 | Where Code Connect mappings live (UXA-24) | **Decided:** off by default. The mappings are written once and ship in the starter, in their own folder. `figma-connect` copies them into the project only when the user turns Code Connect on, into one folder away from the component source. The user's file key is set once in `figma.config.json` with `documentUrlSubstitutions`, so the copied files are never edited. See [Code Connect](#code-connect-uxa-24). |
-| 5 | Prototype mode: which code the default stack makes | A new `stack-setup` stack, `shadcn`: Vite, React, TypeScript, Tailwind v4 and the starter's components. It is offered only in a workspace whose starter is shadcn, and it's the default there. |
+| 5 | Prototype mode: which code the default stack makes | **Decided:** no new stack, flag or setting. In a shadcn workspace, `stack-setup` always installs Tailwind v4, whatever the stack. `--stack react` also gets shadcn's packages and the copied components; `vue` and `plain` get Tailwind but no components, since shadcn's are React-only. `stack-setup` fills in `apps[].stack.styling` as `"tailwind"` itself. See [Default](#default). |
 | 6 | Production mode: whether the starter's components are copied into an existing app | No. Production mode installs the tokens, docs and Figma link only. The user adds components with shadcn's own CLI, and the UXA-28 checks report what is missing. |
 
 ## The question (UXA-25)
@@ -72,8 +72,8 @@ offers shadcn with a one-line description of what it gives them.
 - `name` is the starter, and `version` is the uxagent version that copied it. `stack` is
   the stack choice from UXA-26.
 - The key is information only: no command changes what it does because of it, except
-  setup's refusal to apply a starter twice, and `stack-setup` offering the starter's
-  stack.
+  setup's refusal to apply a starter twice, and `stack-setup` installing the starter's
+  styling and components (see [Default](#default)).
 - `null`, or no key, means no starter.
 
 The starter also writes the settings it needs, on the first run only, like the rest of
@@ -170,15 +170,27 @@ A custom stack ("Vue 3 with UnoCSS") is chosen in the conversation, not with a f
 
 ### Default
 
-- **Prototype mode:** setup records the choice, and `npx uxagent stack-setup` offers a new
-  stack, `shadcn`, and makes it the default in that workspace.
-  - It scaffolds Vite, React and TypeScript the way the `react` stack does, then adds
-    Tailwind v4 (`@tailwindcss/vite`).
-  - It copies the starter's component files into `src/components/ui/`, and the helpers
-    into `src/lib/utils.ts` and `src/hooks/`.
-  - It writes `components.json` and the global CSS (see [UXA-28](#the-config-around-it-uxa-28)),
-    and installs the components' packages at pinned versions.
+- **Prototype mode:** setup records the choice. `npx uxagent stack-setup` stays the one
+  way to add a prototype, and its stacks stay the same (`react`, `vue`, `plain`). The
+  starter changes what it installs in that workspace:
+  - **Every stack** gets Tailwind v4 (`@tailwindcss/vite`), and its global CSS imports
+    Tailwind and `theme.css`. `theme.css` points at Tailwind's variables
+    (`var(--color-neutral-900)`), so every prototype in the workspace has to load them.
+    Tailwind doesn't stop anyone writing CSS modules or style blocks on top.
+  - **`react`** also gets the starter's component files in `src/components/ui/`, the
+    helpers in `src/lib/utils.ts` and `src/hooks/`, `components.json` (see
+    [UXA-28](#the-config-around-it-uxa-28)), and the components' packages at pinned
+    versions. `vue` and `plain` get no components, because shadcn's are React-only; a
+    Vue set (shadcn-vue) could come later.
   - It runs `design-tokens`, so `theme.css` is current.
+  - There's no `--styling` flag and no new setting. `tokens.engine` is the one setting
+    that says Tailwind. `stack-setup` fills in `apps[].stack.styling` as `"tailwind"`
+    itself, as it already fills it in for every stack: it's a note for agents on how to
+    write styles. Checks don't read it: the validator and the token build tell that an
+    app uses Tailwind from its own `package.json` (`tailwindcss`) and its global CSS
+    (`@import "tailwindcss"`).
+  - The cost: a shadcn workspace can't have a prototype without Tailwind, because its
+    theme depends on Tailwind's variables.
 - **Production mode:** not copied (decision 6).
 
 The component files are copies of shadcn's `new-york-v4` registry at a pinned commit,
@@ -384,7 +396,7 @@ mapping that no longer reads fails loudly instead of drifting.
    the `starter` config key. Tests use a tiny test starter, not shadcn.
 3. UXA-23: commit the `.fig` and its checksum, the download in setup, and the token zips
    in `starters/shadcn/seeds/`.
-4. UXA-26: the `shadcn` stack in `stack-setup`, the component copies and the refresh tool;
+4. UXA-26: Tailwind and the components in `stack-setup` for a shadcn workspace, the component copies and the refresh tool;
    then the generic files for `none`.
 5. UXA-28: the config checks in `setup --check`.
 6. UXA-24 and UXA-27, then UXA-29 (the validator) once a starter project exists to test
