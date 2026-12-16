@@ -143,6 +143,11 @@ test('the bridge writes both names: @theme inline for utilities, plain names und
   assert.equal(plain['--border'], 'var(--shadcnui-color-border)');
   assert.equal(plain['--radius'], 'var(--shadcnui-radius)');
   assert.equal(plain['--radius-md'], undefined);
+  // A custom colour or any other variable of the design system's own gets no bare name:
+  // it is read through the namespace or a Tailwind utility.
+  assert.equal(plain['--brand-500'], undefined);
+  assert.equal(plain['--gap'], undefined);
+  assert.doesNotMatch(css, /^\s*--(brand-500|gap):/m);
   assert.equal(d['@theme']['--radius'], undefined);
 });
 
@@ -189,16 +194,33 @@ test('without tailwindcss installed, the aliases are written and the run says th
   assert.equal(readDeclarations(p.read('design-system/tokens/theme.css'))[':root']['--shadcnui-color-primary'], 'var(--color-neutral-900)');
 });
 
-test('rename-namespace and a new namespace give a matching bridge', async () => {
-  const p = project({ ...STARTER, namespace: 'acme' });
+test('another namespace (dune) gives a matching bridge, and rename-namespace runs', async () => {
+  const p = project({ ...STARTER, namespace: 'dune' });
   const r = await p.run();
   assert.equal(r.code, 0, r.err);
   const d = readDeclarations(p.read('design-system/tokens/theme.css'));
-  assert.equal(d[':root']['--acme-color-primary'], 'var(--color-neutral-900)');
-  assert.equal(d['@theme']['--color-primary'], 'var(--acme-color-primary)');
-  assert.equal(d[':root, .dark']['--primary'], 'var(--acme-color-primary)');
-  const rename = await p.run(['rename-namespace', '--from', 'shadcnui', '--to', 'acme', '--dry-run', 'design-system']);
+  assert.equal(d[':root']['--dune-color-primary'], 'var(--color-neutral-900)');
+  assert.equal(d['@theme']['--color-primary'], 'var(--dune-color-primary)');
+  assert.equal(d[':root, .dark']['--primary'], 'var(--dune-color-primary)');
+  assert.equal(d[':root']['--dune-color-brand-500'], '#3366CC');
+  assert.equal(d['@theme']['--color-brand-500'], 'var(--dune-color-brand-500)');
+  assert.doesNotMatch(p.read('design-system/tokens/theme.css'), /--shadcnui-/);
+  const rename = await p.run(['rename-namespace', '--from', 'shadcnui', '--to', 'dune', '--dry-run', 'design-system']);
   assert.notEqual(rename.code, 2, rename.err);
+});
+
+test("another namespace finds the export's own prefix in a Theme-only export", async () => {
+  // The Theme collection alone, as when Tailwind is implicit and there is no custom
+  // palette: its shared `shadcnui-` is swapped for the project's namespace.
+  const zips = shadcnExports();
+  const p = project({ ...STARTER, namespace: 'dune' }, { 'Theme.zip': zips['Theme.zip'] });
+  const r = await p.run();
+  assert.equal(r.code, 0, r.err);
+  const css = p.read('design-system/tokens/theme.css');
+  assert.doesNotMatch(css, /shadcnui/);
+  const d = readDeclarations(css);
+  assert.equal(d[':root']['--dune-color-primary'], 'var(--color-neutral-900)');
+  assert.equal(d[':root, .dark']['--primary'], 'var(--dune-color-primary)');
 });
 
 test('with no engine, the Tailwind collection is written like any other, with no bridge', async () => {
@@ -251,6 +273,10 @@ test('Tailwind targets from Figma paths', () => {
 test('bridge names and Tailwind namespaces', () => {
   assert.deepEqual(bridgeNames('color-primary'), { theme: '--color-primary', plain: '--primary' });
   assert.deepEqual(bridgeNames('radius'), { plain: '--radius' });
+  assert.deepEqual(bridgeNames('color-sidebar-ring'), { theme: '--color-sidebar-ring', plain: '--sidebar-ring' });
+  assert.deepEqual(bridgeNames('color-brand-500'), { theme: '--color-brand-500' });
+  assert.deepEqual(bridgeNames('color-success'), { theme: '--color-success' });
+  assert.deepEqual(bridgeNames('gap'), {});
   assert.deepEqual(bridgeNames('radius-md'), { theme: '--radius-md' });
   assert.deepEqual(bridgeNames('text-sm--line-height'), { theme: '--text-sm--line-height' });
   for (const name of ['--color-primary', '--radius-md', '--font-sans', '--font-weight-bold', '--text-sm', '--spacing', '--shadow-xs']) assert.ok(inTailwindNamespace(name), name);

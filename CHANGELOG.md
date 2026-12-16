@@ -15,8 +15,9 @@ customized.
   `Tailwind` is then Tailwind's own theme: it isn't written, and aliases to it become
   Tailwind's CSS (`var(--color-neutral-900)`), checked against the installed
   `tailwindcss`. The design system's own variables stay namespaced, and a bridge maps
-  Tailwind's and shadcn's names onto them (`--color-primary` in `@theme inline`,
-  `--primary` under `:root` and `.dark`). The file is `theme.css`.
+  Tailwind's names onto them (`--color-primary` in `@theme inline`), plus shadcn's plain
+  names for the variables in its theme (`--primary` under `:root` and `.dark`). The
+  file is `theme.css`.
 
 ## 0.1.0-alpha.1 (2026-12-09)
 

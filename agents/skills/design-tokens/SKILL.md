@@ -207,9 +207,12 @@ build writes `theme.css` instead of `tokens.css`:
 - Every other variable is written under the namespace, as without an engine. A custom
   palette collection is written too.
 - A bridge maps the names Tailwind and shadcn read onto the tokens: `--color-primary`,
-  `--radius-md`, and `--text-sm` in `@theme inline`, and shadcn's plain `--primary` and
-  `--radius` under `:root` and each mode. Components use the Tailwind utilities
-  (`bg-primary`) or the plain names, never `--<namespace>-*` directly.
+  `--color-brand-500`, `--radius-md`, and `--text-sm` in `@theme inline`, and, for the
+  variables in shadcn's theme only, its plain `--primary` and `--radius` under `:root`
+  and each mode. Components use the Tailwind utilities (`bg-primary`, `bg-brand-500`).
+  Where CSS needs a variable, use shadcn's plain name for its theme, and
+  `var(--<namespace>-…)` for the design system's own (`--<namespace>-color-brand-500`).
+  There is no bare `--brand-500`.
 - Compound styles become Tailwind utilities (`@utility <namespace>-<style>`).
 
 The engine doesn't guess what the Figma file contains: `modes` still places Dark under

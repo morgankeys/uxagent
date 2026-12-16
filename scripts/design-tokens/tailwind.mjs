@@ -11,8 +11,9 @@
 //   @theme inline { --color-primary: var(--shadcnui-color-primary); }   bg-primary
 //   :root, .dark { --primary: var(--shadcnui-color-primary); }          var(--primary)
 // A name in one of Tailwind's theme namespaces (`--color-*`, `--radius-*`, `--text-*`)
-// goes into `@theme inline`; a colour also gets shadcn's plain name; any other name
-// (`--radius`) gets the plain name only.
+// goes into `@theme inline`. The variables shadcn's components read by their plain name
+// (`--primary`, `--radius`; SHADCN_NAMES) also get that name. Nothing else gets a bare
+// name: the design system's own variables keep its namespace.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -61,14 +62,27 @@ export function tailwindTarget(figmaPath) {
 
 // ---- the bridge -------------------------------------------------------------------------
 
+// The plain names shadcn's components, charts, and sidebar read (`var(--primary)`), from
+// its theme. Only these get a plain name: any other variable is the design system's own,
+// so it is read through its namespace (`--<namespace>-color-brand-500`) or a Tailwind
+// utility (`bg-brand-500`), never a bare name.
+export const SHADCN_NAMES = [
+  'background', 'foreground', 'card', 'card-foreground', 'popover', 'popover-foreground',
+  'primary', 'primary-foreground', 'secondary', 'secondary-foreground', 'muted', 'muted-foreground',
+  'accent', 'accent-foreground', 'destructive', 'destructive-foreground', 'border', 'input', 'ring',
+  'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5',
+  'sidebar', 'sidebar-foreground', 'sidebar-primary', 'sidebar-primary-foreground', 'sidebar-accent',
+  'sidebar-accent-foreground', 'sidebar-border', 'sidebar-ring', 'radius',
+];
+
 // The names to map onto one written token. `rest` is the token's name without the
-// namespace prefix (`color-primary`). Returns { theme?: '--color-primary', plain?: '--primary' }.
+// namespace prefix (`color-primary`). Returns { theme?: '--color-primary', plain?: '--primary' }:
+// `theme` for a name in a Tailwind namespace, `plain` for one of SHADCN_NAMES.
 export function bridgeNames(rest) {
-  const full = `--${rest}`;
   const out = {};
-  if (inTailwindNamespace(full)) out.theme = full;
-  if (rest.startsWith('color-') && rest.length > 6) out.plain = `--${rest.slice(6)}`;
-  else if (!out.theme) out.plain = full;
+  if (inTailwindNamespace(`--${rest}`)) out.theme = `--${rest}`;
+  const plain = rest.startsWith('color-') ? rest.slice(6) : rest;
+  if (SHADCN_NAMES.includes(plain) && (plain === 'radius' || rest.startsWith('color-'))) out.plain = `--${plain}`;
   return out;
 }
 

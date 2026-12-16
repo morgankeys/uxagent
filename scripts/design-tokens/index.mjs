@@ -62,7 +62,8 @@ With \`tokens.engine\` "tailwind" (the shadcn starter), the file is theme.css, a
     that differs from Figma's is reported.
   - A bridge maps the names Tailwind and shadcn read onto the namespaced tokens:
     --color-primary: var(--<namespace>-color-primary) in @theme inline, and
-    --primary: var(--<namespace>-color-primary) under :root and each mode's selector.
+    --primary: var(--<namespace>-color-primary) under :root and each mode's selector,
+    for the variables in shadcn's theme only.
   - Compound styles become Tailwind utilities (@utility).
 
 Options:
@@ -245,7 +246,7 @@ function printBuild(r, { say, warn, config }) {
     const tw = r.tailwind;
     if (tw.implicit.length) say(`  ${tw.implicit.join(', ')}: Tailwind's own theme, not written.`);
     if (tw.aliases) say(`  ${tw.aliases} point to Tailwind's theme: ${tw.aliases - tw.resolved} written as Tailwind's CSS${tw.resolved ? `, ${tw.resolved} as their value because the bridge redefines the Tailwind variable they point to` : ''}.`);
-    say(`  Bridge: ${tw.bridge.theme} names in @theme inline, ${tw.bridge.plain} plain names (shadcn's --primary and the like).`);
+    say(`  Bridge: ${tw.bridge.theme} names in @theme inline, ${tw.bridge.plain} of shadcn's plain names (--primary and the like).`);
     if (tw.theme) say(`  Checked against tailwindcss ${tw.theme.version ?? ''} (${tw.theme.file}).`.replace('  (', ' ('));
     else warn('  Note: tailwindcss is not installed here, so the aliases to Tailwind were not checked against it. Install it and run this again.');
     if (tw.differ.length) {

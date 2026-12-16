@@ -26,7 +26,7 @@
 // - `$description` and `$extensions["com.figma.scopes"]` come along. Scopes are also
 //   read from `$extensions["com.figma"].scopes`, a shape some exports use.
 import { unitRule, weightFor } from './units.mjs';
-import { isTailwindCollection, tailwindTarget } from './tailwind.mjs';
+import { isTailwindCollection, SHADCN_NAMES, tailwindTarget, TAILWIND_NAMESPACES } from './tailwind.mjs';
 
 export const DEFAULT_NAMESPACE = 'ds';
 export const MODE_FILE = /\.tokens\.json$/i;
@@ -125,14 +125,17 @@ export function dropLeading(path, drop = []) {
 //   either that segment is the namespace or the names come from two or more
 //   collections, that segment is the prefix. One collection alone is not enough to tell
 //   a project prefix (`acme-spacing-sm`, `acme-spacing-md`) from a group name
-//   (`spacing-sm`, `spacing-md`), so then nothing is stripped.
-export function findWebPrefix(webNames, namespace, setting) {
+//   (`spacing-sm`, `spacing-md`), so then nothing is stripped. With the Tailwind engine
+//   it can: there the names after the prefix are Tailwind's and shadcn's, so a shared
+//   first segment that is not one of those (`shadcnui-color-primary`) is the prefix.
+export function findWebPrefix(webNames, namespace, setting, engine = null) {
   if (typeof setting === 'string') return { prefix: setting, how: 'settings' };
   if (!webNames.length) return { prefix: '', how: 'none' };
   const firsts = new Set(webNames.map((w) => w.name.split('-')[0]));
   const collections = new Set(webNames.map((w) => w.collection));
   const [first] = firsts;
-  if (firsts.size === 1 && webNames.every((w) => w.name.includes('-')) && (first === namespace || collections.size > 1)) {
+  const engineKnows = engine === 'tailwind' && !TAILWIND_NAMESPACES.some((ns) => ns.split('-')[0] === first) && !SHADCN_NAMES.some((n) => n.split('-')[0] === first);
+  if (firsts.size === 1 && webNames.every((w) => w.name.includes('-')) && (first === namespace || collections.size > 1 || engineKnows)) {
     return { prefix: first, how: 'found' };
   }
   return { prefix: '', how: 'none' };
@@ -187,6 +190,7 @@ export function collect(sources, namespace, settings = {}) {
     raw.filter((t) => t.web).map((t) => ({ name: t.web, collection: t.collection })),
     namespace,
     settings.webNamePrefix,
+    settings.engine ?? null,
   );
   // A web name that more than one variable declares does not say which of them it means.
   // None of them gets it: each is named from its path, so no token is lost and none is

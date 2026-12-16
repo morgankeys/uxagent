@@ -114,7 +114,7 @@
         "engine": {
           "enum": ["tailwind", null],
           "default": null,
-          "description": "The styling engine the design system builds on. \"tailwind\": the Figma collection named Tailwind is Tailwind's own theme, so it is never exported or written, and a variable that aliases it is written as Tailwind's CSS (var(--color-neutral-900)). The build checks those against the installed tailwindcss, writes the stylesheet to theme.css by default, and adds a bridge that maps Tailwind's and shadcn's names (--color-primary in @theme inline, --primary under :root and each mode) onto the namespaced tokens. null: no engine."
+          "description": "The styling engine the design system builds on. \"tailwind\": the Figma collection named Tailwind is Tailwind's own theme, so it is never exported or written, and a variable that aliases it is written as Tailwind's CSS (var(--color-neutral-900)). The build checks those against the installed tailwindcss, writes the stylesheet to theme.css by default, and adds a bridge that maps Tailwind's names (--color-primary in @theme inline) onto the namespaced tokens, plus shadcn's plain names (--primary under :root and each mode) for the variables in shadcn's theme. null: no engine."
         },
         "namespace": {
           "type": ["string", "null"],

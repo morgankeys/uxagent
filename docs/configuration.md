@@ -180,16 +180,21 @@ starter's settings:
 }
 ```
 
-`theme.css` then holds:
+`shadcnui` is the starter's namespace. A design system with its own name sets its own
+(`"dune"` gives `--dune-color-primary`), and everything below follows it. `theme.css`
+then holds:
 
 - the design system's own variables, namespaced, per mode: `--shadcnui-color-primary`
   under `:root` and `.dark`, pointing at Tailwind's palette where Figma aliases it
-  (`var(--color-neutral-900)`). A custom palette collection (`brand-500`) is written too.
-- the bridge, both names for each token: `--color-primary: var(--shadcnui-color-primary)`
-  in `@theme inline`, for utilities like `bg-primary`, and shadcn's plain
-  `--primary: var(--shadcnui-color-primary)` under `:root` and each mode's selector, for
-  charts, the sidebar, and code copied from shadcn's docs. Names outside Tailwind's
-  namespaces, like `--radius`, get the plain name only.
+  (`var(--color-neutral-900)`). A custom palette collection is written too
+  (`--shadcnui-color-brand-500`).
+- the bridge. Each token in a Tailwind theme namespace gets Tailwind's name in
+  `@theme inline` (`--color-primary: var(--shadcnui-color-primary)`), for utilities like
+  `bg-primary` and `bg-brand-500`. The variables shadcn's components read by a plain name
+  (its theme: `--primary`, `--sidebar-ring`, `--chart-1`, `--radius`, and the rest) also
+  get that name, under `:root` and each mode's selector, for charts, the sidebar, and code
+  copied from shadcn's docs. Nothing else gets a bare name: the design system's own
+  variables, like `brand-500`, are read through the namespace or a Tailwind utility.
 
 The engine covers only Tailwind itself. Which collections exist, where each mode goes, and
 what to leave out are still said in `collections`. A variable that aliases a Tailwind name
