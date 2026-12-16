@@ -14,7 +14,7 @@ belongs to the project, and setup never applies it again.
 
 | # | Decision | Recommendation |
 | --- | --- | --- |
-| 1 | When setup asks about a starter | Ask on the first run in a bare folder, in both modes. In an existing codebase, never ask; `--starter` still works when given (see [The question](#the-question-uxa-25)). |
+| 1 | When setup asks about a starter | **Decided:** ask on the first run in a bare folder, in both modes. In an existing codebase, never ask; `--starter` still works when given (see [The question](#the-question-uxa-25)). Codebases that already have code but no design system are covered separately, by UXA-30. |
 | 2 | How the components get into code for the default stack | Ship pinned, unchanged copies of shadcn's component files in the package, rather than running `shadcn init` and `shadcn add` at setup time. The copies are deterministic, testable and work offline. A `tools/` script refreshes them from the registry. |
 | 3 | Where the `.fig` lives | **Decided:** committed to the repo in `starters/shadcn/figma/`, but left out of the npm package. Setup downloads it from GitHub, pinned to the release tag, into the project, and tells the user to import it into Figma. The package stays small. Publishing to the Figma Community is outside this project: if it ever happens, that copy is synced from the repo. See [The Figma file](#the-figma-file-uxa-23). |
 | 4 | Where Code Connect mappings live (UXA-24) | **Decided:** off by default. The mappings are written once and ship in the starter, in their own folder. `figma-connect` copies them into the project only when the user turns Code Connect on, into one folder away from the component source. The user's file key is set once in `figma.config.json` with `documentUrlSubstitutions`, so the copied files are never edited. See [Code Connect](#code-connect-uxa-24). |
@@ -42,7 +42,8 @@ On the first run in a bare folder, after the mode question, setup asks:
 - **The list comes from the starters in the package** (see
   [Pluggable starters](#pluggable-starters)), so a second starter needs no change to setup.
 - **In an existing codebase** the question isn't asked: the user already has code, and
-  maybe a design system. `--starter shadcn` given there installs the tokens, docs and
+  maybe a design system. Building a design system from an existing codebase is UXA-30, not this
+  spec. `--starter shadcn` given there installs the tokens, docs and
   Figma link only (decision 6), and the UXA-28 checks report what the code is missing.
 - **On a later run,** `--starter` is refused once the config records a starter or once the
   design system has tokens: "This project already has a design system. A starter is only
