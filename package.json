@@ -52,13 +52,16 @@
     "templates",
     "schema",
     "changes",
+    "starters",
+    "!starters/*/figma",
     "README.md",
     "CHANGELOG.md"
   ],
   "scripts": {
     "test": "node --test \"test/**/*.test.mjs\"",
     "test:docs": "node test/docs/links.mjs && node test/docs/docs-agree.mjs && node test/docs/configuration.mjs",
-    "changes": "node tools/changes.mjs"
+    "changes": "node tools/changes.mjs",
+    "refresh-shadcn": "node tools/refresh-shadcn.mjs"
   },
   "peerDependencies": {
     "postcss-html": "^2.0.0",

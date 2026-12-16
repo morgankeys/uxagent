@@ -56,7 +56,7 @@ function workdir(files = {}) {
 
 // Everything in a workspace but git's own folder, which differs from run to run.
 const files = (root) => Object.fromEntries(Object.entries(snapshot(root)).filter(([rel]) => !rel.startsWith('.git/')));
-const SKIP = ['--packages', 'skip'];
+const SKIP = ['--starter', 'none', '--packages', 'skip'];
 
 test('create-prototype <name> makes the folder and sets it up as a prototype workspace', async () => {
   const parent = workdir();
@@ -74,7 +74,7 @@ test('create-prototype <name> makes the folder and sets it up as a prototype wor
   }
 
   // One implementation: it ran the setup command, in the new folder, with every answer.
-  assert.deepEqual(calls.map((call) => [call.args, call.cwd]), [[['setup', '--mode', 'prototype', '--packages', 'skip'], root]]);
+  assert.deepEqual(calls.map((call) => [call.args, call.cwd]), [[['setup', '--mode', 'prototype', '--starter', 'none', '--packages', 'skip'], root]]);
 
   // A git repository, with the setup as its first commit.
   assert.match(out, /^Saved in git: started a repository here and made the first commit/m);
@@ -161,10 +161,13 @@ test('it asks nothing: setup adds the packages a workspace needs without a quest
   // `--packages` is passed on when it is given, and checked before anything is created.
   const skipped = await create(parent, ['other', '--packages', 'skip'], { run });
   assert.deepEqual(skipped.calls[0].args, ['setup', '--mode', 'prototype', '--packages', 'skip']);
+  // So is `--starter`: setup checks it, and asks the starter question when it is not given.
+  const started = await create(parent, ['fourth', '--starter', 'shadcn', '--starter-stack', 'default'], { run });
+  assert.deepEqual(started.calls[0].args, ['setup', '--mode', 'prototype', '--starter', 'shadcn', '--starter-stack', 'default']);
   const bad = await create(parent, ['third', '--packages', 'maybe']);
   assert.equal(bad.code, 2);
   assert.match(bad.err, /`--packages` takes `add` or `skip`, not `maybe`\./);
-  assert.deepEqual(fs.readdirSync(parent).sort(), ['my-idea', 'other']);
+  assert.deepEqual(fs.readdirSync(parent).sort(), ['fourth', 'my-idea', 'other']);
 });
 
 test('with uxagent installed nowhere, --packages skip stops setup, and the new folder is removed again', async () => {
@@ -262,9 +265,9 @@ test('as a command: it makes a workspace from outside any project, and refuses i
   };
   const help = run(parent, '--help');
   assert.match(help.out, /^ {2}create-prototype +Make a new folder and set it up as a prototype workspace/m);
-  assert.match(run(parent, 'create-prototype', '--help').out, /^Usage: npx uxagent create-prototype \[name\] \[--packages <add\|skip>\]/);
+  assert.match(run(parent, 'create-prototype', '--help').out, /^Usage: npx uxagent create-prototype \[name\] \[--starter <name\|none>\] \[--starter-stack <default\|none>\]\n {39}\[--packages <add\|skip>\]/);
 
-  const made = run(parent, 'create-prototype', 'from-cli', '--packages', 'skip');
+  const made = run(parent, 'create-prototype', 'from-cli', '--starter', 'none', '--packages', 'skip');
   assert.equal(made.code, 0, made.out + made.err);
   assert.equal(made.err, '');
   const root = path.join(parent, 'from-cli');

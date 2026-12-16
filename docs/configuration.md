@@ -210,6 +210,20 @@ The loader passes these settings to the token script without checking them; the 
 checks them when it runs and stops with exit code 2 on a key, collection, or mode it does
 not know.
 
+## `starter`
+
+The starter design system setup applied, if any. Setup writes this key itself, on the run
+that applies a starter (`npx uxagent setup --starter <name>`), and fills in the settings
+the starter needs elsewhere in the file. A value the project had already set is kept, and
+setup says so; a list is added to. See "Starters" in `architecture.md`.
+
+| Option | Type | Default | What it does | Read by |
+| --- | --- | --- | --- | --- |
+| `starter` | object or `null` | none | A record of the starter. Setup refuses `--starter` once it is set, and `stack-setup` reads `stack`. | `setup`, `stack-setup` |
+| `starter.name` | text | | The starter, as `--starter` names it, for example `"shadcn"`. | `setup` |
+| `starter.version` | text | | The uxagent version that applied it. Later versions of the starter don't reach the project. | `setup` |
+| `starter.stack` | `"default"`, `"none"`, or `null` | `null` | How the starter's components came into code (`--starter-stack`), for a starter that offers the choice. `stack-setup` reads it: with `"default"`, every prototype gets Tailwind and the starter's fonts, and a React one its components. | `setup`, `stack-setup` |
+
 ## `validate`
 
 Settings for the validator, `npx uxagent design-validator`. Paths and globs are relative

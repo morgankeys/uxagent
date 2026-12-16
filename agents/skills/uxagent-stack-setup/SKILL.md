@@ -56,6 +56,14 @@ one-line reason in the user's terms, and go with it unless they object:
 Every stack the command offers works with uxagent's scripts as they are. If the user
 needs one it does not offer, see "Another stack" below.
 
+**In a workspace started from a starter design system** (`starter` in
+`.uxagent/config.json`, with `"stack": "default"`), the starter's theme is built on
+Tailwind, so every prototype gets Tailwind v4 and the starter's fonts, whatever its stack.
+A React prototype also gets the starter's components, ready to import (`@/components/ui/…`);
+Vue and plain HTML get none, because the starter's components are React. So recommend
+React there unless the user has a reason not to, and say they can still write CSS modules
+or style blocks beside Tailwind.
+
 Agree a name too: short, lowercase, words joined by dashes, after what the prototype
 explores (`checkout`, `onboarding-v2`). It becomes the folder name.
 
@@ -89,6 +97,8 @@ prints, then act on it:
   ([`design-tokens`](../design-tokens/SKILL.md)), open the stylesheet it named and remove
   the comment marks around the `@import` line. That one line loads the tokens, and the
   build fails if it names a file that is not there, which is why it starts commented out.
+  In a workspace started from a starter, also uncomment the base layer below it, as the
+  stylesheet's comments say: it uses the theme's colours.
 - **`ARCHITECTURE.md`.** Under "Prototypes", add one line for the new prototype: what it
   explores, and whether it is the current one. Write prose only. What it is built with and
   its commands are in the config, and are not repeated there.

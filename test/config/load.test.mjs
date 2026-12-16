@@ -106,7 +106,7 @@ test('a newer, missing, or unreadable version says what to do', (t) => {
 });
 
 test('an unknown key is named, with the keys that exist', () => {
-  fails({ preset: 'existing' }, /The config in \.uxagent\/config\.json has an unknown key `preset`\. The keys are: version, mode, agents, paths, apps, figma, modules, skills, tokens, validate\./);
+  fails({ preset: 'existing' }, /The config in \.uxagent\/config\.json has an unknown key `preset`\. The keys are: version, mode, agents, paths, apps, figma, modules, skills, tokens, validate, starter\./);
   fails({ commands: { dev: 'npm run dev' } }, /unknown key `commands`/);
   fails({ agentFiles: 'package' }, /unknown key `agentFiles`/);
   fails({ paths: { source: 'src' } }, /`paths` in \.uxagent\/config\.json has an unknown key `source`\. The keys are: designSystem, ux\./);

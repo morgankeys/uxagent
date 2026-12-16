@@ -66,6 +66,11 @@ Read everything it prints, then act on it before going further:
 | "Not installed: …" | Some packages the scripts need are missing. The commands it names will not run until they are added; see the packages question below. |
 | "a prototype workspace needs these places to itself", or "Prototype mode needs a folder with no code in it" | A prototype workspace was asked for in a folder that cannot be one. Nothing was written. Read the user what it listed, and offer what it offers: a new folder ([`/uxagent-create-prototype`](../uxagent-create-prototype/SKILL.md)), or Production mode here. Never move or delete their files to make room unless they ask. |
 | "is moved across by hand" | The user chose to migrate an old prototyping-kit workspace. Nothing was changed; the numbered steps say what goes where. Offer to do them with the user. |
+| "Started the design system from the … starter" | A starter was applied. Its files are the project's now. Any "Kept this project's …" lines under it are settings the project had already, which the starter would have set differently: mention them. Then check "Left alone" for the starter's files (below). |
+| "Left alone: … the … starter has its own version, but a file was already here" | The starter was applied over files the project already had, and setup didn't write over them. Offer to reconcile each one: read both (the starter's version is in the `uxagent` package's `starters/` folder, under `node_modules/`), say what differs, and ask whether to merge the starter's into theirs or keep theirs. Change nothing without a yes. |
+| "The components import these packages" | In Production mode the starter's components were copied into the app, but their packages are not installed: in a folder with no code there is no framework yet. Help the user add one (Vite or Next.js), then run the install line it printed. |
+| "The config around the … starter has … gaps" (from `--check`) | The starter's components are in the project, but a file around them (components.json, the global stylesheet, the theme, `src/lib/utils.ts`, the tsconfig, Vite's config, or `package.json`) is missing something. Each gap is followed by the line that closes it. These files are the project's, so setup never changes them and the check still exits 0. Offer to make each change; change nothing without a yes. When it ends with "Optional: `npx uxagent setup --starter-config add` writes the missing files", offer that for the files it names: it writes only those, from the starter. Lines under "still to come" (no theme yet, no framework yet) need nothing now. |
+| "This project already has a design system" | `--starter` was refused: a starter is applied only once, to a project with no design system. Nothing was changed. Say so; there is nothing to do. |
 | "Not saved in git" | A new prototype workspace is set up, but its first commit was not made. The lines after it say why and give the commands to run. |
 | An error about `.uxagent/config.json` | Fix the config as the message says, and run it again. |
 | "Next: …" after a first install | The project is installed. Carry on with step 2. In a prototype workspace the first thing left is creating a prototype (`stack-choice`, in step 6). |
@@ -80,6 +85,18 @@ again with their answers, as the last lines of the output show. How to put each 
   Recommend one with a one-line reason. A place to try ideas is a prototype workspace
   (Prototype mode): the design system and the UX content sit at the top, and all code goes
   under `Code/`, one folder per prototype.
+- *A starter design system.* Asked in a folder with no code. Ask in plain words: "Do you
+  already have a design system, in Figma or in code?" If they do, the answer is `none`;
+  step 6 brings their tokens and Figma links in. If they don't, offer each starter the
+  question lists in one line (shadcn/ui: React components on Tailwind, a neutral theme in
+  Light and Dark, and a Figma file to copy), and say it is a one-time copy that is theirs
+  to change after. There is no default: never pick one for them.
+- *How the starter's components get into code* (`--starter-stack`). `default` is the
+  starter's own stack (for shadcn/ui: React, TypeScript, Tailwind v4, and every component).
+  `none` writes a description of each component (its parts, variants, states, and tokens)
+  in `design-system/components/`, to build in any stack later. Recommend `default` unless
+  the code will be in another stack; for a stack they describe in words (Vue with UnoCSS,
+  say), answer `none` and adapt the descriptions with them afterwards.
 - *Adding packages.* Say what they are for: the design-system check runs on a small set
   of standard CSS tools, added as development-only dependencies, which never ship with
   their product. Recommend adding them. If they decline, carry on; the check stays

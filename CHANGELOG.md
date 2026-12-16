@@ -18,6 +18,29 @@ customized.
   Tailwind's names onto them (`--color-primary` in `@theme inline`), plus shadcn's plain
   names for the variables in its theme (`--primary` under `:root` and `.dark`). The
   file is `theme.css`.
+- Setup offers a starter design system on the first run in a folder with no code, in
+  both modes. shadcn/ui is the first. Choosing one records it as `starter` in
+  `.uxagent/config.json`, fills in the settings it needs, and seeds its files. It is
+  applied once: after that every file is the project's, and setup refuses to apply a
+  starter again. There is no default, so a run with no terminal now needs
+  `--starter <name|none>` there; `none` sets up as before. An existing codebase is never
+  asked, but `--starter` still works there, and never writes over a file.
+  `npx uxagent create-prototype` passes `--starter` on.
+- A starter can offer a choice of how its components get into code:
+  `--starter-stack <default|none>`. For shadcn/ui, `default` is shadcn's own stack: every
+  shadcn component (pinned copies of its new-york-v4 registry), React, TypeScript,
+  Tailwind v4, and the Geist fonts. In Production mode setup copies them into the app; in
+  a prototype workspace `npx uxagent stack-setup` gives every prototype Tailwind and the
+  fonts, and a React one the components. `none` writes a description of each component
+  in `design-system/components/` instead, to build in any stack. Either way, each
+  component gets a row in the registry, and the design system's README and its colour,
+  type, shape and layout guidelines are shadcn/ui's own, written for its tokens.
+- With a starter's default stack, `npx uxagent setup --check` also checks the config
+  around the components: `components.json`, the global stylesheet, the theme, the `cn`
+  helper, the `@` alias in the tsconfig and Vite's config, Tailwind's Vite plugin, and the
+  packages. It prints each gap with the line that closes it, and never changes those
+  files: they are the project's, so a gap doesn't fail the check. A missing one it offers
+  to write from the starter: `npx uxagent setup --starter-config add`.
 
 ## 0.1.0-alpha.1 (2026-12-09)
 
