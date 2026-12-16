@@ -132,7 +132,7 @@ way `stack-setup` runs `uxagent setup` (through the bin of the package it import
 `uxagent/config` from):
 
 ```bash
-npx uxagent design-tokens --check --json --tailwind-from src
+npx uxagent design-tokens --check --json --tailwind-dir src
 ```
 
 It runs the build in memory from the zips (unpacking them in memory too, so an export that
@@ -173,7 +173,7 @@ was dropped in but not built still counts), with the project's `tokens` settings
   Dark.
 - `problems` holds what would stop the build (a target Tailwind lacks is already one). With
   problems, `theme` is left out: there is nothing to compare.
-- `--tailwind-from <dir>` reads `tailwindcss` from that folder instead of the project root.
+- `--tailwind-dir <dir>` reads `tailwindcss` from that folder instead of the project root.
   The validator passes each Tailwind app's folder and runs the command once per distinct
   installed Tailwind (usually one).
 - `--check` without `--json` prints the same as a sentence or two and exits 1 when the theme
@@ -790,8 +790,8 @@ starter's files (UXA-26, UXA-28); until then it runs on a fixture.
 | --- | --- |
 | `src/config/defaults.mjs`, `src/config/load.mjs` | `validate.tailwind` defaults and its key check; `exemptions[].classes`. |
 | `schema/config.schema.json`, `docs/configuration.md` | The new options. |
-| `scripts/design-tokens/build.mjs`, `tailwind.mjs` | `bridge` on manifest entries; a `check()` that runs the build in memory and compares with the theme file; `tailwind.targets` with `nearest`; `--tailwind-from` for `readTailwindTheme`. |
-| `scripts/design-tokens/index.mjs` | `--check`, `--check --json`, `--tailwind-from`. Writes nothing in check mode. |
+| `scripts/design-tokens/build.mjs`, `tailwind.mjs` | `bridge` on manifest entries; a `check()` that runs the build in memory and compares with the theme file; `tailwind.targets` with `nearest`; `--tailwind-dir` for `readTailwindTheme`. |
+| `scripts/design-tokens/index.mjs` | `--check`, `--check --json`, `--tailwind-dir`. Writes nothing in check mode. |
 | `agents/skills/design-tokens/SKILL.md` | `--check`, in a line. |
 | `scripts/design-validator/settings.mjs` | `THEME_RULES`, `CLASS_RULES`, the new deviations, `GATE_RULES` with the theme errors, `STYLE_RULES` without the class and theme rules; `engine`; the "is a token" test with bridge names; `tailwind` settings; exemptions with `classes`. |
 | `scripts/design-validator/lib/tailwind.mjs` (new) | Detect Tailwind per app; load `@tailwindcss/node` or `tailwindcss`; the two compilers; build classes and attribute the CSS to each. |
@@ -812,7 +812,7 @@ starter's files (UXA-26, UXA-28); until then it runs on a fixture.
 ### Order
 
 1. Config keys, schema, configuration doc. Tests for the loader.
-2. `design-tokens`: `bridge` in the manifest, then `--check --json` and `--tailwind-from`,
+2. `design-tokens`: `bridge` in the manifest, then `--check --json` and `--tailwind-dir`,
    with tests in `test/design-tokens/check.test.mjs` (up to date; a hand edit; a missing
    bridge line; an export not built; a Tailwind value that differs, with the aliases in
    every mode and the nearest colour; `figma-only/` excluded).
