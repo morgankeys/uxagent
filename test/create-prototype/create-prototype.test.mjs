@@ -162,8 +162,8 @@ test('it asks nothing: setup adds the packages a workspace needs without a quest
   const skipped = await create(parent, ['other', '--packages', 'skip'], { run });
   assert.deepEqual(skipped.calls[0].args, ['setup', '--mode', 'prototype', '--packages', 'skip']);
   // So is `--starter`: setup checks it, and asks the starter question when it is not given.
-  const started = await create(parent, ['fourth', '--starter', 'shadcn'], { run });
-  assert.deepEqual(started.calls[0].args, ['setup', '--mode', 'prototype', '--starter', 'shadcn']);
+  const started = await create(parent, ['fourth', '--starter', 'shadcn', '--starter-stack', 'default'], { run });
+  assert.deepEqual(started.calls[0].args, ['setup', '--mode', 'prototype', '--starter', 'shadcn', '--starter-stack', 'default']);
   const bad = await create(parent, ['third', '--packages', 'maybe']);
   assert.equal(bad.code, 2);
   assert.match(bad.err, /`--packages` takes `add` or `skip`, not `maybe`\./);
@@ -265,7 +265,7 @@ test('as a command: it makes a workspace from outside any project, and refuses i
   };
   const help = run(parent, '--help');
   assert.match(help.out, /^ {2}create-prototype +Make a new folder and set it up as a prototype workspace/m);
-  assert.match(run(parent, 'create-prototype', '--help').out, /^Usage: npx uxagent create-prototype \[name\] \[--starter <name\|none>\] \[--packages <add\|skip>\]/);
+  assert.match(run(parent, 'create-prototype', '--help').out, /^Usage: npx uxagent create-prototype \[name\] \[--starter <name\|none>\] \[--starter-stack <default\|none>\]\n {39}\[--packages <add\|skip>\]/);
 
   const made = run(parent, 'create-prototype', 'from-cli', '--starter', 'none', '--packages', 'skip');
   assert.equal(made.code, 0, made.out + made.err);

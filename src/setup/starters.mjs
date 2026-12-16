@@ -16,6 +16,11 @@
 //             layout (`seeds/design-system/starter.md`); seeded like setup's own seeds,
 //             and in place of setup's own seed at the same path
 //   figma     its Figma file and that file's sha256 (setup downloads it: UXA-23)
+//   stacks    how its components get into code, when it has a choice (`--starter-stack`):
+//             `default` and `none`, each with a `summary`, and optionally `config`
+//             (settings that take the place of the starter's own), `seeds` (more files,
+//             like the starter's), and `react` (a folder with `stack.json`, the component
+//             files in `files/`, and `templates/`; see "Starters" in docs/architecture.md)
 import fs from 'node:fs';
 import path from 'node:path';
 import { projectPath } from '../config/load.mjs';
@@ -23,6 +28,7 @@ import { PKG_ROOT, VERSION, listFiles } from './reference.mjs';
 
 export const STARTERS_DIR = path.join(PKG_ROOT, 'starters');
 export const NO_STARTER = 'none';
+export const STACK_NAMES = ['default', 'none'];
 
 export class StarterError extends Error {}
 
@@ -65,6 +71,20 @@ function checkManifest(manifest, folderName, folder) {
     const seeds = path.resolve(folder, manifest.seeds);
     if (!seeds.startsWith(`${folder}${path.sep}`) || !fs.existsSync(seeds) || !fs.statSync(seeds).isDirectory()) return `\`seeds\` names \`${manifest.seeds}\`, which is not a folder in the starter.`;
   }
+  if (manifest.stacks !== undefined) {
+    if (!isObject(manifest.stacks)) return '`stacks` must be an object.';
+    for (const [name, stack] of Object.entries(manifest.stacks)) {
+      if (!STACK_NAMES.includes(name)) return `\`stacks\` has \`${name}\`. The stacks are ${STACK_NAMES.map((n) => `\`${n}\``).join(' and ')}.`;
+      if (!isObject(stack) || typeof stack.summary !== 'string' || !stack.summary.trim()) return `\`stacks.${name}\` needs a \`summary\`.`;
+      if (stack.config !== undefined && !isObject(stack.config)) return `\`stacks.${name}.config\` must be an object.`;
+      for (const key of ['seeds', 'react']) {
+        if (stack[key] === undefined) continue;
+        const dir = path.resolve(folder, stack[key]);
+        if (!dir.startsWith(`${folder}${path.sep}`) || !fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return `\`stacks.${name}.${key}\` names \`${stack[key]}\`, which is not a folder in the starter.`;
+      }
+      if (stack.react !== undefined && !fs.existsSync(path.resolve(folder, stack.react, 'stack.json'))) return `\`stacks.${name}.react\` has no stack.json.`;
+    }
+  }
   return null;
 }
 
@@ -104,6 +124,13 @@ export function starterRefusal(config) {
   return null;
 }
 
+// `over` on top of `base`, key by key: a value in `over` wins, null included.
+function overlay(base, over) {
+  const out = structuredClone(base);
+  for (const [key, value] of Object.entries(over)) out[key] = isObject(value) && isObject(out[key]) ? overlay(out[key], value) : structuredClone(value);
+  return out;
+}
+
 // A value the project has not set: what a new config holds until somebody decides.
 const unset = (value) => value === undefined || value === null || (Array.isArray(value) && !value.length);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -112,7 +139,9 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // own settings win: a value it has set is kept, and listed in what this returns, as
 // `{ key, kept, starter }`. A list the project has started is added to, not replaced.
 // `raw` is changed in place.
-export function applyStarterConfig(raw, starter) {
+// `stack` is the stack chosen (`--starter-stack`), when the starter has a choice: its
+// settings take the place of the starter's own, and it is recorded too.
+export function applyStarterConfig(raw, starter, stack = null) {
   const kept = [];
   const fill = (target, wanted, where) => {
     for (const [key, value] of Object.entries(wanted)) {
@@ -131,8 +160,8 @@ export function applyStarterConfig(raw, starter) {
       }
     }
   };
-  fill(raw, starter.config, '');
-  raw.starter = { name: starter.name, version: VERSION };
+  fill(raw, overlay(starter.config, stack ? starter.stacks[stack].config ?? {} : {}), '');
+  raw.starter = { name: starter.name, version: VERSION, ...(stack ? { stack } : {}) };
   return kept;
 }
 
@@ -143,4 +172,115 @@ export function starterLines(starter, kept) {
     lines.push(`  Kept this project's \`${k.key}\` (${JSON.stringify(k.kept)}). The starter would set ${JSON.stringify(k.starter)}.`);
   }
   return lines;
+}
+
+// ---- the stack --------------------------------------------------------------------------
+
+// The choices of the stack question, or none when the starter has no choice to make.
+export const stackChoices = (starter) => STACK_NAMES
+  .filter((name) => starter.stacks?.[name])
+  .map((name) => ({ value: name, label: starter.stacks[name].summary }));
+
+// A template of a starter's stack: `{{name}}` is replaced, and
+// `/* if:flag */ … /* else */ … /* endif */` keeps one side. stack-setup renders the same
+// templates with its own copy of this.
+export function renderTemplate(text, vars = {}, flags = {}) {
+  return text
+    .replace(/^\/\* if:(\w+) \*\/\n([\s\S]*?)(?:^\/\* else \*\/\n([\s\S]*?))?^\/\* endif \*\/\n/gm, (_, flag, yes, no = '') => (flags[flag] ? yes : no))
+    .replace(/\{\{(\w+)\}\}/g, (match, name) => vars[name] ?? match);
+}
+
+// The stack folder of a starter's `default` stack: its stack.json, with where it is.
+export function reactStack(starter) {
+  const rel = starter.stacks?.default?.react;
+  if (!rel) return null;
+  const dir = path.resolve(starter.dir, rel);
+  return { ...JSON.parse(fs.readFileSync(path.join(dir, 'stack.json'), 'utf8')), dir };
+}
+
+const posixRel = (from, to) => path.posix.relative(from, to) || '.';
+const pascal = (name) => name.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('');
+
+// The registry, `design-system/guidelines/components.md`, with a row for every component
+// of the starter in place of the template's placeholder row. `code` names each one's file,
+// or nothing when there is no code yet; `described` says whether a generic description is
+// in `design-system/components/`.
+function registry(components, { code, described }) {
+  const template = fs.readFileSync(path.join(PKG_ROOT, 'templates/design-system/guidelines/components.md'), 'utf8');
+  const rows = components.map((name) => `| ${[pascal(name), '', code ? `\`${code(name)}\`` : '', '', '', described ? `Described in \`design-system/components/${name}.md\`` : ''].join(' | ')} |`.replace(/ {2,}/g, ' '));
+  return template.replace(/^\| <Name> \|.*\n/m, `${rows.join('\n')}\n`);
+}
+
+// The files a starter's stack adds, as project path -> absolute source, or { bytes } for a
+// file rendered here. On the run that applies the starter only, like its other files.
+//   none      its seeds (a description of each component), and a registry row for each
+//   default   in Production mode, the component files, helpers, components.json, and the
+//             global stylesheet, in the app; and a registry row for each, with its file.
+//             In Prototype mode, only the registry: `stack-setup` puts the components in
+//             each React prototype it adds.
+export function stackSeeds(starter, stack, config) {
+  const seeds = new Map();
+  if (!stack || !starter.stacks?.[stack]) return seeds;
+  const { paths } = config;
+  const chosen = starter.stacks[stack];
+  if (chosen.seeds) {
+    const from = path.resolve(starter.dir, chosen.seeds);
+    for (const rel of listFiles(from)) seeds.set(projectPath(paths, rel), path.join(from, rel));
+  }
+  const react = reactStack(starter);
+  const components = react?.components ?? [];
+  const registryPath = projectPath(paths, 'design-system/guidelines/components.md');
+  if (stack === 'none') {
+    seeds.set(registryPath, { bytes: Buffer.from(registry(components, { described: Boolean(chosen.seeds) })) });
+    return seeds;
+  }
+  if (config.mode !== 'production' || !react) {
+    seeds.set(registryPath, { bytes: Buffer.from(registry(components, {})) });
+    return seeds;
+  }
+  // In Production mode the app is the codebase: its `path` holds what shadcn keeps in
+  // `src/`, and the folder above it what shadcn keeps at the root (components.json).
+  const app = config.apps[0].path;
+  const appRoot = path.posix.dirname(app);
+  const place = (rel) => (rel.startsWith('src/') ? `${app}/${rel.slice(4)}` : path.posix.join(appRoot, rel));
+  for (const rel of listFiles(path.join(react.dir, 'files'))) seeds.set(place(rel), path.join(react.dir, 'files', rel));
+  const css = `${app}/index.css`;
+  const vars = { css: posixRel(appRoot, css), theme: posixRel(path.posix.dirname(css), config.tokens.css) };
+  const flags = { theme: fs.existsSync(config.abs(config.tokens.css)) };
+  const render = (name) => ({ bytes: Buffer.from(renderTemplate(fs.readFileSync(path.join(react.dir, 'templates', name), 'utf8'), vars, flags)) });
+  seeds.set(path.posix.join(appRoot, 'components.json'), render('components.json'));
+  seeds.set(css, render('index.css'));
+  seeds.set(registryPath, { bytes: Buffer.from(registry(components, { code: (name) => `${app}/components/ui/${name}.tsx` })) });
+  return seeds;
+}
+
+// The settings a stack needs that depend on the project: in Production mode, the default
+// stack's global stylesheet is the app's, and the app is TypeScript styled with Tailwind.
+// `raw` is changed in place, filling only what is unset.
+export function applyStackPaths(raw, starter, stack) {
+  if (stack !== 'default' || raw.mode !== 'production' || !reactStack(starter) || !raw.apps?.[0]) return;
+  const app = raw.apps[0];
+  raw.validate ??= {};
+  raw.validate.globalStylesheets ??= [];
+  const css = `${app.path}/index.css`;
+  if (!raw.validate.globalStylesheets.includes(css)) raw.validate.globalStylesheets.push(css);
+  app.stack ??= {};
+  app.stack.language ??= 'typescript';
+  app.stack.styling ??= 'tailwind';
+}
+
+// The command that adds the default stack's packages, for setup to print in Production
+// mode. It doesn't run it: the app's framework isn't there yet in a bare folder.
+export function stackPackages(starter) {
+  const react = reactStack(starter);
+  return react ? Object.entries(react.dependencies).map(([name, version]) => `${name}@${version}`) : [];
+}
+
+// Applies a starter, and the stack chosen for it, to a raw config. Returns the settings the
+// project kept over the starter's.
+export function applyStarter(raw, starter, stack) {
+  if (!starter) return [];
+  const kept = applyStarterConfig(raw, starter, stack);
+  applyStackPaths(raw, starter, stack);
+  return kept;
 }

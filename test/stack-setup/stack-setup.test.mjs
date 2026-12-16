@@ -527,3 +527,63 @@ test('--remove says what git can and cannot bring back, and refuses what it did 
   assert.doesNotMatch(gone.out, /Deleted Code\/shop/);
   assert.deepEqual(loadConfig({ root }).apps.map((app) => app.name), ['site']);
 });
+
+// A workspace started from the shadcn starter, as `create-prototype --starter shadcn`
+// leaves it. This uses the package's own starter.
+async function starterWorkspace(stackChoice) {
+  const root = tempRepo();
+  const result = await setup(root, ['--mode', 'prototype', '--starter', 'shadcn', '--starter-stack', stackChoice]);
+  assert.equal(result.code, 0, result.out);
+  return root;
+}
+const shadcnStack = JSON.parse(fs.readFileSync(new URL('../../starters/shadcn/stacks/react/stack.json', import.meta.url), 'utf8'));
+
+test('in a workspace started from a starter with its default stack, a React prototype gets Tailwind and the components', async () => {
+  const root = await starterWorkspace('default');
+  const { code, out, err } = await stackSetup(root, ['--name', 'shop', '--stack', 'react']);
+  assert.equal(code, 0, out + err);
+  const app = 'Code/shop';
+  for (const name of shadcnStack.components) assert.ok(exists(root, `${app}/src/components/ui/${name}.tsx`), name);
+  assert.ok(exists(root, `${app}/src/lib/utils.ts`));
+  assert.ok(exists(root, `${app}/src/hooks/use-mobile.ts`));
+  assert.equal(readJson(root, `${app}/components.json`).tailwind.css, 'src/index.css');
+  assert.deepEqual(readJson(root, `${app}/tsconfig.json`).compilerOptions.paths, { '@/*': ['./src/*'] });
+  assert.match(read(root, `${app}/vite.config.ts`), /plugins: \[react\(\), tailwindcss\(\)\],\n {2}resolve: \{ alias: \{ '@': path\.resolve\(import\.meta\.dirname, '\.\/src'\) \} \},/);
+  const pkg = readJson(root, `${app}/package.json`);
+  for (const [name, version] of Object.entries(shadcnStack.dependencies)) assert.equal(pkg.dependencies[name], version, name);
+  assert.equal(pkg.dependencies.react, '^19.3.1', 'the scaffold\'s own are kept');
+
+  // The global stylesheet: Tailwind and the fonts now, the theme once it is built.
+  const css = read(root, `${app}/src/index.css`);
+  assert.match(css, /^@import "tailwindcss";$/m);
+  assert.match(css, /^@import "@fontsource\/geist\/400\.css";$/m);
+  assert.match(css, /^@import "\.\.\/\.\.\/\.\.\/design-system\/tokens\/theme\.css";\n\*\/$/m, 'commented out: theme.css isn\'t built yet');
+  assert.doesNotMatch(css, /\{\{|if:theme|endif/);
+  assert.equal(loadConfig({ root }).app('shop').stack.styling, 'tailwind');
+  assert.match(out, /Copied the shadcn\/ui starter's \d+ components into src\/components\/ui\//);
+  assert.match(out, /styled with Tailwind\./);
+});
+
+test('in such a workspace every other stack gets Tailwind but no components, and with the theme built it is loaded', async () => {
+  const root = await starterWorkspace('default');
+  write(root, 'design-system/tokens/theme.css', '/* built */\n');
+  const { code, out } = await stackSetup(root, ['--name', 'board', '--stack', 'vue']);
+  assert.equal(code, 0, out);
+  const app = 'Code/board';
+  assert.ok(!exists(root, `${app}/src/components/ui`));
+  assert.ok(!exists(root, `${app}/components.json`));
+  assert.deepEqual(Object.keys(readJson(root, `${app}/package.json`).dependencies).sort(), ['vue', ...shadcnStack.styling].sort());
+  assert.match(read(root, `${app}/vite.config.ts`), /plugins: \[vue\(\), tailwindcss\(\)\]/);
+  const css = read(root, `${app}/src/style.css`);
+  assert.match(css, /^@import "\.\.\/\.\.\/\.\.\/design-system\/tokens\/theme\.css";\n\n@custom-variant dark/m);
+  assert.match(css, /^@layer base \{$/m);
+});
+
+test('a workspace with the starter\'s `none` stack, or no starter, gets prototypes as before', async () => {
+  const root = await starterWorkspace('none');
+  const { code, out } = await stackSetup(root, ['--name', 'shop', '--stack', 'react']);
+  assert.equal(code, 0, out);
+  assert.ok(!exists(root, 'Code/shop/src/components/ui'));
+  assert.doesNotMatch(read(root, 'Code/shop/src/index.css'), /tailwindcss/);
+  assert.equal(loadConfig({ root }).app('shop').stack.styling, 'css modules');
+});

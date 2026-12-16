@@ -1,0 +1,47 @@
+/* The global stylesheet: Tailwind, the fonts, and the design system's theme, which
+   `npx uxagent design-tokens` generates. Keep it a thin entry point: theme variables
+   belong in the design system's tokens, never here, and a component's styles are its
+   Tailwind classes. */
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Geist and Geist Mono, the fonts of the design system's Figma file. */
+@import "@fontsource/geist/400.css";
+@import "@fontsource/geist/500.css";
+@import "@fontsource/geist/600.css";
+@import "@fontsource/geist/700.css";
+@import "@fontsource/geist-mono/400.css";
+@import "@fontsource/geist-mono/500.css";
+
+/* if:theme */
+@import "{{theme}}";
+/* else */
+/* The theme. The file named below doesn't exist until `npx uxagent design-tokens` has
+   run. Once it has, remove the comment marks around the import and the base layer.
+@import "{{theme}}";
+*/
+/* endif */
+
+@custom-variant dark (&:is(.dark *));
+
+/* if:theme */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+/* else */
+/*
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+*/
+/* endif */

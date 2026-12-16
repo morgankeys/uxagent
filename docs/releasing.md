@@ -85,6 +85,14 @@ Approving needs npm 11.15 or later on your own machine (`npm install -g npm@late
    The `.fig` is never in the npm package (`package.json` leaves out
    `starters/*/figma/`), and a test fails if one gets in.
 
+   To take a newer shadcn/ui into the starter's components, run
+   `npm run refresh-shadcn -- --commit <sha|main>` before the release. It fetches shadcn's
+   repository at that commit, rewrites the copies in `starters/shadcn/stacks/` and pins
+   their packages. Look at the diff, build a React prototype in a workspace started from
+   the starter (`create-prototype --starter shadcn --starter-stack default`, then
+   `stack-setup --stack react` and its `build`), and check the Figma file still follows
+   the code.
+
 1. Prepare the release on a branch, like any other change:
 
    ```bash

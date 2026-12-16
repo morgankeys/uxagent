@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { CUSTOM_DIR, DEFAULT_PATHS, PROTOTYPES_DIR, STATE_DIR } from '../config/defaults.mjs';
 import { ConfigError, projectPath as mapPath } from '../config/load.mjs';
-import { starterSeeds } from './starters.mjs';
+import { stackSeeds, starterSeeds } from './starters.mjs';
 import { DOC_FOLDERS, LIBRARY, PKG_ROOT, customSkill, hasScript, isCustomized, listFiles, posix, readManifest, sentence } from './reference.mjs';
 
 export const MD_MARKERS = ['<!-- uxagent:start -->', '<!-- uxagent:end -->'];
@@ -85,9 +85,9 @@ function checkSkillNames(config, manifest) {
   }
 }
 
-// `starter` is the starter design system this run applies, or null. Its files are wanted
-// on that run only: a starter is a one-time scaffold.
-export function desired(config, lock, { starter = null } = {}) {
+// `starter` is the starter design system this run applies, or null, and `stack` the stack
+// chosen for it. Their files are wanted on that run only: a starter is a one-time scaffold.
+export function desired(config, lock, { starter = null, stack = null } = {}) {
   const { root, paths, modules } = config;
   const manifest = readManifest();
   checkSkillNames(config, manifest);
@@ -264,7 +264,8 @@ export function desired(config, lock, { starter = null } = {}) {
   }
 
   // A starter's file takes the place of setup's own seed at the same path.
-  const fromStarter = starterSeeds(starter, paths);
+  // So does a file of the stack chosen for it.
+  const fromStarter = new Map([...starterSeeds(starter, paths), ...(starter ? stackSeeds(starter, stack, config) : [])]);
   for (const [rel, source] of fromStarter) seeds.set(rel, source);
 
   return { library, generated, blocks, seeds, fromStarter: new Set(fromStarter.keys()), kept, skills, scripts, customized };

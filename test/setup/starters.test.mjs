@@ -15,13 +15,14 @@ const VERSION = JSON.parse(fs.readFileSync(new URL('../../package.json', import.
 // A folder of starters. Each is { name: { manifest fields..., files: { seed path: content } } }.
 function startersDir(starters) {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'uxagent-starters-')));
-  for (const [name, { files = {}, ...manifest }] of Object.entries(starters)) {
+  for (const [name, { files = {}, folder: extra = {}, ...manifest }] of Object.entries(starters)) {
     const folder = path.join(dir, name);
     fs.mkdirSync(folder, { recursive: true });
     const full = { name, title: name, summary: `The ${name} starter.`, ...manifest };
     if (Object.keys(files).length) full.seeds = 'seeds/';
     fs.writeFileSync(path.join(folder, 'starter.json'), JSON.stringify(full));
     for (const [rel, content] of Object.entries(files)) write(path.join(folder, 'seeds'), rel, content);
+    for (const [rel, content] of Object.entries(extra)) write(folder, rel, content);
   }
   return dir;
 }
@@ -181,4 +182,87 @@ test('a starter.json that is not as described stops setup with what is wrong', (
   assert.throws(() => listStarters(startersDir({ bad: { summary: '' } })), /`summary` must be text/);
   assert.throws(() => listStarters(startersDir({ sneaky: { config: { starter: { name: 'x' } } } })), /must not set `starter`/);
   assert.deepEqual(listStarters(path.join(os.tmpdir(), 'no-such-starters')), []);
+});
+
+// A starter with stacks: `default` copies components into the app, `none` describes them.
+const STACKED = startersDir({
+  kit: {
+    title: 'Kit',
+    summary: 'A starter with stacks.',
+    config: { tokens: { engine: 'tailwind', namespace: 'kit' } },
+    stacks: {
+      default: { summary: 'Its own stack.', react: 'stacks/react/' },
+      none: { summary: 'A description of each component.', seeds: 'stacks/generic/', config: { tokens: { engine: null } } },
+    },
+    folder: {
+      'stacks/react/stack.json': JSON.stringify({ components: ['button', 'alert-dialog'], styling: ['tailwindcss'], dependencies: { cn: '0.5.2', tailwindcss: '4.3.5' } }),
+      'stacks/react/files/src/components/ui/button.tsx': 'export const Button = 1\n',
+      'stacks/react/files/src/components/ui/alert-dialog.tsx': 'export const AlertDialog = 1\n',
+      'stacks/react/files/src/lib/utils.ts': 'export { cn } from "cn"\n',
+      'stacks/react/templates/components.json': '{ "css": "{{css}}" }\n',
+      'stacks/react/templates/index.css': '@import "tailwindcss";\n/* if:theme */\n@import "{{theme}}";\n/* else */\n/* @import "{{theme}}"; */\n/* endif */\n',
+      'stacks/generic/design-system/components/button.md': '# Button\n',
+      'stacks/generic/design-system/components/alert-dialog.md': '# Alert Dialog\n',
+    },
+  },
+  plain: { title: 'Plain', summary: 'No stacks.' },
+});
+const stacked = { starters: STACKED, starter: null };
+
+test('after a starter with stacks, setup asks how its components get into code; a starter without stacks is not asked', async () => {
+  const root = tempRepo();
+  const { code, out } = await setup(root, ['--mode', 'production', '--starter', 'kit'], stacked);
+  assert.equal(code, 3);
+  assert.match(out, /^Question: How do you want the Kit starter's components in code\?$/m);
+  assert.match(out, /^ {2}default +Its own stack\.$/m);
+  assert.match(out, /^ {2}none +A description of each component\.$/m);
+  assert.match(out, /^ {2}npx uxagent setup --packages skip --git skip --mode production --starter kit --starter-stack <default\|none>$/m);
+
+  const plain = await setup(tempRepo(), ['--mode', 'production', '--starter', 'plain'], stacked);
+  assert.equal(plain.code, 0, plain.out);
+  assert.doesNotMatch(plain.out, /starter-stack/);
+});
+
+test('the default stack in Production mode copies the components into the app, and registers each with its file', async () => {
+  const root = tempRepo();
+  const { code, out } = await setup(root, ['--mode', 'production', '--starter', 'kit', '--starter-stack', 'default'], stacked);
+  assert.equal(code, 0, out);
+  const raw = readJson(root, '.uxagent/config.json');
+  assert.deepEqual(raw.starter, { name: 'kit', version: VERSION, stack: 'default' });
+  assert.equal(raw.tokens.engine, 'tailwind');
+  assert.deepEqual(raw.validate.globalStylesheets, ['src/index.css']);
+  assert.equal(raw.apps[0].stack.styling, 'tailwind');
+  assert.equal(raw.apps[0].stack.language, 'typescript');
+  assert.equal(read(root, 'src/components/ui/button.tsx'), 'export const Button = 1\n');
+  assert.equal(read(root, 'src/lib/utils.ts'), 'export { cn } from "cn"\n');
+  assert.equal(read(root, 'components.json'), '{ "css": "src/index.css" }\n');
+  assert.equal(read(root, 'src/index.css'), '@import "tailwindcss";\n/* @import "../design-system/tokens/theme.css"; */\n', 'the theme is not built yet');
+  const registry = read(root, 'design-system/guidelines/components.md');
+  assert.match(registry, /^\| Button \| \| `src\/components\/ui\/button\.tsx` \| \| \| \|$/m);
+  assert.match(registry, /^\| AlertDialog \| \| `src\/components\/ui\/alert-dialog\.tsx` \| \| \| \|$/m);
+  assert.doesNotMatch(registry, /<Name> \|/);
+  assert.match(out, /^ {4}npm install -E cn@0\.5\.2 tailwindcss@4\.3\.5$/m);
+  assert.ok(!exists(root, 'design-system/components'), 'the descriptions are for `none`');
+});
+
+test('the default stack in Prototype mode is recorded, and the components wait for stack-setup', async () => {
+  const root = tempRepo();
+  const { code, out } = await setup(root, ['--mode', 'prototype', '--starter', 'kit', '--starter-stack', 'default'], stacked);
+  assert.equal(code, 0, out);
+  assert.equal(readJson(root, '.uxagent/config.json').starter.stack, 'default');
+  assert.ok(!exists(root, 'src') && !exists(root, 'components.json'));
+  assert.match(read(root, 'design-system/guidelines/components.md'), /^\| Button \| \| \| \| \| \|$/m);
+});
+
+test('the none stack describes each component, registers it without code, and leaves the engine unset', async () => {
+  const root = tempRepo();
+  const { code, out } = await setup(root, ['--mode', 'production', '--starter', 'kit', '--starter-stack', 'none'], stacked);
+  assert.equal(code, 0, out);
+  const raw = readJson(root, '.uxagent/config.json');
+  assert.equal(raw.starter.stack, 'none');
+  assert.equal(raw.tokens.engine, null, 'the stack\'s setting takes the place of the starter\'s');
+  assert.equal(raw.tokens.namespace, 'kit');
+  assert.equal(read(root, 'design-system/components/button.md'), '# Button\n');
+  assert.match(read(root, 'design-system/guidelines/components.md'), /^\| Button \| \| \| \| \| Described in `design-system\/components\/button\.md` \|$/m);
+  assert.ok(!exists(root, 'src/components'));
 });

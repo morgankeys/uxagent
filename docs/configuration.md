@@ -219,10 +219,10 @@ setup says so; a list is added to. See "Starters" in `architecture.md`.
 
 | Option | Type | Default | What it does | Read by |
 | --- | --- | --- | --- | --- |
-| `starter` | object or `null` | none | A record of the starter. Nothing changes what it does because of it, except that setup refuses `--starter` once it is set. | `setup` |
+| `starter` | object or `null` | none | A record of the starter. Setup refuses `--starter` once it is set, and `stack-setup` reads `stack`. | `setup`, `stack-setup` |
 | `starter.name` | text | | The starter, as `--starter` names it, for example `"shadcn"`. | `setup` |
 | `starter.version` | text | | The uxagent version that applied it. Later versions of the starter don't reach the project. | `setup` |
-| `starter.stack` | text or `null` | `null` | How the starter's components came into code. Not written yet. | `setup` |
+| `starter.stack` | `"default"`, `"none"`, or `null` | `null` | How the starter's components came into code (`--starter-stack`), for a starter that offers the choice. `stack-setup` reads it: with `"default"`, every prototype gets Tailwind and the starter's fonts, and a React one its components. | `setup`, `stack-setup` |
 
 ## `validate`
 
