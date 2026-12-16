@@ -1,6 +1,12 @@
 // Settings: one plain object that changes names and modes without editing the script.
 //
 // {
+//   "engine": null,                 the styling engine: "tailwind", or null for none.
+//                                   With "tailwind", the collection named Tailwind is
+//                                   Tailwind's own theme: never written, and an alias to
+//                                   it is written as Tailwind's CSS. A bridge maps
+//                                   Tailwind's and shadcn's names onto the tokens
+//                                   (tailwind.mjs).
 //   "namespace": "ds",              every variable starts with --<namespace>- (default ds)
 //   "webNames": true,               use the web names the export declares (default true)
 //   "webNamePrefix": null,          the prefix those web names carry, swapped for the
@@ -29,8 +35,9 @@
 import fs from 'node:fs';
 import { PipelineError } from './errors.mjs';
 
-const TOP = ['namespace', 'webNames', 'webNamePrefix', 'collections'];
+const TOP = ['engine', 'namespace', 'webNames', 'webNamePrefix', 'collections'];
 const COLLECTION = ['prefix', 'dropGroups', 'exclude', 'webNames', 'defaultMode', 'modes'];
+export const ENGINES = ['tailwind'];
 const NAME = /^[A-Za-z][A-Za-z0-9-]*$/;
 
 const fail = (where, msg) => {
@@ -69,14 +76,18 @@ function target(where, v) {
 }
 
 // Checks the shape and returns a normalized copy:
-// { namespace?, webNames, webNamePrefix?, collections: { name: { prefix?, dropGroups, exclude,
+// { engine, namespace?, webNames, webNamePrefix?, collections: { name: { prefix?, dropGroups, exclude,
 //   webNames?, defaultMode?, modes: { mode: [{ media?, selector }] } } } }
 // A mode mapped to null has an empty list.
 export function normalizeSettings(raw = {}, where = 'settings') {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) fail(where, 'should be a JSON object.');
   const unknown = Object.keys(raw).filter((k) => !TOP.includes(k) && !k.startsWith('$'));
   if (unknown.length) fail(where, `unknown key ${unknown.join(', ')}. The keys are ${TOP.join(', ')}.`);
-  const out = { webNames: true, collections: {} };
+  const out = { engine: null, webNames: true, collections: {} };
+  if (raw.engine !== undefined && raw.engine !== null) {
+    if (!ENGINES.includes(raw.engine)) fail(where, `engine \`${raw.engine}\` is not one uxagent knows. Use ${ENGINES.map((e) => `"${e}"`).join(', ')}, or null.`);
+    out.engine = raw.engine;
+  }
   if (raw.namespace !== undefined) out.namespace = checkNamespace(raw.namespace, `${where}: namespace`);
   if (raw.webNames !== undefined) {
     if (typeof raw.webNames !== 'boolean') fail(where, 'webNames should be true or false.');

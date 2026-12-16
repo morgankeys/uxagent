@@ -111,6 +111,11 @@
       "description": "The design tokens: their prefix, where the generated stylesheet goes, and the settings of `npx uxagent design-tokens`.",
       "patternProperties": { "^\\$": {} },
       "properties": {
+        "engine": {
+          "enum": ["tailwind", null],
+          "default": null,
+          "description": "The styling engine the design system builds on. \"tailwind\": the Figma collection named Tailwind is Tailwind's own theme, so it is never exported or written, and a variable that aliases it is written as Tailwind's CSS (var(--color-neutral-900)). The build checks those against the installed tailwindcss, writes the stylesheet to theme.css by default, and adds a bridge that maps Tailwind's names (--color-primary in @theme inline) onto the namespaced tokens, plus shadcn's plain names (--primary under :root and each mode) for the variables in shadcn's theme. null: no engine."
+        },
         "namespace": {
           "type": ["string", "null"],
           "pattern": "^[A-Za-z]([A-Za-z0-9-]*[A-Za-z0-9])?$",
@@ -119,7 +124,7 @@
         },
         "css": {
           "type": ["string", "null"],
-          "description": "The stylesheet `npx uxagent design-tokens` generates, relative to the project root. Default: tokens.css in <designSystem>/tokens. The validator never checks it."
+          "description": "The stylesheet `npx uxagent design-tokens` generates, relative to the project root. Default: tokens.css in <designSystem>/tokens, or theme.css there when `engine` is \"tailwind\". The validator never checks it."
         },
         "webNames": { "type": "boolean", "default": true, "description": "Use the web names the Figma export declares for its variables." },
         "webNamePrefix": { "type": ["string", "null"], "description": "The prefix those web names carry, which is swapped for the namespace. null finds it; \"\" says there is none." },

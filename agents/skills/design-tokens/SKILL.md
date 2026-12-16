@@ -190,6 +190,38 @@ style used in part.
 - A setting Figma fixes without a variable is listed under `unbound` in the file, left out
   of the class, and noted in the summary. Ask the designer to bind it to a variable.
 
+### With Tailwind (`tokens.engine`)
+
+When `tokens.engine` is `"tailwind"` in `.uxagent/config.json` (the shadcn starter), the
+build writes `theme.css` instead of `tokens.css`:
+
+- The collection named `Tailwind` is Tailwind's own theme. It is not written, and a
+  variable that aliases it becomes Tailwind's CSS: `Tailwind/color/neutral/900` is
+  `var(--color-neutral-900)`, `spacing/4` is `calc(var(--spacing) * 4)`,
+  `line-height/sm` is `var(--text-sm--line-height)`, `radius/full` is
+  `calc(infinity * 1px)`.
+- Each one is checked against the installed `tailwindcss`. A Tailwind variable it doesn't
+  define stops the build; a Figma value that differs from Tailwind's is reported, and
+  Tailwind's wins. Tell the designer which: either Figma's mirror is out of date, or the
+  variable needs its own value.
+- Every other variable is written under the namespace, as without an engine. A custom
+  palette collection is written too.
+- A bridge maps the names Tailwind and shadcn read onto the tokens: `--color-primary`,
+  `--color-brand-500`, `--radius-md`, and `--text-sm` in `@theme inline`, and, for the
+  variables in shadcn's theme only, its plain `--primary` and `--radius` under `:root`
+  and each mode. Components use the Tailwind utilities (`bg-primary`, `bg-brand-500`).
+  Where CSS needs a variable, use shadcn's plain name for its theme, and
+  `var(--<namespace>-…)` for the design system's own (`--<namespace>-color-brand-500`).
+  There is no bare `--brand-500`.
+- Compound styles become Tailwind utilities (`@utility <namespace>-<style>`).
+
+The engine doesn't guess what the Figma file contains: `modes` still places Dark under
+`.dark`, and `exclude` leaves out helpers that exist only in Figma (`figma-only/*`).
+
+uxagent builds the theme only when the components live in the project. When they come
+from a package in `node_modules` that ships its own theme, the project uses that theme,
+and the token pipeline is off (`modules.tokens` is `false`).
+
 ### Change the prefix later
 
 The prefix is `tokens.namespace` in `.uxagent/config.json`, the only place it is set. To
