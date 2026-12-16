@@ -1,0 +1,9 @@
+{
+  "name": "shadcn",
+  "title": "shadcn/ui",
+  "summary": "shadcn/ui on Tailwind v4, neutral theme, Light and Dark.",
+  "figma": {
+    "file": "figma/shadcn-quickstart.fig",
+    "sha256": "7a627e818ed2464bdc0c75b2217d6ba742245e5e43763ab0e417416ddb2ca099"
+  }
+}

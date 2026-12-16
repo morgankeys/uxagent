@@ -12,6 +12,7 @@ release". Alphas before 0.1.0 are in "Alpha testing".
 
 | | Where | What |
 | --- | --- | --- |
+| 0 | Figma, a branch | When the starter's Figma file changed: save a local copy, commit it and its checksum |
 | 1 | a branch | `npm version 0.2.0 --no-git-tag-version`, then `npm run changes` |
 | 2 | a branch | A `## 0.2.0 (<date>)` entry in `CHANGELOG.md` |
 | 3 | a branch | `npm test && npm run test:docs`, commit, push, open a pull request, merge it |
@@ -57,6 +58,32 @@ Approving needs npm 11.15 or later on your own machine (`npm install -g npm@late
   built in CI, never to one published from a laptop.
 
 ## Each release
+
+0. When the shadcn starter's Figma file changed since the last release, refresh the copy
+   in the repo first, on the release branch or in a pull request before it. Projects
+   download the `.fig` from GitHub at the release's tag, so it has to be in the tagged
+   commit.
+
+   1. In Figma, open the source file (`CyjGotTJ6Rzmqu2Xi2GxKg`, "shadcn UI - Code to
+      Figma"). Check that the Cover frame is still the file's thumbnail, then choose
+      **Main menu > File > Save local copy**.
+   2. Replace `starters/shadcn/figma/shadcn-quickstart.fig` with it, and put its checksum
+      in `starters/shadcn/starter.json` (`figma.sha256`):
+
+      ```bash
+      shasum -a 256 starters/shadcn/figma/shadcn-quickstart.fig
+      ```
+
+      `npm test` fails until the two match.
+   3. Export the token zips from the same Figma version, so the file and the tokens a
+      project gets agree.
+   4. In `docs/shadcn-quickstart/build-log.md`, record which Figma version the `.fig`
+      came from (its name or date in the file's version history), and its checksum.
+   5. Check its size with `ls -lh`. GitHub warns above 50 MB and refuses files above
+      100 MB; past 50 MB, decide on Git LFS before committing.
+
+   The `.fig` is never in the npm package (`package.json` leaves out
+   `starters/*/figma/`), and a test fails if one gets in.
 
 1. Prepare the release on a branch, like any other change:
 

@@ -101,6 +101,8 @@ templates/                  what setup seeds or renders
   github/                   the pull request template (workflow module) and the CI workflow (ci module)
   agents-block.md           the uxagent block in AGENTS.md
   cursor/rules/             Cursor rule templates
+starters/<name>/            a starter design system; starter.json names its Figma file and that file's sha256
+  figma/                    the starter's .fig, kept in the repo but left out of the package (setup downloads it)
 schema/config.schema.json   the JSON schema of .uxagent/config.json
 tools/changes.mjs           npm run changes: writes the change-log entry for a release (not shipped)
 test/<area>/                node --test suites, one folder per area

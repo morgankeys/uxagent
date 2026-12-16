@@ -111,8 +111,12 @@ export function installCopy(root) {
   const to = path.join(root, 'node_modules/uxagent');
   fs.rmSync(to, { recursive: true, force: true }); // a link `setup()` made
   const pkg = JSON.parse(fs.readFileSync(path.join(PKG, 'package.json'), 'utf8'));
-  for (const rel of ['package.json', ...pkg.files.filter((file) => file !== 'README.md')]) {
-    fs.cpSync(path.join(PKG, rel), path.join(to, rel), { recursive: true });
+  // `files` also leaves things out (`!starters/*/figma`): copy what it names, without those.
+  const included = pkg.files.filter((file) => file !== 'README.md' && !file.startsWith('!'));
+  const left = pkg.files.filter((file) => file.startsWith('!')).map((file) => new RegExp(`^${file.slice(1).replaceAll('*', '[^/]+')}(/|$)`));
+  const shipped = (src) => !left.some((re) => re.test(path.relative(PKG, src).replaceAll(path.sep, '/')));
+  for (const rel of ['package.json', ...included]) {
+    fs.cpSync(path.join(PKG, rel), path.join(to, rel), { recursive: true, filter: shipped });
   }
   return path.join(to, 'bin/uxagent.mjs');
 }
