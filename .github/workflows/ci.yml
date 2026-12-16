@@ -90,7 +90,7 @@ jobs:
           echo '{ "name": "app", "private": true }' > packages/app/package.json
           cd packages/app
           pnpm add -D "$TGZ"
-          npx uxagent setup --mode production --packages add < /dev/null
+          npx uxagent setup --mode production --starter none --packages add < /dev/null
           npx uxagent setup --check
           mkdir src
           printf '@scope (.card) {\n  :scope { color: #ff0000; }\n}\n' > src/card.css
@@ -112,7 +112,7 @@ jobs:
           git config --global user.name "CI"
           git config --global user.email "ci@example.com"
           cd "$RUNNER_TEMP"
-          npm exec --yes --package="$UXAGENT_PACKAGE" -- uxagent create-prototype workspace --packages add < /dev/null
+          npm exec --yes --package="$UXAGENT_PACKAGE" -- uxagent create-prototype workspace --starter none --packages add < /dev/null
           cd workspace
           # The setup is the first commit, and nothing is left over.
           test "$(git rev-list --count HEAD)" -eq 1
