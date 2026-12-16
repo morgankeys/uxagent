@@ -81,13 +81,15 @@ export function styleProblems(styles, namespace, names, rel) {
 
 export const className = (namespace, name) => `${namespace}-${name}`;
 
-// The CSS for the style classes, or '' when there are none.
-export function renderStyles(styles, namespace, rel) {
+// The CSS for the style classes, or '' when there are none. With Tailwind each style is a
+// custom utility (`@utility <name>`), so variants like `md:` and `hover:` work on it.
+export function renderStyles(styles, namespace, rel, engine = null) {
   if (!styles.length) return '';
   const blocks = styles.map((s) => {
     const label = s.figma ? ` /* ${String(s.figma).replace(/\*\//g, '* /')} */` : '';
     const decls = Object.entries(s.properties).map(([prop, token]) => `  ${prop}: var(--${namespace}-${token});`);
-    return `.${className(namespace, s.name)} {${label}\n${decls.join('\n')}\n}`;
+    const head = engine === 'tailwind' ? `@utility ${className(namespace, s.name)}` : `.${className(namespace, s.name)}`;
+    return `${head} {${label}\n${decls.join('\n')}\n}`;
   });
-  return `/* Styles from ${rel}: one utility class per compound style. */\n${blocks.join('\n\n')}`;
+  return `/* Styles from ${rel}: one ${engine === 'tailwind' ? 'Tailwind utility' : 'utility class'} per compound style. */\n${blocks.join('\n\n')}`;
 }

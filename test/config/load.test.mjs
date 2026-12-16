@@ -51,7 +51,7 @@ test('a bare version 2 config resolves to the defaults', () => {
   assert.equal(config.paths.learned, '.uxagent/customizations/context');
   assert.deepEqual(config.figma, { site: null, library: null });
   assert.deepEqual(config.apps, [initialApp()]);
-  assert.deepEqual(config.tokens, { namespace: 'ds', css: 'design-system/tokens/tokens.css', settings: { namespace: 'ds' } });
+  assert.deepEqual(config.tokens, { namespace: 'ds', engine: null, css: 'design-system/tokens/tokens.css', settings: { namespace: 'ds' } });
   assert.equal(config.validate.include, null);
   assert.equal(config.validate.manifest, 'design-system/tokens/manifest.json');
   assert.deepEqual(config.validate.tokenFiles, ['design-system/tokens/tokens.css']);
@@ -239,6 +239,18 @@ test('a bad tokens key says what to change', () => {
   for (const namespace of ['ds', 'acme', 'my-ds', 'm3', 'x']) assert.equal(resolve({ tokens: { namespace } }).tokens.namespace, namespace);
   fails({ tokens: { css: '../tokens.css' } }, /`tokens\.css` .* must be a file inside the project/);
   fails({ tokens: { css: 3 } }, /`tokens\.css`/);
+  fails({ tokens: { engine: 'unocss' } }, /`tokens\.engine` in \.uxagent\/config\.json is `"unocss"`\. Use "tailwind", or null/);
+});
+
+test('tokens.engine: Tailwind makes the stylesheet theme.css and reaches the token script', () => {
+  const config = resolve({ tokens: { engine: 'tailwind', collections: { Tailwind: { tier: 'primitive' } } } });
+  assert.equal(config.tokens.engine, 'tailwind');
+  assert.equal(config.tokens.css, 'design-system/tokens/theme.css');
+  assert.equal(config.tokens.settings.engine, 'tailwind');
+  assert.deepEqual(config.validate.tokenFiles, ['design-system/tokens/theme.css']);
+  // tokens.css still wins, and null is no engine.
+  assert.equal(resolve({ tokens: { engine: 'tailwind', css: 'src/theme.css' } }).tokens.css, 'src/theme.css');
+  assert.equal(resolve({ tokens: { engine: null } }).tokens.engine, null);
 });
 
 test('updateConfig rewrites the file and keeps what it did not touch', (t) => {

@@ -355,7 +355,8 @@ test('the list marks what the installed release changed, and --changes shows it 
   // One that uxagent did not change, and a range with nothing in it.
   assert.match(run('customize', 'scripts/design-export', '--changes').out, new RegExp(`uxagent did not change its own version of scripts/design-export in the releases after ${was.replace(/\./g, '\\.')}, up to 9\\.0\\.0\\.\n {2}For earlier releases: \`--since <version>\`\\.`));
   assert.match(run('customize', 'skills/design-tokens', '--changes', '--since', '9.0.0').out, /did not change its own version of skills\/design-tokens in the releases after 9\.0\.0, up to 9\.0\.0\./);
-  assert.match(run('customize', 'skills/design-tokens', '--changes', '--since', '0.0.1').out, /in the releases after 0\.0\.1, up to 9\.0\.0:\n\nuxagent 9\.0\.0\n {2}SKILL\.md {2}\(changed\)/);
+  // Real releases between 0.0.1 and the installed version may come first.
+  assert.match(run('customize', 'skills/design-tokens', '--changes', '--since', '0.0.1').out, /in the releases after 0\.0\.1, up to 9\.0\.0:\n\n(?:[\s\S]*\n)?uxagent 9\.0\.0\n {2}SKILL\.md {2}\(changed\)/);
 });
 
 test('the listing marks what the installed version changed, even when a later entry ships with it', async () => {

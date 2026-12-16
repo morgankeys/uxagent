@@ -8,6 +8,7 @@ import { checkAlpha } from './guard.mjs';
 import { PipelineError } from './errors.mjs';
 import { targetKey } from './settings.mjs';
 import { className, readStyles, renderStyles, styleProblems } from './styles.mjs';
+import { bridgeNames, compareWithTailwind, isTailwindCollection, readTailwindTheme } from './tailwind.mjs';
 
 export { PipelineError };
 
@@ -146,14 +147,44 @@ export function planModes(sources, { namespace, settings = {}, defaultModes = {}
   return { plan, modes };
 }
 
-// Build the CSS text and manifest object from collected tokens.
-export function render(tokens, { plan, header, formatColorFn = formatColor }) {
+// The bridge for the Tailwind engine (tailwind.mjs): for each written token, the names
+// Tailwind and shadcn read, mapped onto it. Returns { theme, plain, problems }, where
+// theme and plain are Maps of bridge name → token name, in token order.
+export function planBridge(tokens, namespace) {
+  const pre = `--${namespace}-`;
+  const theme = new Map();
+  const plain = new Map();
   const problems = [];
-  const values = new Map();
   for (const t of tokens) {
-    if (!plan[t.collection].targets[t.mode].length) continue;
+    if (!t.name.startsWith(pre)) continue;
+    const b = bridgeNames(t.name.slice(pre.length));
+    for (const [map, name] of [[theme, b.theme], [plain, b.plain]]) {
+      if (!name) continue;
+      const had = map.get(name);
+      if (had && had !== t.name) problems.push(`${had} and ${t.name} both map onto ${name} in the Tailwind bridge. Rename one in Figma (its code syntax).`);
+      else map.set(name, t.name);
+    }
+  }
+  return { theme, plain, problems: [...new Set(problems)] };
+}
+
+// Build the CSS text and manifest object from collected tokens. With `engine` "tailwind",
+// also the bridge, and aliases to Tailwind's theme as Tailwind's CSS.
+export function render(tokens, { plan, header, formatColorFn = formatColor, engine = null, namespace }) {
+  const problems = [];
+  const shown = tokens.filter((t) => plan[t.collection].targets[t.mode].length);
+  const bridge = engine === 'tailwind' ? planBridge(shown, namespace) : { theme: new Map(), plain: new Map(), problems: [] };
+  problems.push(...bridge.problems);
+  const values = new Map();
+  for (const t of shown) {
     try {
-      values.set(t, formatValue(t, { formatColorFn }));
+      if (t.engineAlias) {
+        // An alias to a Tailwind variable the bridge redefines (`--text-sm` when the
+        // design system has its own text-sm) would loop, so it is written as its value.
+        const v = t.engineAlias.variable;
+        t.engineResolved = Boolean(v && (bridge.theme.has(v) || bridge.plain.has(v)));
+        values.set(t, t.engineResolved ? formatValue({ ...t, alias: undefined }, { formatColorFn }) : t.engineAlias.css);
+      } else values.set(t, formatValue(t, { formatColorFn }));
     } catch (err) {
       problems.push(`${t.name} (${t.collection}, ${t.mode}) ${err.message}. Check ${t.file}.`);
     }
@@ -197,6 +228,20 @@ export function render(tokens, { plan, header, formatColorFn = formatColor }) {
     if (b.target.media) parts.push(`/* ${b.label} */\n@media ${b.target.media} {\n  ${b.target.selector} {\n${indent(b.lines, 4)}\n  }\n}`);
     else parts.push(`/* ${b.label} */\n${b.target.selector} {\n${indent(b.lines, 2)}\n}`);
   }
+  if (bridge.plain.size) {
+    // Declared again under every mode's selector, so a plain name follows the mode on the
+    // element the mode is set on, not only at :root.
+    const byName = new Map([...values.keys()].map((t) => [t.name, t]));
+    const selectors = new Set([':root']);
+    for (const name of bridge.plain.values()) {
+      const p = plan[byName.get(name).collection];
+      for (const mode of p.order) for (const target of p.targets[mode]) if (!target.media) selectors.add(target.selector);
+    }
+    parts.push(`/* Bridge: the plain names shadcn's components and charts read. */\n${[...selectors].join(', ')} {\n${indent([...bridge.plain].map(([n, t]) => `${n}: var(${t});`), 2)}\n}`);
+  }
+  if (bridge.theme.size) {
+    parts.push(`/* Bridge: Tailwind's theme names, for utilities like bg-primary and rounded-md. */\n@theme inline {\n${indent([...bridge.theme].map(([n, t]) => `${n}: var(${t});`), 2)}\n}`);
+  }
   const css = `${parts.join('\n\n')}\n`;
 
   // One manifest entry per CSS variable. The default mode's token wins; other modes fill
@@ -209,19 +254,21 @@ export function render(tokens, { plan, header, formatColorFn = formatColor }) {
     if (e.scopes === undefined && t.scopes) e.scopes = t.scopes;
     if (e.description === undefined && t.description) e.description = t.description;
     if (e.aliasOf === undefined && t.alias) e.aliasOf = t.alias;
+    if (e.aliasOf === undefined && t.engineAlias && !t.engineResolved && t.engineAlias.rule !== 'spacing' && t.engineAlias.variable) e.aliasOf = t.engineAlias.variable;
     if (t.hidden) e.hidden = true;
   }
   const sorted = Object.fromEntries(Object.keys(manifest).sort().map((k) => [k, manifest[k]]));
   const keysFor = (t) => plan[t.collection].targets[t.mode].map(targetKey);
-  return { css, manifest: sorted, problems, keysFor, written: [...values.keys()] };
+  return { css, manifest: sorted, problems, keysFor, written: [...values.keys()], bridge: { theme: bridge.theme.size, plain: bridge.plain.size } };
 }
 
-export function headerFor(sourceDir, namespace) {
+export function headerFor(sourceDir, namespace, engine = null) {
   return [
     '/*',
     ` * ${HEADER_MARK} from ${sourceDir}/.`,
     ' * Do not edit by hand. Change the export or the transform, then run it again.',
     ` * Namespace: ${namespace}`,
+    ...(engine ? [` * Engine: ${engine}`] : []),
     ' */',
   ].join('\n');
 }
@@ -253,6 +300,27 @@ function assertOurs(file, kind, rel) {
   }
 }
 
+// Check the aliases to Tailwind's theme against the installed tailwindcss: a variable it
+// doesn't define is a problem (the CSS would read nothing), and a Figma value that
+// differs from Tailwind's is reported. Without tailwindcss installed, nothing is checked.
+function checkTailwind(written, root, rel) {
+  const installed = readTailwindTheme(root);
+  const problems = [];
+  const differ = new Map(); // Figma path → difference
+  if (!installed) return { problems, differ: [], theme: null };
+  for (const t of written) {
+    const a = t.engineAlias;
+    if (!a) continue;
+    if (!t.engineResolved && a.variable && !(a.variable in installed.decls)) {
+      problems.push(`${t.name} (${t.collection}, ${t.mode}) points to ${a.path}, which is ${a.variable} in Tailwind, but the installed tailwindcss ${installed.version ?? ''} does not define ${a.variable}. Point it at a variable Tailwind has, or give it its own value.`.replace('  ', ' '));
+      continue;
+    }
+    const diff = compareWithTailwind(a, t, installed.decls);
+    if (diff && !differ.has(a.path)) differ.set(a.path, { path: a.path, variable: a.variable, diff, token: t.name });
+  }
+  return { problems: [...new Set(problems)], differ: [...differ.values()], theme: { file: rel(installed.file), version: installed.version } };
+}
+
 // Run the whole pipeline. Returns a report object for the CLI to print; throws
 // PipelineError on anything that stops the build. A failed alpha guard is reported, not
 // thrown, so the caller can list every offending token.
@@ -268,7 +336,11 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styl
   const styles = stylesPath ? readStyles(stylesPath, rel(stylesPath)) : [];
 
   const unpacked = unpack(tokensDir);
-  const sources = readSources(tokensDir, root);
+  const engine = settings.engine ?? null;
+  let sources = readSources(tokensDir, root);
+  // With the Tailwind engine, Tailwind's own collection is implicit: not read or written.
+  const implicit = engine === 'tailwind' ? [...new Set(sources.filter((s) => isTailwindCollection(s.collection)).map((s) => s.collection))] : [];
+  if (implicit.length) sources = sources.filter((s) => !implicit.includes(s.collection));
   if (!sources.length) {
     throw new PipelineError(
       `No token exports found in ${rel(tokensDir)}/. Export each variable collection from Figma as a .zip and put the zips there, then run this again.`,
@@ -278,9 +350,10 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styl
   const { plan, modes } = planModes(sources, { namespace, settings, defaultModes });
   const collected = collect(sources, namespace, settings);
   const { tokens } = collected;
-  const rendered = render(tokens, { plan, header: headerFor(`${rel(tokensDir)}/unpacked`, namespace), formatColorFn });
+  const rendered = render(tokens, { plan, header: headerFor(`${rel(tokensDir)}/unpacked`, namespace, engine), formatColorFn, engine, namespace });
   const stylesRel = stylesPath ? rel(stylesPath) : '';
-  const allProblems = [...collected.problems, ...rendered.problems, ...styleProblems(styles, namespace, new Set(Object.keys(rendered.manifest)), stylesRel)];
+  const tailwind = engine === 'tailwind' ? checkTailwind(rendered.written, root, rel) : undefined;
+  const allProblems = [...collected.problems, ...rendered.problems, ...(tailwind?.problems ?? []), ...styleProblems(styles, namespace, new Set(Object.keys(rendered.manifest)), stylesRel)];
   if (allProblems.length) {
     const err = new PipelineError('The export has problems; nothing was written.');
     err.problems = allProblems;
@@ -288,7 +361,7 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styl
   }
 
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  const stylesCss = renderStyles(styles, namespace, stylesRel);
+  const stylesCss = renderStyles(styles, namespace, stylesRel, engine);
   fs.writeFileSync(out, stylesCss ? `${rendered.css}\n${stylesCss}\n` : rendered.css);
   fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
   fs.writeFileSync(manifestPath, `${JSON.stringify(rendered.manifest, null, 2)}\n`);
@@ -312,6 +385,15 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styl
       };
     }),
     namespace,
+    engine,
+    tailwind: tailwind && {
+      implicit,
+      theme: tailwind.theme,
+      aliases: count((t) => Boolean(t.engineAlias)),
+      resolved: count((t) => t.engineResolved),
+      bridge: rendered.bridge,
+      differ: tailwind.differ,
+    },
     previousNamespace: previousNamespace && previousNamespace !== namespace ? previousNamespace : undefined,
     variables: Object.keys(rendered.manifest).length,
     named: { web: count((t) => t.named === 'web'), derived: count((t) => t.named === 'derived') },
