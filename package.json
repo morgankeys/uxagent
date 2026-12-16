@@ -52,6 +52,8 @@
     "templates",
     "schema",
     "changes",
+    "starters",
+    "!starters/*/figma",
     "README.md",
     "CHANGELOG.md"
   ],
