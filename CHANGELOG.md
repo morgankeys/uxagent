@@ -18,6 +18,11 @@ customized.
   Tailwind's names onto them (`--color-primary` in `@theme inline`), plus shadcn's plain
   names for the variables in its theme (`--primary` under `:root` and `.dark`). The
   file is `theme.css`.
+- `npx uxagent design-tokens --check` says whether the token CSS is what the export makes,
+  writing nothing, and with the Tailwind engine whether the Tailwind values Figma uses are
+  the installed Tailwind's. `--json` prints the details, and `--tailwind-dir` reads
+  Tailwind from an app's folder. With the engine, the token manifest lists each token's
+  bridge names under `bridge`.
 
 ## 0.1.0-alpha.1 (2026-12-09)
 
