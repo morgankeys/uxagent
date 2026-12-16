@@ -85,6 +85,7 @@ src/setup/                  setup, update, and customize; they always run from t
   prototype.mjs             Prototype mode's first run: collisions, the first commit, the old kit's steps
   status.mjs                the setup checklist, the status file, and setup --status
   reference.mjs             where the package is, its version, what it ships, blob hashes, the two zones
+  starters.mjs              starter design systems: listing them, the question, applying one's settings
 src/index.mjs               the package's main export: the config loader
 scripts/<skill name>/       one script per skill that has one; index.mjs exports cli
 agents/                     what agents in a project read
@@ -101,7 +102,8 @@ templates/                  what setup seeds or renders
   github/                   the pull request template (workflow module) and the CI workflow (ci module)
   agents-block.md           the uxagent block in AGENTS.md
   cursor/rules/             Cursor rule templates
-starters/<name>/            a starter design system; starter.json names its Figma file and that file's sha256
+starters/<name>/            a starter design system, described by its starter.json (see "Starters")
+  seeds/                    its files, mirroring project paths; seeded in place of setup's own
   figma/                    the starter's .fig, kept in the repo but left out of the package (setup downloads it)
 schema/config.schema.json   the JSON schema of .uxagent/config.json
 tools/changes.mjs           npm run changes: writes the change-log entry for a release (not shipped)
@@ -316,7 +318,7 @@ written. `setup --check` is a plan that is reported and not applied.
 | `.uxagent/config.json` here or in a folder above | Brings that project in line with the installed package. `--mode` is ignored with a note. |
 | An old prototyping-kit workspace (`Agents/skills` and `Docs/Design system`) | Asks `--kit <migrate\|keep>`. `migrate` prints the steps to move the kit into a new prototype workspace by hand and exits 1 with nothing changed. `keep` treats the folder as an existing codebase and leaves the kit's files alone. |
 | An existing codebase (a source folder, a manifest of another language, or a `package.json` with a dependency other than uxagent) | Installs in Production mode around it. `--mode prototype` is refused. The app's path is `src`, `app`, or `lib`, whichever exists. When `design-system/` is in use, asks `--design-system <folder>`. |
-| A bare folder | Asks `--mode <prototype\|production>`. Prototype sets up a prototype workspace, refusing with a list of every collision when anything is where the workspace's own files go. |
+| A bare folder | Asks `--mode <prototype\|production>`, then `--starter <name\|none>` (see "Starters" below). Prototype sets up a prototype workspace, refusing with a list of every collision when anything is where the workspace's own files go. |
 
 Every bare run also adds rows to `.uxagent/setup-status.md` for checklist items it does not
 have, and deals with missing packages:
@@ -352,11 +354,40 @@ a pnpm or yarn workspace is not given npm.
 | `setup --git <init\|skip>` | Answers whether to start a git repository, on a first run in Production mode |
 | `setup --design-system <folder>` | Answers where the design-system sources go. Refused in Prototype mode |
 | `setup --kit <migrate\|keep>` | Answers the old-kit question |
+| `setup --starter <name\|none>` | Answers the starter question, or applies a starter to a project that has no design system yet |
 | `setup --yes` | Confirms `--reset` |
 | `setup --help` | Lists the options |
 
 `UXAGENT_PACKAGE` names where to install uxagent itself from (a tarball, a folder, or a git
 URL) when it is not the npm registry.
+
+### Starters
+
+A starter is a design system setup can copy into a project that has none: its settings,
+its docs and tokens, and later its Figma file and components. It is a one-time scaffold.
+The spec is [`specs/starters.md`](specs/starters.md); the code is `src/setup/starters.mjs`.
+
+- **The question.** On a first run in a bare folder, in both modes, setup asks
+  `--starter <name|none>` after the mode, with no default. The choices are the folders in
+  `starters/` that have a `starter.json`, so a new starter is a new folder, its tests,
+  and no change to setup. In an existing codebase it is not asked, but `--starter` works
+  there all the same.
+- **`starter.json`** has `name` (its folder), `title`, `summary`, and optionally `config`
+  (settings filled in under the config's own keys), `seeds` (a folder of files that
+  mirrors project paths, written with the default layout), and `figma` (its Figma file and
+  checksum). Setup checks each one, and stops with what is wrong.
+- **Applying one** fills its `config` into the config, records
+  `"starter": { "name", "version" }`, and seeds its files with the rest of the seeds. A
+  starter's file takes the place of setup's own seed at the same path
+  (`design-system/README.md`). A file that is already there is left alone and reported:
+  the project's version wins, and `/uxagent-setup` offers to reconcile the two. A config
+  value the project had set is kept, and reported; a list is added to.
+- **Once.** The starter's files are planned only on the run that applies it, so a later
+  run or an update never writes them again, and a starter file the project deleted stays
+  deleted. `--starter` is refused (exit 2, nothing changed) once the config records a
+  starter, or once the design system has tokens (an export zip, or the token stylesheet).
+  On a later run with neither, it is applied like on a first run, and the config is
+  updated.
 
 ### Exit codes
 

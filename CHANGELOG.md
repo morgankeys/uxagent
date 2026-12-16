@@ -18,6 +18,14 @@ customized.
   Tailwind's names onto them (`--color-primary` in `@theme inline`), plus shadcn's plain
   names for the variables in its theme (`--primary` under `:root` and `.dark`). The
   file is `theme.css`.
+- Setup offers a starter design system on the first run in a folder with no code, in
+  both modes. shadcn/ui is the first. Choosing one records it as `starter` in
+  `.uxagent/config.json`, fills in the settings it needs, and seeds its files. It is
+  applied once: after that every file is the project's, and setup refuses to apply a
+  starter again. There is no default, so a run with no terminal now needs
+  `--starter <name|none>` there; `none` sets up as before. An existing codebase is never
+  asked, but `--starter` still works there, and never writes over a file.
+  `npx uxagent create-prototype` passes `--starter` on.
 
 ## 0.1.0-alpha.1 (2026-12-09)
 

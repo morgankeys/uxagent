@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { findRoot, loadConfig } from 'uxagent/config';
 
-const HELP = `Usage: npx uxagent create-prototype [name] [--packages <add|skip>]
+const HELP = `Usage: npx uxagent create-prototype [name] [--starter <name|none>] [--packages <add|skip>]
 
 Makes a new folder called <name> here and sets it up as a prototype workspace: your
 design system and UX content at the top, and a Code/ folder that holds one folder per
@@ -32,6 +32,9 @@ With no name, it sets up the folder you are in. That works when nothing in the f
 where the workspace's own files go. If something is, it lists every such path and writes
 nothing: it never overwrites, and never mixes a workspace into what is there.
 
+  --starter <name|none>   Start the design system from a starter, or \`none\` to bring
+                          your own. Setup asks when this is not given; \`npx uxagent
+                          setup --help\` lists the starters.
   --packages <add|skip>   uxagent and the packages its design check needs are added to
                           the workspace as development tools, with npm, which needs an
                           internet connection. \`skip\` leaves them out; it works only
@@ -63,7 +66,7 @@ export async function cli(argv = [], io = {}) {
 
   let args;
   try {
-    args = parseArgs({ args: argv, allowPositionals: true, options: { packages: { type: 'string' }, help: { type: 'boolean', short: 'h' } } });
+    args = parseArgs({ args: argv, allowPositionals: true, options: { packages: { type: 'string' }, starter: { type: 'string' }, help: { type: 'boolean', short: 'h' } } });
   } catch (err) {
     return stop(`${err.message}`, 'Run `npx uxagent create-prototype --help` for the options.');
   }
@@ -125,7 +128,9 @@ export async function cli(argv = [], io = {}) {
   // A local path in UXAGENT_PACKAGE is relative to here, and setup runs in the new folder.
   const from = process.env.UXAGENT_PACKAGE;
   const env = from && fs.existsSync(path.resolve(cwd, from)) ? { ...process.env, UXAGENT_PACKAGE: path.resolve(cwd, from) } : process.env;
-  const result = run(process.execPath, [uxagentBin(), 'setup', '--mode', 'prototype', ...(packages ? ['--packages', packages] : [])], { cwd: target, stdio: 'inherit', env });
+  // Setup checks the starter's name, and asks when it is not given.
+  const starter = args.values.starter;
+  const result = run(process.execPath, [uxagentBin(), 'setup', '--mode', 'prototype', ...(starter !== undefined ? ['--starter', starter] : []), ...(packages ? ['--packages', packages] : [])], { cwd: target, stdio: 'inherit', env });
   const code = result.status ?? 1;
 
   if (code !== 0 && !fs.existsSync(path.join(target, '.uxagent/config.json'))) {

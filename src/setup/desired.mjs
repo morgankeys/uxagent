@@ -6,10 +6,14 @@
 //   generated  files setup renders outside it: skill stubs, Cursor rules, agent entry files
 //   blocks     marked sections inside files the project owns
 //   seeds      starter files, written once and then the project's
+//   starter    the files of a starter design system, on the run that applies it
+//              (starters.mjs): seeds too, listed again so the plan can report the ones it
+//              leaves alone
 import fs from 'node:fs';
 import path from 'node:path';
 import { CUSTOM_DIR, DEFAULT_PATHS, PROTOTYPES_DIR, STATE_DIR } from '../config/defaults.mjs';
 import { ConfigError, projectPath as mapPath } from '../config/load.mjs';
+import { starterSeeds } from './starters.mjs';
 import { DOC_FOLDERS, LIBRARY, PKG_ROOT, customSkill, hasScript, isCustomized, listFiles, posix, readManifest, sentence } from './reference.mjs';
 
 export const MD_MARKERS = ['<!-- uxagent:start -->', '<!-- uxagent:end -->'];
@@ -81,7 +85,9 @@ function checkSkillNames(config, manifest) {
   }
 }
 
-export function desired(config, lock) {
+// `starter` is the starter design system this run applies, or null. Its files are wanted
+// on that run only: a starter is a one-time scaffold.
+export function desired(config, lock, { starter = null } = {}) {
   const { root, paths, modules } = config;
   const manifest = readManifest();
   checkSkillNames(config, manifest);
@@ -257,5 +263,9 @@ export function desired(config, lock) {
     }
   }
 
-  return { library, generated, blocks, seeds, kept, skills, scripts, customized };
+  // A starter's file takes the place of setup's own seed at the same path.
+  const fromStarter = starterSeeds(starter, paths);
+  for (const [rel, source] of fromStarter) seeds.set(rel, source);
+
+  return { library, generated, blocks, seeds, fromStarter: new Set(fromStarter.keys()), kept, skills, scripts, customized };
 }

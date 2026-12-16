@@ -5,5 +5,18 @@
   "figma": {
     "file": "figma/shadcn-quickstart.fig",
     "sha256": "7a627e818ed2464bdc0c75b2217d6ba742245e5e43763ab0e417416ddb2ca099"
-  }
+  },
+  "config": {
+    "tokens": {
+      "engine": "tailwind",
+      "namespace": "shadcnui",
+      "collections": {
+        "Theme": { "modes": { "Dark": ".dark" }, "exclude": ["figma-only/*"] }
+      }
+    },
+    "validate": {
+      "components": { "allow": ["radix-ui", "@radix-ui/*", "lucide-react", "sonner", "vaul"] }
+    }
+  },
+  "seeds": "seeds/"
 }
