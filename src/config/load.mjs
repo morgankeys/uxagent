@@ -15,7 +15,7 @@ export class ConfigError extends Error {}
 // What a script needs to record an app: `updateConfig(root, (raw) => raw.apps.push(initialApp({ name, path })))`.
 export { initialApp };
 
-const KEYS = ['version', 'mode', 'agents', 'paths', 'apps', 'figma', 'modules', 'skills', 'tokens', 'validate'];
+const KEYS = ['version', 'mode', 'agents', 'paths', 'apps', 'figma', 'modules', 'skills', 'tokens', 'validate', 'starter'];
 const APP_KEYS = ['name', 'path', 'stack', 'commands'];
 const VALIDATE_KEYS = [...Object.keys(DEFAULT_VALIDATE), 'componentExtensions'];
 
@@ -189,6 +189,19 @@ function resolveTokens(rawTokens, paths) {
   };
 }
 
+// `starter`: the starter design system setup applied, as setup recorded it, or null. It is
+// a record: setup reads it to refuse a second starter, and nothing else changes with it.
+function resolveStarter(raw) {
+  if (raw === undefined || raw === null) return null;
+  if (!isObject(raw)) throw new ConfigError(`\`starter\` in ${CONFIG_REL} must be null, or an object like { "name": "shadcn", "version": "0.1.0" }.`);
+  checkKeys(raw, ['name', 'version', 'stack'], '`starter`');
+  for (const key of ['name', 'version']) {
+    if (typeof raw[key] !== 'string' || !raw[key].trim()) throw new ConfigError(`\`starter.${key}\` in ${CONFIG_REL} must be text. Setup writes it when it applies a starter.`);
+  }
+  if (raw.stack !== undefined && raw.stack !== null && typeof raw.stack !== 'string') throw new ConfigError(`\`starter.stack\` in ${CONFIG_REL} must be text or null.`);
+  return { name: raw.name, version: raw.version, stack: raw.stack ?? null };
+}
+
 // In Prototype mode an app is a prototype, and a command creates it. Anywhere else the app
 // is the codebase that is already there, so the config is where it gets recorded.
 const NO_PROTOTYPE = 'This workspace has no prototype yet. Create one with `npx uxagent stack-setup`.';
@@ -257,6 +270,7 @@ export function resolveConfig(raw, root) {
     }
   }
   const tokens = resolveTokens(raw.tokens, paths);
+  const starter = resolveStarter(raw.starter);
   if (raw.validate !== undefined && !isObject(raw.validate)) throw new ConfigError(`\`validate\` in ${CONFIG_REL} must be an object.`);
   checkKeys(raw.validate ?? {}, VALIDATE_KEYS, '`validate`');
   const validate = { ...DEFAULT_VALIDATE, ...(raw.validate ?? {}) };
@@ -280,6 +294,7 @@ export function resolveConfig(raw, root) {
     apps,
     tokens,
     validate,
+    starter,
     // Absolute path of a root-relative path.
     abs: (rel) => path.resolve(root, rel),
     // Exactly one app: the one named, or the only one. Throws a ConfigError that lists the

@@ -36,3 +36,18 @@ test('the package ships starters/ but no Figma file', () => {
   assert.deepEqual(files.filter((file) => file.endsWith('.fig') || /^starters\/[^/]+\/figma\//.test(file)), []);
   for (const name of starters) assert.ok(files.includes(`starters/${name}/starter.json`), `starters/${name}/starter.json is in the package`);
 });
+
+test("setup can read every starter, and each one's settings make a config the loader takes", async () => {
+  const { listStarters, applyStarterConfig } = await import('../../src/setup/starters.mjs');
+  const { initialConfig } = await import('../../src/config/defaults.mjs');
+  const { resolveConfig } = await import('../../src/config/load.mjs');
+  const listed = listStarters();
+  assert.deepEqual(listed.map((s) => s.name), [...starters].sort());
+  for (const starter of listed) {
+    for (const mode of ['production', 'prototype']) {
+      const raw = initialConfig({ mode, apps: mode === 'prototype' ? [] : undefined });
+      assert.deepEqual(applyStarterConfig(raw, starter), [], `starters/${starter.name}: a new config keeps none of its own values over the starter's`);
+      assert.equal(resolveConfig(raw, PKG).starter.name, starter.name);
+    }
+  }
+});

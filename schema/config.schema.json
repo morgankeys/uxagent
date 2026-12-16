@@ -156,6 +156,22 @@
         }
       }
     },
+    "starter": {
+      "description": "The starter design system setup applied. Setup writes it when it applies one, and reads it to refuse a second. null, or no key, means no starter.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "version"],
+          "properties": {
+            "name": { "type": "string", "description": "The starter, as `--starter` names it, for example \"shadcn\"." },
+            "version": { "type": "string", "description": "The uxagent version that applied it." },
+            "stack": { "type": ["string", "null"], "description": "How the starter's components came into code. Not written yet." }
+          }
+        }
+      ]
+    },
     "validate": {
       "type": "object",
       "additionalProperties": false,

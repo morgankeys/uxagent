@@ -68,10 +68,11 @@ export function libraryPart(rel) {
 // Works out every change `npx uxagent setup` would make. Nothing is written.
 // `reset` says which files the project changed are replaced all the same: 'all' (`setup
 // --reset`), or a function of the project path.
-export function plan(config, { reset = null, today } = {}) {
+// `starter` is the starter design system this run applies (starters.mjs), or null.
+export function plan(config, { reset = null, today, starter = null } = {}) {
   const { root } = config;
   const lock = readLock(root);
-  const want = desired(config, lock);
+  const want = desired(config, lock, { starter });
   const abs = (rel) => path.join(root, rel);
   const forced = reset === 'all' ? () => true : reset ?? (() => false);
 
@@ -138,7 +139,15 @@ export function plan(config, { reset = null, today } = {}) {
 
   // A seed is written only if it is absent and was never seeded before, so a file the
   // project deleted stays deleted and a seed added by a later version still arrives.
+  // A starter's file is written on the run that applies the starter, unless something is
+  // already there: then it is left alone, and reported.
   for (const [rel, source] of want.seeds) {
+    if (want.fromStarter.has(rel)) {
+      if (!next.seeded.includes(rel)) next.seeded.push(rel);
+      if (fs.existsSync(abs(rel))) kept.push({ path: rel, reason: `the ${starter.title} starter has its own version, but a file was already here, and setup never writes over it` });
+      else writes.push({ path: rel, kind: 'seed', action: 'seed', source });
+      continue;
+    }
     if (lock.seeded.includes(rel)) continue;
     next.seeded.push(rel);
     if (!fs.existsSync(abs(rel))) writes.push({ path: rel, kind: 'seed', action: 'seed', source });
@@ -290,7 +299,7 @@ const folders = (list) => [...new Set(list.map((w) => folderOf(w.path)))].join('
 const inLibrary = (w) => w.kind === 'copy' || w.kind === 'pointer';
 
 const GROUPS = [
-  { test: (w) => w.kind === 'config', done: 'Created', would: 'Would create' },
+  { test: (w) => w.kind === 'config' && w.action === 'create', done: 'Created', would: 'Would create' },
   { test: (w) => inLibrary(w) && w.action === 'create' && w.missing, done: 'Put back', would: 'Would put back', tail: ', which was missing', many: (l) => `files that were missing from ${folders(l)}` },
   { test: (w) => inLibrary(w) && w.action === 'create', done: 'Copied', would: 'Would copy', many: (l) => `files into ${folders(l)}` },
   { test: (w) => inLibrary(w) && w.action === 'update', done: 'Updated', would: 'Would update', many: (l) => `files in ${folders(l)}` },
