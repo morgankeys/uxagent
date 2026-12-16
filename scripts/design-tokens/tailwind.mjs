@@ -203,3 +203,72 @@ export function compareWithTailwind(target, token, decls) {
   const show = (x) => String(Number(x.toFixed(3)));
   return `${show(n)} in Figma, ${show(expected)} in Tailwind (${tw})`;
 }
+
+// ---- for `--check`: values to show, and the closest Tailwind colour ---------------------
+
+const toHex = (rgb) => `#${rgb.map((c) => c.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+
+// A Figma token's value [r, g, b] 0–255, or undefined when it is not a colour.
+function figmaRgb(token) {
+  const v = token.value;
+  if (v && typeof v === 'object') {
+    if (v.hex) return hexRgb(v.hex);
+    const c = Array.isArray(v.components) ? v.components : v.components && [v.components.red, v.components.green, v.components.blue];
+    return c ? c.map((x) => Math.round(x * 255)) : undefined;
+  }
+  return hexRgb(v);
+}
+
+// A token's Figma value as shown to people: a colour as hex, a number or text as it is.
+export function figmaValueOf(token) {
+  if (token.type === 'color') {
+    const rgb = figmaRgb(token);
+    return rgb ? toHex(rgb) : null;
+  }
+  return token.value ?? null;
+}
+
+// A Tailwind theme value as hex, following one `var()` within the theme. Undefined if it
+// is not a colour this reads.
+export function hexOf(value, decls = {}) {
+  const v = String(value).trim();
+  const ref = v.match(/^var\((--[\w-]+)\)$/);
+  if (ref && decls[ref[1]]) return hexOf(decls[ref[1]], {});
+  const rgb = oklchToRgb(v) ?? hexRgb(v);
+  return rgb ? toHex(rgb) : undefined;
+}
+
+// sRGB [r, g, b] 0–255 → OKLab [L, a, b].
+function oklab(rgb) {
+  const [r, g, b] = rgb.map((c) => {
+    const x = c / 255;
+    return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  });
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+}
+
+// The installed Tailwind colour closest to a token's Figma value, by OKLab distance, other
+// than `except` (the variable it was meant to be). Returns { variable, figma, hex } with
+// `figma` the path in the Tailwind collection, or undefined.
+export function nearestColor(token, decls, except) {
+  const want = figmaRgb(token);
+  if (!want) return undefined;
+  const target = oklab(want);
+  let best;
+  for (const [name, value] of Object.entries(decls)) {
+    if (!name.startsWith('--color-') || name === except) continue;
+    const rgb = oklchToRgb(value) ?? hexRgb(value);
+    if (!rgb) continue;
+    const d = oklab(rgb).reduce((sum, x, i) => sum + (x - target[i]) ** 2, 0);
+    if (!best || d < best.d) best = { d, variable: name, rgb };
+  }
+  if (!best) return undefined;
+  return { variable: best.variable, figma: `${TAILWIND_COLLECTION}/color/${best.variable.slice('--color-'.length).replace(/-/g, '/')}`, hex: toHex(best.rgb) };
+}

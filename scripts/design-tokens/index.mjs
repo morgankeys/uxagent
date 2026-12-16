@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { ConfigError, findRoot, loadConfig } from 'uxagent/config';
-import { run } from './build.mjs';
+import { check, run } from './build.mjs';
 import { PipelineError } from './errors.mjs';
 import { LARGE, mark, readLog, review, serializeLog } from './review.mjs';
 import { renameNamespace } from './rename.mjs';
@@ -86,6 +86,14 @@ is used without a config.
                         modes. Repeatable; wins over the settings. Without either:
                         Default, Mode 1, Light, Baseline, or Base, else the first mode
                         alphabetically.
+  --check               Build in memory and write nothing: say whether the CSS file is
+                        what the export makes, and, with the Tailwind engine, whether
+                        each Tailwind variable the design system points to has the same
+                        value in Figma as in the installed tailwindcss. Exits 1 when
+                        not. The design validator runs it.
+  --json                With --check: print the result as JSON.
+  --tailwind-dir <dir> Look for tailwindcss from this folder instead of the project
+                        root, e.g. an app's folder in a monorepo.
   -h, --help            Show this help.
 
 review lists the token references to check, for the token usage review to judge, and
@@ -139,6 +147,8 @@ function parse(argv) {
       from: { type: 'string' },
       to: { type: 'string' },
       'dry-run': { type: 'boolean' },
+      check: { type: 'boolean' },
+      'tailwind-dir': { type: 'string' },
       help: { type: 'boolean', short: 'h' },
     },
   });
@@ -194,6 +204,7 @@ export async function cli(argv = [], io = {}) {
   };
 
   try {
+    if (v.check && sub) throw new PipelineError(`--check builds the tokens in memory; it does not go with ${sub}.`, 2);
     if (sub === 'rename-namespace') return doRename(opts, v, rest, { say, abs, config });
 
     // Settings: `--settings <file>` replaces the ones under `tokens` in the config. The
@@ -213,6 +224,8 @@ export async function cli(argv = [], io = {}) {
       if (i < 1) throw new PipelineError(`--default-mode ${pair} should look like <collection>=<mode>, e.g. Color=Light.`, 2);
       defaultModes[pair.slice(0, i)] = pair.slice(i + 1);
     }
+    if (v['tailwind-dir']) opts.tailwindFrom = abs(v['tailwind-dir']);
+    if (v.check) return printCheck(check({ ...opts, defaultModes, formatColorFn: io.formatColorFn }), { say, json: v.json });
     const report = run({ ...opts, defaultModes, formatColorFn: io.formatColorFn });
     return printBuild(report, { say, warn, config });
   } catch (err) {
@@ -228,6 +241,33 @@ export async function cli(argv = [], io = {}) {
 }
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+// `--check`: exit 1 when the build would stop, the CSS file is not what the export makes,
+// or a Tailwind variable the design system points to has another value in Figma.
+function printCheck(r, { say, json }) {
+  const differ = (r.tailwind?.targets ?? []).filter((t) => t.differs);
+  const code = r.problems.length || !r.theme?.upToDate || differ.length ? 1 : 0;
+  if (json) {
+    say(JSON.stringify(r, null, 2));
+    return code;
+  }
+  if (r.problems.length) {
+    say(`The export has ${plural(r.problems.length, 'problem')}, so the build would stop:`);
+    for (const p of r.problems) say(`  - ${p}`);
+  } else if (!r.theme.exists) {
+    say(`${r.theme.file} does not exist yet. Run \`npx uxagent design-tokens\` to build it.`);
+  } else if (r.theme.differences.length) {
+    say(`${r.theme.file} is not what the export makes: ${plural(r.theme.differences.length, 'declaration')} differ${r.theme.differences.length === 1 ? 's' : ''}, e.g. ${r.theme.differences[0].name} under ${r.theme.differences[0].where}. Run \`npx uxagent design-tokens\` to build it; if it was edited by hand, make the change in Figma instead.`);
+  } else {
+    say(`${r.theme.file} is up to date with the export.`);
+  }
+  if (r.tailwind && !r.tailwind.file) say('tailwindcss is not installed here, so the aliases to Tailwind were not checked against it.');
+  if (differ.length) {
+    say(`${plural(differ.length, 'Tailwind variable')} the design system points to ${differ.length === 1 ? 'has' : 'have'} a different value in Figma than in tailwindcss ${r.tailwind.version ?? ''}:`.replace('  ', ' '));
+    for (const t of differ) say(`  ${t.figma} (${t.variable}): ${t.difference}`);
+  }
+  return code;
+}
 
 function printBuild(r, { say, warn, config }) {
   for (const u of r.unpacked) say(`Unpacked ${u.zip} into ${u.folder}/ (${plural(u.files.length, 'mode file')}).`);

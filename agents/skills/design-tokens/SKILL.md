@@ -332,6 +332,11 @@ restore it in `formatColor`. Do not commit the CSS it refused.
   went. See "Place the modes".
 - **Components broke after regeneration.** Run `npx uxagent design-validator` and search
   for the removed or renamed names; update components to the new tokens and validate again.
+- **Is the theme up to date?** `npx uxagent design-tokens --check` builds in memory, writes
+  nothing, and says whether the CSS file is what the export makes and, with the Tailwind
+  engine, whether each Tailwind value the design system uses is the same in Figma as in the
+  installed `tailwindcss`. It exits 1 when not. `--json` gives the details; the design
+  validator reads them.
 - **The validator does not see the tokens.** It reads `tokens.namespace` and
   `validate.manifest` from the config; a build run with `--namespace` or `--manifest` by
   hand puts them somewhere else.
