@@ -35,6 +35,12 @@ customized.
   in `design-system/components/` instead, to build in any stack. Either way, each
   component gets a row in the registry, and the design system's README and its colour,
   type, shape and layout guidelines are shadcn/ui's own, written for its tokens.
+- With a starter's default stack, `npx uxagent setup --check` also checks the config
+  around the components: `components.json`, the global stylesheet, the theme, the `cn`
+  helper, the `@` alias in the tsconfig and Vite's config, Tailwind's Vite plugin, and the
+  packages. It prints each gap with the line that closes it, and never changes those
+  files: they are the project's, so a gap doesn't fail the check. A missing one it offers
+  to write from the starter: `npx uxagent setup --starter-config add`.
 
 ## 0.1.0-alpha.1 (2026-12-09)
 

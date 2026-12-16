@@ -22,6 +22,7 @@ import { addCommand, addPackages, findPackage, missingPackages, packageManager, 
 import { apply, describe, describeEdited, describeLeftAlone, pending, plan, planReset } from './plan.mjs';
 import { LIBRARY, PKG_NAME, VERSION, posix, sentence } from './reference.mjs';
 import { ChecklistError, PROJECT_CHECKLIST, status } from './status.mjs';
+import { starterCheckLines, starterChecks, writeMissing } from './starter-checks.mjs';
 import { StarterError, applyStarter, findStarter, listStarters, stackChoices, stackPackages, starterChoices, starterLines, starterRefusal } from './starters.mjs';
 
 const HELP = `Usage: npx uxagent setup [options]
@@ -67,6 +68,10 @@ Answers, for when setup has a question and cannot ask (it then exits with code 3
                                   no design system: its files are the project's after.
   --starter-stack <default|none>  How the starter's components get into code: its own
                                   stack, or a description of each to build in any stack.
+  --starter-config add            Write the files around a starter's default stack that
+                                  are missing (components.json, the global stylesheet,
+                                  src/lib/utils.ts, tsconfig.json, Vite's config).
+                                  Never changes a file that exists. \`--check\` lists them.
   --yes                           Go ahead with --reset.
 
 Paths are relative to the project root.
@@ -120,9 +125,11 @@ function parse(argv) {
     else if (arg === '--git') opts.git = value();
     else if (arg === '--starter') opts.starter = value();
     else if (arg === '--starter-stack') opts.starterStack = value();
+    else if (arg === '--starter-config') opts.starterConfig = value();
     else if (arg === '--yes') { opts.yes = true; opts.answers.push(arg); }
     else throw new UsageError(`Unknown option \`${argv[i]}\`.`);
   }
+  if (opts.starterConfig !== undefined && opts.starterConfig !== 'add') throw new UsageError(`\`--starter-config\` takes \`add\`, not \`${opts.starterConfig}\`.`);
   return opts;
 }
 
@@ -441,11 +448,26 @@ async function run(opts, { cwd, log, input, output, interactive, spawn, starters
         const add = packageManager(root).add.filter((word) => !['-D', '-d', '--dev'].includes(word));
         log(`  The components import these packages. Add them to the app once it has its framework (for example Vite or Next.js):`);
         log(`    ${[...add, ...stackPackages(applying.starter)].join(' ')}`);
+        log('  `npx uxagent setup --check` then checks the config around them (components.json, the global stylesheet, the theme, the `@` alias, Vite\'s config, and the packages) and says what is missing.');
       }
     }
     for (const line of describeLeftAlone(result)) log(line);
     for (const line of customizationReport(root, result.previousVersion, { applied: true })) log(line);
     for (const note of [...result.notes, ...versionNotes(root, result.scripts)]) log(`Note: ${note}`);
+
+    // The files around a starter's default stack: written only when asked, and only the
+    // missing ones. Otherwise offered.
+    if (config.starter?.stack === 'default' || applying?.stack === 'default') {
+      const now = loadConfig({ cwd: root });
+      const starters = listStarters(startersDir);
+      if (opts.starterConfig === 'add') {
+        const written = writeMissing(now, starters);
+        log(written.length ? `Wrote the missing files around the starter's components: ${sentence(written)}. They are this project's now.` : 'No file around the starter\'s components is missing, so `--starter-config add` wrote nothing.');
+      } else {
+        const writable = starterChecks(now, starters).gaps.filter((g) => g.write !== undefined).map((g) => g.file);
+        if (writable.length) log(`Optional: \`npx uxagent setup --starter-config add\` writes the missing ${writable.length === 1 ? 'file' : 'files'} around the starter's components (${writable.join(', ')}), and changes nothing else.`);
+      }
+    }
 
     let code = 0;
     if (packages === 'add') {
@@ -494,12 +516,13 @@ async function run(opts, { cwd, log, input, output, interactive, spawn, starters
 // ---------------------------------------------------------------------------------------
 // The other invocations.
 
-function check({ cwd, log }) {
+function check({ cwd, log, starters: dir }) {
   if (!findRoot(cwd)) {
     log('uxagent setup --check: uxagent is not set up here. `npx uxagent setup` would install it.');
     return 1;
   }
   const config = loadConfig({ cwd });
+  const starters = config.starter ? listStarters(dir) : [];
   const result = plan(config);
   const changes = pending(result);
   const stopped = result.edited.length > 0;
@@ -516,6 +539,9 @@ function check({ cwd, log }) {
   const missing = missingPackages(config.root, result.scripts);
   if (missing.length) log(`Not installed: ${sentence(missing.map((p) => `${p.name}@${p.version}`))}. \`npx uxagent setup --packages add\` adds them.`);
   for (const note of [...result.notes, ...versionNotes(config.root, result.scripts)]) log(`Note: ${note}`);
+  // The config around a starter's default stack is the project's, so a gap there is
+  // reported and never fails the check: setup would not change it.
+  for (const line of starterCheckLines(config, starters)) log(line);
   return changes || stopped ? 1 : 0;
 }
 
