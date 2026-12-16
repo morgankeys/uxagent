@@ -51,3 +51,18 @@ test("setup can read every starter, and each one's settings make a config the lo
     }
   }
 });
+
+test("shadcn's own README and guidelines fill the stubs that setup's versions leave open, and keep their front matter", () => {
+  const seeds = path.join(STARTERS, 'shadcn', 'seeds', 'design-system');
+  const templates = path.join(PKG, 'templates', 'design-system');
+  const readme = fs.readFileSync(path.join(seeds, 'README.md'), 'utf8');
+  assert.doesNotMatch(readme, /<!-- Summarize the system here/);
+  // The stubs about the codebase stay: they are filled in for the stack, not by the starter.
+  for (const stub of ['<!-- How this stack scopes', '<!-- Which validator implements', '<!-- When to regenerate tokens']) assert.ok(readme.includes(stub), stub);
+  for (const name of ['color', 'typography', 'shape', 'layout']) {
+    const text = fs.readFileSync(path.join(seeds, 'guidelines', `${name}.md`), 'utf8');
+    const frontMatter = (t) => t.match(/^---\n[\s\S]*?\n---\n/)[0];
+    assert.equal(frontMatter(text), frontMatter(fs.readFileSync(path.join(templates, 'guidelines', `${name}.md`), 'utf8')), `${name}.md keeps the template's front matter`);
+    assert.doesNotMatch(text, /- \*\*Do\*\* …|<prefix>|<collection>/, `${name}.md has no stub left`);
+  }
+});
