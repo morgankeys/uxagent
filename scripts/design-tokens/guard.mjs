@@ -20,9 +20,11 @@ export function readDeclarations(css) {
       start = i + 1;
     } else if (c === '}') {
       const header = stack.pop();
-      if (header !== undefined && !header.startsWith('@')) {
+      // Tailwind's `@theme` and `@theme inline` blocks are read as one block, `@theme`.
+      const theme = header !== undefined && /^@theme\b/.test(header);
+      if (header !== undefined && (theme || !header.startsWith('@'))) {
         const media = stack.map((h) => h.match(/^@media\s+(.+)$/i)?.[1].trim()).filter(Boolean);
-        const key = media.length ? `@media ${media.join(' and ')} | ${header}` : header;
+        const key = theme ? '@theme' : media.length ? `@media ${media.join(' and ')} | ${header}` : header;
         const decls = (out[key] ??= {});
         for (const d of text.slice(start, i).matchAll(/(--[A-Za-z0-9_-]+)\s*:\s*([^;]+);/g)) decls[d[1]] = d[2].trim();
       }
@@ -58,7 +60,7 @@ export function alphaOf(value) {
 const VAR = /^var\(\s*(--[A-Za-z0-9_-]+)\s*(?:,.*)?\)$/;
 
 // Follow var() from a declaration in block `key` to the value it ends at: the target in
-// the same block, else under :root. Returns the final value, or a description of where
+// the same block, else under :root, else in `@theme`. Returns the final value, or a description of where
 // the chain broke.
 export function resolveValue(decls, key, value) {
   let v = value;
@@ -68,7 +70,7 @@ export function resolveValue(decls, key, value) {
     if (!m) return v;
     if (seen.has(m[1])) return `${value} (loops)`;
     seen.add(m[1]);
-    const next = decls[key]?.[m[1]] ?? decls[':root']?.[m[1]];
+    const next = decls[key]?.[m[1]] ?? decls[':root']?.[m[1]] ?? decls['@theme']?.[m[1]];
     if (next === undefined) return `${v} (${m[1]} is not defined)`;
     v = next;
   }

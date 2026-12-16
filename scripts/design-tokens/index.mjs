@@ -54,6 +54,18 @@ token manifest.
      .<namespace>-<style>, setting each of the style's properties from its token.
   5. Checks that every translucent colour kept its alpha, and fails if one did not.
 
+With \`tokens.engine\` "tailwind" (the shadcn starter), the file is theme.css, and:
+  - The collection named Tailwind is Tailwind's own theme. It is not written, and a
+    variable that aliases it is written as Tailwind's CSS: Tailwind/color/neutral/900 is
+    var(--color-neutral-900), spacing/4 is calc(var(--spacing) * 4). Each one is checked
+    against the installed tailwindcss: a variable it lacks stops the build, and a value
+    that differs from Figma's is reported.
+  - A bridge maps the names Tailwind and shadcn read onto the namespaced tokens:
+    --color-primary: var(--<namespace>-color-primary) in @theme inline, and
+    --primary: var(--<namespace>-color-primary) under :root and each mode's selector,
+    for the variables in shadcn's theme only.
+  - Compound styles become Tailwind utilities (@utility).
+
 Options:
 Every default below comes from .uxagent/config.json when the project has one (the
 folder from \`paths\`, \`tokens.css\`, \`validate.manifest\`, \`tokens.namespace\`, and the
@@ -229,6 +241,18 @@ function printBuild(r, { say, warn, config }) {
   if (r.named.web) {
     const swap = r.webPrefix.prefix === r.namespace ? '' : r.webPrefix.prefix ? `, with the export's prefix \`${r.webPrefix.prefix}\` replaced by \`${r.namespace}\`${r.webPrefix.how === 'found' ? ' (found from the names; set webNamePrefix in the settings if that is wrong)' : ''}` : '';
     say(`  ${r.named.web} named from the web name Figma declares${swap}; ${r.named.derived} from their path.`);
+  }
+  if (r.tailwind) {
+    const tw = r.tailwind;
+    if (tw.implicit.length) say(`  ${tw.implicit.join(', ')}: Tailwind's own theme, not written.`);
+    if (tw.aliases) say(`  ${tw.aliases} point to Tailwind's theme: ${tw.aliases - tw.resolved} written as Tailwind's CSS${tw.resolved ? `, ${tw.resolved} as their value because the bridge redefines the Tailwind variable they point to` : ''}.`);
+    say(`  Bridge: ${tw.bridge.theme} names in @theme inline, ${tw.bridge.plain} of shadcn's plain names (--primary and the like).`);
+    if (tw.theme) say(`  Checked against tailwindcss ${tw.theme.version ?? ''} (${tw.theme.file}).`.replace('  (', ' ('));
+    else warn('  Note: tailwindcss is not installed here, so the aliases to Tailwind were not checked against it. Install it and run this again.');
+    if (tw.differ.length) {
+      warn(`  ${plural(tw.differ.length, 'Tailwind variable')} the design system points to ${tw.differ.length === 1 ? 'has' : 'have'} a different value in Figma than in Tailwind. The CSS uses Tailwind's; to use Figma's, give the variable its own value in Figma.`);
+      for (const d of tw.differ) warn(`    ${d.path} (${d.variable}): ${d.diff}`);
+    }
   }
   if (r.aliases.reference || r.aliases.aliasData) say(`  ${r.aliases.reference + r.aliases.aliasData} written as var() aliases (${r.aliases.reference} by reference, ${r.aliases.aliasData} from Figma's alias data).`);
   if (r.aliases.literal.length) {
