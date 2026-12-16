@@ -1,17 +1,18 @@
 // Settings: one plain object that changes names and modes without editing the script.
 //
 // {
-//   "engine": null,                 the styling engine that provides the primitive tier:
-//                                   "tailwind", or null for none (see below)
+//   "engine": null,                 the styling engine: "tailwind", or null for none.
+//                                   With "tailwind", the collection named Tailwind is
+//                                   Tailwind's own theme: never written, and an alias to
+//                                   it is written as Tailwind's CSS. A bridge maps
+//                                   Tailwind's and shadcn's names onto the tokens
+//                                   (tailwind.mjs).
 //   "namespace": "ds",              every variable starts with --<namespace>- (default ds)
 //   "webNames": true,               use the web names the export declares (default true)
 //   "webNamePrefix": null,          the prefix those web names carry, swapped for the
 //                                   namespace; null finds it, "" says there is none
 //   "collections": {
 //     "<collection>": {             the collection's name: its zip's file name
-//       "tier": "primitive",        "primitive": the engine's own values, mirrored in
-//                                   Figma; read to resolve aliases, never written.
-//                                   "semantic" (default): the design system's own, written
 //       "prefix": "sys-color",      put after the namespace in derived names
 //       "dropGroups": ["Schemes"],  leading groups left out of derived names
 //       "exclude": ["Old/*"],       variables not written; `*` is any one group or name
@@ -31,19 +32,12 @@
 // A derived name is --<namespace>-<prefix>-<path without dropped groups>. A web name
 // (`com.figma.codeSyntax.WEB`) replaces the derived name, with its own prefix swapped for
 // the namespace.
-//
-// With "engine": "tailwind" the names have no namespace: a web name is used exactly as
-// Figma declares it (`var(--primary)` is --primary), because Tailwind and the components
-// built on it (shadcn) read those names. Collections marked "tier": "primitive" mirror
-// Tailwind's defaults, which Tailwind already defines, so they are not written; the
-// semantic tier points at them with var(--color-neutral-900) and the like.
 import fs from 'node:fs';
 import { PipelineError } from './errors.mjs';
 
 const TOP = ['engine', 'namespace', 'webNames', 'webNamePrefix', 'collections'];
-const COLLECTION = ['tier', 'prefix', 'dropGroups', 'exclude', 'webNames', 'defaultMode', 'modes'];
+const COLLECTION = ['prefix', 'dropGroups', 'exclude', 'webNames', 'defaultMode', 'modes'];
 export const ENGINES = ['tailwind'];
-export const TIERS = ['primitive', 'semantic'];
 const NAME = /^[A-Za-z][A-Za-z0-9-]*$/;
 
 const fail = (where, msg) => {
@@ -82,9 +76,8 @@ function target(where, v) {
 }
 
 // Checks the shape and returns a normalized copy:
-// { engine: null | 'tailwind', namespace?, webNames, webNamePrefix?, collections: { name: {
-//   tier, prefix?, dropGroups, exclude, webNames?, defaultMode?, modes: { mode: [{ media?,
-//   selector }] } } } }
+// { engine, namespace?, webNames, webNamePrefix?, collections: { name: { prefix?, dropGroups, exclude,
+//   webNames?, defaultMode?, modes: { mode: [{ media?, selector }] } } } }
 // A mode mapped to null has an empty list.
 export function normalizeSettings(raw = {}, where = 'settings') {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) fail(where, 'should be a JSON object.');
@@ -113,11 +106,7 @@ export function normalizeSettings(raw = {}, where = 'settings') {
     if (!c || typeof c !== 'object' || Array.isArray(c)) fail(at, 'should be an object.');
     const bad = Object.keys(c).filter((k) => !COLLECTION.includes(k));
     if (bad.length) fail(at, `unknown key ${bad.join(', ')}. The keys are ${COLLECTION.join(', ')}.`);
-    const cs = { tier: 'semantic', dropGroups: [], exclude: [], modes: {} };
-    if (c.tier !== undefined) {
-      if (!TIERS.includes(c.tier)) fail(at, `tier should be ${TIERS.map((t) => `"${t}"`).join(' or ')}.`);
-      cs.tier = c.tier;
-    }
+    const cs = { dropGroups: [], exclude: [], modes: {} };
     if (c.prefix !== undefined) {
       if (typeof c.prefix !== 'string') fail(at, 'prefix should be a string.');
       const p = c.prefix.replace(/^-+|-+$/g, '');

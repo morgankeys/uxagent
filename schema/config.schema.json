@@ -114,7 +114,7 @@
         "engine": {
           "enum": ["tailwind", null],
           "default": null,
-          "description": "The styling engine that provides the primitive tier. \"tailwind\": `npx uxagent design-tokens` writes only the semantic tier, as Tailwind's theme.css, with the names Figma declares and no namespace; collections with `\"tier\": \"primitive\"` are read to resolve aliases and not written. null: no engine, and every collection is written under the namespace."
+          "description": "The styling engine the design system builds on. \"tailwind\": the Figma collection named Tailwind is Tailwind's own theme, so it is never exported or written, and a variable that aliases it is written as Tailwind's CSS (var(--color-neutral-900)). The build checks those against the installed tailwindcss, writes the stylesheet to theme.css by default, and adds a bridge that maps Tailwind's and shadcn's names (--color-primary in @theme inline, --primary under :root and each mode) onto the namespaced tokens. null: no engine."
         },
         "namespace": {
           "type": ["string", "null"],
@@ -135,7 +135,6 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "tier": { "enum": ["primitive", "semantic"], "default": "semantic", "description": "With an `engine`: \"primitive\" for a collection that mirrors the engine's own defaults (Tailwind's palette, spacing, type scale). It is read to resolve aliases and never written, because the engine provides it. \"semantic\": the design system's own, written." },
               "prefix": { "type": "string", "description": "Put after the namespace in names derived from the variable's path." },
               "dropGroups": { "type": "array", "items": { "type": "string" }, "description": "Leading groups left out of derived names." },
               "exclude": { "type": "array", "items": { "type": "string" }, "description": "Variables not written. `*` is any one group or name." },

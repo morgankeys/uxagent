@@ -26,12 +26,9 @@
 // - `$description` and `$extensions["com.figma.scopes"]` come along. Scopes are also
 //   read from `$extensions["com.figma"].scopes`, a shape some exports use.
 import { unitRule, weightFor } from './units.mjs';
+import { isTailwindCollection, tailwindTarget } from './tailwind.mjs';
 
 export const DEFAULT_NAMESPACE = 'ds';
-
-// What every variable name starts with: `--<namespace>-`, or just `--` when there is no
-// namespace (a styling engine's own names, such as Tailwind's).
-export const cssPrefix = (namespace) => (namespace ? `--${namespace}-` : '--');
 export const MODE_FILE = /\.tokens\.json$/i;
 
 // `On Primary` → `on-primary`, `onPrimary` → `on-primary`, `Body/Large` → `body-large`.
@@ -186,16 +183,11 @@ export function collect(sources, namespace, settings = {}) {
   }
 
   // Names.
-  // With a styling engine there is no namespace: web names are the engine's own names, so
-  // nothing is stripped from them unless the settings name a prefix.
-  const webPrefix = settings.engine
-    ? { prefix: settings.webNamePrefix ?? '', how: settings.webNamePrefix ? 'settings' : 'none' }
-    : findWebPrefix(
-      raw.filter((t) => t.web).map((t) => ({ name: t.web, collection: t.collection })),
-      namespace,
-      settings.webNamePrefix,
-    );
-  const pre = cssPrefix(namespace);
+  const webPrefix = findWebPrefix(
+    raw.filter((t) => t.web).map((t) => ({ name: t.web, collection: t.collection })),
+    namespace,
+    settings.webNamePrefix,
+  );
   // A web name that more than one variable declares does not say which of them it means.
   // None of them gets it: each is named from its path, so no token is lost and none is
   // picked by guesswork. The build says which, and how to settle it.
@@ -212,16 +204,16 @@ export function collect(sources, namespace, settings = {}) {
       const p = webPrefix.prefix;
       rest = p && t.web.startsWith(`${p}-`) ? t.web.slice(p.length + 1) : t.web;
       if (claims.get(t.web).size > 1) {
-        shared.set(`${pre}${rest}`, [...claims.get(t.web)]);
+        shared.set(`--${namespace}-${rest}`, [...claims.get(t.web)]);
         rest = undefined;
       }
     }
     if (rest) {
-      t.name = `${pre}${rest}`;
+      t.name = `--${namespace}-${rest}`;
       t.named = 'web';
     } else {
       const cs = colSettings(settings, t.collection);
-      t.name = `${pre}${[cs.prefix, joinKebab(dropLeading(t.path, cs.dropGroups))].filter(Boolean).join('-')}`;
+      t.name = `--${namespace}-${[cs.prefix, joinKebab(dropLeading(t.path, cs.dropGroups))].filter(Boolean).join('-')}`;
       t.named = 'derived';
     }
     t.unitName = joinKebab(t.path);
@@ -289,6 +281,18 @@ export function collect(sources, namespace, settings = {}) {
       // the resolved value is written instead.
       const target = collections.get(t.aliasData.collection.toLowerCase());
       const want = t.aliasData.path.join('/');
+      // With the Tailwind engine, the Tailwind collection is Tailwind's own theme: an
+      // alias to it is written as Tailwind's CSS (tailwind.mjs).
+      if (!target && settings.engine === 'tailwind' && isTailwindCollection(t.aliasData.collection)) {
+        const tw = tailwindTarget(t.aliasData.path);
+        if (tw) {
+          t.engineAlias = { ...tw, path: `${t.aliasData.collection}/${want}` };
+          t.aliasKind = 'engine';
+        } else {
+          problems.push(`${t.name} (${t.collection}, ${t.mode}) points to ${t.aliasData.collection}/${want}, which has no name in Tailwind's theme. Point it at a Tailwind variable (color/<palette>/<shade>, spacing/<n>, radius/<size>, text/<size>, line-height/<size>, font-weight/<name>), or give it its own value.`);
+        }
+        continue;
+      }
       let name = target && byCollection.get(target).get(want);
       if (!name && target) {
         // The alias data can name the target by a shorter path than the export uses

@@ -190,38 +190,34 @@ style used in part.
 - A setting Figma fixes without a variable is listed under `unbound` in the file, left out
   of the class, and noted in the summary. Ask the designer to bind it to a variable.
 
-### Tailwind projects
+### With Tailwind (`tokens.engine`)
 
-When `tokens.engine` in `.uxagent/config.json` is `"tailwind"`, the build writes
-Tailwind's theme instead of namespaced tokens. Tailwind's defaults are the primitive tier
-and Tailwind already defines them, so only the design system's own (semantic) tier is
-written.
+When `tokens.engine` is `"tailwind"` in `.uxagent/config.json` (the shadcn starter), the
+build writes `theme.css` instead of `tokens.css`:
 
-- **Which collection is the primitive tier.** The collection that mirrors Tailwind's
-  defaults (the palette, spacing, type scale) has `"tier": "primitive"` under
-  `tokens.collections`. It is read to resolve the aliases and never written. Without one,
-  every collection is written, and the summary says so. A collection of custom
-  primitives Tailwind does not have (a brand ramp such as `brand-500`) has no tier: it is
-  written, because nothing else provides it.
-- **Names.** Each variable keeps the web name (code syntax) Figma declares, with no
-  prefix: `var(--primary)` is `--primary`. A semantic colour that aliases a primitive is
-  written as `var(--color-neutral-900)`, Tailwind's own variable.
-- **Where things go.** The file is `theme.css` unless `tokens.css` names another.
-  - A plain name (`--primary`, `--radius`) gets a value per mode: the default mode under
-    `:root`, a mode named Dark under `.dark` (shadcn's class), and other modes where
-    `modes` puts them.
-  - Each plain colour is mapped under `@theme inline` (`--color-primary: var(--primary)`),
-    so `bg-primary` exists and follows the mode.
-  - A name already in a Tailwind namespace (`--radius-md`, `--font-sans`, `--text-sm`)
-    with one value in every mode goes into `@theme`, replacing Tailwind's default.
-  - A name in a Tailwind namespace whose value changes by mode stops the build: Tailwind's
-    theme cannot change by mode. Rename it in Figma to a plain name.
-  - Compound styles become `@utility <style>` rules.
-- **The project's global CSS** (the file named in `components.json` for shadcn) imports
-  `tailwindcss`, then this file, and declares the dark variant
-  (`@custom-variant dark (&:is(.dark *));`). It holds no theme values of its own.
-- **Not available yet with an engine:** `design-tokens review` and `rename-namespace`,
-  which find tokens by their prefix.
+- The collection named `Tailwind` is Tailwind's own theme. It is not written, and a
+  variable that aliases it becomes Tailwind's CSS: `Tailwind/color/neutral/900` is
+  `var(--color-neutral-900)`, `spacing/4` is `calc(var(--spacing) * 4)`,
+  `line-height/sm` is `var(--text-sm--line-height)`, `radius/full` is
+  `calc(infinity * 1px)`.
+- Each one is checked against the installed `tailwindcss`. A Tailwind variable it doesn't
+  define stops the build; a Figma value that differs from Tailwind's is reported, and
+  Tailwind's wins. Tell the designer which: either Figma's mirror is out of date, or the
+  variable needs its own value.
+- Every other variable is written under the namespace, as without an engine. A custom
+  palette collection is written too.
+- A bridge maps the names Tailwind and shadcn read onto the tokens: `--color-primary`,
+  `--radius-md`, and `--text-sm` in `@theme inline`, and shadcn's plain `--primary` and
+  `--radius` under `:root` and each mode. Components use the Tailwind utilities
+  (`bg-primary`) or the plain names, never `--<namespace>-*` directly.
+- Compound styles become Tailwind utilities (`@utility <namespace>-<style>`).
+
+The engine doesn't guess what the Figma file contains: `modes` still places Dark under
+`.dark`, and `exclude` leaves out helpers that exist only in Figma (`figma-only/*`).
+
+uxagent builds the theme only when the components live in the project. When they come
+from a package in `node_modules` that ships its own theme, the project uses that theme,
+and the token pipeline is off (`modules.tokens` is `false`).
 
 ### Change the prefix later
 

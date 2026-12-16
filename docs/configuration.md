@@ -143,7 +143,7 @@ command line wins over the config for that run.
 | Option | Type | Default | What it does | Read by |
 | --- | --- | --- | --- | --- |
 | `tokens` | object | `{ "namespace": null }` | The token settings. | `design-tokens`, `design-validator` |
-| `tokens.engine` | `"tailwind"` or `null` | `null` | The styling engine that provides the primitive tier. With `"tailwind"`, the token script writes Tailwind's theme: only the semantic tier, with the names Figma declares and no namespace, each mode's values under its selector (a Dark mode under `.dark`), the colours mapped under `@theme inline`, and names in Tailwind's namespaces (`--radius-md`) under `@theme`. Collections with `"tier": "primitive"` resolve the aliases and are not written. `design-tokens review` and `rename-namespace` do not work with an engine yet. | `design-tokens` |
+| `tokens.engine` | `"tailwind"` or `null` | `null` | The styling engine the design system builds on. With `"tailwind"`, the Figma collection named `Tailwind` is Tailwind's own theme: it is not exported or written, and a variable that aliases it is written as Tailwind's CSS (`var(--color-neutral-900)`), checked against the installed `tailwindcss`. The stylesheet defaults to `theme.css`, and a bridge maps Tailwind's and shadcn's names onto the namespaced tokens. See "When `design-tokens` writes the theme" below. Setup can keep `apps[].stack.styling` in step, but the token script reads only this. | `design-tokens` |
 | `tokens.namespace` | text or `null` | `"ds"` | The prefix every token variable gets, written without dashes: `"ds"` gives `--ds-color-primary`. This is the one place the prefix is set. `null` means not chosen yet: `ds` is used, and the setup item for the prefix stays open until a prefix is written here. Letters, digits, and dashes, starting with a letter. To change it once tokens are in use, run `npx uxagent design-tokens rename-namespace --from <old> --to <new>`, which rewrites the names in the code, then set the new prefix here and rebuild. A prefix that a Figma export declares never overrides this one. | `design-tokens`, `design-validator`, `setup --status` |
 | `tokens.css` | text or `null` | `tokens.css` in `design-system/tokens/`, or `theme.css` there with `tokens.engine` `"tailwind"` | The stylesheet the token script generates. The validator never checks it. | `design-tokens`, `design-validator`, `stack-setup` (it imports this file in a prototype's global stylesheet) |
 | `tokens.webNames` | true or false | `true` | Use the web names a Figma export declares for its variables (their code syntax). With `false`, names come from each variable's path. | `design-tokens` |
@@ -154,7 +154,6 @@ Each entry under `tokens.collections`:
 
 | Option | Type | Default | What it does | Read by |
 | --- | --- | --- | --- | --- |
-| `tokens.collections.<name>.tier` | `"primitive"` or `"semantic"` | `"semantic"` | With `tokens.engine`: `"primitive"` marks the collection that mirrors the engine's defaults (for Tailwind: the palette, spacing, and type scale). It is read to resolve aliases and never written, because the engine provides it. Without an engine it changes nothing. | `design-tokens` |
 | `tokens.collections.<name>.prefix` | text | none | Put after the namespace in names made from a variable's path: `"sys-color"` gives `--ds-sys-color-…`. | `design-tokens` |
 | `tokens.collections.<name>.dropGroups` | list of text | `[]` | Leading groups left out of names made from the path. | `design-tokens` |
 | `tokens.collections.<name>.exclude` | list of text | `[]` | Variables not written. `*` matches any one group or name, for example `"Old/*"`. | `design-tokens` |
@@ -163,6 +162,44 @@ Each entry under `tokens.collections`:
 | `tokens.collections.<name>.modes` | object | each mode under a data attribute | Where each other mode goes, keyed by mode name. A value is a selector (`"[data-theme=\"dark\"]"`), `"@media <query>"` (`:root` inside that media query), an object with `media` and `selector`, a list of those, or `null` to leave the mode out. Blocks are written in the order listed, so list window-size queries from narrow to wide. Without an entry, a mode goes under `[data-<namespace>-<collection>="<mode>"]`. | `design-tokens` |
 | `tokens.collections.<name>.modes.<mode>.media` | text | none | In the object form: the media query. | `design-tokens` |
 | `tokens.collections.<name>.modes.<mode>.selector` | text | `:root` | In the object form: the selector. | `design-tokens` |
+
+### When `design-tokens` writes the theme
+
+uxagent builds the theme when the components live in the project. With the shadcn
+starter, the components are copied into the project, so `npx uxagent design-tokens` writes
+`theme.css` from the Figma export, and the project's global stylesheet imports it. The
+starter's settings:
+
+```json
+"tokens": {
+  "engine": "tailwind",
+  "namespace": "shadcnui",
+  "collections": {
+    "Theme": { "modes": { "Dark": ".dark" }, "exclude": ["figma-only/*"] }
+  }
+}
+```
+
+`theme.css` then holds:
+
+- the design system's own variables, namespaced, per mode: `--shadcnui-color-primary`
+  under `:root` and `.dark`, pointing at Tailwind's palette where Figma aliases it
+  (`var(--color-neutral-900)`). A custom palette collection (`brand-500`) is written too.
+- the bridge, both names for each token: `--color-primary: var(--shadcnui-color-primary)`
+  in `@theme inline`, for utilities like `bg-primary`, and shadcn's plain
+  `--primary: var(--shadcnui-color-primary)` under `:root` and each mode's selector, for
+  charts, the sidebar, and code copied from shadcn's docs. Names outside Tailwind's
+  namespaces, like `--radius`, get the plain name only.
+
+The engine covers only Tailwind itself. Which collections exist, where each mode goes, and
+what to leave out are still said in `collections`. A variable that aliases a Tailwind name
+the bridge redefines (the kit's `text-sm` aliases Tailwind's) is written as its value, so
+the bridge can't loop.
+
+When the components come from outside the project, from `node_modules` or a package that
+ships its own `theme.css`, uxagent doesn't generate a theme for them: the package's theme
+is the one to use. Turn the token pipeline off with `"modules": { "tokens": false }`. The
+validator, the catalog, and the other modules still work with those components.
 
 The loader passes these settings to the token script without checking them; the script
 checks them when it runs and stops with exit code 2 on a key, collection, or mode it does
@@ -288,26 +325,6 @@ A prototype workspace with one prototype, `shop`, added by `npx uxagent stack-se
     "exemptions": [],
     "components": { "allow": [] },
     "ignore": ["**/node_modules/**", "Code/shop/dist/**"]
-  }
-}
-```
-
-### Tailwind and shadcn
-
-The token settings of a project whose design system is the shadcn starter: Tailwind is the
-styling engine, the `Tailwind` collection mirrors its defaults, and the theme goes where
-the global CSS in `components.json` imports it.
-
-```json
-{
-  "tokens": {
-    "engine": "tailwind",
-    "css": "src/styles/theme.css",
-    "collections": {
-      "Tailwind": { "tier": "primitive" },
-      "Spacing": { "tier": "primitive" },
-      "Theme": { "defaultMode": "Light" }
-    }
   }
 }
 ```
