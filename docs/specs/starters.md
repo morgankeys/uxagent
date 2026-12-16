@@ -17,7 +17,7 @@ belongs to the project, and setup never applies it again.
 | 1 | When setup asks about a starter | Ask on the first run in a bare folder, in both modes. In an existing codebase, never ask; `--starter` still works when given (see [The question](#the-question-uxa-25)). |
 | 2 | How the components get into code for the default stack | Ship pinned, unchanged copies of shadcn's component files in the package, rather than running `shadcn init` and `shadcn add` at setup time. The copies are deterministic, testable and work offline. A `tools/` script refreshes them from the registry. |
 | 3 | Where the `.fig` lives | **Decided:** committed to the repo in `starters/shadcn/figma/`, but left out of the npm package. Setup downloads it from GitHub, pinned to the release tag, into the project, and tells the user to import it into Figma. The package stays small. Publishing to the Figma Community is outside this project: if it ever happens, that copy is synced from the repo. See [The Figma file](#the-figma-file-uxa-23). |
-| 4 | Where Code Connect mappings live (UXA-24) | In the starter, beside the component copies of the default stack, with the Figma file key left as a placeholder. Setup and `figma-connect` fill it in from `figma.library` once the user has their own copy. |
+| 4 | Where Code Connect mappings live (UXA-24) | **Decided:** off by default. The mappings are written once and ship in the starter, in their own folder. `figma-connect` copies them into the project only when the user turns Code Connect on, into one folder away from the component source. The user's file key is set once in `figma.config.json` with `documentUrlSubstitutions`, so the copied files are never edited. See [Code Connect](#code-connect-uxa-24). |
 | 5 | Prototype mode: which code the default stack makes | A new `stack-setup` stack, `shadcn`: Vite, React, TypeScript, Tailwind v4 and the starter's components. It is offered only in a workspace whose starter is shadcn, and it's the default there. |
 | 6 | Production mode: whether the starter's components are copied into an existing app | No. Production mode installs the tokens, docs and Figma link only. The user adds components with shadcn's own CLI, and the UXA-28 checks report what is missing. |
 
@@ -287,17 +287,94 @@ projects that chose this starter, and library files reach every project.
 
 ## Code Connect (UXA-24)
 
-- Mapping files live in `starters/shadcn/stacks/react/` beside the components
-  (`button.figma.tsx`). They're copied with the default stack.
-- Each mapping names its Figma node by URL. A user's copy of the Figma file has a new file
-  key, though node ids survive duplication. So the files hold a placeholder,
-  `https://www.figma.com/design/<FIGMA_LIBRARY>/?node-id=1-87`. `figma-connect` puts in
-  the key from `figma.library` the first time it runs, and says so. (To verify: node ids
-  survive a `.fig` import.)
-- Figma-only `type` selectors map to sub-components. For example, menu item
-  `type=label` maps to `DropdownMenuLabel`.
-- `/figma-connect` reads `starter` in the config. With the shadcn starter and the default
-  stack, it reports the copied mappings instead of scaffolding new ones.
+Code Connect is a paid Figma feature, and it adds files and a dependency that developers
+have to live with. So it's opt-in, and its files stay out of the way.
+
+### Who can use it
+
+Figma's docs list a Dev or Full seat on a Professional, Organization or Enterprise plan,
+with Professional limited to one library and one framework. But Figma support (December
+2025) and Professional users (October 2026) report that Professional refuses custom
+mappings: "Code connections can only be made in libraries that are in Organization or
+Enterprise plans". So uxagent tells users Organization or Enterprise, and says
+Professional may work. Free and Starter plans don't have it.
+
+Without it, users still get most of the value: agents map Figma to code through
+`components.md` and the Figma MCP server, and Storybook can show the Figma frame with
+`@storybook/addon-designs`. Code Connect adds the real snippet in Dev Mode.
+
+### Off by default
+
+- Setup doesn't copy mapping files, add `@figma/code-connect`, or write
+  `figma.config.json`. The setup item for Code Connect reads "later", not missing, until
+  the user turns it on.
+- `/figma-connect` starts by asking about the plan, and sets things up only on a yes.
+
+### Ready-made in the starter, copied on opt-in
+
+- The mappings are written and tested once against the starter's Figma file, and ship in
+  `starters/shadcn/code-connect/` (one `<component>.figma.ts` template file each), not
+  beside the component copies. `starter.json` names the folder (`"codeConnect":
+  "code-connect/"`).
+- When the user turns Code Connect on in a project whose `starter` is `shadcn`,
+  `figma-connect` copies the folder into the project and checks it with
+  `npx figma connect parse --exit-on-unreadable-files`. The copies belong to the project,
+  like seeded files: nothing writes them again. Components the starter doesn't have get
+  new template files in the same folder.
+- Figma-only `type` selectors map to sub-components. For example, menu item `type=label`
+  maps to `DropdownMenuLabel`.
+
+### One folder, away from the component source
+
+Template files (`.figma.ts`, the only format Figma still maintains) don't import the
+component, so they don't have to sit beside it. In a project:
+
+| Project path | What |
+| --- | --- |
+| `design-system/code-connect/*.figma.ts` | Every mapping, for starter and project components alike |
+| `design-system/code-connect/tsconfig.json` | Carries `@figma/code-connect/figma-types`, so the app's own `tsconfig.json` is untouched |
+| `figma.config.json` (project or app root) | `codeConnect.include` points at the folder, plus `label`, `language` and `documentUrlSubstitutions` |
+
+`exclude` can leave anything else out. `figma-connect`'s own scaffold writes new files to
+this folder too, so a project has one place for mappings, not one per component folder.
+
+### The file key
+
+Each mapping names its Figma node by URL, with the key of the starter's master file
+(`CyjGotTJ6Rzmqu2Xi2GxKg`). The URLs stay valid, so the starter's mappings can be parsed
+and previewed in this repo. In a project, `figma.config.json` maps that key to the user's
+own copy, from `figma.library`:
+
+```json
+{
+  "codeConnect": {
+    "include": ["design-system/code-connect/**/*.figma.ts"],
+    "label": "React",
+    "language": "jsx",
+    "documentUrlSubstitutions": { "CyjGotTJ6Rzmqu2Xi2GxKg": "<the user's file key>" }
+  }
+}
+```
+
+`@figma/code-connect` 2.2.0 applies `documentUrlSubstitutions` to template files. If the
+user re-imports the `.fig`, only this one line changes. Still to verify: node ids survive
+a `.fig` import.
+
+### Keeping them current
+
+`setup --check` (and CI, where the project has it) runs `figma connect parse`, so a
+mapping that no longer reads fails loudly instead of drifting.
+
+### Follow-ups outside this spec
+
+- The `figma-connect` skill and script: ask about the plan before setting up, copy the
+  starter's mappings when `starter` is `shadcn`, write new template files to
+  `design-system/code-connect/` instead of beside the component, give that folder its own
+  `tsconfig.json`, and set `documentUrlSubstitutions` from `figma.library`. Its include
+  check changes with it.
+- `agents/reference/tooling.md`, "Plans": add that Professional reportedly refuses custom
+  mappings in practice, and say Organization or Enterprise.
+- The registry's Code Connect column stays as it is: `✓` once a mapping parses.
 
 ## Order of work
 
