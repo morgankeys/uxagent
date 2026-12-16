@@ -33,7 +33,8 @@ customized.
   a prototype workspace `npx uxagent stack-setup` gives every prototype Tailwind and the
   fonts, and a React one the components. `none` writes a description of each component
   in `design-system/components/` instead, to build in any stack. Either way, each
-  component gets a row in the registry.
+  component gets a row in the registry, and the design system's README and its colour,
+  type, shape and layout guidelines are shadcn/ui's own, written for its tokens.
 - With a starter's default stack, `npx uxagent setup --check` also checks the config
   around the components: `components.json`, the global stylesheet, the theme, the `cn`
   helper, the `@` alias in the tsconfig and Vite's config, Tailwind's Vite plugin, and the
