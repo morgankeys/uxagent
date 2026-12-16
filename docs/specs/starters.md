@@ -86,18 +86,17 @@ the config:
   "engine": "tailwind",
   "namespace": "shadcnui",
   "collections": {
-    "Tailwind": { "tier": "primitive" },
-    "Theme": { "defaultMode": "Light", "exclude": ["figma-only/*"] }
+    "Theme": { "modes": { "Dark": ".dark" }, "exclude": ["figma-only/*"] }
   }
 },
 "figma": { "site": null, "library": null },
 "validate": { "components": { "allow": ["radix-ui", "@radix-ui/*", "lucide-react", "sonner", "vaul"] } }
 ```
 
-The exact shape of the `tokens` settings is UXA-22's to decide: its criteria now ask for
-the namespaced bridge (`--shadcnui-*` mapped to shadcn's and Tailwind's names), which
-draft PR #16 doesn't do yet. The example shows the intent: Tailwind is read for aliases
-and never written, and the `figma-only/` group is left out.
+These are the `tokens` settings UXA-22 built ([PR #16](https://github.com/morgankeys/uxagent/pull/16),
+merged): with the engine set, the `Tailwind` collection is implied, so it's neither
+exported nor configured, and aliases to it are written as Tailwind's own variables. See
+`tokens.engine` in `docs/configuration.md`.
 
 ### What a starter installs
 
@@ -249,8 +248,8 @@ checks it and reports what's missing, and never changes it.
 | `vite.config.ts` | The `@tailwindcss/vite` plugin and the `@` alias | Both are there (a text check, not a parse) |
 | `package.json` | `tailwindcss`, `@tailwindcss/vite`, `tw-animate-css`, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`, and `radix-ui` | Each is a dependency |
 
-- The config records `tokens.engine: "tailwind"`, the setting from UXA-22 (draft
-  [PR #16](https://github.com/morgankeys/uxagent/pull/16)).
+- The config records `tokens.engine: "tailwind"`, the setting from UXA-22
+  ([PR #16](https://github.com/morgankeys/uxagent/pull/16), merged).
 - `setup --check` runs these checks when the config has `starter.name: "shadcn"` and
   `stack: "default"`, and lists each gap with the line to add. It exits 1 only for what
   setup itself would write; a gap in a file the project owns is reported, not failed.
@@ -403,10 +402,10 @@ mapping that no longer reads fails loudly instead of drifting.
 
 ## Order of work
 
-1. UXA-22 (draft PR #16): `tokens.engine`, which everything else uses.
+1. UXA-22 (PR #16, merged): `tokens.engine`, which everything else uses.
 2. UXA-25: the `starters/` folder, `starter.json`, the `--starter` question, seeding, and
    the `starter` config key. Tests use a tiny test starter, not shadcn.
-3. UXA-23: commit the `.fig` and its checksum, the download in setup, and the token zips
+3. UXA-23: commit the `.fig` and its checksum (PR #20), then the download in setup, and the token zips
    in `starters/shadcn/seeds/`.
 4. UXA-26: Tailwind and the components in `stack-setup` for a shadcn workspace, the component copies and the refresh tool;
    then the generic files for `none`.
