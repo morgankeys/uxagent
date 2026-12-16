@@ -22,6 +22,7 @@ import { addCommand, addPackages, findPackage, missingPackages, packageManager, 
 import { apply, describe, describeEdited, describeLeftAlone, pending, plan, planReset } from './plan.mjs';
 import { LIBRARY, PKG_NAME, VERSION, posix, sentence } from './reference.mjs';
 import { ChecklistError, PROJECT_CHECKLIST, status } from './status.mjs';
+import { starterCheckLines } from './starter-checks.mjs';
 import { StarterError, applyStarter, findStarter, listStarters, stackChoices, stackPackages, starterChoices, starterLines, starterRefusal } from './starters.mjs';
 
 const HELP = `Usage: npx uxagent setup [options]
@@ -441,6 +442,7 @@ async function run(opts, { cwd, log, input, output, interactive, spawn, starters
         const add = packageManager(root).add.filter((word) => !['-D', '-d', '--dev'].includes(word));
         log(`  The components import these packages. Add them to the app once it has its framework (for example Vite or Next.js):`);
         log(`    ${[...add, ...stackPackages(applying.starter)].join(' ')}`);
+        log('  `npx uxagent setup --check` then checks the config around them (components.json, the global stylesheet, the theme, the `@` alias, Vite\'s config, and the packages) and says what is missing.');
       }
     }
     for (const line of describeLeftAlone(result)) log(line);
@@ -494,12 +496,13 @@ async function run(opts, { cwd, log, input, output, interactive, spawn, starters
 // ---------------------------------------------------------------------------------------
 // The other invocations.
 
-function check({ cwd, log }) {
+function check({ cwd, log, starters: dir }) {
   if (!findRoot(cwd)) {
     log('uxagent setup --check: uxagent is not set up here. `npx uxagent setup` would install it.');
     return 1;
   }
   const config = loadConfig({ cwd });
+  const starters = config.starter ? listStarters(dir) : [];
   const result = plan(config);
   const changes = pending(result);
   const stopped = result.edited.length > 0;
@@ -516,6 +519,9 @@ function check({ cwd, log }) {
   const missing = missingPackages(config.root, result.scripts);
   if (missing.length) log(`Not installed: ${sentence(missing.map((p) => `${p.name}@${p.version}`))}. \`npx uxagent setup --packages add\` adds them.`);
   for (const note of [...result.notes, ...versionNotes(config.root, result.scripts)]) log(`Note: ${note}`);
+  // The config around a starter's default stack is the project's, so a gap there is
+  // reported and never fails the check: setup would not change it.
+  for (const line of starterCheckLines(config, starters)) log(line);
   return changes || stopped ? 1 : 0;
 }
 

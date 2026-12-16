@@ -348,7 +348,7 @@ a pnpm or yarn workspace is not given npm.
 | Invocation | Does |
 | --- | --- |
 | `setup` | Detects the situation, then installs, or brings the project in line with the installed package |
-| `setup --check` | Reports what a run would change. Changes nothing |
+| `setup --check` | Reports what a run would change, and the gaps in the config around a starter's default stack. Changes nothing |
 | `setup --status` | Shows setup progress against the checklist. Changes nothing |
 | `setup --reset <file>...` | Puts library or generated files, or folders of them, back as uxagent writes them |
 | `setup --reset` | Puts every library and generated file back; leaves the config, the status file, `customizations/`, `ux/`, and `design-system/` alone; lists what it will overwrite and asks |
@@ -400,6 +400,16 @@ The spec is [`specs/starters.md`](specs/starters.md); the code is `src/setup/sta
     app is recorded as TypeScript styled with Tailwind. Setup prints the install command
     for the packages in `stack.json` and doesn't run it: a bare folder has no framework
     yet.
+  - `default`, afterwards: `setup --check` checks the config around the components
+    (`src/setup/starter-checks.mjs`): `components.json`, the global stylesheet (Tailwind,
+    `tw-animate-css`, the theme's import, the dark variant), `theme.css` and its
+    generated header, `src/lib/utils.ts` exporting `cn`, the `@` alias in `tsconfig.json`,
+    `tsconfig.app.json`, and Vite's config, Tailwind's Vite plugin, the packages in
+    `stack.json`, and `tokens.engine`. In a prototype workspace each prototype is checked,
+    one that isn't React for Tailwind only. Each gap is printed with the line that closes
+    it. The files are the project's, so a gap never fails the check and nothing is
+    changed. A theme that isn't generated yet, or an app with no `package.json`, is
+    "still to come", not a gap.
   - `default`, in Prototype mode: only the registry rows. `stack-setup` reads
     `starter.stack` and gives every prototype it adds Tailwind and the fonts (`styling`
     in `stack.json`), the stylesheet, and the Vite config (`templates/vite.config.<stack>.ts`);

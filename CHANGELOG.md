@@ -34,6 +34,11 @@ customized.
   fonts, and a React one the components. `none` writes a description of each component
   in `design-system/components/` instead, to build in any stack. Either way, each
   component gets a row in the registry.
+- With a starter's default stack, `npx uxagent setup --check` also checks the config
+  around the components: `components.json`, the global stylesheet, the theme, the `cn`
+  helper, the `@` alias in the tsconfig and Vite's config, Tailwind's Vite plugin, and the
+  packages. It prints each gap with the line that closes it, and never changes those
+  files: they are the project's, so a gap doesn't fail the check.
 
 ## 0.1.0-alpha.1 (2026-12-09)
 
