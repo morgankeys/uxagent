@@ -31,6 +31,11 @@ const anchorsOf = (rel) => cache.get(rel) ?? cache.set(rel, anchors(read(rel))).
 const COPIED = [['agents/skills/', 'agents/context/', 'agents/reference/', 'agents/prompts/'], ['scripts/']];
 const copiedWith = (rel) => COPIED.find((group) => group.some((dir) => rel.startsWith(dir)));
 
+// A starter's seeds (starters/<name>/seeds/) mirror project paths, and are written beside
+// setup's own seeds (templates/), so a link in one resolves in either.
+const SEEDS = /^starters\/[^/]+\/seeds\//;
+const resolves = (file, rel) => exists(rel) || (SEEDS.test(file) && SEEDS.test(rel) && exists(rel.replace(SEEDS, 'templates/')));
+
 const problems = [];
 let count = 0;
 for (const file of trackedFiles('*.md', '*.mdc')) {
@@ -46,7 +51,7 @@ for (const file of trackedFiles('*.md', '*.mdc')) {
       let rel = file;
       if (target) {
         rel = path.posix.normalize(path.posix.join(path.posix.dirname(file), decodeURIComponent(target)));
-        if (!exists(rel)) {
+        if (!resolves(file, rel)) {
           problems.push(`${file}:${i + 1}  ${url}  (no such file)`);
           continue;
         }
@@ -56,6 +61,7 @@ for (const file of trackedFiles('*.md', '*.mdc')) {
           continue;
         }
       }
+      if (target && !exists(rel)) rel = rel.replace(SEEDS, 'templates/');
       if (anchor && rel.endsWith('.md') && !anchorsOf(rel).has(decodeURIComponent(anchor))) {
         problems.push(`${file}:${i + 1}  ${url}  (no heading #${anchor} in ${rel})`);
       }
