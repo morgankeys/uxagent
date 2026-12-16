@@ -26,6 +26,7 @@ script contract, and the rules for writing the docs that ship. The config's opti
 | `agents/` | What agents in a project read: skills, context, reference, prompts. Setup writes them into a project's `.uxagent/.library/`. Listed in `agents/manifest.json`. |
 | `changes/` | The change log: one file per release, saying what changed in each skill and script. Shipped. Written by `npm run changes`. |
 | `templates/` | What setup seeds into a project, including the Prototype mode workspace, and the templates it renders. |
+| `starters/` | Starter design systems (shadcn first). Each has a `starter.json`. Its Figma file in `figma/` is kept in the repo but left out of the npm package. |
 | `schema/` | The JSON schema for `.uxagent/config.json`. |
 | `tools/` | Scripts for releasing the package. Not shipped. |
 | `test/` | `node --test` suites, and the doc checks in `test/docs/`. |

@@ -148,27 +148,31 @@ test('a bare folder with no terminal gets the questions, the flags that answer t
   const root = tempRepo();
   linkPackages(root, ['uxagent']); // as after `npm install -D uxagent`
   const before = fs.readdirSync(root);
-  const { code, out } = await setup(root, [], { packages: null, git: null });
+  const { code, out } = await setup(root, [], { packages: null, git: null, starter: null });
   assert.equal(code, 3);
   assert.deepEqual(fs.readdirSync(root), before, 'nothing was written');
-  assert.match(out, /3 answers are needed before it can go on\. Nothing was changed\./);
+  assert.match(out, /4 answers are needed before it can go on\. Nothing was changed\./);
   assert.match(out, /^Question: This folder has no code in it yet\. What is it for\?$/m);
   assert.match(out, /^ {2}prototype {3}\S/m);
   assert.match(out, /^ {2}Answer with: --mode <prototype\|production>$/m);
+  assert.match(out, /^Question: Do you want to start from a starter design system\?/m);
+  assert.match(out, /^ {2}shadcn +shadcn\/ui: /m);
+  assert.match(out, /^ {2}none +No starter\./m);
+  assert.match(out, /^ {2}Answer with: --starter <shadcn\|none>$/m);
   assert.match(out, /^Question: \d+ packages that uxagent's scripts need are not installed/m);
   assert.match(out, /^ {2}stylelint@\d+\.\d+\.\d+ {2}\(for design-validator\)$/m);
   assert.match(out, /^ {2}Answer with: --packages <add\|skip>$/m);
   assert.match(out, /^Question: This folder is not a git repository\. Start one here\?$/m);
   assert.match(out, /^ {2}Answer with: --git <init\|skip>$/m);
-  assert.match(out, /^ {2}npx uxagent setup --mode <prototype\|production> --packages <add\|skip> --git <init\|skip>$/m);
+  assert.match(out, /^ {2}npx uxagent setup --mode <prototype\|production> --starter <shadcn\|none> --packages <add\|skip> --git <init\|skip>$/m);
   assert.match(out, /If you are an agent, ask the user/);
 
   // One answer given: only the others are asked, and the rerun line keeps the first.
-  const second = await setup(root, ['--mode', 'production'], { packages: null, git: null });
+  const second = await setup(root, ['--mode', 'production'], { packages: null, git: null, starter: null });
   assert.equal(second.code, 3);
   assert.deepEqual(fs.readdirSync(root), before);
   assert.doesNotMatch(second.out, /What is it for/);
-  assert.match(second.out, /^ {2}npx uxagent setup --mode production --packages <add\|skip> --git <init\|skip>$/m);
+  assert.match(second.out, /^ {2}npx uxagent setup --mode production --starter <shadcn\|none> --packages <add\|skip> --git <init\|skip>$/m);
 });
 
 test('on a terminal the same questions are asked, and the answers typed are used', async () => {

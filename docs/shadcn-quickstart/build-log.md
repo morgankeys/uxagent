@@ -1669,3 +1669,11 @@ note's height + 80 and the Section grew by the same amount.
 Found, not changed (outside this brief): the focus variants of the default, secondary, ghost and
 link Buttons draw a 1px `ring` stroke and are 2px wider than state=default, but those variants
 have no `border` class, so in CSS `focus-visible:border-ring` paints nothing.
+
+## The .fig in the repo (UXA-23)
+
+| Saved | From | File | sha256 | Size |
+| --- | --- | --- | --- | --- |
+| 2026-12-15 (Figma's export time 21:33 UTC) | `CyjGotTJ6Rzmqu2Xi2GxKg`, after the notes above; Cover frame set as the thumbnail | `starters/shadcn/figma/shadcn-quickstart.fig` | `7a627e818ed2464bdc0c75b2217d6ba742245e5e43763ab0e417416ddb2ca099` | 828 KB |
+
+Add a row each time the `.fig` is saved again (see "Each release" in `docs/releasing.md`).

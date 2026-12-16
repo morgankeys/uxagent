@@ -15,6 +15,7 @@ import { resolveConfig } from '../config/load.mjs';
 import { ENTRY_FILES, PROTOTYPE_README, desired } from './desired.mjs';
 import { readLock } from './lock.mjs';
 import { VERSION, sentence } from './reference.mjs';
+import { applyStarter } from './starters.mjs';
 import { PROJECT_CHECKLIST } from './status.mjs';
 
 // The Prototype answer on a first run. Returns what the Production path of `firstRun()` in
@@ -22,7 +23,7 @@ import { PROJECT_CHECKLIST } from './status.mjs';
 // ends the run; or an exit code when the folder cannot be a prototype workspace. Nothing
 // is written here. `bare` is whether the folder has no code, `schema` is the config's
 // `$schema` path, and `tools` names each agent tool for the report.
-export function firstPrototypeRun(root, opts, { bare, schema, tools, log }) {
+export function firstPrototypeRun(root, opts, { bare, schema, tools, log, starter = null, stack = null }) {
   if (opts.designSystem !== undefined) {
     throw new AnswerError('`--design-system` does not apply in Prototype mode: a prototype workspace keeps design-system/ at its root, where it is easy to find.');
   }
@@ -32,8 +33,9 @@ export function firstPrototypeRun(root, opts, { bare, schema, tools, log }) {
   }
   const raw = initialConfig({ mode: 'prototype', agents: AGENT_TOOLS, apps: [] });
   raw.$schema = schema;
+  const starterKept = applyStarter(raw, starter, stack);
   const config = resolveConfig(raw, root);
-  const found = collisions(config);
+  const found = collisions(config, starter, stack);
   if (found.length) {
     for (const line of collisionLines(found)) log(line);
     return { code: 1 };
@@ -41,6 +43,9 @@ export function firstPrototypeRun(root, opts, { bare, schema, tools, log }) {
   const { designSystem, ux, prototypes } = config.paths;
   return {
     config,
+    starter,
+    stack,
+    starterKept,
     lines: [
       `uxagent setup: setting up a prototype workspace with uxagent ${VERSION}, for ${sentence(AGENT_TOOLS.map((tool) => tools[tool]))}.`,
       `  The design system goes in ${designSystem}/, users and content in ${ux}/, and the prototypes in ${prototypes}/, one folder each. There is no prototype yet.`,
@@ -68,12 +73,12 @@ export function firstPrototypeRun(root, opts, { bare, schema, tools, log }) {
 //     file, or `AGENTS.md`.
 // Two files are not collisions. `.gitignore` gets a marked section added, as in any
 // project; and the README is only for a folder that has none.
-function collisions(config) {
+function collisions(config, starter, stack) {
   const { root, paths } = config;
   const exists = (rel) => fs.existsSync(path.join(root, rel));
   const inUse = (rel) => exists(rel) && (!fs.statSync(path.join(root, rel)).isDirectory() || fs.readdirSync(path.join(root, rel)).length > 0);
   const folders = [paths.state, paths.designSystem, paths.ux, paths.prototypes].filter(inUse);
-  const want = desired(config, readLock(root));
+  const want = desired(config, readLock(root), { starter, stack });
   const files = new Set();
   const add = (rel) => {
     if (rel !== PROTOTYPE_README && exists(rel) && !folders.some((dir) => rel.startsWith(`${dir}/`))) files.add(rel);

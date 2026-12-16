@@ -1,0 +1,38 @@
+# Textarea
+
+Written from shadcn/ui's `textarea` component (new-york-v4) by `refresh-shadcn`. It describes
+the component without tying it to a framework, so it can be built in any stack. Class
+names are Tailwind's, as shadcn writes them; the tokens they use are listed in words.
+
+## Parts
+
+| Part | Slot | Element or primitive |
+| --- | --- | --- |
+| `Textarea` | `textarea` | `textarea` |
+
+## Variants
+
+None.
+
+## States
+
+What each state changes, by part, from the classes the part always has.
+
+| Part | State | Classes |
+| --- | --- | --- |
+| `textarea` | focus-visible | `focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50` |
+| `textarea` | disabled | `disabled:cursor-not-allowed disabled:opacity-50` |
+| `textarea` | invalid | `aria-invalid:border-destructive aria-invalid:ring-destructive/20` |
+| `textarea` | dark | `dark:bg-input/30 dark:aria-invalid:ring-destructive/40` |
+
+## Tokens
+
+The tokens each part uses, in any state or variant.
+
+| Part | Tokens |
+| --- | --- |
+| `textarea` | radius `md`, colour `input`, type size `base`, shadow `xs`, colour `muted-foreground`, colour `ring`, colour `destructive`, type size `sm` |
+
+## Figma
+
+`Textarea` in the starter's Figma file, where it has one.

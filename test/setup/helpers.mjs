@@ -60,8 +60,10 @@ export function snapshot(root) {
 // install -D uxagent` (`uxagent: false` leaves it out, as on a bare `npx uxagent setup`).
 // `packages` answers the packages question up front (a temp project has none of the
 // others installed), and `git` the question about starting a repository, on a first run;
-// pass null to leave either open. Returns { code, out, err, spawned }.
-export async function setup(root, args = [], { packages = 'skip', git = 'skip', uxagent = true, typed = null, spawn } = {}) {
+// pass null to leave either open. `starter` answers the starter question the same way, on
+// a first run, and `starters` is the folder of starters setup reads instead of the
+// package's. Returns { code, out, err, spawned }.
+export async function setup(root, args = [], { packages = 'skip', git = 'skip', starter = 'none', starters, uxagent = true, typed = null, spawn } = {}) {
   if (uxagent) linkPackages(root, ['uxagent']);
   const firstRun = !fs.existsSync(path.join(root, '.uxagent/config.json')) && !args.some((arg) => ['--check', '--status', '--help', '--reset', '--git'].includes(arg));
   const out = [];
@@ -71,8 +73,10 @@ export async function setup(root, args = [], { packages = 'skip', git = 'skip', 
   const output = new PassThrough();
   output.on('data', (chunk) => out.push(String(chunk).replace(/\n$/, '')));
   if (typed) input.end(typed.map((line) => `${line}\n`).join(''));
-  const code = await cli([...(packages ? ['--packages', packages] : []), ...(git && firstRun ? ['--git', git] : []), ...args], {
+  const answerStarter = starter && firstRun && !args.includes('--starter');
+  const code = await cli([...(packages ? ['--packages', packages] : []), ...(git && firstRun ? ['--git', git] : []), ...(answerStarter ? ['--starter', starter] : []), ...args], {
     cwd: root,
+    ...(starters ? { starters } : {}),
     log: (line = '') => out.push(line),
     error: (line = '') => err.push(line),
     input,
@@ -111,8 +115,12 @@ export function installCopy(root) {
   const to = path.join(root, 'node_modules/uxagent');
   fs.rmSync(to, { recursive: true, force: true }); // a link `setup()` made
   const pkg = JSON.parse(fs.readFileSync(path.join(PKG, 'package.json'), 'utf8'));
-  for (const rel of ['package.json', ...pkg.files.filter((file) => file !== 'README.md')]) {
-    fs.cpSync(path.join(PKG, rel), path.join(to, rel), { recursive: true });
+  // `files` also leaves things out (`!starters/*/figma`): copy what it names, without those.
+  const included = pkg.files.filter((file) => file !== 'README.md' && !file.startsWith('!'));
+  const left = pkg.files.filter((file) => file.startsWith('!')).map((file) => new RegExp(`^${file.slice(1).replaceAll('*', '[^/]+')}(/|$)`));
+  const shipped = (src) => !left.some((re) => re.test(path.relative(PKG, src).replaceAll(path.sep, '/')));
+  for (const rel of ['package.json', ...included]) {
+    fs.cpSync(path.join(PKG, rel), path.join(to, rel), { recursive: true, filter: shipped });
   }
   return path.join(to, 'bin/uxagent.mjs');
 }

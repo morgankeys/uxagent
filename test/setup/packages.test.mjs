@@ -223,7 +223,7 @@ test('uxagent itself is not in the project: setup says it will add it, and asks 
 
 test('around a codebase that is not in git, a first run offers to start a repository', async () => {
   const root = tempRepo({ 'src/main.ts': '' });
-  const asked = await setup(root, [], { git: null });
+  const asked = await setup(root, [], { git: null, starter: null }); // a codebase is never asked about a starter
   assert.equal(asked.code, 3);
   assert.match(asked.out, /^Question: This folder is not a git repository\. Start one here\?$/m);
   assert.match(asked.out, /With git, every change an agent makes can be reviewed before it is kept, and undone after\./);

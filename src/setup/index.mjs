@@ -18,10 +18,12 @@ import { changedSince } from './customize.mjs';
 import { detect } from './detect.mjs';
 import { isRepo } from './git.mjs';
 import { KIT_STEPS, firstPrototypeRun } from './prototype.mjs';
-import { addCommand, addPackages, findPackage, missingPackages, versionNotes } from './packages.mjs';
+import { addCommand, addPackages, findPackage, missingPackages, packageManager, versionNotes } from './packages.mjs';
 import { apply, describe, describeEdited, describeLeftAlone, pending, plan, planReset } from './plan.mjs';
 import { LIBRARY, PKG_NAME, VERSION, posix, sentence } from './reference.mjs';
 import { ChecklistError, PROJECT_CHECKLIST, status } from './status.mjs';
+import { starterCheckLines, starterChecks, writeMissing } from './starter-checks.mjs';
+import { StarterError, applyStarter, findStarter, listStarters, stackChoices, stackPackages, starterChoices, starterLines, starterRefusal } from './starters.mjs';
 
 const HELP = `Usage: npx uxagent setup [options]
 
@@ -60,6 +62,16 @@ Answers, for when setup has a question and cannot ask (it then exits with code 3
   --design-system <folder>        Where the design-system sources go, when design-system/
                                   is already taken.
   --kit <migrate|keep>            What to do in an old prototyping-kit workspace.
+  --starter <name|none>           Start the design system from a starter (asked on the
+                                  first run in a folder with no code). \`none\` brings
+                                  your own. A starter is applied once, to a project with
+                                  no design system: its files are the project's after.
+  --starter-stack <default|none>  How the starter's components get into code: its own
+                                  stack, or a description of each to build in any stack.
+  --starter-config add            Write the files around a starter's default stack that
+                                  are missing (components.json, the global stylesheet,
+                                  src/lib/utils.ts, tsconfig.json, Vite's config).
+                                  Never changes a file that exists. \`--check\` lists them.
   --yes                           Go ahead with --reset.
 
 Paths are relative to the project root.
@@ -111,9 +123,13 @@ function parse(argv) {
     else if (arg === '--design-system') opts.designSystem = value();
     else if (arg === '--kit') opts.kit = value();
     else if (arg === '--git') opts.git = value();
+    else if (arg === '--starter') opts.starter = value();
+    else if (arg === '--starter-stack') opts.starterStack = value();
+    else if (arg === '--starter-config') opts.starterConfig = value();
     else if (arg === '--yes') { opts.yes = true; opts.answers.push(arg); }
     else throw new UsageError(`Unknown option \`${argv[i]}\`.`);
   }
+  if (opts.starterConfig !== undefined && opts.starterConfig !== 'add') throw new UsageError(`\`--starter-config\` takes \`add\`, not \`${opts.starterConfig}\`.`);
   return opts;
 }
 
@@ -130,11 +146,24 @@ function schemaPath(root) {
   return `../${dir ? posix(path.relative(root, dir)) : `node_modules/${PKG_NAME}`}/schema/config.schema.json`;
 }
 
+// The stack question, once a starter is chosen and it has stacks to choose from.
+async function askStack(starter, opts, asker) {
+  const choices = starter ? stackChoices(starter) : [];
+  if (!choices.length) return null;
+  return await asker.ask({
+    id: 'starter-stack',
+    question: `How do you want the ${starter.title} starter's components in code?`,
+    flag: '--starter-stack',
+    choices,
+    answer: opts.starterStack,
+  }) ?? null;
+}
+
 // ---------------------------------------------------------------------------------------
 // A first run: no config yet. Asks what the folder is for, and returns the config to
 // write, or an exit code when there is nothing to install. Nothing is written here.
 
-async function firstRun(root, opts, asker, log) {
+async function firstRun(root, opts, asker, log, starters) {
   const found = detect(root);
   let situation = found.situation;
 
@@ -173,7 +202,25 @@ async function firstRun(root, opts, asker, log) {
   } else if (mode !== undefined && !Object.hasOwn(MODES, mode)) {
     throw new AnswerError(`\`--mode\` takes \`prototype\` or \`production\`, not \`${mode}\`.`);
   }
-  if (mode === 'prototype') return firstPrototypeRun(root, opts, { bare: situation === 'bare', schema: schemaPath(root), tools: TOOL_NAMES, log });
+  // Where to start the design system from. Asked only in a bare folder: an existing
+  // codebase may have a design system already (building one from its code is another
+  // story). `--starter` given there still works, and still never writes over a file.
+  let starter = null;
+  if (situation === 'bare' && starters.length) {
+    const name = await asker.ask({
+      id: 'starter',
+      question: 'Do you want to start from a starter design system? uxagent can set one up for you to build on: its tokens, a Figma file to copy, and its docs. Choose one, or none to bring your own.',
+      flag: '--starter',
+      choices: starterChoices(starters),
+      answer: opts.starter,
+    });
+    if (name !== undefined) starter = findStarter(name, starters);
+  } else if (opts.starter !== undefined) {
+    starter = findStarter(opts.starter, starters);
+  }
+  const stack = await askStack(starter, opts, asker);
+
+  if (mode === 'prototype') return firstPrototypeRun(root, opts, { bare: situation === 'bare', schema: schemaPath(root), tools: TOOL_NAMES, log, starter, stack });
   mode ??= 'production'; // Also what the rest of the plan assumes while the mode question is open.
 
   // The design-system folder. Its starter files never go into a folder that is in use.
@@ -203,37 +250,64 @@ async function firstRun(root, opts, asker, log) {
   const agents = situation === 'codebase' && found.agents.length ? found.agents : AGENT_TOOLS;
   const raw = initialConfig({ mode, agents, paths: { designSystem }, apps: [initialApp({ path: found.source })] });
   raw.$schema = schemaPath(root);
+  const kept = applyStarter(raw, starter, stack);
   const config = resolveConfig(raw, root); // Stops here, before anything is written, if this made a bad config.
 
   const lines = [
     `uxagent setup: setting up uxagent ${VERSION} in ${MODE_LABELS[mode]} mode, for ${sentence(agents.map((a) => TOOL_NAMES[a]))}.`,
     `  The app's code is taken to be under ${found.source}/. If it is somewhere else, change \`path\` under \`apps\` in ${CONFIG_REL} and run \`npx uxagent setup\` again.`,
   ];
-  return { config, lines, configWrite: { path: CONFIG_REL, kind: 'config', action: 'create', bytes: `${JSON.stringify(raw, null, 2)}\n` } };
+  return { config, lines, starter, stack, starterKept: kept, configWrite: { path: CONFIG_REL, kind: 'config', action: 'create', bytes: `${JSON.stringify(raw, null, 2)}\n` } };
+}
+
+// `--starter` on a later run: applied to a project that has no design system yet, and
+// refused once it has one. Returns the starter and the config to write, or null.
+async function laterStarter(config, opts, starters, asker) {
+  if (opts.starter === undefined) return null;
+  const starter = findStarter(opts.starter, starters);
+  if (!starter) return null;
+  const refusal = starterRefusal(config);
+  if (refusal) throw new AnswerError(`${refusal} Nothing was changed.`);
+  const stack = await askStack(starter, opts, asker);
+  const raw = structuredClone(config.raw);
+  const kept = applyStarter(raw, starter, stack);
+  return {
+    starter,
+    stack,
+    kept,
+    config: resolveConfig(raw, config.root),
+    configWrite: { path: CONFIG_REL, kind: 'config', action: 'update', bytes: `${JSON.stringify(raw, null, 2)}\n` },
+  };
 }
 
 // ---------------------------------------------------------------------------------------
 // The bare run, and `--reset` with no file.
 
-async function run(opts, { cwd, log, input, output, interactive, spawn }) {
+async function run(opts, { cwd, log, input, output, interactive, spawn, starters: startersDir }) {
   const resetAll = opts.action === 'reset';
   const asker = createAsker({ command: 'npx uxagent setup', args: [...(resetAll ? ['--reset'] : []), ...opts.answers], input, output, interactive });
   try {
     const found = findRoot(cwd);
     const root = found ?? path.resolve(cwd);
+    const starters = listStarters(startersDir);
     let config;
     let first = null;
+    let later = null;
     if (found) {
       config = loadConfig({ root });
+      later = resetAll ? null : await laterStarter(config, opts, starters, asker);
+      if (later) config = later.config;
     } else {
       if (resetAll) throw new ConfigError(`No ${CONFIG_REL} found here or in a parent folder, so there is nothing to reset. Run \`npx uxagent setup\` first.`);
-      first = await firstRun(root, opts, asker, log);
+      first = await firstRun(root, opts, asker, log, starters);
       if (first.code !== undefined) return first.code;
       config = first.config;
     }
+    const applying = first ? { starter: first.starter, stack: first.stack ?? null, kept: first.starterKept ?? [] } : later;
 
-    const result = plan(config, { reset: resetAll ? 'all' : null });
+    const result = plan(config, { reset: resetAll ? 'all' : null, starter: applying?.starter ?? null, stack: applying?.stack ?? null });
     if (first) result.writes.unshift(first.configWrite);
+    if (later) result.writes.unshift(later.configWrite);
 
     // A library file that was edited here stops the run, before any question: setup does
     // not overwrite it, and does not leave the library half updated around it.
@@ -366,9 +440,34 @@ async function run(opts, { cwd, log, input, output, interactive, spawn }) {
     const did = describe(result, { applied: true });
     if (did.length) log(first ? '\nWhat it did:' : 'What it did:');
     for (const line of did) log(line);
+    if (applying?.starter) {
+      for (const line of starterLines(applying.starter, applying.kept)) log(line);
+      // In Production mode the default stack's components need their packages in the app.
+      // Setup doesn't add them: in a bare folder the app's framework isn't there yet.
+      if (applying.stack === 'default' && config.mode === 'production' && stackPackages(applying.starter).length) {
+        const add = packageManager(root).add.filter((word) => !['-D', '-d', '--dev'].includes(word));
+        log(`  The components import these packages. Add them to the app once it has its framework (for example Vite or Next.js):`);
+        log(`    ${[...add, ...stackPackages(applying.starter)].join(' ')}`);
+        log('  `npx uxagent setup --check` then checks the config around them (components.json, the global stylesheet, the theme, the `@` alias, Vite\'s config, and the packages) and says what is missing.');
+      }
+    }
     for (const line of describeLeftAlone(result)) log(line);
     for (const line of customizationReport(root, result.previousVersion, { applied: true })) log(line);
     for (const note of [...result.notes, ...versionNotes(root, result.scripts)]) log(`Note: ${note}`);
+
+    // The files around a starter's default stack: written only when asked, and only the
+    // missing ones. Otherwise offered.
+    if (config.starter?.stack === 'default' || applying?.stack === 'default') {
+      const now = loadConfig({ cwd: root });
+      const starters = listStarters(startersDir);
+      if (opts.starterConfig === 'add') {
+        const written = writeMissing(now, starters);
+        log(written.length ? `Wrote the missing files around the starter's components: ${sentence(written)}. They are this project's now.` : 'No file around the starter\'s components is missing, so `--starter-config add` wrote nothing.');
+      } else {
+        const writable = starterChecks(now, starters).gaps.filter((g) => g.write !== undefined).map((g) => g.file);
+        if (writable.length) log(`Optional: \`npx uxagent setup --starter-config add\` writes the missing ${writable.length === 1 ? 'file' : 'files'} around the starter's components (${writable.join(', ')}), and changes nothing else.`);
+      }
+    }
 
     let code = 0;
     if (packages === 'add') {
@@ -417,12 +516,13 @@ async function run(opts, { cwd, log, input, output, interactive, spawn }) {
 // ---------------------------------------------------------------------------------------
 // The other invocations.
 
-function check({ cwd, log }) {
+function check({ cwd, log, starters: dir }) {
   if (!findRoot(cwd)) {
     log('uxagent setup --check: uxagent is not set up here. `npx uxagent setup` would install it.');
     return 1;
   }
   const config = loadConfig({ cwd });
+  const starters = config.starter ? listStarters(dir) : [];
   const result = plan(config);
   const changes = pending(result);
   const stopped = result.edited.length > 0;
@@ -439,6 +539,9 @@ function check({ cwd, log }) {
   const missing = missingPackages(config.root, result.scripts);
   if (missing.length) log(`Not installed: ${sentence(missing.map((p) => `${p.name}@${p.version}`))}. \`npx uxagent setup --packages add\` adds them.`);
   for (const note of [...result.notes, ...versionNotes(config.root, result.scripts)]) log(`Note: ${note}`);
+  // The config around a starter's default stack is the project's, so a gap there is
+  // reported and never fails the check: setup would not change it.
+  for (const line of starterCheckLines(config, starters)) log(line);
   return changes || stopped ? 1 : 0;
 }
 
@@ -477,7 +580,7 @@ export async function cli(argv, io = {}) {
       ctx.error(`uxagent setup: ${err.message} See \`npx uxagent setup --help\`.`);
       return 2;
     }
-    if (err instanceof AnswerError || err instanceof ChecklistError) {
+    if (err instanceof AnswerError || err instanceof ChecklistError || err instanceof StarterError) {
       ctx.error(`uxagent setup: ${err.message}`);
       return 2;
     }
