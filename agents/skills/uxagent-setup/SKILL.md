@@ -68,6 +68,7 @@ Read everything it prints, then act on it before going further:
 | "is moved across by hand" | The user chose to migrate an old prototyping-kit workspace. Nothing was changed; the numbered steps say what goes where. Offer to do them with the user. |
 | "Started the design system from the … starter" | A starter was applied. Its files are the project's now. Any "Kept this project's …" lines under it are settings the project had already, which the starter would have set differently: mention them. Then check "Left alone" for the starter's files (below). |
 | "Left alone: … the … starter has its own version, but a file was already here" | The starter was applied over files the project already had, and setup didn't write over them. Offer to reconcile each one: read both (the starter's version is in the `uxagent` package's `starters/` folder, under `node_modules/`), say what differs, and ask whether to merge the starter's into theirs or keep theirs. Change nothing without a yes. |
+| "The components import these packages" | In Production mode the starter's components were copied into the app, but their packages are not installed: in a folder with no code there is no framework yet. Help the user add one (Vite or Next.js), then run the install line it printed. |
 | "This project already has a design system" | `--starter` was refused: a starter is applied only once, to a project with no design system. Nothing was changed. Say so; there is nothing to do. |
 | "Not saved in git" | A new prototype workspace is set up, but its first commit was not made. The lines after it say why and give the commands to run. |
 | An error about `.uxagent/config.json` | Fix the config as the message says, and run it again. |
@@ -89,6 +90,12 @@ again with their answers, as the last lines of the output show. How to put each 
   question lists in one line (shadcn/ui: React components on Tailwind, a neutral theme in
   Light and Dark, and a Figma file to copy), and say it is a one-time copy that is theirs
   to change after. There is no default: never pick one for them.
+- *How the starter's components get into code* (`--starter-stack`). `default` is the
+  starter's own stack (for shadcn/ui: React, TypeScript, Tailwind v4, and every component).
+  `none` writes a description of each component (its parts, variants, states, and tokens)
+  in `design-system/components/`, to build in any stack later. Recommend `default` unless
+  the code will be in another stack; for a stack they describe in words (Vue with UnoCSS,
+  say), answer `none` and adapt the descriptions with them afterwards.
 - *Adding packages.* Say what they are for: the design-system check runs on a small set
   of standard CSS tools, added as development-only dependencies, which never ship with
   their product. Recommend adding them. If they decline, carry on; the check stays

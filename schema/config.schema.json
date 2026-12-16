@@ -167,7 +167,7 @@
           "properties": {
             "name": { "type": "string", "description": "The starter, as `--starter` names it, for example \"shadcn\"." },
             "version": { "type": "string", "description": "The uxagent version that applied it." },
-            "stack": { "type": ["string", "null"], "description": "How the starter's components came into code. Not written yet." }
+            "stack": { "enum": ["default", "none", null], "description": "How the starter's components came into code (`--starter-stack`). With `default`, `stack-setup` gives every prototype Tailwind and the starter's fonts, and a React one its components." }
           }
         }
       ]

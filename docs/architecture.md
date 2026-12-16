@@ -104,9 +104,12 @@ templates/                  what setup seeds or renders
   cursor/rules/             Cursor rule templates
 starters/<name>/            a starter design system, described by its starter.json (see "Starters")
   seeds/                    its files, mirroring project paths; seeded in place of setup's own
+  stacks/react/             the default stack: stack.json, the component files, templates
+  stacks/generic/           the none stack: a description of each component
   figma/                    the starter's .fig, kept in the repo but left out of the package (setup downloads it)
 schema/config.schema.json   the JSON schema of .uxagent/config.json
 tools/changes.mjs           npm run changes: writes the change-log entry for a release (not shipped)
+tools/refresh-shadcn.mjs    npm run refresh-shadcn: the shadcn starter's pinned components and descriptions (not shipped)
 test/<area>/                node --test suites, one folder per area
 test/docs/                  the doc checks (npm run test:docs)
 docs/                       for people working on the package; not shipped
@@ -355,6 +358,7 @@ a pnpm or yarn workspace is not given npm.
 | `setup --design-system <folder>` | Answers where the design-system sources go. Refused in Prototype mode |
 | `setup --kit <migrate\|keep>` | Answers the old-kit question |
 | `setup --starter <name\|none>` | Answers the starter question, or applies a starter to a project that has no design system yet |
+| `setup --starter-stack <default\|none>` | Answers how the starter's components get into code, for a starter that offers the choice |
 | `setup --yes` | Confirms `--reset` |
 | `setup --help` | Lists the options |
 
@@ -382,6 +386,31 @@ The spec is [`specs/starters.md`](specs/starters.md); the code is `src/setup/sta
   (`design-system/README.md`). A file that is already there is left alone and reported:
   the project's version wins, and `/uxagent-setup` offers to reconcile the two. A config
   value the project had set is kept, and reported; a list is added to.
+- **The stack** (`--starter-stack`), asked next when the starter has `stacks`, says how
+  its components get into code, and is recorded as `starter.stack`. A stack's `config`
+  takes the place of the starter's own settings (`none` sets `tokens.engine` back to
+  `null`), and its `seeds` are added to the starter's.
+  - `none`: the stack's seeds, a description of each component in
+    `design-system/components/`, and a registry row for each, with no code.
+  - `default`, in Production mode: the stack's `react` folder. Its `files/` mirror a
+    shadcn app (`src/…` goes into the app's `path`, the rest beside it), its
+    `templates/` are rendered (`components.json`, and the global stylesheet, which loads
+    the theme once `theme.css` exists), and the registry gets a row for each component
+    with its file. The global stylesheet goes under `validate.globalStylesheets`, and the
+    app is recorded as TypeScript styled with Tailwind. Setup prints the install command
+    for the packages in `stack.json` and doesn't run it: a bare folder has no framework
+    yet.
+  - `default`, in Prototype mode: only the registry rows. `stack-setup` reads
+    `starter.stack` and gives every prototype it adds Tailwind and the fonts (`styling`
+    in `stack.json`), the stylesheet, and the Vite config (`templates/vite.config.<stack>.ts`);
+    a React one also gets the files, `components.json`, the `@` alias, and every package
+    in `stack.json`. It reads the starter's folder as data, from the installed package.
+
+  The shadcn starter's `stacks/` is written by `npm run refresh-shadcn`
+  (`tools/refresh-shadcn.mjs`) from shadcn's repository at the commit pinned in
+  `stack.json`: the components unchanged but for their `@/registry/…` imports, which
+  become the CLI's default aliases, the packages they import at their newest versions,
+  and a description of each read from its code.
 - **Once.** The starter's files are planned only on the run that applies it, so a later
   run or an update never writes them again, and a starter file the project deleted stays
   deleted. `--starter` is refused (exit 2, nothing changed) once the config records a

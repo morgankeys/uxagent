@@ -40,13 +40,17 @@ afterwards. If they don't, offer the starters `npx uxagent setup --help` lists, 
 one line (shadcn/ui: React components on Tailwind, a neutral theme in Light and Dark, and a
 Figma file to copy), and say a starter is copied once and is theirs to change after.
 
+With a starter, ask how they want its components in code. Recommend `default` (the
+starter's own stack: each React prototype gets its components); `none` gives a written
+description of each component instead, for a team that will build them in another stack.
+
 ### 2. Run the command
 
 ```bash
-npx uxagent create-prototype <name> --starter <name|none> --packages add
+npx uxagent create-prototype <name> --starter <name|none> [--starter-stack <default|none>] --packages add
 ```
 
-`--starter` is the answer from step 1. Without it, setup asks.
+`--starter` and `--starter-stack` are the answers from step 1. Without them, setup asks.
 
 `--packages add` installs uxagent and the packages its design check runs on into the new
 workspace. They are development tools and never part of what the user builds. It needs an

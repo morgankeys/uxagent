@@ -3,7 +3,8 @@
 //
 // It asks for a name and a stack, then:
 //   1. scaffolds the codebase with the stack's own scaffolding tool (stacks.mjs), in a
-//      temporary folder, and replaces the tool's demo page with a blank starter page;
+//      temporary folder, and replaces the tool's demo page with a blank starter page; in a
+//      workspace started from a starter design system, adds the starter (starter.mjs);
 //   2. moves it to its folder under the prototypes folder (`Code/<name>/`);
 //   3. records it under `apps` in the config, with its stack and commands, and tells the
 //      validator which stylesheet is its global one and where its build output goes;
@@ -28,6 +29,7 @@ import { parseArgs } from 'node:util';
 import { AnswerError, EXIT_NEEDS_ANSWER, createAsker } from 'uxagent/ask';
 import { ConfigError, findRoot, initialApp, loadConfig, updateConfig } from 'uxagent/config';
 import { BUILD_OUTPUT, DEFAULT_STACK, SCAFFOLDER, STACKS, scaffoldCommand } from './stacks.mjs';
+import { addStarter, starterStack } from './starter.mjs';
 
 const CONFIG = '.uxagent/config.json';
 
@@ -55,6 +57,10 @@ the design tokens in its global stylesheet. It needs npm and an internet connect
 out of ${CONFIG} (its entry under \`apps\`, and its lines under \`validate\`). It
 asks first; --yes answers. The design system and the other prototypes are not touched.
 What was committed can be brought back with git; what was not is gone.
+
+In a workspace started from a starter design system with its default stack, every
+prototype also gets Tailwind v4 and the starter's fonts, because the starter's theme is
+built on Tailwind, and a React prototype gets the starter's components.
 
 It works in a prototype workspace, which \`npx uxagent create-prototype <name>\` makes.`;
 
@@ -275,6 +281,7 @@ export async function cli(argv = [], io = {}) {
   }
 
   const stack = STACKS.find((s) => s.id === stackId);
+  const starter = starterStack(config);
   const appPath = `${code}/${name}`;
   const target = path.join(root, appPath);
   const stylesheet = `${appPath}/${stack.globalStylesheet}`;
@@ -294,6 +301,7 @@ export async function cli(argv = [], io = {}) {
   const hold = () => {};
   process.on('SIGINT', hold);
   let commands;
+  let starterDid = [];
   try {
     const [command, ...commandArgs] = scaffoldCommand(stack, name);
     const scaffold = run(command, commandArgs, { cwd: work });
@@ -305,6 +313,7 @@ export async function cli(argv = [], io = {}) {
       return 1;
     }
     commands = prepare(path.join(work, name), stack, name, appPath, tokens);
+    if (starter) starterDid = addStarter(path.join(work, name), stack, starter, tokens);
     fs.renameSync(path.join(work, name), target);
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
@@ -314,7 +323,7 @@ export async function cli(argv = [], io = {}) {
   // 3. The record. The config is the one place the stack and the commands are written.
   updateConfig(root, (raw) => {
     const app = initialApp({ name, path: appPath });
-    raw.apps = [...(raw.apps ?? []), { ...app, stack: { ...stack.stack }, commands: { ...app.commands, ...commands } }];
+    raw.apps = [...(raw.apps ?? []), { ...app, stack: { ...stack.stack, ...(starter ? { styling: 'tailwind' } : {}) }, commands: { ...app.commands, ...commands } }];
     raw.validate = {
       ...raw.validate,
       globalStylesheets: [...new Set([...(raw.validate?.globalStylesheets ?? []), stylesheet])],
@@ -329,11 +338,12 @@ export async function cli(argv = [], io = {}) {
   const refreshed = run(process.execPath, [uxagentBin(), 'setup', '--packages', 'skip'], { cwd: root });
 
   say('');
-  say(`uxagent stack-setup: created the prototype \`${name}\` in ${appPath}/. It is built with ${stack.name}, styled with ${stack.styling}.`);
+  say(`uxagent stack-setup: created the prototype \`${name}\` in ${appPath}/. It is built with ${stack.name}, styled with ${starter ? 'Tailwind' : stack.styling}.`);
   say('');
   say('What it did:');
   say(`  Scaffolded ${appPath}/ with ${SCAFFOLDER.name} ${SCAFFOLDER.version} (template ${stack.template})`);
   say(`  Replaced the scaffolder's demo page with a blank starter page. The demo is styled without the design system, so it fails the design check; the starter passes it`);
+  for (const line of starterDid) say(`  ${line}`);
   if (installed.ok) say(`  Installed its packages into ${appPath}/node_modules/`);
   const wired = Object.entries(commands).filter(([, command]) => command).map(([role]) => role);
   say(`  Recorded it under \`apps\` in ${CONFIG}: its stack, and its ${sentence(wired)} command${wired.length === 1 ? '' : 's'}`);
@@ -344,7 +354,9 @@ export async function cli(argv = [], io = {}) {
   if (!tokens.ready) {
     say('');
     say(`Design tokens: not loaded yet, because ${config.tokens.css} does not exist until \`npx uxagent design-tokens\` has run.`);
-    say(`  Once it has, open ${stylesheet} and remove the comment marks around its @import line. That one line loads the tokens.`);
+    say(starter
+      ? `  Once it has, open ${stylesheet} and remove the comment marks around the theme's @import line and the base layer, as its comments say.`
+      : `  Once it has, open ${stylesheet} and remove the comment marks around its @import line. That one line loads the tokens.`);
   }
   if (!installed.ok) {
     warn('');

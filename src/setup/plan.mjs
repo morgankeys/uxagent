@@ -68,11 +68,12 @@ export function libraryPart(rel) {
 // Works out every change `npx uxagent setup` would make. Nothing is written.
 // `reset` says which files the project changed are replaced all the same: 'all' (`setup
 // --reset`), or a function of the project path.
-// `starter` is the starter design system this run applies (starters.mjs), or null.
-export function plan(config, { reset = null, today, starter = null } = {}) {
+// `starter` is the starter design system this run applies (starters.mjs), or null, and
+// `stack` the stack chosen for it.
+export function plan(config, { reset = null, today, starter = null, stack = null } = {}) {
   const { root } = config;
   const lock = readLock(root);
-  const want = desired(config, lock, { starter });
+  const want = desired(config, lock, { starter, stack });
   const abs = (rel) => path.join(root, rel);
   const forced = reset === 'all' ? () => true : reset ?? (() => false);
 
@@ -145,7 +146,7 @@ export function plan(config, { reset = null, today, starter = null } = {}) {
     if (want.fromStarter.has(rel)) {
       if (!next.seeded.includes(rel)) next.seeded.push(rel);
       if (fs.existsSync(abs(rel))) kept.push({ path: rel, reason: `the ${starter.title} starter has its own version, but a file was already here, and setup never writes over it` });
-      else writes.push({ path: rel, kind: 'seed', action: 'seed', source });
+      else writes.push({ path: rel, kind: 'seed', action: 'seed', ...(typeof source === 'string' ? { source } : { bytes: source.bytes }) });
       continue;
     }
     if (lock.seeded.includes(rel)) continue;

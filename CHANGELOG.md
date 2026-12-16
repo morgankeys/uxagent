@@ -26,6 +26,15 @@ customized.
   `--starter <name|none>` there; `none` sets up as before. An existing codebase is never
   asked, but `--starter` still works there, and never writes over a file.
   `npx uxagent create-prototype` passes `--starter` on.
+- A starter can offer a choice of how its components get into code:
+  `--starter-stack <default|none>`. For shadcn/ui, `default` is shadcn's own stack: every
+  shadcn component (pinned copies of its new-york-v4 registry), React, TypeScript,
+  Tailwind v4, and the Geist fonts. In Production mode setup copies them into the app; in
+  a prototype workspace `npx uxagent stack-setup` gives every prototype Tailwind and the
+  fonts, and a React one the components. `none` writes a description of each component
+  in `design-system/components/` instead, to build in any stack. Either way, each
+  component gets a row in the registry, and the design system's README and its colour,
+  type, shape and layout guidelines are shadcn/ui's own, written for its tokens.
 
 ## 0.1.0-alpha.1 (2026-12-09)
 
