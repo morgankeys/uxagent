@@ -25,7 +25,7 @@
     {
       "name": "design-validator", "module": "validator", "command": "design-validator",
       "summary": "Design-system validation of every app. Writes the deviations backlog; fails on scoping errors. --strict fails on any deviation; --app <name> checks one app.",
-      "requires": { "stylelint": "18.0.0", "postcss-html": "2.0.0", "postcss-selector-parser": "7.1.0", "postcss-value-parser": "4.2.0" }
+      "requires": { "stylelint": "18.0.0", "postcss-html": "2.0.0", "postcss-selector-parser": "7.2.1", "postcss-value-parser": "4.2.0" }
     },
     {
       "name": "design-add-components", "module": "validator", "command": "design-add-components",
