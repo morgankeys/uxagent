@@ -5,14 +5,15 @@
 // global stylesheet, the theme, the `cn` helper, the `@` alias in tsconfig and in Vite's
 // config, and the packages. Setup (or `stack-setup` in Prototype mode) writes the ones that
 // are missing when it applies the starter. After that every one of them is the project's,
-// so this only reads them and says, for each gap, the line to add. It never changes them.
+// so this reads them and says, for each gap, the line to add. It never changes a file
+// that exists. A missing one it can write when asked (`setup --starter-config add`).
 //
 // What each file must hold is in docs/specs/starters.md, "The config around it". The
 // theme's own checks (stray variables, drift from the tokens) are the validator's.
 import fs from 'node:fs';
 import path from 'node:path';
 import { packageManager } from './packages.mjs';
-import { reactStack } from './starters.mjs';
+import { reactStack, renderTemplate } from './starters.mjs';
 
 // The mark design-tokens writes at the top of every file it generates
 // (scripts/design-tokens/build.mjs).
@@ -76,7 +77,9 @@ export function starterChecks(config, starters) {
 
   const gaps = [];
   const waiting = [];
-  const gap = (file, problem, add) => gaps.push({ file, problem, add });
+  // `write`, on a missing file, is what setup writes there with `--starter-config add`.
+  const gap = (file, problem, add, write) => gaps.push({ file, problem, add, ...(write === undefined ? {} : { write }) });
+  const templateText = (name) => fs.readFileSync(path.join(stack.dir, 'templates', name), 'utf8');
   const abs = (rel) => config.abs(rel);
   const themeRel = config.tokens.css;
   const themeExists = fs.existsSync(abs(themeRel));
@@ -106,7 +109,7 @@ export function starterChecks(config, starters) {
       const file = at('components.json');
       const text = readText(abs(file));
       const json = text === null ? null : readJsonc(text);
-      if (text === null) gap(file, 'is missing: the shadcn CLI and the components\' aliases need it', `copy ${template('components.json')}, and set "css" under "tailwind" to the global stylesheet`);
+      if (text === null) gap(file, 'is missing: the shadcn CLI and the components\' aliases need it', `copy ${template('components.json')}, and set "css" under "tailwind" to the global stylesheet`, renderTemplate(templateText('components.json'), { css: posixRel(root, `${src}/index.css`) }));
       else if (!json) gap(file, 'is not valid JSON', 'fix the JSON');
       else {
         for (const [keys, value, line] of COMPONENTS_JSON) {
@@ -120,7 +123,10 @@ export function starterChecks(config, starters) {
 
     // The global stylesheet: a thin entry point that loads Tailwind and the theme.
     const sheet = readText(abs(css));
-    if (sheet === null) gap(css, 'is missing: nothing loads Tailwind or the theme', `copy ${template('index.css')}, with {{theme}} replaced by the path to ${themeRel} from it`);
+    if (sheet === null) {
+      const theme = posixRel(path.posix.dirname(css), themeRel);
+      gap(css, 'is missing: nothing loads Tailwind or the theme', `copy ${template('index.css')}, with {{theme}} replaced by the path to ${themeRel} from it`, renderTemplate(templateText('index.css'), { theme: theme.startsWith('.') ? theme : `./${theme}` }, { theme: themeExists }));
+    }
     else {
       const body = uncommented(sheet);
       const imports = (name) => new RegExp(`@import\\s+(?:url\\()?["']${escape(name)}["']`).test(body);
@@ -142,7 +148,7 @@ export function starterChecks(config, starters) {
     if (react) {
       const file = `${src}/lib/utils.ts`;
       const utils = readText(abs(file));
-      if (utils === null) gap(file, 'is missing: every component imports `cn` from it', 'export { cn } from "cn"');
+      if (utils === null) gap(file, 'is missing: every component imports `cn` from it', 'export { cn } from "cn"', fs.readFileSync(path.join(stack.dir, 'files/src/lib/utils.ts'), 'utf8'));
       else if (!/export\s*\{[^}]*\bcn\b[^}]*\}|export\s+(?:function|const|let)\s+cn\b/.test(utils)) gap(file, 'does not export `cn`, which every component imports', 'export { cn } from "cn"');
     }
 
@@ -153,7 +159,7 @@ export function starterChecks(config, starters) {
         const file = at(name);
         const text = readText(abs(file));
         if (text === null) {
-          if (name === 'tsconfig.json') gap(file, 'is missing: the components are TypeScript', 'create it, with "compilerOptions": { "paths": { "@/*": ["./' + srcFromRoot + '/*"] } }');
+          if (name === 'tsconfig.json') gap(file, 'is missing: the components are TypeScript', 'create it, with "compilerOptions": { "paths": { "@/*": ["./' + srcFromRoot + '/*"] } }', `${JSON.stringify({ compilerOptions: { jsx: 'react-jsx', paths: { '@/*': [`./${srcFromRoot}/*`] } }, include: [srcFromRoot] }, null, 2)}\n`);
           continue;
         }
         const json = readJsonc(text);
@@ -165,8 +171,9 @@ export function starterChecks(config, starters) {
     // Vite's config: Tailwind's plugin, and for React the `@` alias. A text check: the
     // config is code.
     const vite = VITE_CONFIGS.map(at).find((rel) => fs.existsSync(abs(rel)));
+    const viteTemplate = `vite.config.${react ? 'react' : (app.stack?.framework === 'vue' ? 'vue' : 'plain')}.ts`;
     if (!vite) {
-      gap(at('vite.config.ts'), 'is missing. If this app builds with something other than Vite, add Tailwind\'s plugin for it and the `@` alias instead', `copy ${template(`vite.config.${react ? 'react' : (app.stack?.framework === 'vue' ? 'vue' : 'plain')}.ts`)}`);
+      gap(at('vite.config.ts'), 'is missing. If this app builds with something other than Vite, add Tailwind\'s plugin for it and the `@` alias instead', `copy ${template(viteTemplate)}`, react ? templateText(viteTemplate).replace("'./src'", `'./${posixRel(root, src)}'`) : templateText(viteTemplate));
     } else {
       const text = readText(abs(vite));
       if (!text.includes('@tailwindcss/vite')) gap(vite, 'does not load Tailwind\'s Vite plugin', 'import tailwindcss from \'@tailwindcss/vite\', and tailwindcss() in "plugins"');
@@ -188,9 +195,24 @@ export function starterCheckLines(config, starters) {
   if (!gaps.length && !waiting.length) return [];
   const title = starters.find((s) => s.name === config.starter.name)?.title ?? config.starter.name;
   const lines = [gaps.length
-    ? `The config around the ${title} starter has ${gaps.length === 1 ? 'a gap' : `${gaps.length} gaps`}. These files are this project's, so setup leaves them to you. Each with what closes it:`
+    ? `The config around the ${title} starter has ${gaps.length === 1 ? 'a gap' : `${gaps.length} gaps`}. These files are this project's, so setup never changes them. Each with what closes it:`
     : `The config around the ${title} starter is in place, apart from what is still to come:`];
   for (const g of gaps) lines.push(`  ${g.file} ${g.problem}.`, `    ${g.add}`);
   for (const w of waiting) lines.push(`  ${w}`);
+  const writable = gaps.filter((g) => g.write !== undefined);
+  if (writable.length) lines.push(`Optional: \`npx uxagent setup --starter-config add\` writes the missing ${writable.length === 1 ? 'file' : 'files'} (${writable.map((g) => g.file).join(', ')}) from the starter, and changes nothing else. They are this project's after.`);
   return lines;
+}
+
+// Writes the files `--starter-config add` writes: the missing ones, from the starter. Never
+// a file that exists. Returns the paths it wrote.
+export function writeMissing(config, starters) {
+  const written = [];
+  for (const g of starterChecks(config, starters).gaps) {
+    if (g.write === undefined || fs.existsSync(config.abs(g.file))) continue;
+    fs.mkdirSync(path.dirname(config.abs(g.file)), { recursive: true });
+    fs.writeFileSync(config.abs(g.file), g.write);
+    written.push(g.file);
+  }
+  return written;
 }

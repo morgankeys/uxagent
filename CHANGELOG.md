@@ -38,7 +38,8 @@ customized.
   around the components: `components.json`, the global stylesheet, the theme, the `cn`
   helper, the `@` alias in the tsconfig and Vite's config, Tailwind's Vite plugin, and the
   packages. It prints each gap with the line that closes it, and never changes those
-  files: they are the project's, so a gap doesn't fail the check.
+  files: they are the project's, so a gap doesn't fail the check. A missing one it offers
+  to write from the starter: `npx uxagent setup --starter-config add`.
 
 ## 0.1.0-alpha.1 (2026-12-09)
 

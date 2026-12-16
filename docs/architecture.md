@@ -352,6 +352,7 @@ a pnpm or yarn workspace is not given npm.
 | `setup --status` | Shows setup progress against the checklist. Changes nothing |
 | `setup --reset <file>...` | Puts library or generated files, or folders of them, back as uxagent writes them |
 | `setup --reset` | Puts every library and generated file back; leaves the config, the status file, `customizations/`, `ux/`, and `design-system/` alone; lists what it will overwrite and asks |
+| `setup --starter-config add` | Writes the missing files around a starter's default stack, from the starter. Never changes a file that exists |
 | `setup --mode <prototype\|production>` | Answers the mode question |
 | `setup --packages <add\|skip>` | Answers the packages question, and the one about uxagent itself. Asked on every run while a package is missing |
 | `setup --git <init\|skip>` | Answers whether to start a git repository, on a first run in Production mode |
@@ -407,9 +408,12 @@ The spec is [`specs/starters.md`](specs/starters.md); the code is `src/setup/sta
     `tsconfig.app.json`, and Vite's config, Tailwind's Vite plugin, the packages in
     `stack.json`, and `tokens.engine`. In a prototype workspace each prototype is checked,
     one that isn't React for Tailwind only. Each gap is printed with the line that closes
-    it. The files are the project's, so a gap never fails the check and nothing is
-    changed. A theme that isn't generated yet, or an app with no `package.json`, is
-    "still to come", not a gap.
+    it. The files are the project's, so a gap never fails the check and no file that
+    exists is changed. A theme that isn't generated yet, or an app with no `package.json`,
+    is "still to come", not a gap. Setup offers to write the missing ones
+    (`components.json`, the global stylesheet, `src/lib/utils.ts`, `tsconfig.json`, Vite's
+    config) from the starter's files and templates; `setup --starter-config add` does, and
+    nothing else.
   - `default`, in Prototype mode: only the registry rows. `stack-setup` reads
     `starter.stack` and gives every prototype it adds Tailwind and the fonts (`styling`
     in `stack.json`), the stylesheet, and the Vite config (`templates/vite.config.<stack>.ts`);
