@@ -198,7 +198,7 @@ function resolveStarter(raw) {
   for (const key of ['name', 'version']) {
     if (typeof raw[key] !== 'string' || !raw[key].trim()) throw new ConfigError(`\`starter.${key}\` in ${CONFIG_REL} must be text. Setup writes it when it applies a starter.`);
   }
-  if (raw.stack !== undefined && raw.stack !== null && typeof raw.stack !== 'string') throw new ConfigError(`\`starter.stack\` in ${CONFIG_REL} must be text or null.`);
+  if (raw.stack !== undefined && raw.stack !== null && !['default', 'none'].includes(raw.stack)) throw new ConfigError(`\`starter.stack\` in ${CONFIG_REL} must be "default", "none", or null.`);
   return { name: raw.name, version: raw.version, stack: raw.stack ?? null };
 }
 

@@ -11,12 +11,51 @@
       "engine": "tailwind",
       "namespace": "shadcnui",
       "collections": {
-        "Theme": { "modes": { "Dark": ".dark" }, "exclude": ["figma-only/*"] }
+        "Theme": {
+          "modes": {
+            "Dark": ".dark"
+          },
+          "exclude": [
+            "figma-only/*"
+          ]
+        }
       }
     },
     "validate": {
-      "components": { "allow": ["radix-ui", "@radix-ui/*", "lucide-react", "sonner", "vaul"] }
+      "components": {
+        "allow": [
+          "radix-ui",
+          "@radix-ui/*",
+          "lucide-react",
+          "sonner",
+          "vaul",
+          "cmdk",
+          "input-otp",
+          "react-day-picker",
+          "recharts",
+          "react-hook-form",
+          "react-resizable-panels",
+          "embla-carousel-react",
+          "@base-ui/react",
+          "@shadcn/react"
+        ]
+      }
     }
   },
-  "seeds": "seeds/"
+  "seeds": "seeds/",
+  "stacks": {
+    "default": {
+      "summary": "shadcn's own stack: React, TypeScript, Tailwind v4, and every shadcn component, wired to the starter's tokens.",
+      "react": "stacks/react/"
+    },
+    "none": {
+      "summary": "No code yet. You get a description of each component (its parts, variants, states and the tokens each part uses), to build in any stack later.",
+      "seeds": "stacks/generic/",
+      "config": {
+        "tokens": {
+          "engine": null
+        }
+      }
+    }
+  }
 }
