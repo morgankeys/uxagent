@@ -19,7 +19,7 @@ belongs to the project, and setup never applies it again.
 | 3 | Where the `.fig` lives | **Decided:** committed to the repo in `starters/shadcn/figma/`, but left out of the npm package. Setup downloads it from GitHub, pinned to the release tag, into the project, and tells the user to import it into Figma. The package stays small. Publishing to the Figma Community is outside this project: if it ever happens, that copy is synced from the repo. See [The Figma file](#the-figma-file-uxa-23). |
 | 4 | Where Code Connect mappings live (UXA-24) | **Decided:** off by default. The mappings are written once and ship in the starter, in their own folder. `figma-connect` copies them into the project only when the user turns Code Connect on, into one folder away from the component source. The user's file key is set once in `figma.config.json` with `documentUrlSubstitutions`, so the copied files are never edited. See [Code Connect](#code-connect-uxa-24). |
 | 5 | Prototype mode: which code the default stack makes | **Decided:** no new stack, flag or setting. In a shadcn workspace, `stack-setup` always installs Tailwind v4, whatever the stack. `--stack react` also gets shadcn's packages and the copied components; `vue` and `plain` get Tailwind but no components, since shadcn's are React-only. `stack-setup` fills in `apps[].stack.styling` as `"tailwind"` itself. See [Default](#default). |
-| 6 | Production mode: whether the starter's components are copied into an existing app | No. Production mode installs the tokens, docs and Figma link only. The user adds components with shadcn's own CLI, and the UXA-28 checks report what is missing. |
+| 6 | Production mode: whether the starter's components are copied into the app | **Decided:** yes. The starter does the same thing wherever it runs: in Production mode it copies the same components, helpers and config into the app as a React prototype in a shadcn workspace gets. The starter is for bootstrapping, so running it over an existing codebase is treated as a likely mistake, not a case to optimize for; setup's rules (never overwrite a file it didn't write) still hold. See [Default](#default). |
 
 ## The question (UXA-25)
 
@@ -43,8 +43,10 @@ On the first run in a bare folder, after the mode question, setup asks:
   [Pluggable starters](#pluggable-starters)), so a second starter needs no change to setup.
 - **In an existing codebase** the question isn't asked: the user already has code, and
   maybe a design system. Building a design system from an existing codebase is UXA-30, not this
-  spec. `--starter shadcn` given there installs the tokens, docs and
-  Figma link only (decision 6), and the UXA-28 checks report what the code is missing.
+  spec. `--starter shadcn` given there does the same as anywhere else (decision 6), but
+  never overwrites a file it didn't write: it reports each one it left alone, and the
+  UXA-28 checks report what the code is missing. The starter is for bootstrapping, so
+  this case isn't optimized for.
 - **On a later run,** `--starter` is refused once the config records a starter or once the
   design system has tokens: "This project already has a design system. A starter is only
   applied to a project that has none." This is what makes it a one-time scaffold.
@@ -191,7 +193,14 @@ A custom stack ("Vue 3 with UnoCSS") is chosen in the conversation, not with a f
     (`@import "tailwindcss"`).
   - The cost: a shadcn workspace can't have a prototype without Tailwind, because its
     theme depends on Tailwind's variables.
-- **Production mode:** not copied (decision 6).
+- **Production mode:** the same files as a React prototype in a shadcn workspace
+  (decision 6), in the app's folder (`apps[].path`, `src` in a bare folder): the
+  component files, the helpers, `components.json`, the global CSS importing Tailwind and
+  `theme.css`, and the packages added to `package.json` at pinned versions. Production
+  mode doesn't scaffold a framework, so in a bare folder the user or their agent adds one
+  (Vite, Next.js) around these files afterwards. In an existing codebase, a file that is
+  already there is never overwritten: setup reports it, and the UXA-28 checks say what's
+  missing.
 
 The component files are copies of shadcn's `new-york-v4` registry at a pinned commit,
 kept in `starters/shadcn/stacks/react/`, unchanged. The Figma file follows shadcn's code
