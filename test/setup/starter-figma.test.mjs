@@ -12,7 +12,10 @@ import { PKG, exists, linkPackages, read, setup, tempRepo, write } from './helpe
 const VERSION = JSON.parse(fs.readFileSync(path.join(PKG, 'package.json'), 'utf8')).version;
 const shadcn = listStarters().find((s) => s.name === 'shadcn');
 const FIG = fs.readFileSync(path.join(shadcn.dir, shadcn.figma.file));
-const DEST = 'design-system/figma/shadcn-quickstart.fig';
+// Named from starter.json, so the tests follow a rename of the file.
+const NAME = path.basename(shadcn.figma.file);
+const DEST = `design-system/figma/${NAME}`;
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // A fetch that serves `body` and records what was asked for.
 function server(body, status = 200) {
@@ -31,10 +34,10 @@ test('the Figma file is downloaded from GitHub at the installed version\'s tag, 
   const { fetch, asked } = server(FIG);
   const { code, out } = await apply(root, fetch);
   assert.equal(code, 0, out);
-  assert.deepEqual(asked, [`https://raw.githubusercontent.com/morgankeys/uxagent/v${VERSION}/starters/shadcn/figma/shadcn-quickstart.fig`]);
+  assert.deepEqual(asked, [`https://raw.githubusercontent.com/morgankeys/uxagent/v${VERSION}/starters/shadcn/figma/${encodeURIComponent(NAME)}`]);
   assert.equal(figmaUrl(shadcn), asked[0]);
   assert.deepEqual(fs.readFileSync(path.join(root, DEST)), FIG);
-  assert.match(out, /Downloaded the shadcn\/ui starter's Figma file to design-system\/figma\/shadcn-quickstart\.fig\./);
+  assert.match(out, new RegExp(`Downloaded the shadcn/ui starter's Figma file to ${esc(DEST)}\\.`));
   // A later run never downloads it again.
   const again = server(FIG);
   await setup(root, [], { fetch: again.fetch });
@@ -58,7 +61,7 @@ test('offline, or a version with no tag yet, setup carries on and says how to ge
   const untagged = tempRepo();
   const b = await apply(untagged, server(Buffer.alloc(0), 404).fetch);
   assert.match(b.out, /\(the server answered 404\)/);
-  assert.match(b.out, /Save it as design-system\/figma\/shadcn-quickstart\.fig, then follow design-system\/starter\.md\./);
+  assert.match(b.out, new RegExp(`Save it as ${esc(DEST)}, then follow design-system/starter\\.md\\.`));
 });
 
 test('a Figma file already in the project is never written over, nor fetched', async () => {
@@ -69,7 +72,7 @@ test('a Figma file already in the project is never written over, nor fetched', a
   const lines = await downloadFigma(loadConfig({ cwd: root }), shadcn, { fetch });
   assert.deepEqual(asked, []);
   assert.equal(read(root, DEST), 'mine');
-  assert.deepEqual(lines, ['Left design-system/figma/shadcn-quickstart.fig as it is: a file is already there.']);
+  assert.deepEqual(lines, [`Left ${DEST} as it is: a file is already there.`]);
 });
 
 test('the starter\'s tokens are seeded and built into the theme on the same run, also with no stack', async () => {

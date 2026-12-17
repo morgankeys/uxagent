@@ -334,7 +334,7 @@ export function figmaUrl(starter) {
   const slug = repo.match(/github\.com[/:]([^/]+\/[^/]+)$/)?.[1];
   if (!slug) return null;
   const rel = path.posix.join('starters', path.basename(starter.dir), starter.figma.file);
-  return `https://raw.githubusercontent.com/${slug}/v${VERSION}/${rel}`;
+  return `https://raw.githubusercontent.com/${slug}/v${VERSION}/${rel.split('/').map(encodeURIComponent).join('/')}`;
 }
 
 // Downloads a starter's Figma file into the project, on the run that applies the starter.
