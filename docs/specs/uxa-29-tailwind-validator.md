@@ -741,6 +741,28 @@ Tailwind into the project's own system. So without the engine the class checks a
 on, every class rule runs, `primitive-class` included. UXA-30 should make this offer part
 of onboarding an existing codebase.
 
+### 6. No exemptions for shadcn's fine tuning
+
+Morgan, 2026-12-17: a value that isn't in the theme is flagged, bracketed ones included,
+and the fix is a theme token that can be changed in one place. So the starter seeds no
+exemptions. Instead, the starter's own copies move onto theme tokens, as in decision 2.
+Proposed variables (Theme collection, names as code syntax), with the classes they replace:
+
+| Variable | Value | Replaces | Uses |
+| --- | --- | --- | --- |
+| (none: `radius/xs` exists, 2px) | 2px | `rounded-[2px]` → `rounded-xs` | 3 |
+| `radius/2xs` | 4px | `rounded-[4px]` | 1 |
+| `radius/kbd` (or reuse `radius/2xs`) | radius − 5px = 5px | `rounded-[calc(var(--radius)-5px)]` | 3 |
+| `ring-width/focus` | 3px | `ring-[3px]`, its twin `ring-3` | ~23 |
+| `text/2xs` (size + line height) | 0.8rem | `text-[0.8rem]` | 2 |
+| `border-width/thick` | 1.5px | `border-[1.5px]` | 1 |
+| `spacing` steps | 3px, −0.35rem, −0.45rem | `p-[3px]`, `ml/mr-[-0.35rem]`, `ml/mr-[-0.45rem]` | 5 |
+| `color/bubble-*` (4, Light and Dark) | from `--primary`, `--secondary`, `--muted` | the message bubble's `oklch(from …)` and `color-mix(…)` | 6 |
+| `shadow/sidebar-outline`, `shadow/sidebar-outline-hover` (effect styles) | 0 0 0 1px sidebar-border / sidebar-accent | `shadow-[0_0_0_1px_var(--sidebar-…)]` | 2 |
+
+Open: who edits the Figma file (decision card, 2026-12-17), and whether the ring width
+should use the existing `ring/focus` effect style instead of a width variable.
+
 ## Settled in this spec
 
 Decided here, with the reason. The first four are the issue's open questions.
