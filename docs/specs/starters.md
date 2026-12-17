@@ -112,7 +112,7 @@ rules decide everything else.
 | `design-system/guidelines/components.md` | A registry row for every component in the starter, with its Figma name. The Code column is filled in when there is code | Seeded (starter's version) |
 | `design-system/guidelines/*.md` | Colour, type, shape and layout guidelines written for the starter's tokens | Seeded (starter's version) |
 | `design-system/starter.md` | Where the Figma file is, how to import it into the user's Figma, how to set `figma.library`, what a one-time scaffold means, and the rules for agents working in the file (below) | Seeded |
-| `design-system/figma/shadcn-quickstart.fig` | The starter's Figma file, downloaded from GitHub at setup (see [The Figma file](#the-figma-file-uxa-23)). The user imports it into Figma | Downloaded once |
+| `design-system/figma/shadcn UI - Code to Figma.fig` | The starter's Figma file, downloaded from GitHub at setup (see [The Figma file](#the-figma-file-uxa-23)). The user imports it into Figma | Downloaded once |
 
 Then setup runs `npx uxagent design-tokens`, so `theme.css` exists before the first
 prototype. It prints:
@@ -133,7 +133,7 @@ A starter is a folder in the package, `starters/<name>/`, with a `starter.json`:
   "name": "shadcn",
   "title": "shadcn/ui",
   "summary": "shadcn/ui on Tailwind v4, neutral theme, Light and Dark.",
-  "figma": { "file": "figma/shadcn-quickstart.fig", "sha256": "<checksum>" },
+  "figma": { "file": "figma/shadcn UI - Code to Figma.fig", "sha256": "<checksum>" },
   "config": { "tokens": { … }, "validate": { … } },
   "seeds": "seeds/",
   "stacks": {
@@ -262,14 +262,14 @@ checks it and reports what's missing, and never changes it.
   replaces the community-kit file `GeggzmrjuzaRR0IiOGPp7g`. How it's built is in
   `docs/shadcn-quickstart/`, which is for working on the package and isn't shipped.
 - **The repo holds the `.fig`** (decision 3), saved with Figma's "Save local copy", at
-  `starters/shadcn/figma/shadcn-quickstart.fig`. It is the file of record. If it's ever
+  `starters/shadcn/figma/shadcn UI - Code to Figma.fig`. It is the file of record. If it's ever
   published to the Figma Community, that copy is synced from the repo.
 - **It isn't in the npm package.** `package.json` ships `starters/` but leaves out
   `starters/*/figma/`. A test runs `npm pack --dry-run` and fails if a `.fig` is in it.
 - **Setup downloads it into the project**, from
-  `https://raw.githubusercontent.com/morgankeys/uxagent/v<version>/starters/shadcn/figma/shadcn-quickstart.fig`
+  `https://raw.githubusercontent.com/morgankeys/uxagent/v<version>/starters/shadcn/figma/shadcn%20UI%20-%20Code%20to%20Figma.fig`
   (the repository comes from `package.json`, the version is the installed one). It writes
-  it to `design-system/figma/shadcn-quickstart.fig` and tells the user to drag it into
+  it to `design-system/figma/shadcn UI - Code to Figma.fig` and tells the user to drag it into
   Figma, then give `/uxagent-setup` the new file's link, which becomes `figma.library`.
   - It checks the download against the `sha256` in `starter.json`, and writes nothing if
     they differ.
