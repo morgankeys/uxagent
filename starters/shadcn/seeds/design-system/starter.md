@@ -31,13 +31,6 @@ starter, with `npx uxagent design-tokens`. Once you work in your own copy of the
 export its `Theme` collection again whenever it changes, replace `Theme.zip` with the
 export, and run `npx uxagent design-tokens`.
 
-## Where it comes from
-
-The Figma file, the tokens and the components are built from shadcn/ui and Tailwind CSS
-(MIT), Lucide's icons (ISC) and the Geist fonts (SIL Open Font License).
-[`starter-licences.md`](starter-licences.md) has each licence, and what the starter takes
-from each project. Keep it in the project while it holds that work.
-
 ## Rules for agents working in the Figma file
 
 An agent learns most of the file by reading it through the Figma connection. These are

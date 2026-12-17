@@ -46,8 +46,7 @@ customized.
   builds the theme from them when it applies the starter, so the first prototype has it.
   Setup also downloads the starter's Figma file into `design-system/figma/` from GitHub,
   checked against its checksum. If the download fails, setup carries on and prints where
-  to get it. `design-system/starter-licences.md` has the licences of what the starter is
-  built from.
+  to get it.
 
 ## 0.1.0-alpha.1 (2026-12-09)
 
