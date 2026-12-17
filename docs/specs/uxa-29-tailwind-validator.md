@@ -1,14 +1,15 @@
 # Spec: Tailwind checks in the design validator (UXA-29)
 
-Status: proposal for Morgan to review. Nothing here is built yet. Five questions need
-Morgan; each has a recommendation in [Questions for Morgan](#questions-for-morgan).
+Status: decided by Morgan on 2026-12-17 (see [Decisions](#decisions)). Step 2 of the plan,
+`design-tokens --check`, is built (PR #26); the rest is not.
 
 In a project whose styling engine is Tailwind, the validator checks the theme and the class
 names, because neither Tailwind nor shadcn does. It compares the theme in code with the Figma
 export and with the installed Tailwind, and it reads the classes in product code for
 primitives, raw values, off-scale spacing, dark-mode logic, and classes that generate nothing.
-Theme mismatches fail the run; class findings are deviations in the backlog, like every other
-finding.
+Every finding is a deviation in the backlog, like every other finding: theme mismatches
+included, so a run fails on them only as it fails on any deviation (a stale backlog, or
+`--strict` without a rationale).
 
 This spec builds on what is on main:
 
@@ -37,21 +38,22 @@ paths in this repo.
 - **No primitive export.** The `Tailwind` collection is never exported, so `primitive-drift`
   no longer compares a primitive export with Tailwind. It checks what the build already reads:
   every `Theme` variable that aliases a Tailwind variable, with the value Figma resolves it
-  to, against the installed `tailwindcss`. The build only warns about these; the validator
-  makes them an error.
+  to, exactly against one shipped mapping of Tailwind's variables to their Figma values.
 - **No `Spacing`, `Radius` or `Elevation` collection.** Spacing steps come from a default
   list that matches the Figma mirror's 35 steps. Radius is in `Theme` (`radius/xs` to
-  `radius/4xl` and `radius/full`), so every `rounded-*` size is semantic. Shadows are effect
-  styles with Tailwind's values, not variables, so shadows are no longer a semantic
-  namespace by default ([question 4](#4-shadows-are-tailwinds-not-the-themes)).
+  `radius/4xl` and `radius/full`), so every `rounded-*` size is semantic. Shadows stay
+  semantic, but come from the Figma effect styles, which the token build must learn to
+  export ([decision 4](#4-shadows-are-theme-owned)).
 - **Namespaced tokens and the bridge.** Token names keep the namespace again
   (`--shadcnui-color-primary`), so the existing prefix test works. The bridge's names
   (`--color-primary` in `@theme inline`, `--primary` under `:root` and `.dark`) count as the
   token they map to, never as stray or unknown variables.
 - **`figma-only/`** is left out by the starter's `exclude`, so the drift checks never see it.
-- **Unchanged copies of shadcn.** The starter can't edit its copies (starters decision 2),
-  so the 23 edits the first draft proposed (`ring-[3px]` to `ring-3`, deleting
-  `origin-top-center`) become seeded exemptions.
+- **Few edits to shadcn's copies.** The starter keeps its copies as upstream writes them
+  (starters decision 2), except the 7 edits that move the overlay, destructive text and
+  slider thumb onto theme colours ([decision 2](#2-the-overlay-and-white-get-theme-colours)).
+  The first draft's other edits (`ring-[3px]` to `ring-3`, deleting `origin-top-center`)
+  become seeded exemptions.
 - **Every Tailwind app, every template.** Class lists are read from Vue templates, HTML and
   Svelte as well as JSX, and Tailwind is detected per app.
 - **No `tier`.** The first draft depended on a `tier` setting that #16 dropped.
@@ -61,11 +63,11 @@ paths in this repo.
 - [How it turns on](#how-it-turns-on)
 - [What it reads](#what-it-reads)
 - [The checks](#the-checks)
-- [Theme errors: a second kind of error](#theme-errors-a-second-kind-of-error)
+- [Theme findings are deviations](#theme-findings-are-deviations)
 - [What happens to the existing rules](#what-happens-to-the-existing-rules)
 - [Config](#config)
 - [Conflicts with shadcn's components](#conflicts-with-shadcns-components)
-- [Questions for Morgan](#questions-for-morgan)
+- [Decisions](#decisions)
 - [Settled in this spec](#settled-in-this-spec)
 - [Implementation plan](#implementation-plan)
 - [How the numbers and claims were checked](#how-the-numbers-and-claims-were-checked)
@@ -79,8 +81,9 @@ Two switches, one per kind of check:
   They check the project's one theme, so they run once per project.
 - **The class checks** (`primitive-class`, `arbitrary-value`, `off-scale-spacing`,
   `dark-variant-on-semantic`, `unknown-class`) run per app, for every app that uses
-  Tailwind, when `tokens.engine` is `"tailwind"`. An app uses Tailwind when both hold, as the
-  starters spec says (decision 5):
+  Tailwind. With `tokens.engine` `"tailwind"` they are on. Without it they are an opt-in,
+  `validate.tailwind.classes: true` ([decision 5](#5-class-checks-without-the-engine-are-an-opt-in)).
+  An app uses Tailwind when both hold, as the starters spec says (decision 5):
   - its `package.json` (the nearest one at or above the app's folder, up to the project
     root) lists `tailwindcss` in `dependencies` or `devDependencies`;
   - one of its global stylesheets imports Tailwind (`@import "tailwindcss"`, or
@@ -89,10 +92,17 @@ Two switches, one per kind of check:
   `apps[].stack.styling` is not read. A project in Production mode can have an app on
   Tailwind and another on CSS modules; the class checks run on the first only.
 
-With any other engine (or none), the validator behaves exactly as today. When an app uses
-Tailwind but the engine is not `"tailwind"`, the summary says so on one line and the class
-checks stay off for it: without the engine there is no semantic tier in Tailwind's
-namespaces to check against. See [question 5](#5-class-checks-without-the-engine).
+With no engine and no opt-in, the validator behaves exactly as today, except one line in
+the summary when an app uses Tailwind:
+
+```text
+  The app `web` uses Tailwind, but its classes aren't checked. To check them, set `validate.tailwind.classes` to true in .uxagent/config.json. The first run lists every class that uses Tailwind's defaults where a design system would use its own theme (colour, radius, shadow): the backlog of what to move into the theme.
+```
+
+The setup skill makes the same offer. With the opt-in and no engine, every class rule runs.
+`primitive-class` then flags Tailwind's own defaults in the semantic namespaces
+(`bg-blue-600`, `rounded-lg`, `shadow-md`), and a project that wraps them in its own theme
+(an `@theme` in its global CSS, or the token build with the engine) clears them.
 
 For each Tailwind app, the validator needs Tailwind 4 where the app can resolve it:
 
@@ -109,8 +119,7 @@ For each Tailwind app, the validator needs Tailwind 4 where the app can resolve 
   the code says why in a comment.
 
 The two drift checks also need the token export and the `design-tokens` command. When
-either is missing, those two checks are off and the summary says so on one line. They never
-fail the run for that reason.
+either is missing, those two checks are off and the summary says so on one line.
 
 ## What it reads
 
@@ -259,14 +268,13 @@ but it is marked unstable, so the public API is used.
 
 ## The checks
 
-Eight rules, each with a new id. Two are theme errors, which fail the run. Six are
-deviations. Ids follow the existing style: lowercase, hyphenated, saying what is wrong, no
+Eight rules, each with a new id, all deviations. Ids follow the existing style: lowercase, hyphenated, saying what is wrong, no
 engine prefix.
 
 | Rule | Kind | Compares | Catches |
 | --- | --- | --- | --- |
-| `primitive-drift` | Theme error | The values Figma gives the Tailwind variables the theme aliases vs. the installed `tailwindcss/theme.css` | The Figma mirror out of date after a Tailwind upgrade, a primitive edited in Figma |
-| `theme-drift` | Theme error | What the token build would write from the export vs. the theme file | Hand edits to the theme, Figma changes not built yet |
+| `primitive-drift` | Deviation | The values Figma gives the Tailwind variables the theme aliases vs. the shipped mapping of Tailwind to Figma values | The Figma mirror out of date after a Tailwind upgrade, a primitive edited in Figma |
+| `theme-drift` | Deviation | What the token build would write from the export vs. the theme file | Hand edits to the theme, Figma changes not built yet |
 | `stray-theme-variable` | Deviation | The global CSS vs. the theme | Variables `shadcn add` wrote into the global CSS |
 | `primitive-class` | Deviation | Product code | `bg-blue-600`, `text-white`, where the category must be semantic |
 | `arbitrary-value` | Deviation | Product code | `p-[13px]`, `bg-[#ff0000]` |
@@ -280,29 +288,51 @@ class is quoted as written, variants included. One entry per class per line.
 
 ### `primitive-drift`
 
-**Kind:** theme error. Not written to the backlog; listed after the summary; exit 1.
+**Kind:** deviation.
 
-**Compares.** Each entry of `tailwind.targets` from `design-tokens --check --json` whose
-`differs` is true: a Tailwind variable that a `Theme` variable aliases, where the value
-Figma resolves the alias to is not the installed Tailwind's. The comparison is the build's
-(`compareWithTailwind`):
+**The mapping.** uxagent ships one file, `scripts/design-tokens/tailwind-figma.json`, that
+gives each Tailwind variable its exact Figma value for one Tailwind version:
 
-- Colours: Tailwind's OKLCH is converted to sRGB, 8 bits per channel, clipped to the sRGB
-  range (a Figma file in sRGB holds the clipped value). They are equal when every channel
-  is within `COLOR_TOLERANCE`, 3 today ([question 3](#3-how-close-colours-must-be)).
-- Spacing: `spacing/<n>` is compared with `n × --spacing`.
-- Line heights: Tailwind's ratio times the font size, or the ratio when Figma holds one.
-- Lengths: `rem` is 16 px. Equal within 0.01 px. Weights as numbers.
+```json
+{ "tailwind": "4.3.5",
+  "values": {
+    "--color-neutral-900": { "figma": "#171717", "tailwind": "oklch(20.5% 0 0)" },
+    "--spacing": { "figma": 4, "tailwind": "0.25rem" } } }
+```
+
+It is written once, from the starter's Figma file, by a tool in `tools/`, so the rounding in
+that file is the reference. Every project's Figma file, from the starter or not, must match
+it exactly: nobody should change Tailwind's variables in Figma. Code is never flagged for
+Tailwind's values. The installed Tailwind is always right; this rule finds errors in the
+Figma file only.
+
+**Compares**, exactly, with no tolerance:
+
+1. **Figma against the mapping.** Each entry of `tailwind.targets` from
+   `design-tokens --check --json`: the value Figma resolves an alias to (`figmaValue`) with
+   the mapping's `figma` for that variable. A colour is compared as 8-bit hex with alpha, a
+   number as a number.
+2. **Tailwind against the mapping.** The installed Tailwind's value for each variable the
+   export aliases with the mapping's `tailwind`, as text. A difference means a Tailwind
+   release changed a default: the mapping is updated in a uxagent release, and until then
+   the finding says the mapping is for another Tailwind version.
 
 A Tailwind variable the export doesn't alias is not checked, because the `Tailwind`
-collection is never exported: only the values the theme uses can drift in a way code shows.
-A target Tailwind doesn't define at all is not this rule's: the build stops on it, so it is
-a `theme-drift` finding (the theme can't be built) with the build's own message.
+collection is never exported: only the values the theme uses can show in code. A target
+Tailwind doesn't define at all is not this rule's: the build stops on it, so it is a
+`theme-drift` finding (the theme can't be built) with the build's own message.
+
+To check when building it: whether the starter's Figma values equal a plain conversion of
+Tailwind's OKLCH (the build's `oklchToRgb`). If they do, the mapping is computed from the
+installed Tailwind and nothing is shipped; the comparison stays exact. The token build's
+own warning (`COLOR_TOLERANCE`, 3) moves to the same comparison, so the build and the
+validator agree.
 
 **Findings**, one per Tailwind variable, on the line of the first alias to it in the
 unpacked `Theme` mode file:
 
-`` `Tailwind/color/blue/600` (`--color-blue-600`) is #1d4ed8 in Figma and #155dfc in Tailwind 4.3.5 (oklch(54.6% 0.245 262.881)). ``
+- `` `Tailwind/color/blue/600` (`--color-blue-600`) is #1d4ed8 in Figma; Tailwind's value is #155dfc (oklch(54.6% 0.245 262.881)). ``
+- `` `--color-blue-600` is oklch(55% 0.25 262) in the installed Tailwind 4.4.0; uxagent's mapping is for Tailwind 4.3.5 (oklch(54.6% 0.245 262.881)). ``
 
 **The explanation and the fixes** print once, after the findings, for every changed
 primitive together. Simplest first:
@@ -323,8 +353,8 @@ design-validator: 1 Tailwind value in Figma differs from Tailwind 4.3.5.
 
 The aliasing list comes from `aliases`, shown by their Figma names. The closest Tailwind
 colour is the one with the smallest OKLab distance to the Figma value; it is printed only
-for colours. A Tailwind upgrade that changes a default shows here the same way, and fix 1
-is then "update the mirror in Figma".
+for colours. After a Tailwind upgrade that changes a default, the advice is instead to
+update uxagent, then set the Figma variables it lists.
 
 **Config:** none.
 
@@ -332,12 +362,12 @@ is then "update the mirror in Figma".
 `colorSpace` says so, and the comparison then converts to P3 instead of clipping (a change
 to `compareWithTailwind`, so the build agrees).
 
-**Contract and backlog:** a theme error, so `validate.exemptions` cannot cover it and it is
-never in the backlog.
+**Contract and backlog:** a deviation, in the backlog. It can be exempted with a reason,
+for example while Figma catches up with a Tailwind upgrade.
 
 ### `theme-drift`
 
-**Kind:** theme error.
+**Kind:** deviation.
 
 **Compares.** The `theme.differences` from `design-tokens --check --json`: every
 declaration the build would write (each mode block, the bridge's plain names under `:root`
@@ -364,7 +394,7 @@ One line of advice after them:
 **False positives:** none expected: both sides come from the same code. A project that
 customized `design-tokens` gets its own build compared, which is right.
 
-**Contract and backlog:** a theme error. It replaces the contract's line "The validator
+**Contract and backlog:** a deviation. It replaces the contract's line "The validator
 never checks it" for the theme file, with the engine: the theme is still never linted by
 the style rules, only compared with its source.
 
@@ -406,16 +436,17 @@ file it names, and an edit to the theme is a `theme-drift` error.
 second compiler. See [How a class is judged](#how-a-class-is-judged-tailwinds-compiler).
 
 **Finding:** `` `bg-blue-600` reads a Tailwind primitive; colour comes from the semantic tier. ``
-The category word (colour, radius) is the namespace the class reads; the validator finds it
+The category word (colour, radius, shadow) is the namespace the class reads; the validator finds it
 by building the class against a theme with only that namespace taken out, so the detail
 never names a value. For a class that names a primitive with a modifier (`bg-black/50`), the
 base colour is what is reported.
 
 **Config:** `validate.tailwind.semantic`, the namespaces that must be semantic. Default:
-`["color", "radius"]`. Everything else (spacing, type scale, weights, leading, tracking,
-shadows, breakpoints, containers, blur, easing, animation) may be used straight from
-Tailwind's defaults, because the Figma file mirrors them: spacing in the `Tailwind`
-collection, shadows as effect styles with Tailwind's values. Type is semantic in the theme
+`["color", "radius", "shadow", "inset-shadow", "drop-shadow", "text-shadow"]`. Everything
+else (spacing, type scale, weights, leading, tracking, breakpoints, containers, blur, easing,
+animation) may be used straight from Tailwind's defaults, because the Figma file mirrors
+them in the `Tailwind` collection. Shadows come from the theme once the token build exports
+the Figma effect styles ([decision 4](#4-shadows-are-theme-owned)). Type is semantic in the theme
 (`text/*`, `font-weight/*` in `Theme` alias Tailwind's), and the bridge redefines those
 names, so `text-sm` reads the theme either way.
 
@@ -495,10 +526,10 @@ rule's, so it is never reported twice.
 **Kind:** deviation.
 
 **Compares.** A class with `dark` anywhere in its variant chain (`dark:hover:bg-input/50`,
-`dark:data-[state=checked]:bg-primary`) whose utility sets a colour or a radius (the
+`dark:data-[state=checked]:bg-primary`) whose utility sets a colour, a shadow or a radius (the
 namespaces of `validate.tailwind.semantic`), read from the CSS the class generates (a
 colour property, including Tailwind's `--tw-ring-color`, `--tw-shadow-color` and the like;
-`border-radius`). The dark variant is found by name: the `dark` variant, and a custom
+`box-shadow`; `border-radius`). The dark variant is found by name: the `dark` variant, and a custom
 variant the entry stylesheet declares with `@custom-variant dark` (the starter declares
 `@custom-variant dark (&:is(.dark *));`).
 
@@ -540,26 +571,13 @@ the global stylesheet style it.
 - Class lists in data (`const sizes = { sm: 'h-8' }`, used later): not read at all, so not
   checked. Listed in the contract's "what is not checked".
 
-## Theme errors: a second kind of error
+## Theme findings are deviations
 
-Today the validator has one kind of error, the scoping error. This spec adds a second, the
-**theme error**: the theme in code disagrees with its source. It behaves like a scoping
-error:
-
-- never in the backlog, never exempted, listed after the summary with file, line, and rule;
-- exit 1 with or without `--strict`;
-- rationale never excuses it, because the fix is always a rebuild or a change in Figma.
-
-In code: `GATE_RULES` grows to `['unscoped-style', 'global-component-leak', 'primitive-drift', 'theme-drift']`,
-and a new `THEME_RULES` names the last two so the summary can print them under their own
-heading. The contract marks them `**Theme error.**`, and `test/docs/docs-agree.mjs` accepts
-either marker as a gate. The exemption error message changes from "Scoping errors can't be
-exempted" to name the kind of error it is.
-
-Why errors and not deviations: CI already fails on a stale backlog, and a Figma change not
-built yet is the same kind of staleness. A changed primitive means code and Figma show
-different colours with no way to agree short of a fix. See
-[question 1](#1-should-theme-drift-fail-the-run).
+`primitive-drift` and `theme-drift` are deviations like the rest: in the backlog, exempted
+only with a reason, and failing a run only as any deviation does. The validator keeps one
+kind of error, the scoping error; `GATE_RULES` doesn't change. In the summary, the two
+rules' findings come first, under their own heading, because their fix is in Figma or a
+rebuild, not in code. A new `THEME_RULES` names them for that.
 
 ## What happens to the existing rules
 
@@ -591,15 +609,14 @@ to run `npx uxagent design-tokens` again.
 
 ## Config
 
-New keys, all under `validate.tailwind`, an object read only with the engine. With another
-engine the key is allowed and ignored, and the summary says so once, so a project can turn
-the engine on and off without editing it.
+New keys, all under `validate.tailwind`.
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `validate.tailwind` | object | `{}` | Settings for the Tailwind checks. |
+| `validate.tailwind.classes` | true, false, or `null` | `null`: on with `tokens.engine` `"tailwind"`, off without | Whether the class checks run in apps that use Tailwind. Set `true` to check them without the engine. |
 | `validate.tailwind.entry` | path, list of paths, or `null` | `null`: for each app, the stylesheet among `validate.globalStylesheets` and `components.json`'s `tailwind.css` that is in its folder and imports `tailwindcss` | The stylesheet Tailwind compiles from, for the class checks. |
-| `validate.tailwind.semantic` | list of Tailwind namespaces | `["color", "radius"]` | Namespaces a class must take from the semantic tier, never from Tailwind's defaults. Read by `primitive-class`, `dark-variant-on-semantic`, and the "is a token" test. |
+| `validate.tailwind.semantic` | list of Tailwind namespaces | `["color", "radius", "shadow", "inset-shadow", "drop-shadow", "text-shadow"]` | Namespaces a class must take from the semantic tier, never from Tailwind's defaults. Read by `primitive-class`, `dark-variant-on-semantic`, and the "is a token" test. |
 | `validate.tailwind.spacingSteps` | list of numbers | the 35 steps of Tailwind's named scale (see `off-scale-spacing`) | The on-scale spacing steps. |
 | `validate.tailwind.knownClasses` | list of `{ "class", "for" }` | `[]` | Classes used on purpose that generate nothing. |
 | `validate.tailwind.classFunctions` | list of names | `[]` | Functions whose string arguments are class lists, besides `cn`, `clsx`, `classnames`, `cx`, `twMerge`, `twJoin`, `cva`, and `tv`. |
@@ -620,15 +637,15 @@ project fills in.
 Counted in shadcn's `new-york-v4` sources: 50 components, 6,151 lines, 3,125 class uses,
 read as the extraction rules above say, compiled with Tailwind 4.3.5, shadcn's neutral theme
 mapped as the token build writes it, and `tw-animate-css` imported. The counts are from the
-first draft; the decisions below that changed (shadows, `rounded-xs`, no edits) only remove
-findings, so no count went up.
+first draft.
 
-**The principle for deciding:** the starter ships pinned, unchanged copies of shadcn's
-components (starters decision 2), so re-adding a component or comparing with upstream stays
-easy and the refresh tool never fights local edits. Nothing is solved by editing a copy.
-Everything is solved in the theme (the design system defines the value), in the rule's
-defaults, or with an exemption the starter seeds, narrowed to the folder and, where
-possible, to the classes.
+**The principle for deciding:** the starter ships pinned copies of shadcn's components
+(starters decision 2), so re-adding a component or comparing with upstream stays easy. A
+copy is edited only where the design system must own a value shadcn hard-codes: the 7
+edits of [decision 2](#2-the-overlay-and-white-get-theme-colours). The refresh tool
+re-applies them after each refresh, as a small patch, and fails if one no longer applies.
+Everything else is solved in the theme, in the rule's defaults, or with an exemption the
+starter seeds, narrowed to the folder and, where possible, to the classes.
 
 The folder is the one `components.json` names under `aliases.ui`, as a project path:
 `src/components/ui/` in a React prototype or a Production app at `src`. Setup writes the
@@ -636,7 +653,7 @@ exemptions with the app's real path.
 
 | Rule | Found | Examples | Decision | Why |
 | --- | --- | --- | --- | --- |
-| `primitive-class` | 7 uses, 7 files (49 in the first draft) | `bg-black/50` ×4, `text-white` ×2, `bg-white` ×1 | **Exempt** by class | Shadows (38) are no longer semantic, and `rounded-xs` (4) is in `Theme`. The Figma file binds `color/black` and `color/white` as listed exceptions for the same three cases. |
+| `primitive-class` | 49 uses, 31 files | `shadow-xs` ×15, `shadow-md` ×8, `shadow-lg` ×6, `rounded-xs` ×4, `bg-black/50` ×4, `text-white` ×2, `bg-white` ×1 | **Theme** for shadows (38) and `rounded-xs` (4); **change** the other 7 to three new theme colours | Shadows pass once the token build exports the effect styles. `rounded-xs` is in `Theme`. The 7: [decision 2](#2-the-overlay-and-white-get-theme-colours). |
 | `arbitrary-value` | 109 bracketed values, 34 files. In the rule's scope: 38 uses, 22 files | `ring-[3px]` ×22 (19 files), `rounded-[2px]` ×3, `rounded-[calc(var(--radius)-5px)]` ×3, `ml-[-0.45rem]`, `p-[3px]`, `text-[0.8rem]` ×2, `shadow-[0_0_0_1px_var(--sidebar-border)]` ×2 | **Relax** the rule to token categories (done above: drops 71 uses such as `min-w-[8rem]` ×7, `h-[1.15rem]`, `transition-[color,box-shadow]` ×12, `bg-[Canvas]`); **exempt** the 38 by class | shadcn's fine tuning. `ring-[3px]` has a twin, `ring-3`, but the copies stay unchanged. |
 | `off-scale-spacing` | 1 use, 1 file | `h-[calc(--spacing(5.5))]` in `combobox.tsx` | **Default steps** cover the other 21 steps shadcn uses; **exempt** the one class | 5.5 is not a step of Tailwind's named scale. |
 | `dark-variant-on-semantic` | 51 uses, 20 files | `dark:bg-input/30` ×10, `dark:aria-invalid:ring-destructive/40` ×9, `dark:hover:bg-input/50` ×3, `dark:bg-destructive/60` ×2, `dark:bg-transparent` ×2 | **Exempt** the components folder for this rule | It is systemic (two in five components), and moving it into the theme means new semantic variables shadcn does not have (the Figma file's ten `figma-only/` helpers), then rewriting 51 classes. Product code is still checked. |
@@ -654,9 +671,6 @@ starters spec already gives:
 "exemptions": [
   { "files": "src/components/ui/**", "rules": ["dark-variant-on-semantic"],
     "why": "shadcn's own dark-mode adjustments, kept as upstream writes them" },
-  { "files": "src/components/ui/**", "rules": ["primitive-class"],
-    "classes": ["bg-black/50", "text-white", "bg-white"],
-    "why": "shadcn's overlays, destructive text, and slider thumb; listed exceptions in the Figma file too" },
   { "files": "src/components/ui/**", "rules": ["arbitrary-value"],
     "classes": ["ring-[3px]", "rounded-[2px]", "rounded-[4px]", "rounded-[calc(var(--radius)-5px)]", "text-[0.8rem]", "p-[3px]",
                 "ml-[-0.45rem]", "ml-[-0.35rem]", "mr-[-0.45rem]", "mr-[-0.35rem]",
@@ -673,82 +687,63 @@ The class lists are generated by the refresh tool (starters spec, decision 2) fr
 pinned copies, so a refresh that brings a new arbitrary value updates the seed in the same
 change, and the starter test below catches one that doesn't.
 
-**What the starter's theme must hold** for the starter to pass with `--strict`: nothing
-beyond what the `Theme` collection has today (radius `xs` to `4xl` and `full`, the sidebar
-and chart colours).
+**What the starter's theme must hold** for the starter to pass with `--strict`, beyond what
+the `Theme` collection has today (radius `xs` to `4xl` and `full`, the sidebar and chart
+colours):
+
+- three colours, with working names `overlay` (black at 50% in both modes),
+  `on-destructive` (white) and `thumb` (white), bound in the Figma file where it now uses
+  `color/black` and `color/white` as listed exceptions;
+- the shadows `shadow-2xs` to `shadow-2xl`, from the effect styles, through the token build.
 
 A later `shadcn add` brings its own findings. They are deviations, so the run still exits 0;
 `arbitrary-value` names the twin class where there is one, so the fix is quick. The
 `design-add-components` skill should say this.
 
-## Questions for Morgan
+## Decisions
 
-The first three were open in the first draft. The last two are new, from the decisions
-since. Each recommendation is easy to reverse: a rule list, a constant, or a default.
+Morgan decided these on 2026-12-17. Each is also a comment on UXA-29.
 
-### 1. Should theme drift fail the run?
+### 1. Theme drift is a deviation
 
-`primitive-drift` and `theme-drift` as theme errors (exit 1, never in the backlog, never
-exempted), or as deviations?
+`primitive-drift` and `theme-drift` go in the backlog like other findings. They can be
+exempted with a reason, for example during a Tailwind upgrade, and don't fail the run on
+their own. See [Theme findings are deviations](#theme-findings-are-deviations).
 
-**Recommended: errors.** The theme is generated, so any difference is either a hand edit or
-a Figma change not built yet, and the fix is always the same command or a change in Figma.
-The cost: a Tailwind upgrade that changes a default the theme uses fails CI until Figma is
-updated. That is the point of the check, and the message says how to fix it. To reverse:
-move the two ids from `GATE_RULES` to `DEVIATION_RULES`.
+### 2. The overlay and white get theme colours
 
-### 2. Exempt the overlay and white by class, or give them variables?
+shadcn's `bg-black/50` (dialog, sheet, drawer and alert-dialog overlays), `text-white`
+(destructive button and badge) and `bg-white` (slider thumb) move onto three new `Theme`
+colours, so designers own them in Figma. The starter's copies change in those 7 places, and
+the refresh tool re-applies the edits. The exemption `classes` field stays, for the
+`arbitrary-value` and `unknown-class` findings.
 
-For `bg-black/50` (4 overlays), `text-white` (destructive button and badge) and `bg-white`
-(slider thumb) in shadcn's components.
+### 3. Colours match exactly
 
-**Recommended: exempt by class**, with the new `classes` field on exemptions. It keeps the
-copies unchanged, which the starter requires, and it keeps every other class in those files
-checked: a `bg-blue-600` added to `button.tsx` is still a finding. A file-level exemption
-would hide exactly the edits the rule is for. This now also matches the Figma file, which
-binds `color/black` and `color/white` as listed exceptions for the same three cases. The
-alternative is three new semantic variables (overlay, on-destructive, thumb) and seven edits
-to upstream code.
+No tolerance. Figma's values must equal one shipped mapping of Tailwind's variables to
+Figma values, and Tailwind's own values are never wrong. See
+[`primitive-drift`](#primitive-drift).
 
-### 3. How close colours must be
+### 4. Shadows are theme-owned
 
-**Recommended: within 3 per channel in sRGB, 8 bits, after clipping, the tolerance the
-token build already uses** (`COLOR_TOLERANCE` in `scripts/design-tokens/tailwind.mjs`). The
-first draft proposed 1. The validator takes its answer from the build, so the two can't
-disagree, and a build of your real `Theme` export passed with 3 (UXA-22). Converting
-Tailwind's OKLCH to sRGB and Figma's own rounding each move a channel by 1 or so; 3 allows
-for both and still catches any edit a designer can see. To reverse: change the constant,
-which moves the build and the validator together.
+`shadow` is a semantic namespace, like colour and radius. This needs new work in the token
+build: export the Figma effect styles (`shadow/2xs` to `shadow/2xl`) as
+`--<namespace>-shadow-*` and bridge them to Tailwind's `--shadow-*`. Effect styles aren't in
+the variables export, so this goes through `styles.json` or a new reader. Whether it is
+part of UXA-29 or its own issue is for Morgan to decide. Until it ships, shadcn's 38 shadow
+uses are findings, so it should land before or with the class checks.
 
-### 4. Shadows are Tailwind's, not the theme's
+### 5. Class checks without the engine are an opt-in
 
-The first draft made `shadow-*` semantic through an `Elevation` collection. The new Figma
-file has no such collection: its shadows are effect styles (`shadow/2xs` to `shadow/2xl`)
-with Tailwind's values, which the token build doesn't turn into variables.
-
-**Recommended: treat shadows like spacing**, a scale the Figma file mirrors from Tailwind
-and that code may use directly. So `validate.tailwind.semantic` defaults to
-`["color", "radius"]`, and shadcn's 38 shadow uses (`shadow-xs`, `shadow-md`, `shadow-lg`)
-pass with no exemption. What's lost: a project can't yet say "our shadows are ours" through
-Figma. To reverse, per project: add `"shadow"` to `semantic`, once the token build exports
-effect styles as `--shadow-*` variables (a later idea).
-
-### 5. Class checks without the engine
-
-An app can use Tailwind while `tokens.engine` is `null`: an existing codebase in
-Production mode, or a project that chose no starter.
-
-**Recommended: class checks only with the engine.** Without it, the theme isn't in
-Tailwind's namespaces, so every colour class would read a "primitive" and the findings would
-be noise. The summary says once that the app uses Tailwind and how to turn the checks on
-(set the engine and build the theme). UXA-30, existing codebases without a design system,
-is where turning it on for them belongs. To reverse: run `arbitrary-value`, `off-scale-spacing`
-and `unknown-class` without the engine, since they don't need a semantic tier.
+A big backlog on an existing codebase is fine: it is the list of what to move from generic
+Tailwind into the project's own system. So without the engine the class checks are offered
+(the summary line and the setup skill) and turned on with `validate.tailwind.classes`. Once
+on, every class rule runs, `primitive-class` included. UXA-30 should make this offer part
+of onboarding an existing codebase.
 
 ## Settled in this spec
 
-Decided here, with the reason, so they need no answer unless Morgan disagrees. The first
-four are the issue's open questions.
+Decided here, with the reason. The first four are the issue's open questions.
 
 - **Property-specific namespaces** (`--background-color-*`, `--text-color-*`): not now, and
   the validator needs nothing for them. They work in Tailwind 4.3.5 (with
@@ -766,8 +761,8 @@ four are the issue's open questions.
 - **The neutral fallback theme:** the shadcn starter is it. The starters spec ships its
   `Theme.zip` export as a seed, so a project that picks the starter has a theme built by the
   token build from day one, and every check, `theme-drift` included, works the same as with
-  the user's own Figma file. A project that picks `none` has no engine and no Tailwind
-  checks until it sets one up.
+  the user's own Figma file. A project that picks `none` has no engine; its class checks are
+  an opt-in.
 - **Rule ids** have no engine prefix (`primitive-class`, not `tw-primitive-class`). No
   existing id has one, and an id is forever.
 - **Tailwind API:** `compile()` and one `build()`, the public API.
@@ -791,21 +786,24 @@ starter's files (UXA-26, UXA-28); until then it runs on a fixture.
 | `src/config/defaults.mjs`, `src/config/load.mjs` | `validate.tailwind` defaults and its key check; `exemptions[].classes`. |
 | `schema/config.schema.json`, `docs/configuration.md` | The new options. |
 | `scripts/design-tokens/build.mjs`, `tailwind.mjs` | `bridge` on manifest entries; a `check()` that runs the build in memory and compares with the theme file; `tailwind.targets` with `nearest`; `--tailwind-dir` for `readTailwindTheme`. |
+| `scripts/design-tokens/tailwind-figma.json` (new), `tools/tailwind-figma.mjs` (new) | The mapping of Tailwind's variables to their Figma values, and the tool that writes it from the starter's Figma file and the installed Tailwind. Not needed if the values turn out to be a plain conversion. |
+| `scripts/design-tokens/` (effect styles) | Export the Figma effect styles as `--<namespace>-shadow-*` and bridge them to `--shadow-*` (decision 4), unless Morgan makes it its own issue. |
 | `scripts/design-tokens/index.mjs` | `--check`, `--check --json`, `--tailwind-dir`. Writes nothing in check mode. |
 | `agents/skills/design-tokens/SKILL.md` | `--check`, in a line. |
-| `scripts/design-validator/settings.mjs` | `THEME_RULES`, `CLASS_RULES`, the new deviations, `GATE_RULES` with the theme errors, `STYLE_RULES` without the class and theme rules; `engine`; the "is a token" test with bridge names; `tailwind` settings; exemptions with `classes`. |
+| `scripts/design-validator/settings.mjs` | `THEME_RULES`, `CLASS_RULES`, the new deviations, `STYLE_RULES` without the class and theme rules; `engine` and `tailwind.classes`; the "is a token" test with bridge names; `tailwind` settings; exemptions with `classes`. |
 | `scripts/design-validator/lib/tailwind.mjs` (new) | Detect Tailwind per app; load `@tailwindcss/node` or `tailwindcss`; the two compilers; build classes and attribute the CSS to each. |
 | `scripts/design-validator/lib/scanner.mjs` (new) | The scanner moved out of `inline-styles.mjs`, plus reading markup attributes in templates and HTML. |
 | `scripts/design-validator/class-names.mjs` (new) | Find class lists in source files, as the table above says. |
 | `scripts/design-validator/classes.mjs` (new) | `primitive-class`, `arbitrary-value`, `off-scale-spacing`, `dark-variant-on-semantic`, `unknown-class`; the "not checked" count. |
 | `scripts/design-validator/theme.mjs` (new) | `primitive-drift` and `theme-drift`: run `design-tokens --check --json`, report, write the explanation and fixes. |
 | `scripts/design-validator/plugin.mjs` | `stray-theme-variable`; the "is a token" test for `non-token-variable` and `local-token-override`; bridge names resolved to their token for the token-usage rules. |
-| `scripts/design-validator/validate.mjs` | Wire the new checks; print theme errors under their own heading; the "not checked" line; one line for each check that is off and why. |
-| `agents/reference/design-in-code.md` | A "Tailwind projects" section: the rules table under `### Tailwind rules` (with `**Theme error.**` on the two), what is read, what is not checked, and the fixes. Update "Validation and linting" and "Exit codes and CI" for the second kind of error. |
-| `agents/skills/design-validator/SKILL.md` | What it reads with the engine; the `validate.tailwind` keys; settling theme errors; replace the limit "Utility classes written in markup are not CSS the validator sees". |
+| `scripts/design-validator/validate.mjs` | Wire the new checks; print the theme findings first, under their own heading; the opt-in line for Tailwind apps without class checks; the "not checked" line; one line for each check that is off and why. |
+| `agents/reference/design-in-code.md` | A "Tailwind projects" section: the rules table under `### Tailwind rules`, what is read, what is not checked, and the fixes. Update "Validation and linting" for the theme findings. |
+| `agents/skills/design-validator/SKILL.md` | What it reads with the engine; the `validate.tailwind` keys; settling theme findings in Figma; offering the class checks without the engine; replace the limit "Utility classes written in markup are not CSS the validator sees". |
 | `agents/skills/design-add-components/SKILL.md` | One line: after `shadcn add`, run the validator and fix or exempt the new classes. |
-| `test/docs/docs-agree.mjs` | Read the `### Tailwind rules` table; accept `**Theme error.**` as a gate marker. |
+| `test/docs/docs-agree.mjs` | Read the `### Tailwind rules` table. |
 | `docs/architecture.md` | "The validator": the class and theme checks, the `--check` handoff, loading Tailwind by path. |
+| The shadcn starter (UXA-26's refresh tool and copies) | The 7 edits of decision 2 as a patch the refresh tool re-applies; the three new colours in the Figma file and its `Theme.zip` seed. |
 | `package.json` | `tailwindcss` and `@tailwindcss/node` as dev dependencies, pinned, for the tests only. Not `requires`, not a peer dependency. |
 | `changes/<version>.json`, `CHANGELOG.md` | `npm run changes` after the last script or skill change; a line for people. |
 
@@ -823,7 +821,8 @@ starter's files (UXA-26, UXA-28); until then it runs on a fixture.
    `defaultVariants`, template literals, Vue `:class` arrays and objects, HTML, Svelte);
    class attribution against a known list.
 5. The class rules, one commit each, each with a fixture that fails without it.
-6. `stray-theme-variable`, then `primitive-drift` and `theme-drift`.
+6. `stray-theme-variable`, then `primitive-drift` (with the mapping) and `theme-drift`.
+   `--check` switches from the tolerance to the mapping in the same step.
 7. The skill and contract text, architecture, the change log.
 8. The starter check: a test that builds a project from the shadcn starter (once its files
    exist; until then, a fixture of six of shadcn's components covering every conflict above)
@@ -841,7 +840,7 @@ New suites in `test/design-validator/`, built on `makeProject` in `helpers.mjs`,
   aliasing list in both modes; a spacing step); `theme-drift` (hand edit, missing bridge
   line, extra, not built, a target Tailwind lacks); `stray-theme-variable` (an override of a
   bridge name, a new name); the bridge names counting as their tokens in CSS; exit codes;
-  that theme errors cannot be exempted.
+  that theme findings can be exempted with a reason; the opt-in without the engine.
 - `tailwind-setup.test.mjs`: Tailwind 3 or not installed exits 2 with the message; an app
   without Tailwind in an engine project is skipped with a line; a customized
   `design-tokens` without `--check` turns the drift checks off with a line.
@@ -857,8 +856,6 @@ Not in this issue; bullets for the **Later ideas** project if Morgan wants them.
   uses.
 - `style-partial` on classes: `text-sm` without the matching `leading-*`.
 - An `--fix` for `arbitrary-value` findings that have a twin class.
-- Effect styles exported as `--shadow-*` variables, so shadows can be semantic
-  ([question 4](#4-shadows-are-tailwinds-not-the-themes)).
 - Property namespaces from Figma scopes (`TEXT_FILL` to `--text-color-*`) for projects that
   are not on shadcn.
 - Report `origin-top-center` to shadcn.
