@@ -104,12 +104,24 @@ test('an alias with no Tailwind name stops the build', async () => {
   assert.match(r.err, /--shadcnui-odd \(Theme, Light\) points to Tailwind\/misc\/odd, which has no name in Tailwind's theme/);
 });
 
-test("a Figma value that differs from Tailwind's is reported", async () => {
-  const p = project(STARTER, shadcnExports(), { tailwind: TAILWIND_THEME.replace('--color-neutral-900: oklch(20.5% 0 0)', '--color-neutral-900: oklch(30% 0 0)') });
-  const r = await p.run();
+test("a Figma value that differs from uxagent's mapping of Tailwind is reported, exactly", async () => {
+  const zips = shadcnExports();
+  for (const mode of ['Light.tokens.json', 'Dark.tokens.json']) {
+    zips['Theme.zip'][mode] = zips['Theme.zip'][mode].replaceAll('#171717', '#181818').replaceAll('0.090196', '0.094118');
+  }
+  const r = await project(STARTER, zips).run();
   assert.equal(r.code, 0, r.err);
   assert.match(r.err, /1 Tailwind variable the design system points to has a different value in Figma than in Tailwind/);
-  assert.match(r.err, /Tailwind\/color\/neutral\/900 \(--color-neutral-900\): #171717 in Figma, oklch\(30% 0 0\) \(#2E2E2E\) in Tailwind/);
+  assert.match(r.err, /Tailwind\/color\/neutral\/900 \(--color-neutral-900\): #181818 in Figma, #171717 in uxagent's mapping of Tailwind 4\.3\.5/);
+});
+
+test('a Tailwind release that changed a default is reported against the mapping', async () => {
+  const p = project(STARTER, shadcnExports(), { tailwind: TAILWIND_THEME.replace('--color-neutral-900: oklch(20.5% 0 none)', '--color-neutral-900: oklch(30% 0 0)') });
+  const r = await p.run();
+  assert.equal(r.code, 0, r.err);
+  assert.doesNotMatch(r.err, /different value in Figma/);
+  assert.match(r.err, /1 Tailwind variable the design system points to has another value in tailwindcss 4\.3\.5 than in Tailwind 4\.3\.5, which uxagent's mapping is for/);
+  assert.match(r.err, /Tailwind\/color\/neutral\/900 \(--color-neutral-900\): oklch\(30% 0 0\), was oklch\(20\.5% 0 none\)/);
 });
 
 test('without tailwindcss installed, the aliases are written and the run says they were not checked', async () => {
@@ -211,6 +223,7 @@ test('bridge names and Tailwind namespaces', () => {
 
 test("comparing with Tailwind's values", () => {
   assert.deepEqual(oklchToRgb('oklch(20.5% 0 0)'), [23, 23, 23]);
+  assert.deepEqual(oklchToRgb('oklch(20.5% 0 none)'), [23, 23, 23]);
   assert.deepEqual(oklchToRgb('oklch(57.7% 0.245 27.325)'), [231, 0, 11]);
   const decls = { '--spacing': '0.25rem', '--text-sm': '0.875rem', '--text-sm--line-height': 'calc(1.25 / 0.875)', '--radius-md': '0.375rem' };
   const cmp = (p, type, value) => compareWithTailwind(tailwindTarget(p.split('/')), { type, value }, decls);

@@ -115,15 +115,42 @@ export function readTailwindTheme(root) {
 
 // ---- comparing Figma's value with Tailwind's ---------------------------------------------
 
+// uxagent's mapping of Tailwind's variables to their exact Figma values, written by
+// tools/tailwind-figma.mjs from the shadcn starter's Figma file. Figma's values must equal
+// it exactly (no tolerance), and the installed Tailwind's values are compared with it to
+// notice a Tailwind release that changed a default.
+let mapping;
+export function tailwindFigmaMapping() {
+  if (!mapping) mapping = JSON.parse(fs.readFileSync(new URL('./tailwind-figma.json', import.meta.url), 'utf8'));
+  return mapping;
+}
+
+// The mapping's entry for a Figma path in the Tailwind collection
+// (`Tailwind/color/blue/600` or `color/blue/600`), or undefined.
+export function mappedValue(figmaPath) {
+  const key = String(figmaPath).split('/').filter(Boolean);
+  if (isTailwindCollection(key[0])) key.shift();
+  return tailwindFigmaMapping().values[key.join('/')];
+}
+
+// A token's Figma value against the mapping: undefined when they agree, else the
+// difference. `entry` is mappedValue(...).
+export function compareWithMapping(token, entry) {
+  const now = figmaValueOf(token);
+  if (now === null || now === undefined) return undefined;
+  if (token.type === 'color' ? String(now).toUpperCase() === String(entry.figma).toUpperCase() : Number(now) === Number(entry.figma)) return undefined;
+  return `${now} in Figma, ${entry.figma} in uxagent's mapping of Tailwind ${tailwindFigmaMapping().tailwind}`;
+}
+
 const lin = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
 
 // `oklch(57.7% 0.245 27.325)` → [r, g, b] 0–255, clipped to sRGB. Undefined if not OKLCH.
 export function oklchToRgb(value) {
-  const m = String(value).trim().match(/^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)(?:deg)?\s*(?:\/\s*[\d.%]+\s*)?\)$/i);
+  const m = String(value).trim().match(/^oklch\(\s*([\d.]+)(%?)\s+([\d.]+|none)\s+([\d.]+|none)(?:deg)?\s*(?:\/\s*[\d.%]+\s*)?\)$/i);
   if (!m) return undefined;
   const L = m[2] ? Number(m[1]) / 100 : Number(m[1]);
-  const C = Number(m[3]);
-  const h = (Number(m[4]) * Math.PI) / 180;
+  const C = m[3] === 'none' ? 0 : Number(m[3]);
+  const h = ((m[4] === 'none' ? 0 : Number(m[4])) * Math.PI) / 180;
   const a = C * Math.cos(h);
   const b = C * Math.sin(h);
   const l_ = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;

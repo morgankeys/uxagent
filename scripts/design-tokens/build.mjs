@@ -8,7 +8,7 @@ import { checkAlpha, readDeclarations } from './guard.mjs';
 import { PipelineError } from './errors.mjs';
 import { targetKey } from './settings.mjs';
 import { className, readStyles, renderStyles, styleProblems } from './styles.mjs';
-import { bridgeNames, compareWithTailwind, figmaValueOf, hexOf, isTailwindCollection, nearestColor, readTailwindTheme } from './tailwind.mjs';
+import { bridgeNames, compareWithMapping, compareWithTailwind, figmaValueOf, hexOf, isTailwindCollection, mappedValue, nearestColor, readTailwindTheme, tailwindFigmaMapping } from './tailwind.mjs';
 
 export { PipelineError };
 
@@ -344,21 +344,28 @@ function checkTailwind(written, root, rel, from = root) {
     if (missing) {
       problems.push(`${t.name} (${t.collection}, ${t.mode}) points to ${a.path}, which is ${a.variable} in Tailwind, but the installed tailwindcss ${installed.version ?? ''} does not define ${a.variable}. Point it at a variable Tailwind has, or give it its own value.`.replace('  ', ' '));
     }
-    const diff = installed && !missing ? compareWithTailwind(a, t, installed.decls) : undefined;
+    // Figma's value is compared exactly with uxagent's mapping when it has the variable, and
+    // with the installed Tailwind (within a rounding tolerance) when it doesn't.
+    const entry = mappedValue(a.path);
+    const diff = missing ? undefined : entry ? compareWithMapping(t, entry) : installed ? compareWithTailwind(a, t, installed.decls) : undefined;
     if (diff && !differ.has(a.path)) differ.set(a.path, { path: a.path, variable: a.variable, diff, token: t.name });
     if (!targets.has(a.path)) {
-      const tailwindValue = installed && a.variable ? installed.decls[a.variable] ?? null : null;
+      const tailwindValue = installed ? (a.variable ? installed.decls[a.variable] ?? null : entry?.tailwind ?? null) : null;
+      const tailwindChanged = Boolean(entry && installed && a.variable && tailwindValue !== null && tailwindValue !== entry.tailwind);
       targets.set(a.path, {
         figma: a.path,
         variable: a.variable,
         type: t.type,
         figmaValue: figmaValueOf(t),
+        ...(entry ? { expected: entry.figma } : {}),
         tailwindValue,
         ...(t.type === 'color' && tailwindValue ? { tailwindHex: hexOf(tailwindValue, installed.decls) ?? null } : {}),
         missing,
         differs: Boolean(diff),
         ...(diff ? { difference: diff } : {}),
-        ...(diff && t.type === 'color' ? { nearest: nearestColor(t, installed.decls, a.variable) ?? null } : {}),
+        ...(diff && t.type === 'color' ? { nearest: installed ? nearestColor(t, installed.decls, a.variable) ?? null : null } : {}),
+        tailwindChanged,
+        ...(tailwindChanged ? { mappingTailwind: entry.tailwind } : {}),
       });
     } else if (diff) {
       Object.assign(targets.get(a.path), { differs: true, difference: diff });
@@ -367,9 +374,11 @@ function checkTailwind(written, root, rel, from = root) {
   return {
     problems: [...new Set(problems)],
     differ: [...differ.values()],
+    changed: [...targets.values()].filter((t) => t.tailwindChanged),
     targets: [...targets.values()],
     aliases,
     theme: installed ? { file: rel(installed.file), version: installed.version } : null,
+    mappingVersion: tailwindFigmaMapping().tailwind,
   };
 }
 
@@ -433,7 +442,7 @@ export function check({ root, out, ...opts }) {
   return {
     engine: p.engine,
     theme,
-    tailwind: tw ? { file: tw.theme?.file ?? null, version: tw.theme?.version ?? null, targets: tw.targets } : null,
+    tailwind: tw ? { file: tw.theme?.file ?? null, version: tw.theme?.version ?? null, mappingVersion: tw.mappingVersion, targets: tw.targets } : null,
     aliases: tw?.aliases ?? [],
     problems,
   };
@@ -519,6 +528,8 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styl
       resolved: count((t) => t.engineResolved),
       bridge: rendered.bridge,
       differ: tailwind.differ,
+      changed: tailwind.changed,
+      mappingVersion: tailwind.mappingVersion,
     },
     previousNamespace: previousNamespace && previousNamespace !== namespace ? previousNamespace : undefined,
     variables: Object.keys(rendered.manifest).length,
