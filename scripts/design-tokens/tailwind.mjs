@@ -26,6 +26,7 @@ export const isTailwindCollection = (name) => String(name).toLowerCase() === TAI
 export const TAILWIND_NAMESPACES = [
   'color', 'font', 'text', 'font-weight', 'tracking', 'leading', 'breakpoint', 'container', 'spacing',
   'radius', 'shadow', 'inset-shadow', 'drop-shadow', 'text-shadow', 'blur', 'perspective', 'aspect', 'ease', 'animate',
+  'ring-width', 'border-width', 'outline-width',
 ];
 export const inTailwindNamespace = (name) => name === '--spacing' || TAILWIND_NAMESPACES.some((ns) => name.startsWith(`--${ns}-`));
 

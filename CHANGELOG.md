@@ -62,7 +62,11 @@ customized.
 - Shadows come from Figma's effect styles: `/figma-styles` records them under `shadows`
   in `design-system/tokens/styles.json`, and the token build writes each as
   `--<namespace>-shadow-<name>`, bridged to Tailwind's `--shadow-<name>`. The shadcn/ui
-  starter ships its seven shadows.
+  starter ships its shadows.
+- The shadcn/ui starter's components take every value from the theme: overlay, slider
+  thumb and destructive text colours, the focus ring width, the message bubbles, and a few
+  radii, sizes and offsets are now Theme variables in its Figma file and tokens, so the
+  validator finds no hard-coded value in them.
 
 - The shadcn/ui starter ships its tokens (`design-system/tokens/Theme.zip`), and setup
   builds the theme from them when it applies the starter, so the first prototype has it.

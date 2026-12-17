@@ -67,7 +67,7 @@ const DEFAULT_ALLOWED_VALUES = [
 // names); one in a namespace outside `validate.tailwind.semantic` may be used straight
 // from Tailwind's defaults.
 export const TAILWIND_NAMESPACES = [
-  'inset-shadow', 'drop-shadow', 'text-shadow', 'font-weight', 'breakpoint', 'container', 'perspective',
+  'outline-width', 'border-width', 'ring-width', 'inset-shadow', 'drop-shadow', 'text-shadow', 'font-weight', 'breakpoint', 'container', 'perspective',
   'tracking', 'leading', 'radius', 'shadow', 'aspect', 'animate', 'color', 'blur', 'ease', 'text', 'font', 'spacing', 'default',
 ];
 
