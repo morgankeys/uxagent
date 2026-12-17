@@ -21,10 +21,13 @@
 //             (settings that take the place of the starter's own), `seeds` (more files,
 //             like the starter's), and `react` (a folder with `stack.json`, the component
 //             files in `files/`, and `templates/`; see "Starters" in docs/architecture.md)
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { projectPath } from '../config/load.mjs';
 import { PKG_ROOT, VERSION, listFiles } from './reference.mjs';
+
+const PKG_JSON = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'), 'utf8'));
 
 export const STARTERS_DIR = path.join(PKG_ROOT, 'starters');
 export const NO_STARTER = 'none';
@@ -246,7 +249,9 @@ export function stackSeeds(starter, stack, config) {
   for (const rel of listFiles(path.join(react.dir, 'files'))) seeds.set(place(rel), path.join(react.dir, 'files', rel));
   const css = `${app}/index.css`;
   const vars = { css: posixRel(appRoot, css), theme: posixRel(path.posix.dirname(css), config.tokens.css) };
-  const flags = { theme: fs.existsSync(config.abs(config.tokens.css)) };
+  // The theme is imported once it exists, or when the starter ships the tokens it is built
+  // from: setup builds it on the same run (buildStarterTheme).
+  const flags = { theme: fs.existsSync(config.abs(config.tokens.css)) || starterTokens(starter).length > 0 };
   const render = (name) => ({ bytes: Buffer.from(renderTemplate(fs.readFileSync(path.join(react.dir, 'templates', name), 'utf8'), vars, flags)) });
   seeds.set(path.posix.join(appRoot, 'components.json'), render('components.json'));
   seeds.set(css, render('index.css'));
@@ -283,4 +288,82 @@ export function applyStarter(raw, starter, stack) {
   const kept = applyStarterConfig(raw, starter, stack);
   applyStackPaths(raw, starter, stack);
   return kept;
+}
+
+// The token exports a starter ships among its seeds (`design-system/tokens/*.zip`), as
+// paths in its seeds folder.
+export function starterTokens(starter) {
+  if (!starter?.seeds) return [];
+  return listFiles(path.resolve(starter.dir, starter.seeds)).filter((rel) => /^design-system\/tokens\/[^/]+\.zip$/.test(rel));
+}
+
+// After a run that applied a starter: builds the theme from the token exports it seeded,
+// with the package's own design-tokens script, so the theme exists before the first
+// prototype. Only when this run wrote one of them, and the theme isn't there yet. Returns
+// the lines to print.
+export async function buildStarterTheme(config, starter, written, { run } = {}) {
+  const seeded = new Set(starterTokens(starter).map((rel) => projectPath(config.paths, rel)));
+  if (![...written].some((rel) => seeded.has(rel))) return [];
+  const out = config.tokens.css;
+  if (fs.existsSync(config.abs(out))) return [];
+  const captured = [];
+  let code;
+  try {
+    const cli = run ?? (await import('../../scripts/design-tokens/index.mjs')).cli;
+    code = await cli([], { cwd: config.root, out: (s) => captured.push(s), err: (s) => captured.push(s) });
+  } catch (err) {
+    captured.push(String(err?.message ?? err));
+    code = 1;
+  }
+  if (code === 0 && fs.existsSync(config.abs(out))) {
+    return [`Built ${out} from the ${starter.title} starter's tokens (\`npx uxagent design-tokens\`).`];
+  }
+  return [
+    `Could not build ${out} from the ${starter.title} starter's tokens. Run \`npx uxagent design-tokens\` and read what it prints. Until it has run, the global stylesheet's import of it fails.`,
+    ...captured.slice(-3).map((line) => `  ${line}`),
+  ];
+}
+
+// Where a starter's Figma file goes in the project.
+export const figmaPath = (config, starter) => projectPath(config.paths, `design-system/figma/${path.basename(starter.figma.file)}`);
+
+// The address of a starter's Figma file on GitHub, at the installed version's tag. The
+// package leaves the file out (it is too big), so setup downloads it from there.
+export function figmaUrl(starter) {
+  const repo = String(PKG_JSON.repository?.url ?? PKG_JSON.repository ?? '').replace(/^git\+/, '').replace(/\.git$/, '');
+  const slug = repo.match(/github\.com[/:]([^/]+\/[^/]+)$/)?.[1];
+  if (!slug) return null;
+  const rel = path.posix.join('starters', path.basename(starter.dir), starter.figma.file);
+  return `https://raw.githubusercontent.com/${slug}/v${VERSION}/${rel.split('/').map(encodeURIComponent).join('/')}`;
+}
+
+// Downloads a starter's Figma file into the project, on the run that applies the starter.
+// Never writes over a file that is there, and writes nothing unless the download matches
+// the checksum in starter.json. A failure (offline, a proxy, a version with no tag yet) is
+// not an error: setup carries on and says where to get the file by hand. Returns the lines
+// to print.
+export async function downloadFigma(config, starter, { fetch: get = globalThis.fetch } = {}) {
+  if (!starter?.figma?.file || !starter.figma.sha256) return [];
+  const rel = figmaPath(config, starter);
+  if (fs.existsSync(config.abs(rel))) return [`Left ${rel} as it is: a file is already there.`];
+  const url = figmaUrl(starter);
+  const byHand = (why) => [
+    `Could not download the ${starter.title} starter's Figma file (${why}). Setup carried on without it.`,
+    `  Get it by hand: ${url ?? 'the uxagent repository on GitHub'}`,
+    `  Save it as ${rel}, then follow ${projectPath(config.paths, 'design-system/starter.md')}.`,
+  ];
+  if (!url || typeof get !== 'function') return byHand('no address to download it from');
+  let bytes;
+  try {
+    const res = await get(url);
+    if (!res.ok) return byHand(`the server answered ${res.status}`);
+    bytes = Buffer.from(await res.arrayBuffer());
+  } catch (err) {
+    return byHand(err?.cause?.code ?? err?.message ?? 'no connection');
+  }
+  const sum = createHash('sha256').update(bytes).digest('hex');
+  if (sum !== starter.figma.sha256) return byHand('what arrived does not match its checksum, so nothing was written');
+  fs.mkdirSync(path.dirname(config.abs(rel)), { recursive: true });
+  fs.writeFileSync(config.abs(rel), bytes, { flag: 'wx' });
+  return [`Downloaded the ${starter.title} starter's Figma file to ${rel}. Import it into Figma, as ${projectPath(config.paths, 'design-system/starter.md')} says, then give the new file's link to /uxagent-setup.`];
 }

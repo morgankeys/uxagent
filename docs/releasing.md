@@ -75,8 +75,11 @@ Approving needs npm 11.15 or later on your own machine (`npm install -g npm@late
       ```
 
       `npm test` fails until the two match.
-   3. Export the token zips from the same Figma version, so the file and the tokens a
-      project gets agree.
+   3. Export the `Theme` collection from the same Figma version, so the file and the
+      tokens a project gets agree, and replace
+      `starters/shadcn/seeds/design-system/tokens/Theme.zip` with it. Check the build
+      still works: in a scratch project, `npx uxagent setup --starter shadcn` builds
+      `theme.css` from it.
    4. In `docs/shadcn-quickstart/build-log.md`, record which Figma version the `.fig`
       came from (its name or date in the file's version history), and its checksum.
    5. Check its size with `ls -lh`. GitHub warns above 50 MB and refuses files above

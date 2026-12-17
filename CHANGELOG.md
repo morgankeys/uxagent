@@ -42,6 +42,12 @@ customized.
   files: they are the project's, so a gap doesn't fail the check. A missing one it offers
   to write from the starter: `npx uxagent setup --starter-config add`.
 
+- The shadcn/ui starter ships its tokens (`design-system/tokens/Theme.zip`), and setup
+  builds the theme from them when it applies the starter, so the first prototype has it.
+  Setup also downloads the starter's Figma file into `design-system/figma/` from GitHub,
+  checked against its checksum. If the download fails, setup carries on and prints where
+  to get it.
+
 ## 0.1.0-alpha.1 (2026-12-09)
 
 The first alpha, for testers, on npm under `next`: `npm install -D -E uxagent@next`.
