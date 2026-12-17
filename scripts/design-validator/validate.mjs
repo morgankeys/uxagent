@@ -11,9 +11,12 @@ import path from 'node:path';
 import stylelint from 'stylelint';
 import { writeBacklog } from './backlog.mjs';
 import { componentReport, scanComponents } from './components.mjs';
+import { checkClasses } from './classes.mjs';
 import { checkInlineStyles } from './inline-styles.mjs';
+import { tailwindApps } from './lib/tailwind.mjs';
+import { checkTheme } from './theme.mjs';
 import { designSystemConfig } from './stylelint-config.mjs';
-import { ConfigError, GATE_RULES, inScope, loadSettings } from './settings.mjs';
+import { ConfigError, GATE_RULES, THEME_RULES, inScope, loadSettings } from './settings.mjs';
 import { findRoot } from 'uxagent/config';
 
 const RULE_SUFFIX = / \(ds\/[a-z0-9-]+\)$/;
@@ -84,12 +87,28 @@ export async function validate({ root, cwd = process.cwd(), strict = false, app,
   const components = scanComponents(settings);
   deviations.push(...components.deviations);
 
+  // Tailwind: the class rules in every app that uses it, and the theme rules with the engine.
+  const classes = settings.tailwind.classes ? await checkClasses(settings) : { deviations: [], unchecked: [], notes: [], apps: [] };
+  if (classes.error) {
+    log(`design-validator: ${classes.error}`);
+    return { code: 2, deviations, scopingErrors };
+  }
+  deviations.push(...classes.deviations);
+  const theme = checkTheme(settings);
+  deviations.push(...theme.deviations);
+
   // A run on one app replaces that app's entries and keeps every other file's.
   const changed = writeBacklog(settings.backlogPath, deviations, settings.scope ? { keep: (file) => !inScope(settings, file) } : {});
 
   const counts = {};
   for (const d of deviations) counts[d.rule] = (counts[d.rule] ?? 0) + 1;
   const where = settings.scope ? ` in the app \`${settings.scope.app}\`` : '';
+  const themeFindings = deviations.filter((d) => THEME_RULES.includes(d.rule));
+  if (themeFindings.length) {
+    log(`design-validator: ${themeFindings.length} theme finding${themeFindings.length === 1 ? '' : 's'}. Their fix is in Figma or a rebuild, not in code (see "Tailwind projects" in ${CONTRACT}):`);
+    for (const d of themeFindings.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line)) log(`  ${d.file}:${d.line}  ${d.rule}  ${d.detail}`);
+  }
+  for (const line of theme.explain) log(line);
   log(`design-validator: ${deviations.length} deviation${deviations.length === 1 ? '' : 's'}${where}.`);
   for (const [rule, n] of Object.entries(counts).sort()) log(`  ${rule}: ${n}`);
   log(`  Backlog ${changed ? 'updated' : 'unchanged'}: ${rel(settings.backlogPath)}`);
@@ -111,6 +130,23 @@ export async function validate({ root, cwd = process.cwd(), strict = false, app,
     );
   }
 
+  if (classes.unchecked.length) {
+    const n = classes.unchecked.reduce((sum, f) => sum + f.count, 0);
+    const files = classes.unchecked.length;
+    log(
+      `  ${n} class list${n === 1 ? '' : 's'} in ${files} file${files === 1 ? '' : 's'} ${n === 1 ? 'was' : 'were'} not checked, because ${n === 1 ? 'it is' : 'they are'} built at run time (a variable, \`\${…}\`). Check ${n === 1 ? 'it' : 'them'} by hand; see "Tailwind projects" in ${CONTRACT}.`,
+    );
+  }
+  for (const note of [...classes.notes, ...theme.notes]) log(`  ${note}`);
+  if (!settings.tailwind.classes) {
+    for (const a of tailwindApps(settings).filter((x) => x.entries.length && (!settings.scope || x.name === settings.scope.app))) {
+      log(`  The app \`${a.name}\` uses Tailwind, but its classes aren't checked. To check them, set \`validate.tailwind.classes\` to true in ${CONFIG}. The first run lists every class that uses Tailwind's defaults where a design system would use its own theme (colour, radius, shadow): the backlog of what to move into the theme.`);
+    }
+  }
+  if (settings.engine === 'tailwind' && settings.manifest && !settings.bridgeKnown) {
+    log(`warning: the token manifest has no bridge names, so \`var(--primary)\` and the like count as variables outside the tokens. Run \`npx uxagent design-tokens\` again to record them.`);
+  }
+
   for (const file of inline.unreadable) log(`warning: ${file} is nested too deeply to read, so its inline styles were not checked.`);
   for (const w of usageMapWarnings(settings)) log(`warning: ${w}`);
   logUnregistered(settings, components, log, rel);
@@ -124,7 +160,7 @@ export async function validate({ root, cwd = process.cwd(), strict = false, app,
   }
 
   const code = scopingErrors.length || (strict && deviations.length) ? 1 : 0;
-  return { code, deviations, scopingErrors, changed, unregistered: components.unregistered, inlineUnchecked: inline.unchecked };
+  return { code, deviations, scopingErrors, changed, unregistered: components.unregistered, inlineUnchecked: inline.unchecked, classesUnchecked: classes.unchecked };
 }
 
 // Local components with no registry row: input for the skill, never a failure.
