@@ -34,3 +34,13 @@ the parts it can't easily work out:
   It is never exported. Change it only to match a `Theme` change.
 - `npx uxagent design-tokens` turns the exported `Theme` variables into `theme.css`,
   which maps the namespaced names to the ones shadcn's components read.
+
+## Credits
+
+The starter is built from shadcn/ui and Tailwind CSS (MIT), Lucide icons (ISC, with some
+icons from Feather under MIT), and the Geist and Geist Mono fonts (SIL Open Font
+License 1.1). The Figma file's Cover says the same. Their copyright and licence notices
+are in
+[`starters/shadcn/LICENSES.md`](https://github.com/morgankeys/uxagent/blob/main/starters/shadcn/LICENSES.md)
+in the uxagent repository. Keep them with this design system if you share it outside
+your team.
