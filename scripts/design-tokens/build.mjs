@@ -7,8 +7,8 @@ import { collect, formatColor, formatValue, isTranslucent, kebab, MODE_FILE, mod
 import { checkAlpha, readDeclarations } from './guard.mjs';
 import { PipelineError } from './errors.mjs';
 import { targetKey } from './settings.mjs';
-import { className, readStyles, renderStyles, styleProblems } from './styles.mjs';
-import { bridgeNames, compareWithTailwind, figmaValueOf, hexOf, isTailwindCollection, nearestColor, readTailwindTheme } from './tailwind.mjs';
+import { className, readShadows, readStyles, renderShadows, renderStyles, shadowManifest, shadowProblems, shadowVariable, styleProblems } from './styles.mjs';
+import { bridgeNames, compareWithMapping, compareWithTailwind, figmaValueOf, hexOf, isTailwindCollection, mappedValue, nearestColor, readTailwindTheme, tailwindFigmaMapping } from './tailwind.mjs';
 
 export { PipelineError };
 
@@ -344,21 +344,28 @@ function checkTailwind(written, root, rel, from = root) {
     if (missing) {
       problems.push(`${t.name} (${t.collection}, ${t.mode}) points to ${a.path}, which is ${a.variable} in Tailwind, but the installed tailwindcss ${installed.version ?? ''} does not define ${a.variable}. Point it at a variable Tailwind has, or give it its own value.`.replace('  ', ' '));
     }
-    const diff = installed && !missing ? compareWithTailwind(a, t, installed.decls) : undefined;
+    // Figma's value is compared exactly with uxagent's mapping when it has the variable, and
+    // with the installed Tailwind (within a rounding tolerance) when it doesn't.
+    const entry = mappedValue(a.path);
+    const diff = missing ? undefined : entry ? compareWithMapping(t, entry) : installed ? compareWithTailwind(a, t, installed.decls) : undefined;
     if (diff && !differ.has(a.path)) differ.set(a.path, { path: a.path, variable: a.variable, diff, token: t.name });
     if (!targets.has(a.path)) {
-      const tailwindValue = installed && a.variable ? installed.decls[a.variable] ?? null : null;
+      const tailwindValue = installed ? (a.variable ? installed.decls[a.variable] ?? null : entry?.tailwind ?? null) : null;
+      const tailwindChanged = Boolean(entry && installed && a.variable && tailwindValue !== null && tailwindValue !== entry.tailwind);
       targets.set(a.path, {
         figma: a.path,
         variable: a.variable,
         type: t.type,
         figmaValue: figmaValueOf(t),
+        ...(entry ? { expected: entry.figma } : {}),
         tailwindValue,
         ...(t.type === 'color' && tailwindValue ? { tailwindHex: hexOf(tailwindValue, installed.decls) ?? null } : {}),
         missing,
         differs: Boolean(diff),
         ...(diff ? { difference: diff } : {}),
-        ...(diff && t.type === 'color' ? { nearest: nearestColor(t, installed.decls, a.variable) ?? null } : {}),
+        ...(diff && t.type === 'color' ? { nearest: installed ? nearestColor(t, installed.decls, a.variable) ?? null : null } : {}),
+        tailwindChanged,
+        ...(tailwindChanged ? { mappingTailwind: entry.tailwind } : {}),
       });
     } else if (diff) {
       Object.assign(targets.get(a.path), { differs: true, difference: diff });
@@ -367,9 +374,11 @@ function checkTailwind(written, root, rel, from = root) {
   return {
     problems: [...new Set(problems)],
     differ: [...differ.values()],
+    changed: [...targets.values()].filter((t) => t.tailwindChanged),
     targets: [...targets.values()],
     aliases,
     theme: installed ? { file: rel(installed.file), version: installed.version } : null,
+    mappingVersion: tailwindFigmaMapping().tailwind,
   };
 }
 
@@ -380,6 +389,7 @@ function prepare({ root, tokens: tokensDir, styles: stylesPath, namespace, setti
   const rel = (p) => path.relative(root, p).split(path.sep).join('/') || '.';
   // Compound styles are read first: a malformed file stops the run before anything changes.
   const styles = stylesPath ? readStyles(stylesPath, rel(stylesPath)) : [];
+  const shadows = stylesPath ? readShadows(stylesPath, rel(stylesPath)) : [];
 
   const unpacked = unpack(tokensDir, { write });
   const engine = settings.engine ?? null;
@@ -399,10 +409,16 @@ function prepare({ root, tokens: tokensDir, styles: stylesPath, namespace, setti
   const rendered = render(tokens, { plan, header: headerFor(`${rel(tokensDir)}/unpacked`, namespace, engine), formatColorFn, engine, namespace });
   const stylesRel = stylesPath ? rel(stylesPath) : '';
   const tailwind = engine === 'tailwind' ? checkTailwind(rendered.written, root, rel, tailwindFrom ?? root) : undefined;
-  const allProblems = [...collected.problems, ...rendered.problems, ...(tailwind?.problems ?? []), ...styleProblems(styles, namespace, new Set(Object.keys(rendered.manifest)), stylesRel)];
-  const stylesCss = renderStyles(styles, namespace, stylesRel, engine);
-  const css = stylesCss ? `${rendered.css}\n${stylesCss}\n` : rendered.css;
-  return { rel, styles, stylesRel, unpacked, engine, implicit, plan, modes, collected, rendered, tailwind, allProblems, css };
+  const names = new Set(Object.keys(rendered.manifest));
+  const allProblems = [
+    ...collected.problems, ...rendered.problems, ...(tailwind?.problems ?? []),
+    ...styleProblems(styles, namespace, names, stylesRel), ...shadowProblems(shadows, namespace, names, stylesRel),
+  ];
+  // Shadows join the manifest as tokens; the style classes stay out of it.
+  rendered.manifest = Object.fromEntries(Object.entries({ ...rendered.manifest, ...shadowManifest(shadows, namespace, engine) }).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+  const extra = [renderShadows(shadows, namespace, stylesRel, engine), renderStyles(styles, namespace, stylesRel, engine)].filter(Boolean);
+  const css = extra.length ? `${rendered.css}\n${extra.join('\n\n')}\n` : rendered.css;
+  return { rel, styles, shadows, stylesRel, unpacked, engine, implicit, plan, modes, collected, rendered, tailwind, allProblems, css };
 }
 
 // The read-only check behind `design-tokens --check`: build in memory from the zips (and
@@ -433,7 +449,7 @@ export function check({ root, out, ...opts }) {
   return {
     engine: p.engine,
     theme,
-    tailwind: tw ? { file: tw.theme?.file ?? null, version: tw.theme?.version ?? null, targets: tw.targets } : null,
+    tailwind: tw ? { file: tw.theme?.file ?? null, version: tw.theme?.version ?? null, mappingVersion: tw.mappingVersion, targets: tw.targets } : null,
     aliases: tw?.aliases ?? [],
     problems,
   };
@@ -478,7 +494,7 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styl
   assertOurs(out, 'css', rel(out));
   assertOurs(manifestPath, 'manifest', rel(manifestPath));
   const previousNamespace = fs.existsSync(out) ? namespaceOf(fs.readFileSync(out, 'utf8')) : undefined;
-  const { styles, stylesRel, unpacked, engine, implicit, plan, modes, collected, rendered, tailwind, allProblems, css } = prepare({
+  const { styles, shadows, stylesRel, unpacked, engine, implicit, plan, modes, collected, rendered, tailwind, allProblems, css } = prepare({
     root, tokens: tokensDir, styles: stylesPath, namespace, settings, defaultModes, formatColorFn, tailwindFrom, write: true,
   });
   if (allProblems.length) {
@@ -519,6 +535,8 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styl
       resolved: count((t) => t.engineResolved),
       bridge: rendered.bridge,
       differ: tailwind.differ,
+      changed: tailwind.changed,
+      mappingVersion: tailwind.mappingVersion,
     },
     previousNamespace: previousNamespace && previousNamespace !== namespace ? previousNamespace : undefined,
     variables: Object.keys(rendered.manifest).length,
@@ -538,6 +556,7 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styl
     styles: {
       file: stylesRel,
       classes: styles.map((s) => `.${className(namespace, s.name)}`),
+      shadows: shadows.map((s) => shadowVariable(namespace, s.name)),
       unbound: styles.flatMap((s) => Object.entries(s.unbound).map(([prop, value]) => ({ style: s.name, prop, value }))),
     },
     out: rel(out),

@@ -246,7 +246,8 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 // or a Tailwind variable the design system points to has another value in Figma.
 function printCheck(r, { say, json }) {
   const differ = (r.tailwind?.targets ?? []).filter((t) => t.differs);
-  const code = r.problems.length || !r.theme?.upToDate || differ.length ? 1 : 0;
+  const changed = (r.tailwind?.targets ?? []).filter((t) => t.tailwindChanged);
+  const code = r.problems.length || !r.theme?.upToDate || differ.length || changed.length ? 1 : 0;
   if (json) {
     say(JSON.stringify(r, null, 2));
     return code;
@@ -263,8 +264,12 @@ function printCheck(r, { say, json }) {
   }
   if (r.tailwind && !r.tailwind.file) say('tailwindcss is not installed here, so the aliases to Tailwind were not checked against it.');
   if (differ.length) {
-    say(`${plural(differ.length, 'Tailwind variable')} the design system points to ${differ.length === 1 ? 'has' : 'have'} a different value in Figma than in tailwindcss ${r.tailwind.version ?? ''}:`.replace('  ', ' '));
+    say(`${plural(differ.length, 'Tailwind variable')} the design system points to ${differ.length === 1 ? 'has' : 'have'} a different value in Figma than in Tailwind:`);
     for (const t of differ) say(`  ${t.figma} (${t.variable}): ${t.difference}`);
+  }
+  if (changed.length) {
+    say(`${plural(changed.length, 'Tailwind variable')} the design system points to ${changed.length === 1 ? 'has' : 'have'} another value in tailwindcss ${r.tailwind.version ?? ''} than in Tailwind ${r.tailwind.mappingVersion}, which uxagent's mapping is for. Update uxagent, then set the Figma variables it lists:`.replace('  ', ' '));
+    for (const t of changed) say(`  ${t.figma} (${t.variable}): ${t.tailwindValue}, was ${t.mappingTailwind}`);
   }
   return code;
 }
@@ -293,6 +298,10 @@ function printBuild(r, { say, warn, config }) {
       warn(`  ${plural(tw.differ.length, 'Tailwind variable')} the design system points to ${tw.differ.length === 1 ? 'has' : 'have'} a different value in Figma than in Tailwind. The CSS uses Tailwind's; to use Figma's, give the variable its own value in Figma.`);
       for (const d of tw.differ) warn(`    ${d.path} (${d.variable}): ${d.diff}`);
     }
+    if (tw.changed?.length) {
+      warn(`  ${plural(tw.changed.length, 'Tailwind variable')} the design system points to ${tw.changed.length === 1 ? 'has' : 'have'} another value in tailwindcss ${tw.theme?.version ?? ''} than in Tailwind ${tw.mappingVersion}, which uxagent's mapping is for. Update uxagent, then set the Figma variables it lists.`.replace('  ', ' '));
+      for (const t of tw.changed) warn(`    ${t.figma} (${t.variable}): ${t.tailwindValue}, was ${t.mappingTailwind}`);
+    }
   }
   if (r.aliases.reference || r.aliases.aliasData) say(`  ${r.aliases.reference + r.aliases.aliasData} written as var() aliases (${r.aliases.reference} by reference, ${r.aliases.aliasData} from Figma's alias data).`);
   if (r.aliases.literal.length) {
@@ -302,6 +311,9 @@ function printBuild(r, { say, warn, config }) {
   if (r.hidden) say(`  ${r.hidden} hidden from publishing in Figma: written, and marked hidden in the manifest.`);
   if (r.excluded.length) say(`  ${r.excluded.length} left out by the settings, e.g. ${r.excluded[0].collection}/${r.excluded[0].name}.`);
   for (const n of r.notes) say(`  Note: ${n}`);
+  if (r.styles.shadows.length) {
+    say(`  ${r.styles.shadows.length} shadow${r.styles.shadows.length === 1 ? '' : 's'} from ${r.styles.file}: ${r.styles.shadows.join(', ')}${r.engine === 'tailwind' ? ', bridged to Tailwind\'s --shadow-*' : ''}.`);
+  }
   if (r.styles.classes.length) {
     say(`  ${r.styles.classes.length} style class${r.styles.classes.length === 1 ? '' : 'es'} from ${r.styles.file}: ${r.styles.classes.join(', ')}.`);
     for (const u of r.styles.unbound) say(`  Note: the style ${u.style} sets ${u.prop} to ${u.value} in Figma without a variable, so its class leaves ${u.prop} out.`);

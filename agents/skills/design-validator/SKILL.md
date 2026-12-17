@@ -75,6 +75,7 @@ Edit the `validate` key in `.uxagent/config.json`:
 | `allowedVariables` | CSS variables a framework or tool sets itself, such as `--tw-*`. |
 | `componentExtensions` | Component file types beyond `.svelte`, `.vue`, and `.astro`: map an extension to the framework whose `<style>` rules it follows, for example `{ ".mdx": "vue" }`. Add the extension to `include` too. |
 | `components.allow` | Packages whose components are part of the design system, such as the component library it is built on. Empty until the owner names them; see [Components from packages](#components-from-packages). |
+| `tailwind.classes` | Only in an app that uses Tailwind 4. On by default with the Tailwind engine (`tokens.engine`), off otherwise. Off, the validator says so in one line; see [Tailwind](#tailwind). |
 
 Leave `allowedGlobalClasses`, `allowedValues`, and `exemptions` empty unless step 3 fills
 them.
@@ -103,6 +104,9 @@ Run `npx uxagent design-validator`.
   as [Components from packages](#components-from-packages) says.
 - **Local components not in the registry** are listed after the summary. They don't fail
   the run; handle them as [Unregistered components](#unregistered-components) says.
+- **Theme findings** (`theme-drift`, `primitive-drift`) come first, under their own
+  heading, with the Tailwind engine. Their fix is in Figma or a rebuild, never in code:
+  see [Tailwind](#tailwind).
 - **A line that says inline style values were not checked** means some `style={{ … }}`
   entries are computed in JavaScript, so no rule could read them. It is not a finding and
   does not fail the run. When you work in such a file, check those values by hand: a color
@@ -134,6 +138,30 @@ In `design-system/README.md`:
   chose each.
 
 Done when the `ds-validator` item in the [setup checklist](../uxagent-setup/checklist.md) says so.
+
+## Tailwind
+
+In an app that uses Tailwind 4, the validator also checks class names
+([Tailwind projects](../../reference/design-in-code.md#tailwind-projects)): a class that
+reads a Tailwind default where the design system has its own (`bg-blue-600`,
+`rounded-lg`), a bracketed value in a token category, spacing off the scale, a `dark:`
+colour, and a class that generates no CSS. It compiles the classes with the app's own
+Tailwind, so it needs `tailwindcss` installed in the app.
+
+- **When the checks are off**, the run ends with a line saying the app's classes aren't
+  checked. Offer it to the user once, in design terms: "Your components use Tailwind's
+  default colours and sizes in places. Want me to list them, so you can decide which
+  belong in your design system?" On a yes, set `validate.tailwind.classes` to `true`. The
+  first run in an existing codebase can list hundreds; that list is the backlog of what to
+  move into the theme, not a failure. Say so before running it.
+- **`primitive-class`** is fixed in the theme or the class: use the semantic class
+  (`bg-primary`), or ask the owner whether the value belongs in the design system.
+- **`unknown-class`** is usually a typo, a class from a stylesheet the app doesn't import,
+  or a name used as a hook by JavaScript. List hooks in `validate.tailwind.knownClasses`.
+- **`theme-drift`** means `theme.css` isn't what the token export builds: run
+  `npx uxagent design-tokens`, never edit the file. **`primitive-drift`** means a
+  Tailwind value in Figma isn't Tailwind's: tell the designer which variable, and that
+  the fix is in the Figma file (or a new token, when the value was meant).
 
 ## Components from packages
 

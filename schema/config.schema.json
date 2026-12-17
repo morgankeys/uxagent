@@ -210,7 +210,8 @@
             "properties": {
               "files": { "type": ["string", "array"], "items": { "type": "string" } },
               "rules": { "type": ["string", "array"], "items": { "type": "string" } },
-              "why": { "type": "string" }
+              "why": { "type": "string" },
+              "classes": { "type": "array", "items": { "type": "string" }, "description": "Narrows the exemption to these classes. A class matches as written, or by its utility without variants. Only the class rules read it." }
             }
           }
         },
@@ -229,6 +230,42 @@
               "items": { "type": "string", "pattern": "^[^*]+(/\\*)?$" },
               "default": [],
               "description": "Packages whose components are part of the design system and are not flagged. A name covers the package and its subpaths; a name ending in /* covers a family, for example \"@radix-ui/*\". Adding one is the design-system owner's decision."
+            }
+          }
+        },
+        "tailwind": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": { "^\\$": {} },
+          "description": "Settings for the Tailwind checks.",
+          "properties": {
+            "classes": { "enum": [true, false, null], "default": null, "description": "Whether the class checks run in apps that use Tailwind. null: on with `tokens.engine` \"tailwind\", off without. Set true to check them without the engine." },
+            "entry": {
+              "oneOf": [{ "type": "null" }, { "type": "string" }, { "type": "array", "items": { "type": "string" } }],
+              "default": null,
+              "description": "The stylesheet Tailwind compiles from, for the class checks. null: for each app, its global stylesheet (or the one components.json names) that imports tailwindcss."
+            },
+            "semantic": {
+              "type": "array", "items": { "type": "string" },
+              "default": ["color", "radius", "shadow", "inset-shadow", "drop-shadow", "text-shadow"],
+              "description": "Tailwind namespaces a class must take from the semantic tier, never from Tailwind's defaults."
+            },
+            "spacingSteps": {
+              "type": "array", "items": { "type": "number", "minimum": 0 },
+              "default": [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 72, 80, 96],
+              "description": "The spacing steps on the design system's scale. Default: Tailwind's named spacing scale."
+            },
+            "knownClasses": {
+              "type": "array", "default": [],
+              "description": "Classes used on purpose that Tailwind does not generate, such as a hook for a library's own CSS.",
+              "items": {
+                "type": "object", "required": ["class", "for"], "additionalProperties": false,
+                "properties": { "class": { "type": "string" }, "for": { "type": "string" } }
+              }
+            },
+            "classFunctions": {
+              "type": "array", "items": { "type": "string" }, "default": [],
+              "description": "Functions whose string arguments are class lists, besides cn, clsx, classnames, cx, twMerge, twJoin, cva, and tv."
             }
           }
         }

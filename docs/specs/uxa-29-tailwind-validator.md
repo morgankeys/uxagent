@@ -741,6 +741,41 @@ Tailwind into the project's own system. So without the engine the class checks a
 on, every class rule runs, `primitive-class` included. UXA-30 should make this offer part
 of onboarding an existing codebase.
 
+### 6. No exemptions for shadcn's fine tuning
+
+Morgan, 2026-12-17: a value that isn't in the theme is flagged, bracketed ones included,
+and the fix is a theme token that can be changed in one place. So the starter seeds no
+exemptions. The starter's copies move onto theme tokens instead, as in decision 2, through
+`THEME_EDITS` in `tools/refresh-shadcn.mjs`, which every refresh re-applies. Added to the
+Figma file's `Theme` collection on 2026-12-17 (Claude, with Morgan's go-ahead), with
+decision 2's three colours:
+
+| Variable | Value (Light / Dark) | Replaces |
+| --- | --- | --- |
+| `color/overlay` | black at 50% | `bg-black/50` |
+| `color/destructive-foreground` | white | `text-white` on destructive |
+| `color/slider-thumb` | white | `bg-white` |
+| `color/bubble-primary` | #E8E8E8 / #2E2E2E | `bg-[oklch(from var(--primary) 0.93 …)]` and its `dark:` twin |
+| `color/bubble-primary-hover` | #D7D7D7 / #3A3A3A | `bg-[oklch(from var(--primary) 0.88 …)]` and its `dark:` twin |
+| `color/bubble-secondary-hover`, `color/bubble-muted-hover` | #E7E7E7 / #2F2F2F | `bg-[color-mix(… 5%)]` |
+| `radius/checkbox` | 4 | `rounded-[4px]` |
+| `radius/kbd` | 5 | `rounded-[calc(var(--radius)-5px)]` |
+| `ring-width/focus` | 3 | `ring-[3px]`, `ring-3` (also the spread of the `ring/focus` and `ring/invalid` effect styles) |
+| `border-width/indicator` | 1.5 | `border-[1.5px]` |
+| `text/calendar-label` | 12.8 | `text-[0.8rem]` |
+| `spacing/tabs-inset`, `spacing/kbd-offset`, `spacing/button-offset` | 3, 5.6, 7.2 | `p-[3px]`, `-0.35rem`, `-0.45rem` margins |
+| (none: `radius/xs` is 2px) | | `rounded-[2px]` → `rounded-xs` |
+
+And two effect styles, `shadow/sidebar-outline` and `shadow/sidebar-outline-hover` (0 0 0
+1px in `color/sidebar-border` / `color/sidebar-accent`), for the sidebar's outline variant.
+The bridge learns Tailwind's `ring-width`, `border-width` and `outline-width` namespaces, so
+`ring-focus` and `border-indicator` work. The bubble colours are the neutral theme's results
+of shadcn's formulas; a designer now sets them directly.
+
+On the starter with every component, `arbitrary-value` goes from 45 to 0. Left: 2 bare
+`shadow` (`primitive-class`), 55 `dark-variant-on-semantic`, 6 `unknown-class`, 2
+`off-scale-spacing`, and sonner's 4 `non-token-variable`.
+
 ## Settled in this spec
 
 Decided here, with the reason. The first four are the issue's open questions.

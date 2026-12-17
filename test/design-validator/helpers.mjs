@@ -3,7 +3,11 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { validate } from '../../scripts/design-validator/validate.mjs';
+
+const BIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../bin/uxagent.mjs');
 
 export const USAGE_MAP = {
   propertySets: {
@@ -69,6 +73,13 @@ export function makeProject(files = {}, { config = {}, usageMap = USAGE_MAP, man
     write,
     backlogPath: path.join(root, 'design-system/deviations-backlog.md'),
     backlog: () => fs.readFileSync(path.join(root, 'design-system/deviations-backlog.md'), 'utf8'),
+    read: (rel) => fs.readFileSync(path.join(root, rel), 'utf8'),
+    // Runs `npx uxagent design-tokens` in the project; throws when it fails.
+    tokens: (args = []) => {
+      const r = spawnSync(process.execPath, [BIN, 'design-tokens', ...args], { cwd: root, encoding: 'utf8' });
+      if (r.status !== 0) throw new Error(`design-tokens exited ${r.status}:\n${r.stdout}\n${r.stderr}`);
+      return r;
+    },
     run: (opts = {}) => {
       const lines = [];
       return validate({ root, log: (l) => lines.push(l), ...opts }).then((r) => ({ ...r, output: lines.join('\n') }));

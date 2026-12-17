@@ -50,7 +50,9 @@ test('--check on a fresh build: up to date, exit 0, nothing written', async () =
   const n900 = report.tailwind.targets.find((t) => t.figma === 'Tailwind/color/neutral/900');
   assert.equal(n900.variable, '--color-neutral-900');
   assert.equal(n900.figmaValue, '#171717');
-  assert.equal(n900.tailwindValue, 'oklch(20.5% 0 0)');
+  assert.equal(n900.tailwindValue, 'oklch(20.5% 0 none)');
+  assert.equal(n900.expected, '#171717');
+  assert.equal(n900.tailwindChanged, false);
   assert.equal(n900.differs, false);
   assert.equal(report.tailwind.targets.filter((t) => t.figma === 'Tailwind/color/neutral/900').length, 1);
   // Every alias in every mode, so the validator can list what uses a changed value.
@@ -95,24 +97,41 @@ test('--check finds a hand edit, a missing bridge line, and an extra variable, w
   assert.equal(css.split('\n')[extra.line - 1].trim(), '--shadcnui-color-extra: red;');
 });
 
-test('--check reports a Tailwind value that differs in Figma, with the closest Tailwind colour', async () => {
-  const theme = TAILWIND_THEME.replace('--color-neutral-900: oklch(20.5% 0 0)', '--color-neutral-900: oklch(30% 0 0)')
-    .replace('--color-white: #fff;', '--color-white: #fff;\n  --color-neutral-950: oklch(14.5% 0 0);');
-  const p = project(STARTER, shadcnExports(), { tailwind: theme });
+test('--check reports a Tailwind value that differs in Figma from the mapping, with the closest Tailwind colour', async () => {
+  const theme = TAILWIND_THEME.replace('--color-white: #fff;', '--color-white: #fff;\n  --color-neutral-950: oklch(14.5% 0 none);');
+  const zips = shadcnExports();
+  for (const mode of ['Light.tokens.json', 'Dark.tokens.json']) {
+    zips['Theme.zip'][mode] = zips['Theme.zip'][mode].replaceAll('#171717', '#181818').replaceAll('0.090196', '0.094118');
+  }
+  const p = project(STARTER, zips, { tailwind: theme });
   assert.equal((await p.run()).code, 0);
   const { code, report } = await json(p);
   assert.equal(code, 1);
   assert.equal(report.theme.upToDate, true);
+  assert.equal(report.tailwind.mappingVersion, '4.3.5');
   const t = report.tailwind.targets.find((x) => x.figma === 'Tailwind/color/neutral/900');
   assert.equal(t.differs, true);
-  assert.equal(t.tailwindHex, '#2E2E2E');
-  assert.match(t.difference, /#171717 in Figma, oklch\(30% 0 0\) \(#2E2E2E\) in Tailwind/);
+  assert.equal(t.figmaValue, '#181818');
+  assert.equal(t.expected, '#171717');
+  assert.equal(t.tailwindHex, '#171717');
+  assert.match(t.difference, /#181818 in Figma, #171717 in uxagent's mapping of Tailwind 4\.3\.5/);
   assert.deepEqual(t.nearest, { variable: '--color-neutral-950', figma: 'Tailwind/color/neutral/950', hex: '#0A0A0A' });
 
   const plain = await p.run(['--check']);
   assert.equal(plain.code, 1);
   assert.match(plain.out, /is up to date with the export/);
-  assert.match(plain.out, /1 Tailwind variable the design system points to has a different value in Figma than in tailwindcss 4\.3\.5:\n {2}Tailwind\/color\/neutral\/900 \(--color-neutral-900\)/);
+  assert.match(plain.out, /1 Tailwind variable the design system points to has a different value in Figma than in Tailwind:\n {2}Tailwind\/color\/neutral\/900 \(--color-neutral-900\)/);
+});
+
+test('--check reports a Tailwind default that changed since the mapping', async () => {
+  const p = project(STARTER, shadcnExports(), { tailwind: TAILWIND_THEME.replace('--color-neutral-900: oklch(20.5% 0 none)', '--color-neutral-900: oklch(30% 0 0)') });
+  assert.equal((await p.run()).code, 0);
+  const { code, report } = await json(p);
+  assert.equal(code, 1);
+  const t = report.tailwind.targets.find((x) => x.figma === 'Tailwind/color/neutral/900');
+  assert.equal(t.differs, false);
+  assert.equal(t.tailwindChanged, true);
+  assert.equal(t.mappingTailwind, 'oklch(20.5% 0 none)');
 });
 
 test('--check lists what would stop the build, and gives no theme comparison', async () => {

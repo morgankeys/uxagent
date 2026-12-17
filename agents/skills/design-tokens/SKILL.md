@@ -189,6 +189,10 @@ style used in part.
   rename, correct the style (or rerun `/figma-styles`).
 - A setting Figma fixes without a variable is listed under `unbound` in the file, left out
   of the class, and noted in the summary. Ask the designer to bind it to a variable.
+- The file's `shadows` (Figma's shadow effect styles) become tokens, not classes:
+  `--<namespace>-shadow-<name>`, listed in the manifest with type `shadow`, and with the
+  Tailwind engine bridged to `--shadow-<name>`. A shadow whose colour names a token the
+  export lacks stops the build.
 
 ### With Tailwind (`tokens.engine`)
 
@@ -200,10 +204,14 @@ build writes `theme.css` instead of `tokens.css`:
   `var(--color-neutral-900)`, `spacing/4` is `calc(var(--spacing) * 4)`,
   `line-height/sm` is `var(--text-sm--line-height)`, `radius/full` is
   `calc(infinity * 1px)`.
-- Each one is checked against the installed `tailwindcss`. A Tailwind variable it doesn't
-  define stops the build; a Figma value that differs from Tailwind's is reported, and
-  Tailwind's wins. Tell the designer which: either Figma's mirror is out of date, or the
-  variable needs its own value.
+- Each one is checked against uxagent's mapping of Tailwind's values to Figma's
+  (`tailwind-figma.json` in the script's folder, for one Tailwind version). A Tailwind
+  variable Tailwind doesn't define stops the build. A Figma value that isn't exactly the
+  mapping's is reported, and Tailwind's wins: tell the designer which, since either
+  Figma's mirror was edited by mistake, or the variable needs its own value. When the
+  installed `tailwindcss` has another value than the mapping's, the build says so: update
+  uxagent, then set the Figma variables it lists. `--check` exits 1 on either, and the
+  validator reports both as `primitive-drift`.
 - Every other variable is written under the namespace, as without an engine. A custom
   palette collection is written too.
 - A bridge maps the names Tailwind and shadcn read onto the tokens: `--color-primary`,
@@ -213,7 +221,8 @@ build writes `theme.css` instead of `tokens.css`:
   Where CSS needs a variable, use shadcn's plain name for its theme, and
   `var(--<namespace>-…)` for the design system's own (`--<namespace>-color-brand-500`).
   There is no bare `--brand-500`.
-- Compound styles become Tailwind utilities (`@utility <namespace>-<style>`).
+- Compound styles become Tailwind utilities (`@utility <namespace>-<style>`), and
+  shadows join the bridge (`--shadow-md`), so `shadow-md` is the design system's.
 
 The engine doesn't guess what the Figma file contains: `modes` still places Dark under
 `.dark`, and `exclude` leaves out helpers that exist only in Figma (`figma-only/*`).

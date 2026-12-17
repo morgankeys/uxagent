@@ -56,8 +56,8 @@ export const STARTER = { engine: 'tailwind', namespace: 'shadcnui', collections:
 
 // A slice of Tailwind 4's theme.css.
 export const TAILWIND_THEME = `@theme default {
-  --color-neutral-200: oklch(92.2% 0 0);
-  --color-neutral-900: oklch(20.5% 0 0);
+  --color-neutral-200: oklch(92.2% 0 none);
+  --color-neutral-900: oklch(20.5% 0 none);
   --color-white: #fff;
   --spacing: 0.25rem;
   --text-sm: 0.875rem;

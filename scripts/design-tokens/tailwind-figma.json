@@ -1,0 +1,1841 @@
+{
+  "$comment": "Written by tools/tailwind-figma.mjs from the shadcn starter's Figma file. Each Figma path in the Tailwind collection: the Tailwind variable it is, its exact Figma value, and Tailwind's value. Do not edit by hand.",
+  "tailwind": "4.3.5",
+  "values": {
+    "color/red/50": {
+      "variable": "--color-red-50",
+      "figma": "#FEF2F2",
+      "tailwind": "oklch(97.1% 0.013 17.38)"
+    },
+    "color/red/100": {
+      "variable": "--color-red-100",
+      "figma": "#FFE2E2",
+      "tailwind": "oklch(93.6% 0.032 17.717)"
+    },
+    "color/red/200": {
+      "variable": "--color-red-200",
+      "figma": "#FFC9C9",
+      "tailwind": "oklch(88.5% 0.062 18.334)"
+    },
+    "color/red/300": {
+      "variable": "--color-red-300",
+      "figma": "#FFA2A2",
+      "tailwind": "oklch(80.8% 0.114 19.571)"
+    },
+    "color/red/400": {
+      "variable": "--color-red-400",
+      "figma": "#FF6467",
+      "tailwind": "oklch(70.4% 0.191 22.216)"
+    },
+    "color/red/500": {
+      "variable": "--color-red-500",
+      "figma": "#FB2C36",
+      "tailwind": "oklch(63.7% 0.237 25.331)"
+    },
+    "color/red/600": {
+      "variable": "--color-red-600",
+      "figma": "#E7000B",
+      "tailwind": "oklch(57.7% 0.245 27.325)"
+    },
+    "color/red/700": {
+      "variable": "--color-red-700",
+      "figma": "#C10007",
+      "tailwind": "oklch(50.5% 0.213 27.518)"
+    },
+    "color/red/800": {
+      "variable": "--color-red-800",
+      "figma": "#9F0712",
+      "tailwind": "oklch(44.4% 0.177 26.899)"
+    },
+    "color/red/900": {
+      "variable": "--color-red-900",
+      "figma": "#82171A",
+      "tailwind": "oklch(39.6% 0.141 25.723)"
+    },
+    "color/red/950": {
+      "variable": "--color-red-950",
+      "figma": "#460809",
+      "tailwind": "oklch(25.8% 0.092 26.042)"
+    },
+    "color/orange/50": {
+      "variable": "--color-orange-50",
+      "figma": "#FFF7ED",
+      "tailwind": "oklch(98% 0.016 73.684)"
+    },
+    "color/orange/100": {
+      "variable": "--color-orange-100",
+      "figma": "#FFEDD4",
+      "tailwind": "oklch(95.4% 0.038 75.164)"
+    },
+    "color/orange/200": {
+      "variable": "--color-orange-200",
+      "figma": "#FFD6A8",
+      "tailwind": "oklch(90.1% 0.076 70.697)"
+    },
+    "color/orange/300": {
+      "variable": "--color-orange-300",
+      "figma": "#FFB86A",
+      "tailwind": "oklch(83.7% 0.128 66.29)"
+    },
+    "color/orange/400": {
+      "variable": "--color-orange-400",
+      "figma": "#FF8904",
+      "tailwind": "oklch(75% 0.183 55.934)"
+    },
+    "color/orange/500": {
+      "variable": "--color-orange-500",
+      "figma": "#FF6900",
+      "tailwind": "oklch(70.5% 0.213 47.604)"
+    },
+    "color/orange/600": {
+      "variable": "--color-orange-600",
+      "figma": "#F54900",
+      "tailwind": "oklch(64.6% 0.222 41.116)"
+    },
+    "color/orange/700": {
+      "variable": "--color-orange-700",
+      "figma": "#CA3500",
+      "tailwind": "oklch(55.3% 0.195 38.402)"
+    },
+    "color/orange/800": {
+      "variable": "--color-orange-800",
+      "figma": "#9F2D00",
+      "tailwind": "oklch(47% 0.157 37.304)"
+    },
+    "color/orange/900": {
+      "variable": "--color-orange-900",
+      "figma": "#7E2A0C",
+      "tailwind": "oklch(40.8% 0.123 38.172)"
+    },
+    "color/orange/950": {
+      "variable": "--color-orange-950",
+      "figma": "#441306",
+      "tailwind": "oklch(26.6% 0.079 36.259)"
+    },
+    "color/amber/50": {
+      "variable": "--color-amber-50",
+      "figma": "#FFFBEB",
+      "tailwind": "oklch(98.7% 0.022 95.277)"
+    },
+    "color/amber/100": {
+      "variable": "--color-amber-100",
+      "figma": "#FEF3C6",
+      "tailwind": "oklch(96.2% 0.059 95.617)"
+    },
+    "color/amber/200": {
+      "variable": "--color-amber-200",
+      "figma": "#FEE685",
+      "tailwind": "oklch(92.4% 0.12 95.746)"
+    },
+    "color/amber/300": {
+      "variable": "--color-amber-300",
+      "figma": "#FFD230",
+      "tailwind": "oklch(87.9% 0.169 91.605)"
+    },
+    "color/amber/400": {
+      "variable": "--color-amber-400",
+      "figma": "#FFB900",
+      "tailwind": "oklch(82.8% 0.189 84.429)"
+    },
+    "color/amber/500": {
+      "variable": "--color-amber-500",
+      "figma": "#FD9A00",
+      "tailwind": "oklch(76.9% 0.188 70.08)"
+    },
+    "color/amber/600": {
+      "variable": "--color-amber-600",
+      "figma": "#E17100",
+      "tailwind": "oklch(66.6% 0.179 58.318)"
+    },
+    "color/amber/700": {
+      "variable": "--color-amber-700",
+      "figma": "#BB4D00",
+      "tailwind": "oklch(55.5% 0.163 48.998)"
+    },
+    "color/amber/800": {
+      "variable": "--color-amber-800",
+      "figma": "#963C00",
+      "tailwind": "oklch(47.3% 0.137 46.201)"
+    },
+    "color/amber/900": {
+      "variable": "--color-amber-900",
+      "figma": "#7A3306",
+      "tailwind": "oklch(41.4% 0.112 45.904)"
+    },
+    "color/amber/950": {
+      "variable": "--color-amber-950",
+      "figma": "#461901",
+      "tailwind": "oklch(27.9% 0.077 45.635)"
+    },
+    "color/yellow/50": {
+      "variable": "--color-yellow-50",
+      "figma": "#FEFCE8",
+      "tailwind": "oklch(98.7% 0.026 102.212)"
+    },
+    "color/yellow/100": {
+      "variable": "--color-yellow-100",
+      "figma": "#FEF9C2",
+      "tailwind": "oklch(97.3% 0.071 103.193)"
+    },
+    "color/yellow/200": {
+      "variable": "--color-yellow-200",
+      "figma": "#FFF085",
+      "tailwind": "oklch(94.5% 0.129 101.54)"
+    },
+    "color/yellow/300": {
+      "variable": "--color-yellow-300",
+      "figma": "#FFDF20",
+      "tailwind": "oklch(90.5% 0.182 98.111)"
+    },
+    "color/yellow/400": {
+      "variable": "--color-yellow-400",
+      "figma": "#FDC700",
+      "tailwind": "oklch(85.2% 0.199 91.936)"
+    },
+    "color/yellow/500": {
+      "variable": "--color-yellow-500",
+      "figma": "#F0B100",
+      "tailwind": "oklch(79.5% 0.184 86.047)"
+    },
+    "color/yellow/600": {
+      "variable": "--color-yellow-600",
+      "figma": "#D18700",
+      "tailwind": "oklch(68.1% 0.162 75.834)"
+    },
+    "color/yellow/700": {
+      "variable": "--color-yellow-700",
+      "figma": "#A65F00",
+      "tailwind": "oklch(55.4% 0.135 66.442)"
+    },
+    "color/yellow/800": {
+      "variable": "--color-yellow-800",
+      "figma": "#894B00",
+      "tailwind": "oklch(47.6% 0.114 61.907)"
+    },
+    "color/yellow/900": {
+      "variable": "--color-yellow-900",
+      "figma": "#733E0A",
+      "tailwind": "oklch(42.1% 0.095 57.708)"
+    },
+    "color/yellow/950": {
+      "variable": "--color-yellow-950",
+      "figma": "#432004",
+      "tailwind": "oklch(28.6% 0.066 53.813)"
+    },
+    "color/lime/50": {
+      "variable": "--color-lime-50",
+      "figma": "#F7FEE7",
+      "tailwind": "oklch(98.6% 0.031 120.757)"
+    },
+    "color/lime/100": {
+      "variable": "--color-lime-100",
+      "figma": "#ECFCCA",
+      "tailwind": "oklch(96.7% 0.067 122.328)"
+    },
+    "color/lime/200": {
+      "variable": "--color-lime-200",
+      "figma": "#D8F999",
+      "tailwind": "oklch(93.8% 0.127 124.321)"
+    },
+    "color/lime/300": {
+      "variable": "--color-lime-300",
+      "figma": "#BBF451",
+      "tailwind": "oklch(89.7% 0.196 126.665)"
+    },
+    "color/lime/400": {
+      "variable": "--color-lime-400",
+      "figma": "#9AE600",
+      "tailwind": "oklch(84.1% 0.238 128.85)"
+    },
+    "color/lime/500": {
+      "variable": "--color-lime-500",
+      "figma": "#7CCF00",
+      "tailwind": "oklch(76.8% 0.233 130.85)"
+    },
+    "color/lime/600": {
+      "variable": "--color-lime-600",
+      "figma": "#5EA500",
+      "tailwind": "oklch(64.8% 0.2 131.684)"
+    },
+    "color/lime/700": {
+      "variable": "--color-lime-700",
+      "figma": "#497D00",
+      "tailwind": "oklch(53.2% 0.157 131.589)"
+    },
+    "color/lime/800": {
+      "variable": "--color-lime-800",
+      "figma": "#3C6300",
+      "tailwind": "oklch(45.3% 0.124 130.933)"
+    },
+    "color/lime/900": {
+      "variable": "--color-lime-900",
+      "figma": "#35530E",
+      "tailwind": "oklch(40.5% 0.101 131.063)"
+    },
+    "color/lime/950": {
+      "variable": "--color-lime-950",
+      "figma": "#192E03",
+      "tailwind": "oklch(27.4% 0.072 132.109)"
+    },
+    "color/green/50": {
+      "variable": "--color-green-50",
+      "figma": "#F0FDF4",
+      "tailwind": "oklch(98.2% 0.018 155.826)"
+    },
+    "color/green/100": {
+      "variable": "--color-green-100",
+      "figma": "#DCFCE7",
+      "tailwind": "oklch(96.2% 0.044 156.743)"
+    },
+    "color/green/200": {
+      "variable": "--color-green-200",
+      "figma": "#B9F8CF",
+      "tailwind": "oklch(92.5% 0.084 155.995)"
+    },
+    "color/green/300": {
+      "variable": "--color-green-300",
+      "figma": "#7BF1A8",
+      "tailwind": "oklch(87.1% 0.15 154.449)"
+    },
+    "color/green/400": {
+      "variable": "--color-green-400",
+      "figma": "#05DF72",
+      "tailwind": "oklch(79.2% 0.209 151.711)"
+    },
+    "color/green/500": {
+      "variable": "--color-green-500",
+      "figma": "#00C951",
+      "tailwind": "oklch(72.3% 0.219 149.579)"
+    },
+    "color/green/600": {
+      "variable": "--color-green-600",
+      "figma": "#00A63E",
+      "tailwind": "oklch(62.7% 0.194 149.214)"
+    },
+    "color/green/700": {
+      "variable": "--color-green-700",
+      "figma": "#008236",
+      "tailwind": "oklch(52.7% 0.154 150.069)"
+    },
+    "color/green/800": {
+      "variable": "--color-green-800",
+      "figma": "#026730",
+      "tailwind": "oklch(44.8% 0.119 151.328)"
+    },
+    "color/green/900": {
+      "variable": "--color-green-900",
+      "figma": "#0D542B",
+      "tailwind": "oklch(39.3% 0.095 152.535)"
+    },
+    "color/green/950": {
+      "variable": "--color-green-950",
+      "figma": "#032E15",
+      "tailwind": "oklch(26.6% 0.065 152.934)"
+    },
+    "color/emerald/50": {
+      "variable": "--color-emerald-50",
+      "figma": "#ECFDF5",
+      "tailwind": "oklch(97.9% 0.021 166.113)"
+    },
+    "color/emerald/100": {
+      "variable": "--color-emerald-100",
+      "figma": "#D0FAE4",
+      "tailwind": "oklch(95% 0.052 163.051)"
+    },
+    "color/emerald/200": {
+      "variable": "--color-emerald-200",
+      "figma": "#A4F4CF",
+      "tailwind": "oklch(90.5% 0.093 164.15)"
+    },
+    "color/emerald/300": {
+      "variable": "--color-emerald-300",
+      "figma": "#5EE9B5",
+      "tailwind": "oklch(84.5% 0.143 164.978)"
+    },
+    "color/emerald/400": {
+      "variable": "--color-emerald-400",
+      "figma": "#00D492",
+      "tailwind": "oklch(76.5% 0.177 163.223)"
+    },
+    "color/emerald/500": {
+      "variable": "--color-emerald-500",
+      "figma": "#00BC7D",
+      "tailwind": "oklch(69.6% 0.17 162.48)"
+    },
+    "color/emerald/600": {
+      "variable": "--color-emerald-600",
+      "figma": "#009966",
+      "tailwind": "oklch(59.6% 0.145 163.225)"
+    },
+    "color/emerald/700": {
+      "variable": "--color-emerald-700",
+      "figma": "#007A55",
+      "tailwind": "oklch(50.8% 0.118 165.612)"
+    },
+    "color/emerald/800": {
+      "variable": "--color-emerald-800",
+      "figma": "#006045",
+      "tailwind": "oklch(43.2% 0.095 166.913)"
+    },
+    "color/emerald/900": {
+      "variable": "--color-emerald-900",
+      "figma": "#004F3B",
+      "tailwind": "oklch(37.8% 0.077 168.94)"
+    },
+    "color/emerald/950": {
+      "variable": "--color-emerald-950",
+      "figma": "#002C22",
+      "tailwind": "oklch(26.2% 0.051 172.552)"
+    },
+    "color/teal/50": {
+      "variable": "--color-teal-50",
+      "figma": "#F0FDFA",
+      "tailwind": "oklch(98.4% 0.014 180.72)"
+    },
+    "color/teal/100": {
+      "variable": "--color-teal-100",
+      "figma": "#CBFBF1",
+      "tailwind": "oklch(95.3% 0.051 180.801)"
+    },
+    "color/teal/200": {
+      "variable": "--color-teal-200",
+      "figma": "#96F7E4",
+      "tailwind": "oklch(91% 0.096 180.426)"
+    },
+    "color/teal/300": {
+      "variable": "--color-teal-300",
+      "figma": "#46ECD5",
+      "tailwind": "oklch(85.5% 0.138 181.071)"
+    },
+    "color/teal/400": {
+      "variable": "--color-teal-400",
+      "figma": "#00D5BD",
+      "tailwind": "oklch(77.7% 0.152 181.912)"
+    },
+    "color/teal/500": {
+      "variable": "--color-teal-500",
+      "figma": "#00BBA7",
+      "tailwind": "oklch(70.4% 0.14 182.503)"
+    },
+    "color/teal/600": {
+      "variable": "--color-teal-600",
+      "figma": "#009689",
+      "tailwind": "oklch(60% 0.118 184.704)"
+    },
+    "color/teal/700": {
+      "variable": "--color-teal-700",
+      "figma": "#00786F",
+      "tailwind": "oklch(51.1% 0.096 186.391)"
+    },
+    "color/teal/800": {
+      "variable": "--color-teal-800",
+      "figma": "#005F5A",
+      "tailwind": "oklch(43.7% 0.078 188.216)"
+    },
+    "color/teal/900": {
+      "variable": "--color-teal-900",
+      "figma": "#0B4F4A",
+      "tailwind": "oklch(38.6% 0.063 188.416)"
+    },
+    "color/teal/950": {
+      "variable": "--color-teal-950",
+      "figma": "#022F2E",
+      "tailwind": "oklch(27.7% 0.046 192.524)"
+    },
+    "color/cyan/50": {
+      "variable": "--color-cyan-50",
+      "figma": "#ECFEFF",
+      "tailwind": "oklch(98.4% 0.019 200.873)"
+    },
+    "color/cyan/100": {
+      "variable": "--color-cyan-100",
+      "figma": "#CEFAFE",
+      "tailwind": "oklch(95.6% 0.045 203.388)"
+    },
+    "color/cyan/200": {
+      "variable": "--color-cyan-200",
+      "figma": "#A2F4FD",
+      "tailwind": "oklch(91.7% 0.08 205.041)"
+    },
+    "color/cyan/300": {
+      "variable": "--color-cyan-300",
+      "figma": "#53EAFD",
+      "tailwind": "oklch(86.5% 0.127 207.078)"
+    },
+    "color/cyan/400": {
+      "variable": "--color-cyan-400",
+      "figma": "#00D3F3",
+      "tailwind": "oklch(78.9% 0.154 211.53)"
+    },
+    "color/cyan/500": {
+      "variable": "--color-cyan-500",
+      "figma": "#00B8DB",
+      "tailwind": "oklch(71.5% 0.143 215.221)"
+    },
+    "color/cyan/600": {
+      "variable": "--color-cyan-600",
+      "figma": "#0092B8",
+      "tailwind": "oklch(60.9% 0.126 221.723)"
+    },
+    "color/cyan/700": {
+      "variable": "--color-cyan-700",
+      "figma": "#007595",
+      "tailwind": "oklch(52% 0.105 223.128)"
+    },
+    "color/cyan/800": {
+      "variable": "--color-cyan-800",
+      "figma": "#005F78",
+      "tailwind": "oklch(45% 0.085 224.283)"
+    },
+    "color/cyan/900": {
+      "variable": "--color-cyan-900",
+      "figma": "#104E64",
+      "tailwind": "oklch(39.8% 0.07 227.392)"
+    },
+    "color/cyan/950": {
+      "variable": "--color-cyan-950",
+      "figma": "#053345",
+      "tailwind": "oklch(30.2% 0.056 229.695)"
+    },
+    "color/sky/50": {
+      "variable": "--color-sky-50",
+      "figma": "#F0F9FF",
+      "tailwind": "oklch(97.7% 0.013 236.62)"
+    },
+    "color/sky/100": {
+      "variable": "--color-sky-100",
+      "figma": "#DFF2FE",
+      "tailwind": "oklch(95.1% 0.026 236.824)"
+    },
+    "color/sky/200": {
+      "variable": "--color-sky-200",
+      "figma": "#B8E6FE",
+      "tailwind": "oklch(90.1% 0.058 230.902)"
+    },
+    "color/sky/300": {
+      "variable": "--color-sky-300",
+      "figma": "#74D4FF",
+      "tailwind": "oklch(82.8% 0.111 230.318)"
+    },
+    "color/sky/400": {
+      "variable": "--color-sky-400",
+      "figma": "#00BCFF",
+      "tailwind": "oklch(74.6% 0.16 232.661)"
+    },
+    "color/sky/500": {
+      "variable": "--color-sky-500",
+      "figma": "#00A6F4",
+      "tailwind": "oklch(68.5% 0.169 237.323)"
+    },
+    "color/sky/600": {
+      "variable": "--color-sky-600",
+      "figma": "#0084D1",
+      "tailwind": "oklch(58.8% 0.158 241.966)"
+    },
+    "color/sky/700": {
+      "variable": "--color-sky-700",
+      "figma": "#0069A8",
+      "tailwind": "oklch(50% 0.134 242.749)"
+    },
+    "color/sky/800": {
+      "variable": "--color-sky-800",
+      "figma": "#00598A",
+      "tailwind": "oklch(44.3% 0.11 240.79)"
+    },
+    "color/sky/900": {
+      "variable": "--color-sky-900",
+      "figma": "#024A70",
+      "tailwind": "oklch(39.1% 0.09 240.876)"
+    },
+    "color/sky/950": {
+      "variable": "--color-sky-950",
+      "figma": "#052F4A",
+      "tailwind": "oklch(29.3% 0.066 243.157)"
+    },
+    "color/blue/50": {
+      "variable": "--color-blue-50",
+      "figma": "#EFF6FF",
+      "tailwind": "oklch(97% 0.014 254.604)"
+    },
+    "color/blue/100": {
+      "variable": "--color-blue-100",
+      "figma": "#DBEAFE",
+      "tailwind": "oklch(93.2% 0.032 255.585)"
+    },
+    "color/blue/200": {
+      "variable": "--color-blue-200",
+      "figma": "#BEDBFF",
+      "tailwind": "oklch(88.2% 0.059 254.128)"
+    },
+    "color/blue/300": {
+      "variable": "--color-blue-300",
+      "figma": "#8EC5FF",
+      "tailwind": "oklch(80.9% 0.105 251.813)"
+    },
+    "color/blue/400": {
+      "variable": "--color-blue-400",
+      "figma": "#51A2FF",
+      "tailwind": "oklch(70.7% 0.165 254.624)"
+    },
+    "color/blue/500": {
+      "variable": "--color-blue-500",
+      "figma": "#2B7FFF",
+      "tailwind": "oklch(62.3% 0.214 259.815)"
+    },
+    "color/blue/600": {
+      "variable": "--color-blue-600",
+      "figma": "#155DFB",
+      "tailwind": "oklch(54.6% 0.245 262.881)"
+    },
+    "color/blue/700": {
+      "variable": "--color-blue-700",
+      "figma": "#1447E6",
+      "tailwind": "oklch(48.8% 0.243 264.376)"
+    },
+    "color/blue/800": {
+      "variable": "--color-blue-800",
+      "figma": "#1A3CB8",
+      "tailwind": "oklch(42.4% 0.199 265.638)"
+    },
+    "color/blue/900": {
+      "variable": "--color-blue-900",
+      "figma": "#1C398E",
+      "tailwind": "oklch(37.9% 0.146 265.522)"
+    },
+    "color/blue/950": {
+      "variable": "--color-blue-950",
+      "figma": "#162456",
+      "tailwind": "oklch(28.2% 0.091 267.935)"
+    },
+    "color/indigo/50": {
+      "variable": "--color-indigo-50",
+      "figma": "#EEF2FF",
+      "tailwind": "oklch(96.2% 0.018 272.314)"
+    },
+    "color/indigo/100": {
+      "variable": "--color-indigo-100",
+      "figma": "#E0E7FF",
+      "tailwind": "oklch(93% 0.034 272.788)"
+    },
+    "color/indigo/200": {
+      "variable": "--color-indigo-200",
+      "figma": "#C6D2FF",
+      "tailwind": "oklch(87% 0.065 274.039)"
+    },
+    "color/indigo/300": {
+      "variable": "--color-indigo-300",
+      "figma": "#A3B3FF",
+      "tailwind": "oklch(78.5% 0.115 274.713)"
+    },
+    "color/indigo/400": {
+      "variable": "--color-indigo-400",
+      "figma": "#7C86FF",
+      "tailwind": "oklch(67.3% 0.182 276.935)"
+    },
+    "color/indigo/500": {
+      "variable": "--color-indigo-500",
+      "figma": "#615FFF",
+      "tailwind": "oklch(58.5% 0.233 277.117)"
+    },
+    "color/indigo/600": {
+      "variable": "--color-indigo-600",
+      "figma": "#4F39F6",
+      "tailwind": "oklch(51.1% 0.262 276.966)"
+    },
+    "color/indigo/700": {
+      "variable": "--color-indigo-700",
+      "figma": "#432DD7",
+      "tailwind": "oklch(45.7% 0.24 277.023)"
+    },
+    "color/indigo/800": {
+      "variable": "--color-indigo-800",
+      "figma": "#372AAC",
+      "tailwind": "oklch(39.8% 0.195 277.366)"
+    },
+    "color/indigo/900": {
+      "variable": "--color-indigo-900",
+      "figma": "#312C85",
+      "tailwind": "oklch(35.9% 0.144 278.697)"
+    },
+    "color/indigo/950": {
+      "variable": "--color-indigo-950",
+      "figma": "#1E1A4D",
+      "tailwind": "oklch(25.7% 0.09 281.288)"
+    },
+    "color/violet/50": {
+      "variable": "--color-violet-50",
+      "figma": "#F5F3FF",
+      "tailwind": "oklch(96.9% 0.016 293.756)"
+    },
+    "color/violet/100": {
+      "variable": "--color-violet-100",
+      "figma": "#EDE9FE",
+      "tailwind": "oklch(94.3% 0.029 294.588)"
+    },
+    "color/violet/200": {
+      "variable": "--color-violet-200",
+      "figma": "#DDD6FF",
+      "tailwind": "oklch(89.4% 0.057 293.283)"
+    },
+    "color/violet/300": {
+      "variable": "--color-violet-300",
+      "figma": "#C4B4FF",
+      "tailwind": "oklch(81.1% 0.111 293.571)"
+    },
+    "color/violet/400": {
+      "variable": "--color-violet-400",
+      "figma": "#A784FF",
+      "tailwind": "oklch(70.2% 0.183 293.541)"
+    },
+    "color/violet/500": {
+      "variable": "--color-violet-500",
+      "figma": "#8E51FF",
+      "tailwind": "oklch(60.6% 0.25 292.717)"
+    },
+    "color/violet/600": {
+      "variable": "--color-violet-600",
+      "figma": "#8022FE",
+      "tailwind": "oklch(54.1% 0.281 293.009)"
+    },
+    "color/violet/700": {
+      "variable": "--color-violet-700",
+      "figma": "#7008E7",
+      "tailwind": "oklch(49.1% 0.27 292.581)"
+    },
+    "color/violet/800": {
+      "variable": "--color-violet-800",
+      "figma": "#5D0EC0",
+      "tailwind": "oklch(43.2% 0.232 292.759)"
+    },
+    "color/violet/900": {
+      "variable": "--color-violet-900",
+      "figma": "#4D179A",
+      "tailwind": "oklch(38% 0.189 293.745)"
+    },
+    "color/violet/950": {
+      "variable": "--color-violet-950",
+      "figma": "#2E0D68",
+      "tailwind": "oklch(28.3% 0.141 291.089)"
+    },
+    "color/purple/50": {
+      "variable": "--color-purple-50",
+      "figma": "#FAF5FF",
+      "tailwind": "oklch(97.7% 0.014 308.299)"
+    },
+    "color/purple/100": {
+      "variable": "--color-purple-100",
+      "figma": "#F3E8FF",
+      "tailwind": "oklch(94.6% 0.033 307.174)"
+    },
+    "color/purple/200": {
+      "variable": "--color-purple-200",
+      "figma": "#E9D4FF",
+      "tailwind": "oklch(90.2% 0.063 306.703)"
+    },
+    "color/purple/300": {
+      "variable": "--color-purple-300",
+      "figma": "#DAB2FF",
+      "tailwind": "oklch(82.7% 0.119 306.383)"
+    },
+    "color/purple/400": {
+      "variable": "--color-purple-400",
+      "figma": "#C27AFF",
+      "tailwind": "oklch(71.4% 0.203 305.504)"
+    },
+    "color/purple/500": {
+      "variable": "--color-purple-500",
+      "figma": "#AD46FF",
+      "tailwind": "oklch(62.7% 0.265 303.9)"
+    },
+    "color/purple/600": {
+      "variable": "--color-purple-600",
+      "figma": "#9810FA",
+      "tailwind": "oklch(55.8% 0.288 302.321)"
+    },
+    "color/purple/700": {
+      "variable": "--color-purple-700",
+      "figma": "#8200DB",
+      "tailwind": "oklch(49.6% 0.265 301.924)"
+    },
+    "color/purple/800": {
+      "variable": "--color-purple-800",
+      "figma": "#6E11B0",
+      "tailwind": "oklch(43.8% 0.218 303.724)"
+    },
+    "color/purple/900": {
+      "variable": "--color-purple-900",
+      "figma": "#5A168B",
+      "tailwind": "oklch(38.1% 0.176 304.987)"
+    },
+    "color/purple/950": {
+      "variable": "--color-purple-950",
+      "figma": "#3C0366",
+      "tailwind": "oklch(29.1% 0.149 302.717)"
+    },
+    "color/fuchsia/50": {
+      "variable": "--color-fuchsia-50",
+      "figma": "#FDF4FF",
+      "tailwind": "oklch(97.7% 0.017 320.058)"
+    },
+    "color/fuchsia/100": {
+      "variable": "--color-fuchsia-100",
+      "figma": "#FAE8FF",
+      "tailwind": "oklch(95.2% 0.037 318.852)"
+    },
+    "color/fuchsia/200": {
+      "variable": "--color-fuchsia-200",
+      "figma": "#F6CFFF",
+      "tailwind": "oklch(90.3% 0.076 319.62)"
+    },
+    "color/fuchsia/300": {
+      "variable": "--color-fuchsia-300",
+      "figma": "#F4A8FF",
+      "tailwind": "oklch(83.3% 0.145 321.434)"
+    },
+    "color/fuchsia/400": {
+      "variable": "--color-fuchsia-400",
+      "figma": "#ED6BFF",
+      "tailwind": "oklch(74% 0.238 322.16)"
+    },
+    "color/fuchsia/500": {
+      "variable": "--color-fuchsia-500",
+      "figma": "#E12AFB",
+      "tailwind": "oklch(66.7% 0.295 322.15)"
+    },
+    "color/fuchsia/600": {
+      "variable": "--color-fuchsia-600",
+      "figma": "#C800DE",
+      "tailwind": "oklch(59.1% 0.293 322.896)"
+    },
+    "color/fuchsia/700": {
+      "variable": "--color-fuchsia-700",
+      "figma": "#A800B7",
+      "tailwind": "oklch(51.8% 0.253 323.949)"
+    },
+    "color/fuchsia/800": {
+      "variable": "--color-fuchsia-800",
+      "figma": "#8A0194",
+      "tailwind": "oklch(45.2% 0.211 324.591)"
+    },
+    "color/fuchsia/900": {
+      "variable": "--color-fuchsia-900",
+      "figma": "#721378",
+      "tailwind": "oklch(40.1% 0.17 325.612)"
+    },
+    "color/fuchsia/950": {
+      "variable": "--color-fuchsia-950",
+      "figma": "#4B014F",
+      "tailwind": "oklch(29.3% 0.136 325.661)"
+    },
+    "color/pink/50": {
+      "variable": "--color-pink-50",
+      "figma": "#FDF2F8",
+      "tailwind": "oklch(97.1% 0.014 343.198)"
+    },
+    "color/pink/100": {
+      "variable": "--color-pink-100",
+      "figma": "#FCE7F3",
+      "tailwind": "oklch(94.8% 0.028 342.258)"
+    },
+    "color/pink/200": {
+      "variable": "--color-pink-200",
+      "figma": "#FCCEE8",
+      "tailwind": "oklch(89.9% 0.061 343.231)"
+    },
+    "color/pink/300": {
+      "variable": "--color-pink-300",
+      "figma": "#FDA5D5",
+      "tailwind": "oklch(82.3% 0.12 346.018)"
+    },
+    "color/pink/400": {
+      "variable": "--color-pink-400",
+      "figma": "#FB64B6",
+      "tailwind": "oklch(71.8% 0.202 349.761)"
+    },
+    "color/pink/500": {
+      "variable": "--color-pink-500",
+      "figma": "#F6329A",
+      "tailwind": "oklch(65.6% 0.241 354.308)"
+    },
+    "color/pink/600": {
+      "variable": "--color-pink-600",
+      "figma": "#E60076",
+      "tailwind": "oklch(59.2% 0.249 0.584)"
+    },
+    "color/pink/700": {
+      "variable": "--color-pink-700",
+      "figma": "#C6005C",
+      "tailwind": "oklch(52.5% 0.223 3.958)"
+    },
+    "color/pink/800": {
+      "variable": "--color-pink-800",
+      "figma": "#A3004C",
+      "tailwind": "oklch(45.9% 0.187 3.815)"
+    },
+    "color/pink/900": {
+      "variable": "--color-pink-900",
+      "figma": "#861043",
+      "tailwind": "oklch(40.8% 0.153 2.432)"
+    },
+    "color/pink/950": {
+      "variable": "--color-pink-950",
+      "figma": "#510424",
+      "tailwind": "oklch(28.4% 0.109 3.907)"
+    },
+    "color/rose/50": {
+      "variable": "--color-rose-50",
+      "figma": "#FFF1F2",
+      "tailwind": "oklch(96.9% 0.015 12.422)"
+    },
+    "color/rose/100": {
+      "variable": "--color-rose-100",
+      "figma": "#FFE4E6",
+      "tailwind": "oklch(94.1% 0.03 12.58)"
+    },
+    "color/rose/200": {
+      "variable": "--color-rose-200",
+      "figma": "#FFCCD3",
+      "tailwind": "oklch(89.2% 0.058 10.001)"
+    },
+    "color/rose/300": {
+      "variable": "--color-rose-300",
+      "figma": "#FFA1AD",
+      "tailwind": "oklch(81% 0.117 11.638)"
+    },
+    "color/rose/400": {
+      "variable": "--color-rose-400",
+      "figma": "#FF637E",
+      "tailwind": "oklch(71.2% 0.194 13.428)"
+    },
+    "color/rose/500": {
+      "variable": "--color-rose-500",
+      "figma": "#FF2056",
+      "tailwind": "oklch(64.5% 0.246 16.439)"
+    },
+    "color/rose/600": {
+      "variable": "--color-rose-600",
+      "figma": "#EC003F",
+      "tailwind": "oklch(58.6% 0.253 17.585)"
+    },
+    "color/rose/700": {
+      "variable": "--color-rose-700",
+      "figma": "#C60036",
+      "tailwind": "oklch(51.4% 0.222 16.935)"
+    },
+    "color/rose/800": {
+      "variable": "--color-rose-800",
+      "figma": "#A50036",
+      "tailwind": "oklch(45.5% 0.188 13.697)"
+    },
+    "color/rose/900": {
+      "variable": "--color-rose-900",
+      "figma": "#8B0836",
+      "tailwind": "oklch(41% 0.159 10.272)"
+    },
+    "color/rose/950": {
+      "variable": "--color-rose-950",
+      "figma": "#4D0218",
+      "tailwind": "oklch(27.1% 0.105 12.094)"
+    },
+    "color/slate/50": {
+      "variable": "--color-slate-50",
+      "figma": "#F8FAFC",
+      "tailwind": "oklch(98.4% 0.003 247.858)"
+    },
+    "color/slate/100": {
+      "variable": "--color-slate-100",
+      "figma": "#F1F5F9",
+      "tailwind": "oklch(96.8% 0.007 247.896)"
+    },
+    "color/slate/200": {
+      "variable": "--color-slate-200",
+      "figma": "#E2E8F0",
+      "tailwind": "oklch(92.9% 0.013 255.508)"
+    },
+    "color/slate/300": {
+      "variable": "--color-slate-300",
+      "figma": "#CAD5E2",
+      "tailwind": "oklch(86.9% 0.022 252.894)"
+    },
+    "color/slate/400": {
+      "variable": "--color-slate-400",
+      "figma": "#90A1B9",
+      "tailwind": "oklch(70.4% 0.04 256.788)"
+    },
+    "color/slate/500": {
+      "variable": "--color-slate-500",
+      "figma": "#62748E",
+      "tailwind": "oklch(55.4% 0.046 257.417)"
+    },
+    "color/slate/600": {
+      "variable": "--color-slate-600",
+      "figma": "#45556C",
+      "tailwind": "oklch(44.6% 0.043 257.281)"
+    },
+    "color/slate/700": {
+      "variable": "--color-slate-700",
+      "figma": "#314158",
+      "tailwind": "oklch(37.2% 0.044 257.287)"
+    },
+    "color/slate/800": {
+      "variable": "--color-slate-800",
+      "figma": "#1D293D",
+      "tailwind": "oklch(27.9% 0.041 260.031)"
+    },
+    "color/slate/900": {
+      "variable": "--color-slate-900",
+      "figma": "#0F172B",
+      "tailwind": "oklch(20.8% 0.042 265.755)"
+    },
+    "color/slate/950": {
+      "variable": "--color-slate-950",
+      "figma": "#020617",
+      "tailwind": "oklch(12.9% 0.042 264.695)"
+    },
+    "color/gray/50": {
+      "variable": "--color-gray-50",
+      "figma": "#F9FAFB",
+      "tailwind": "oklch(98.5% 0.002 247.839)"
+    },
+    "color/gray/100": {
+      "variable": "--color-gray-100",
+      "figma": "#F3F4F6",
+      "tailwind": "oklch(96.7% 0.003 264.542)"
+    },
+    "color/gray/200": {
+      "variable": "--color-gray-200",
+      "figma": "#E5E7EB",
+      "tailwind": "oklch(92.8% 0.006 264.531)"
+    },
+    "color/gray/300": {
+      "variable": "--color-gray-300",
+      "figma": "#D1D5DC",
+      "tailwind": "oklch(87.2% 0.01 258.338)"
+    },
+    "color/gray/400": {
+      "variable": "--color-gray-400",
+      "figma": "#99A1AF",
+      "tailwind": "oklch(70.7% 0.022 261.325)"
+    },
+    "color/gray/500": {
+      "variable": "--color-gray-500",
+      "figma": "#6A7282",
+      "tailwind": "oklch(55.1% 0.027 264.364)"
+    },
+    "color/gray/600": {
+      "variable": "--color-gray-600",
+      "figma": "#4A5565",
+      "tailwind": "oklch(44.6% 0.03 256.802)"
+    },
+    "color/gray/700": {
+      "variable": "--color-gray-700",
+      "figma": "#364153",
+      "tailwind": "oklch(37.3% 0.034 259.733)"
+    },
+    "color/gray/800": {
+      "variable": "--color-gray-800",
+      "figma": "#1E2939",
+      "tailwind": "oklch(27.8% 0.033 256.848)"
+    },
+    "color/gray/900": {
+      "variable": "--color-gray-900",
+      "figma": "#111828",
+      "tailwind": "oklch(21% 0.034 264.665)"
+    },
+    "color/gray/950": {
+      "variable": "--color-gray-950",
+      "figma": "#030712",
+      "tailwind": "oklch(13% 0.028 261.692)"
+    },
+    "color/zinc/50": {
+      "variable": "--color-zinc-50",
+      "figma": "#FAFAFA",
+      "tailwind": "oklch(98.5% 0 none)"
+    },
+    "color/zinc/100": {
+      "variable": "--color-zinc-100",
+      "figma": "#F4F4F5",
+      "tailwind": "oklch(96.7% 0.001 286.375)"
+    },
+    "color/zinc/200": {
+      "variable": "--color-zinc-200",
+      "figma": "#E4E4E7",
+      "tailwind": "oklch(92% 0.004 286.32)"
+    },
+    "color/zinc/300": {
+      "variable": "--color-zinc-300",
+      "figma": "#D4D4D8",
+      "tailwind": "oklch(87.1% 0.006 286.286)"
+    },
+    "color/zinc/400": {
+      "variable": "--color-zinc-400",
+      "figma": "#9F9FA9",
+      "tailwind": "oklch(70.5% 0.015 286.067)"
+    },
+    "color/zinc/500": {
+      "variable": "--color-zinc-500",
+      "figma": "#71717B",
+      "tailwind": "oklch(55.2% 0.016 285.938)"
+    },
+    "color/zinc/600": {
+      "variable": "--color-zinc-600",
+      "figma": "#52525C",
+      "tailwind": "oklch(44.2% 0.017 285.786)"
+    },
+    "color/zinc/700": {
+      "variable": "--color-zinc-700",
+      "figma": "#3F3F47",
+      "tailwind": "oklch(37% 0.013 285.805)"
+    },
+    "color/zinc/800": {
+      "variable": "--color-zinc-800",
+      "figma": "#27272A",
+      "tailwind": "oklch(27.4% 0.006 286.033)"
+    },
+    "color/zinc/900": {
+      "variable": "--color-zinc-900",
+      "figma": "#18181B",
+      "tailwind": "oklch(21% 0.006 285.885)"
+    },
+    "color/zinc/950": {
+      "variable": "--color-zinc-950",
+      "figma": "#09090B",
+      "tailwind": "oklch(14.1% 0.005 285.823)"
+    },
+    "color/neutral/50": {
+      "variable": "--color-neutral-50",
+      "figma": "#FAFAFA",
+      "tailwind": "oklch(98.5% 0 none)"
+    },
+    "color/neutral/100": {
+      "variable": "--color-neutral-100",
+      "figma": "#F5F5F5",
+      "tailwind": "oklch(97% 0 none)"
+    },
+    "color/neutral/200": {
+      "variable": "--color-neutral-200",
+      "figma": "#E5E5E5",
+      "tailwind": "oklch(92.2% 0 none)"
+    },
+    "color/neutral/300": {
+      "variable": "--color-neutral-300",
+      "figma": "#D4D4D4",
+      "tailwind": "oklch(87% 0 none)"
+    },
+    "color/neutral/400": {
+      "variable": "--color-neutral-400",
+      "figma": "#A1A1A1",
+      "tailwind": "oklch(70.8% 0 none)"
+    },
+    "color/neutral/500": {
+      "variable": "--color-neutral-500",
+      "figma": "#737373",
+      "tailwind": "oklch(55.6% 0 none)"
+    },
+    "color/neutral/600": {
+      "variable": "--color-neutral-600",
+      "figma": "#525252",
+      "tailwind": "oklch(43.9% 0 none)"
+    },
+    "color/neutral/700": {
+      "variable": "--color-neutral-700",
+      "figma": "#404040",
+      "tailwind": "oklch(37.1% 0 none)"
+    },
+    "color/neutral/800": {
+      "variable": "--color-neutral-800",
+      "figma": "#262626",
+      "tailwind": "oklch(26.9% 0 none)"
+    },
+    "color/neutral/900": {
+      "variable": "--color-neutral-900",
+      "figma": "#171717",
+      "tailwind": "oklch(20.5% 0 none)"
+    },
+    "color/neutral/950": {
+      "variable": "--color-neutral-950",
+      "figma": "#0A0A0A",
+      "tailwind": "oklch(14.5% 0 none)"
+    },
+    "color/stone/50": {
+      "variable": "--color-stone-50",
+      "figma": "#FAFAF9",
+      "tailwind": "oklch(98.5% 0.001 106.423)"
+    },
+    "color/stone/100": {
+      "variable": "--color-stone-100",
+      "figma": "#F5F5F4",
+      "tailwind": "oklch(97% 0.001 106.424)"
+    },
+    "color/stone/200": {
+      "variable": "--color-stone-200",
+      "figma": "#E7E5E4",
+      "tailwind": "oklch(92.3% 0.003 48.717)"
+    },
+    "color/stone/300": {
+      "variable": "--color-stone-300",
+      "figma": "#D6D3D1",
+      "tailwind": "oklch(86.9% 0.005 56.366)"
+    },
+    "color/stone/400": {
+      "variable": "--color-stone-400",
+      "figma": "#A6A09B",
+      "tailwind": "oklch(70.9% 0.01 56.259)"
+    },
+    "color/stone/500": {
+      "variable": "--color-stone-500",
+      "figma": "#79716B",
+      "tailwind": "oklch(55.3% 0.013 58.071)"
+    },
+    "color/stone/600": {
+      "variable": "--color-stone-600",
+      "figma": "#57534D",
+      "tailwind": "oklch(44.4% 0.011 73.639)"
+    },
+    "color/stone/700": {
+      "variable": "--color-stone-700",
+      "figma": "#45403B",
+      "tailwind": "oklch(37.4% 0.01 67.558)"
+    },
+    "color/stone/800": {
+      "variable": "--color-stone-800",
+      "figma": "#292524",
+      "tailwind": "oklch(26.8% 0.007 34.298)"
+    },
+    "color/stone/900": {
+      "variable": "--color-stone-900",
+      "figma": "#1C1917",
+      "tailwind": "oklch(21.6% 0.006 56.043)"
+    },
+    "color/stone/950": {
+      "variable": "--color-stone-950",
+      "figma": "#0C0A09",
+      "tailwind": "oklch(14.7% 0.004 49.25)"
+    },
+    "color/mauve/50": {
+      "variable": "--color-mauve-50",
+      "figma": "#FAFAFA",
+      "tailwind": "oklch(98.5% 0 none)"
+    },
+    "color/mauve/100": {
+      "variable": "--color-mauve-100",
+      "figma": "#F3F1F3",
+      "tailwind": "oklch(96% 0.003 325.6)"
+    },
+    "color/mauve/200": {
+      "variable": "--color-mauve-200",
+      "figma": "#E7E4E7",
+      "tailwind": "oklch(92.2% 0.005 325.62)"
+    },
+    "color/mauve/300": {
+      "variable": "--color-mauve-300",
+      "figma": "#D7D0D7",
+      "tailwind": "oklch(86.5% 0.012 325.68)"
+    },
+    "color/mauve/400": {
+      "variable": "--color-mauve-400",
+      "figma": "#A89EA9",
+      "tailwind": "oklch(71.1% 0.019 323.02)"
+    },
+    "color/mauve/500": {
+      "variable": "--color-mauve-500",
+      "figma": "#79697B",
+      "tailwind": "oklch(54.2% 0.034 322.5)"
+    },
+    "color/mauve/600": {
+      "variable": "--color-mauve-600",
+      "figma": "#594C5B",
+      "tailwind": "oklch(43.5% 0.029 321.78)"
+    },
+    "color/mauve/700": {
+      "variable": "--color-mauve-700",
+      "figma": "#463947",
+      "tailwind": "oklch(36.4% 0.029 323.89)"
+    },
+    "color/mauve/800": {
+      "variable": "--color-mauve-800",
+      "figma": "#2A212C",
+      "tailwind": "oklch(26.3% 0.024 320.12)"
+    },
+    "color/mauve/900": {
+      "variable": "--color-mauve-900",
+      "figma": "#1D161E",
+      "tailwind": "oklch(21.2% 0.019 322.12)"
+    },
+    "color/mauve/950": {
+      "variable": "--color-mauve-950",
+      "figma": "#0C090C",
+      "tailwind": "oklch(14.5% 0.008 326)"
+    },
+    "color/olive/50": {
+      "variable": "--color-olive-50",
+      "figma": "#FBFBF9",
+      "tailwind": "oklch(98.8% 0.003 106.5)"
+    },
+    "color/olive/100": {
+      "variable": "--color-olive-100",
+      "figma": "#F4F4F0",
+      "tailwind": "oklch(96.6% 0.005 106.5)"
+    },
+    "color/olive/200": {
+      "variable": "--color-olive-200",
+      "figma": "#E8E8E3",
+      "tailwind": "oklch(93% 0.007 106.5)"
+    },
+    "color/olive/300": {
+      "variable": "--color-olive-300",
+      "figma": "#D8D8D0",
+      "tailwind": "oklch(88% 0.011 106.6)"
+    },
+    "color/olive/400": {
+      "variable": "--color-olive-400",
+      "figma": "#ABAB9C",
+      "tailwind": "oklch(73.7% 0.021 106.9)"
+    },
+    "color/olive/500": {
+      "variable": "--color-olive-500",
+      "figma": "#7C7C67",
+      "tailwind": "oklch(58% 0.031 107.3)"
+    },
+    "color/olive/600": {
+      "variable": "--color-olive-600",
+      "figma": "#5B5B4B",
+      "tailwind": "oklch(46.6% 0.025 107.3)"
+    },
+    "color/olive/700": {
+      "variable": "--color-olive-700",
+      "figma": "#474739",
+      "tailwind": "oklch(39.4% 0.023 107.4)"
+    },
+    "color/olive/800": {
+      "variable": "--color-olive-800",
+      "figma": "#2B2B22",
+      "tailwind": "oklch(28.6% 0.016 107.4)"
+    },
+    "color/olive/900": {
+      "variable": "--color-olive-900",
+      "figma": "#1D1D16",
+      "tailwind": "oklch(22.8% 0.013 107.4)"
+    },
+    "color/olive/950": {
+      "variable": "--color-olive-950",
+      "figma": "#0C0C09",
+      "tailwind": "oklch(15.3% 0.006 107.1)"
+    },
+    "color/mist/50": {
+      "variable": "--color-mist-50",
+      "figma": "#F9FBFB",
+      "tailwind": "oklch(98.7% 0.002 197.1)"
+    },
+    "color/mist/100": {
+      "variable": "--color-mist-100",
+      "figma": "#F1F3F3",
+      "tailwind": "oklch(96.3% 0.002 197.1)"
+    },
+    "color/mist/200": {
+      "variable": "--color-mist-200",
+      "figma": "#E3E7E8",
+      "tailwind": "oklch(92.5% 0.005 214.3)"
+    },
+    "color/mist/300": {
+      "variable": "--color-mist-300",
+      "figma": "#D0D6D8",
+      "tailwind": "oklch(87.2% 0.007 219.6)"
+    },
+    "color/mist/400": {
+      "variable": "--color-mist-400",
+      "figma": "#9CA8AB",
+      "tailwind": "oklch(72.3% 0.014 214.4)"
+    },
+    "color/mist/500": {
+      "variable": "--color-mist-500",
+      "figma": "#67787C",
+      "tailwind": "oklch(56% 0.021 213.5)"
+    },
+    "color/mist/600": {
+      "variable": "--color-mist-600",
+      "figma": "#4B585B",
+      "tailwind": "oklch(45% 0.017 213.2)"
+    },
+    "color/mist/700": {
+      "variable": "--color-mist-700",
+      "figma": "#394447",
+      "tailwind": "oklch(37.8% 0.015 216)"
+    },
+    "color/mist/800": {
+      "variable": "--color-mist-800",
+      "figma": "#22292B",
+      "tailwind": "oklch(27.5% 0.011 216.9)"
+    },
+    "color/mist/900": {
+      "variable": "--color-mist-900",
+      "figma": "#161B1D",
+      "tailwind": "oklch(21.8% 0.008 223.9)"
+    },
+    "color/mist/950": {
+      "variable": "--color-mist-950",
+      "figma": "#090B0C",
+      "tailwind": "oklch(14.8% 0.004 228.8)"
+    },
+    "color/taupe/50": {
+      "variable": "--color-taupe-50",
+      "figma": "#FBFAF9",
+      "tailwind": "oklch(98.6% 0.002 67.8)"
+    },
+    "color/taupe/100": {
+      "variable": "--color-taupe-100",
+      "figma": "#F3F1F1",
+      "tailwind": "oklch(96% 0.002 17.2)"
+    },
+    "color/taupe/200": {
+      "variable": "--color-taupe-200",
+      "figma": "#E8E4E3",
+      "tailwind": "oklch(92.2% 0.005 34.3)"
+    },
+    "color/taupe/300": {
+      "variable": "--color-taupe-300",
+      "figma": "#D8D2D0",
+      "tailwind": "oklch(86.8% 0.007 39.5)"
+    },
+    "color/taupe/400": {
+      "variable": "--color-taupe-400",
+      "figma": "#ABA09C",
+      "tailwind": "oklch(71.4% 0.014 41.2)"
+    },
+    "color/taupe/500": {
+      "variable": "--color-taupe-500",
+      "figma": "#7C6D67",
+      "tailwind": "oklch(54.7% 0.021 43.1)"
+    },
+    "color/taupe/600": {
+      "variable": "--color-taupe-600",
+      "figma": "#5B4F4B",
+      "tailwind": "oklch(43.8% 0.017 39.3)"
+    },
+    "color/taupe/700": {
+      "variable": "--color-taupe-700",
+      "figma": "#473C39",
+      "tailwind": "oklch(36.7% 0.016 35.7)"
+    },
+    "color/taupe/800": {
+      "variable": "--color-taupe-800",
+      "figma": "#2B2422",
+      "tailwind": "oklch(26.8% 0.011 36.5)"
+    },
+    "color/taupe/900": {
+      "variable": "--color-taupe-900",
+      "figma": "#1D1816",
+      "tailwind": "oklch(21.4% 0.009 43.1)"
+    },
+    "color/taupe/950": {
+      "variable": "--color-taupe-950",
+      "figma": "#0C0A09",
+      "tailwind": "oklch(14.7% 0.004 49.3)"
+    },
+    "color/white": {
+      "variable": "--color-white",
+      "figma": "#FFFFFF",
+      "tailwind": "#fff"
+    },
+    "color/black": {
+      "variable": "--color-black",
+      "figma": "#000000",
+      "tailwind": "#000"
+    },
+    "spacing/0": {
+      "variable": "--spacing",
+      "figma": 0,
+      "tailwind": "0.25rem"
+    },
+    "spacing/1": {
+      "variable": "--spacing",
+      "figma": 4,
+      "tailwind": "0.25rem"
+    },
+    "spacing/2": {
+      "variable": "--spacing",
+      "figma": 8,
+      "tailwind": "0.25rem"
+    },
+    "spacing/3": {
+      "variable": "--spacing",
+      "figma": 12,
+      "tailwind": "0.25rem"
+    },
+    "spacing/4": {
+      "variable": "--spacing",
+      "figma": 16,
+      "tailwind": "0.25rem"
+    },
+    "spacing/5": {
+      "variable": "--spacing",
+      "figma": 20,
+      "tailwind": "0.25rem"
+    },
+    "spacing/6": {
+      "variable": "--spacing",
+      "figma": 24,
+      "tailwind": "0.25rem"
+    },
+    "spacing/7": {
+      "variable": "--spacing",
+      "figma": 28,
+      "tailwind": "0.25rem"
+    },
+    "spacing/8": {
+      "variable": "--spacing",
+      "figma": 32,
+      "tailwind": "0.25rem"
+    },
+    "spacing/9": {
+      "variable": "--spacing",
+      "figma": 36,
+      "tailwind": "0.25rem"
+    },
+    "spacing/10": {
+      "variable": "--spacing",
+      "figma": 40,
+      "tailwind": "0.25rem"
+    },
+    "spacing/11": {
+      "variable": "--spacing",
+      "figma": 44,
+      "tailwind": "0.25rem"
+    },
+    "spacing/12": {
+      "variable": "--spacing",
+      "figma": 48,
+      "tailwind": "0.25rem"
+    },
+    "spacing/14": {
+      "variable": "--spacing",
+      "figma": 56,
+      "tailwind": "0.25rem"
+    },
+    "spacing/16": {
+      "variable": "--spacing",
+      "figma": 64,
+      "tailwind": "0.25rem"
+    },
+    "spacing/20": {
+      "variable": "--spacing",
+      "figma": 80,
+      "tailwind": "0.25rem"
+    },
+    "spacing/24": {
+      "variable": "--spacing",
+      "figma": 96,
+      "tailwind": "0.25rem"
+    },
+    "spacing/28": {
+      "variable": "--spacing",
+      "figma": 112,
+      "tailwind": "0.25rem"
+    },
+    "spacing/32": {
+      "variable": "--spacing",
+      "figma": 128,
+      "tailwind": "0.25rem"
+    },
+    "spacing/36": {
+      "variable": "--spacing",
+      "figma": 144,
+      "tailwind": "0.25rem"
+    },
+    "spacing/40": {
+      "variable": "--spacing",
+      "figma": 160,
+      "tailwind": "0.25rem"
+    },
+    "spacing/44": {
+      "variable": "--spacing",
+      "figma": 176,
+      "tailwind": "0.25rem"
+    },
+    "spacing/48": {
+      "variable": "--spacing",
+      "figma": 192,
+      "tailwind": "0.25rem"
+    },
+    "spacing/52": {
+      "variable": "--spacing",
+      "figma": 208,
+      "tailwind": "0.25rem"
+    },
+    "spacing/56": {
+      "variable": "--spacing",
+      "figma": 224,
+      "tailwind": "0.25rem"
+    },
+    "spacing/60": {
+      "variable": "--spacing",
+      "figma": 240,
+      "tailwind": "0.25rem"
+    },
+    "spacing/64": {
+      "variable": "--spacing",
+      "figma": 256,
+      "tailwind": "0.25rem"
+    },
+    "spacing/72": {
+      "variable": "--spacing",
+      "figma": 288,
+      "tailwind": "0.25rem"
+    },
+    "spacing/80": {
+      "variable": "--spacing",
+      "figma": 320,
+      "tailwind": "0.25rem"
+    },
+    "spacing/96": {
+      "variable": "--spacing",
+      "figma": 384,
+      "tailwind": "0.25rem"
+    },
+    "spacing/px": {
+      "variable": null,
+      "figma": 1,
+      "tailwind": "1px"
+    },
+    "spacing/0_5": {
+      "variable": "--spacing",
+      "figma": 2,
+      "tailwind": "0.25rem"
+    },
+    "spacing/1_5": {
+      "variable": "--spacing",
+      "figma": 6,
+      "tailwind": "0.25rem"
+    },
+    "spacing/2_5": {
+      "variable": "--spacing",
+      "figma": 10,
+      "tailwind": "0.25rem"
+    },
+    "spacing/3_5": {
+      "variable": "--spacing",
+      "figma": 14,
+      "tailwind": "0.25rem"
+    },
+    "radius/xs": {
+      "variable": "--radius-xs",
+      "figma": 2,
+      "tailwind": "0.125rem"
+    },
+    "radius/sm": {
+      "variable": "--radius-sm",
+      "figma": 4,
+      "tailwind": "0.25rem"
+    },
+    "radius/md": {
+      "variable": "--radius-md",
+      "figma": 6,
+      "tailwind": "0.375rem"
+    },
+    "radius/lg": {
+      "variable": "--radius-lg",
+      "figma": 8,
+      "tailwind": "0.5rem"
+    },
+    "radius/xl": {
+      "variable": "--radius-xl",
+      "figma": 12,
+      "tailwind": "0.75rem"
+    },
+    "radius/2xl": {
+      "variable": "--radius-2xl",
+      "figma": 16,
+      "tailwind": "1rem"
+    },
+    "radius/3xl": {
+      "variable": "--radius-3xl",
+      "figma": 24,
+      "tailwind": "1.5rem"
+    },
+    "radius/4xl": {
+      "variable": "--radius-4xl",
+      "figma": 32,
+      "tailwind": "2rem"
+    },
+    "radius/full": {
+      "variable": null,
+      "figma": 9999,
+      "tailwind": "calc(infinity * 1px)"
+    },
+    "text/xs": {
+      "variable": "--text-xs",
+      "figma": 12,
+      "tailwind": "0.75rem"
+    },
+    "text/sm": {
+      "variable": "--text-sm",
+      "figma": 14,
+      "tailwind": "0.875rem"
+    },
+    "text/base": {
+      "variable": "--text-base",
+      "figma": 16,
+      "tailwind": "1rem"
+    },
+    "text/lg": {
+      "variable": "--text-lg",
+      "figma": 18,
+      "tailwind": "1.125rem"
+    },
+    "text/xl": {
+      "variable": "--text-xl",
+      "figma": 20,
+      "tailwind": "1.25rem"
+    },
+    "text/2xl": {
+      "variable": "--text-2xl",
+      "figma": 24,
+      "tailwind": "1.5rem"
+    },
+    "text/3xl": {
+      "variable": "--text-3xl",
+      "figma": 30,
+      "tailwind": "1.875rem"
+    },
+    "text/4xl": {
+      "variable": "--text-4xl",
+      "figma": 36,
+      "tailwind": "2.25rem"
+    },
+    "text/5xl": {
+      "variable": "--text-5xl",
+      "figma": 48,
+      "tailwind": "3rem"
+    },
+    "text/6xl": {
+      "variable": "--text-6xl",
+      "figma": 60,
+      "tailwind": "3.75rem"
+    },
+    "text/7xl": {
+      "variable": "--text-7xl",
+      "figma": 72,
+      "tailwind": "4.5rem"
+    },
+    "text/8xl": {
+      "variable": "--text-8xl",
+      "figma": 96,
+      "tailwind": "6rem"
+    },
+    "text/9xl": {
+      "variable": "--text-9xl",
+      "figma": 128,
+      "tailwind": "8rem"
+    },
+    "line-height/xs": {
+      "variable": "--text-xs--line-height",
+      "figma": 16,
+      "tailwind": "calc(1 / 0.75)"
+    },
+    "line-height/sm": {
+      "variable": "--text-sm--line-height",
+      "figma": 20,
+      "tailwind": "calc(1.25 / 0.875)"
+    },
+    "line-height/base": {
+      "variable": "--text-base--line-height",
+      "figma": 24,
+      "tailwind": "calc(1.5 / 1)"
+    },
+    "line-height/lg": {
+      "variable": "--text-lg--line-height",
+      "figma": 28,
+      "tailwind": "calc(1.75 / 1.125)"
+    },
+    "line-height/xl": {
+      "variable": "--text-xl--line-height",
+      "figma": 28,
+      "tailwind": "calc(1.75 / 1.25)"
+    },
+    "line-height/2xl": {
+      "variable": "--text-2xl--line-height",
+      "figma": 32,
+      "tailwind": "calc(2 / 1.5)"
+    },
+    "line-height/3xl": {
+      "variable": "--text-3xl--line-height",
+      "figma": 36,
+      "tailwind": "calc(2.25 / 1.875)"
+    },
+    "line-height/4xl": {
+      "variable": "--text-4xl--line-height",
+      "figma": 40,
+      "tailwind": "calc(2.5 / 2.25)"
+    },
+    "line-height/5xl": {
+      "variable": "--text-5xl--line-height",
+      "figma": 48,
+      "tailwind": "1"
+    },
+    "line-height/6xl": {
+      "variable": "--text-6xl--line-height",
+      "figma": 60,
+      "tailwind": "1"
+    },
+    "line-height/7xl": {
+      "variable": "--text-7xl--line-height",
+      "figma": 72,
+      "tailwind": "1"
+    },
+    "line-height/8xl": {
+      "variable": "--text-8xl--line-height",
+      "figma": 96,
+      "tailwind": "1"
+    },
+    "line-height/9xl": {
+      "variable": "--text-9xl--line-height",
+      "figma": 128,
+      "tailwind": "1"
+    },
+    "font-weight/thin": {
+      "variable": "--font-weight-thin",
+      "figma": 100,
+      "tailwind": "100"
+    },
+    "font-weight/extralight": {
+      "variable": "--font-weight-extralight",
+      "figma": 200,
+      "tailwind": "200"
+    },
+    "font-weight/light": {
+      "variable": "--font-weight-light",
+      "figma": 300,
+      "tailwind": "300"
+    },
+    "font-weight/normal": {
+      "variable": "--font-weight-normal",
+      "figma": 400,
+      "tailwind": "400"
+    },
+    "font-weight/medium": {
+      "variable": "--font-weight-medium",
+      "figma": 500,
+      "tailwind": "500"
+    },
+    "font-weight/semibold": {
+      "variable": "--font-weight-semibold",
+      "figma": 600,
+      "tailwind": "600"
+    },
+    "font-weight/bold": {
+      "variable": "--font-weight-bold",
+      "figma": 700,
+      "tailwind": "700"
+    },
+    "font-weight/extrabold": {
+      "variable": "--font-weight-extrabold",
+      "figma": 800,
+      "tailwind": "800"
+    },
+    "font-weight/black": {
+      "variable": "--font-weight-black",
+      "figma": 900,
+      "tailwind": "900"
+    }
+  }
+}
