@@ -169,7 +169,10 @@ variable:
 ```
 
 `scopes` and `description` come straight from the export; omit what the source lacks.
-`aliasOf` is set when the token's value references another token. `hidden` is `true` for a
+`aliasOf` is set when the token's value references another token. With `tokens.engine`
+`"tailwind"`, `bridge` lists the names the theme maps onto the token, Tailwind's first
+(`["--color-primary", "--primary"]`): `bg-primary` and `var(--primary)` read this token.
+`hidden` is `true` for a
 variable the designer hid from publishing in Figma, and left out otherwise. A hidden
 variable is still written to the token CSS, because other variables alias it. It is not
 for direct use: Figma keeps designers in other files from picking it, and the validator

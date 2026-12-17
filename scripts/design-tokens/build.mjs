@@ -4,11 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readZip, safeEntryPath } from './zip.mjs';
 import { collect, formatColor, formatValue, isTranslucent, kebab, MODE_FILE, modeOf } from './tokens.mjs';
-import { checkAlpha } from './guard.mjs';
+import { checkAlpha, readDeclarations } from './guard.mjs';
 import { PipelineError } from './errors.mjs';
 import { targetKey } from './settings.mjs';
 import { className, readStyles, renderStyles, styleProblems } from './styles.mjs';
-import { bridgeNames, compareWithTailwind, isTailwindCollection, readTailwindTheme } from './tailwind.mjs';
+import { bridgeNames, compareWithTailwind, figmaValueOf, hexOf, isTailwindCollection, nearestColor, readTailwindTheme } from './tailwind.mjs';
 
 export { PipelineError };
 
@@ -36,8 +36,9 @@ const listFiles = (dir) => {
 
 // Unpack every `*.zip` directly inside `tokensDir` into `unpacked/<collection>/`. A
 // collection's old JSON files are removed first, so a mode deleted in Figma disappears.
-// Returns [{ zip, collection, folder, files }].
-export function unpack(tokensDir) {
+// Returns [{ zip, collection, folder, files, entries }]. With `write` false nothing is
+// written: the entries are only read, for `--check`.
+export function unpack(tokensDir, { write = true } = {}) {
   if (!fs.existsSync(tokensDir)) return [];
   const zips = fs.readdirSync(tokensDir).filter((f) => /\.zip$/i.test(f)).sort();
   const seen = new Map();
@@ -58,33 +59,51 @@ export function unpack(tokensDir) {
       throw new PipelineError(`${zip} holds no .tokens.json files. Is it a Figma variables export?`);
     }
     const folder = path.join(tokensDir, 'unpacked', collection);
-    for (const f of listFiles(folder)) if (/\.json$/i.test(f)) fs.rmSync(f);
-    for (const e of entries) {
-      const dest = path.join(folder, e.rel);
-      fs.mkdirSync(path.dirname(dest), { recursive: true });
-      fs.writeFileSync(dest, e.data);
+    if (write) {
+      for (const f of listFiles(folder)) if (/\.json$/i.test(f)) fs.rmSync(f);
+      for (const e of entries) {
+        const dest = path.join(folder, e.rel);
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.writeFileSync(dest, e.data);
+      }
     }
-    results.push({ zip, collection, folder, files: entries.map((e) => e.rel).filter((r) => MODE_FILE.test(r)) });
+    results.push({ zip, collection, folder, files: entries.map((e) => e.rel).filter((r) => MODE_FILE.test(r)), entries });
   }
   return results;
 }
 
 // Every mode file under `unpacked/`: [{ collection, mode, file, json }]. `file` is relative
-// to `root`, for messages.
-export function readSources(tokensDir, root) {
+// to `root`, for messages. `fresh` (from `unpack` with `write` false) replaces what is on
+// disk for its collections, so `--check` reads the zips as the build would unpack them.
+export function readSources(tokensDir, root, fresh = []) {
   const base = path.join(tokensDir, 'unpacked');
-  if (!fs.existsSync(base)) return [];
   const sources = [];
-  for (const d of fs.readdirSync(base, { withFileTypes: true }).filter((e) => e.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
-    for (const file of listFiles(path.join(base, d.name)).filter((f) => MODE_FILE.test(f))) {
-      const rel = path.relative(root, file).split(path.sep).join('/');
-      let json;
-      try {
-        json = JSON.parse(fs.readFileSync(file, 'utf8'));
-      } catch (err) {
-        throw new PipelineError(`${rel} is not valid JSON: ${err.message}`);
+  const parse = (text, rel) => {
+    try {
+      return JSON.parse(text);
+    } catch (err) {
+      throw new PipelineError(`${rel} is not valid JSON: ${err.message}`);
+    }
+  };
+  const relOf = (file) => path.relative(root, file).split(path.sep).join('/');
+  const replaced = new Set(fresh.map((u) => u.collection));
+  const folders = fs.existsSync(base)
+    ? fs.readdirSync(base, { withFileTypes: true }).filter((e) => e.isDirectory() && !replaced.has(e.name)).map((e) => e.name)
+    : [];
+  for (const name of [...new Set([...folders, ...replaced])].sort((a, b) => a.localeCompare(b))) {
+    const u = fresh.find((x) => x.collection === name);
+    if (u) {
+      for (const e of [...u.entries].sort((a, b) => a.rel.localeCompare(b.rel)).filter((x) => MODE_FILE.test(x.rel))) {
+        const file = path.join(u.folder, e.rel);
+        const json = parse(e.data.toString('utf8'), relOf(file));
+        sources.push({ collection: name, mode: modeOf(json, file), file: relOf(file), json });
       }
-      sources.push({ collection: d.name, mode: modeOf(json, file), file: rel, json });
+      continue;
+    }
+    for (const file of listFiles(path.join(base, name)).filter((f) => MODE_FILE.test(f))) {
+      const rel = relOf(file);
+      const json = parse(fs.readFileSync(file, 'utf8'), rel);
+      sources.push({ collection: name, mode: modeOf(json, file), file: rel, json });
     }
   }
   return sources;
@@ -257,6 +276,11 @@ export function render(tokens, { plan, header, formatColorFn = formatColor, engi
     if (e.aliasOf === undefined && t.engineAlias && !t.engineResolved && t.engineAlias.rule !== 'spacing' && t.engineAlias.variable) e.aliasOf = t.engineAlias.variable;
     if (t.hidden) e.hidden = true;
   }
+  // With the Tailwind engine, the names the bridge maps onto each token, Tailwind's first,
+  // so the validator can read `var(--primary)` as the token it stands for.
+  for (const map of [bridge.theme, bridge.plain]) {
+    for (const [name, token] of map) if (manifest[token]) (manifest[token].bridge ??= []).push(name);
+  }
   const sorted = Object.fromEntries(Object.keys(manifest).sort().map((k) => [k, manifest[k]]));
   const keysFor = (t) => plan[t.collection].targets[t.mode].map(targetKey);
   return { css, manifest: sorted, problems, keysFor, written: [...values.keys()], bridge: { theme: bridge.theme.size, plain: bridge.plain.size } };
@@ -303,41 +327,63 @@ function assertOurs(file, kind, rel) {
 // Check the aliases to Tailwind's theme against the installed tailwindcss: a variable it
 // doesn't define is a problem (the CSS would read nothing), and a Figma value that
 // differs from Tailwind's is reported. Without tailwindcss installed, nothing is checked.
-function checkTailwind(written, root, rel) {
-  const installed = readTailwindTheme(root);
+// `from` is the folder tailwindcss is looked for from (the project root by default).
+// Also returns, for `--check`, every Tailwind variable aliased (`targets`) and every alias
+// to one, in every mode (`aliases`).
+function checkTailwind(written, root, rel, from = root) {
+  const installed = readTailwindTheme(from);
   const problems = [];
   const differ = new Map(); // Figma path → difference
-  if (!installed) return { problems, differ: [], theme: null };
+  const targets = new Map(); // Figma path → target
+  const aliases = [];
   for (const t of written) {
     const a = t.engineAlias;
     if (!a) continue;
-    if (!t.engineResolved && a.variable && !(a.variable in installed.decls)) {
+    aliases.push({ name: t.name, collection: t.collection, mode: t.mode, figma: a.path });
+    const missing = Boolean(installed && !t.engineResolved && a.variable && !(a.variable in installed.decls));
+    if (missing) {
       problems.push(`${t.name} (${t.collection}, ${t.mode}) points to ${a.path}, which is ${a.variable} in Tailwind, but the installed tailwindcss ${installed.version ?? ''} does not define ${a.variable}. Point it at a variable Tailwind has, or give it its own value.`.replace('  ', ' '));
-      continue;
     }
-    const diff = compareWithTailwind(a, t, installed.decls);
+    const diff = installed && !missing ? compareWithTailwind(a, t, installed.decls) : undefined;
     if (diff && !differ.has(a.path)) differ.set(a.path, { path: a.path, variable: a.variable, diff, token: t.name });
+    if (!targets.has(a.path)) {
+      const tailwindValue = installed && a.variable ? installed.decls[a.variable] ?? null : null;
+      targets.set(a.path, {
+        figma: a.path,
+        variable: a.variable,
+        type: t.type,
+        figmaValue: figmaValueOf(t),
+        tailwindValue,
+        ...(t.type === 'color' && tailwindValue ? { tailwindHex: hexOf(tailwindValue, installed.decls) ?? null } : {}),
+        missing,
+        differs: Boolean(diff),
+        ...(diff ? { difference: diff } : {}),
+        ...(diff && t.type === 'color' ? { nearest: nearestColor(t, installed.decls, a.variable) ?? null } : {}),
+      });
+    } else if (diff) {
+      Object.assign(targets.get(a.path), { differs: true, difference: diff });
+    }
   }
-  return { problems: [...new Set(problems)], differ: [...differ.values()], theme: { file: rel(installed.file), version: installed.version } };
+  return {
+    problems: [...new Set(problems)],
+    differ: [...differ.values()],
+    targets: [...targets.values()],
+    aliases,
+    theme: installed ? { file: rel(installed.file), version: installed.version } : null,
+  };
 }
 
-// Run the whole pipeline. Returns a report object for the CLI to print; throws
-// PipelineError on anything that stops the build. A failed alpha guard is reported, not
-// thrown, so the caller can list every offending token.
-export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styles: stylesPath, namespace, settings = {}, defaultModes = {}, formatColorFn }) {
+// Everything the build does before it writes: read the export (unpacking the zips, onto
+// disk when `write`), collect the tokens, render the CSS and manifest, and check the
+// aliases to Tailwind. Shared by `run` and `check`, so they can never disagree.
+function prepare({ root, tokens: tokensDir, styles: stylesPath, namespace, settings = {}, defaultModes = {}, formatColorFn, tailwindFrom, write }) {
   const rel = (p) => path.relative(root, p).split(path.sep).join('/') || '.';
-  for (const [flag, p] of [['--tokens', tokensDir], ['--out', out], ['--manifest', manifestPath]]) {
-    if (!inside(root, p)) throw new PipelineError(`${flag} ${p} is outside the project. Point it at a path inside ${root}.`, 2);
-  }
-  assertOurs(out, 'css', rel(out));
-  assertOurs(manifestPath, 'manifest', rel(manifestPath));
-  const previousNamespace = fs.existsSync(out) ? namespaceOf(fs.readFileSync(out, 'utf8')) : undefined;
   // Compound styles are read first: a malformed file stops the run before anything changes.
   const styles = stylesPath ? readStyles(stylesPath, rel(stylesPath)) : [];
 
-  const unpacked = unpack(tokensDir);
+  const unpacked = unpack(tokensDir, { write });
   const engine = settings.engine ?? null;
-  let sources = readSources(tokensDir, root);
+  let sources = readSources(tokensDir, root, write ? [] : unpacked);
   // With the Tailwind engine, Tailwind's own collection is implicit: not read or written.
   const implicit = engine === 'tailwind' ? [...new Set(sources.filter((s) => isTailwindCollection(s.collection)).map((s) => s.collection))] : [];
   if (implicit.length) sources = sources.filter((s) => !implicit.includes(s.collection));
@@ -352,8 +398,89 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styl
   const { tokens } = collected;
   const rendered = render(tokens, { plan, header: headerFor(`${rel(tokensDir)}/unpacked`, namespace, engine), formatColorFn, engine, namespace });
   const stylesRel = stylesPath ? rel(stylesPath) : '';
-  const tailwind = engine === 'tailwind' ? checkTailwind(rendered.written, root, rel) : undefined;
+  const tailwind = engine === 'tailwind' ? checkTailwind(rendered.written, root, rel, tailwindFrom ?? root) : undefined;
   const allProblems = [...collected.problems, ...rendered.problems, ...(tailwind?.problems ?? []), ...styleProblems(styles, namespace, new Set(Object.keys(rendered.manifest)), stylesRel)];
+  const stylesCss = renderStyles(styles, namespace, stylesRel, engine);
+  const css = stylesCss ? `${rendered.css}\n${stylesCss}\n` : rendered.css;
+  return { rel, styles, stylesRel, unpacked, engine, implicit, plan, modes, collected, rendered, tailwind, allProblems, css };
+}
+
+// The read-only check behind `design-tokens --check`: build in memory from the zips (and
+// unpacked/ for collections without one), write nothing, and compare with the CSS file.
+// Returns { engine, theme, tailwind, aliases, problems }:
+//   theme       { file, exists, upToDate, differences: [{ name, where, expected, actual, line }] },
+//               or null when the build would stop (`problems`)
+//   tailwind    { file, version, targets } with the engine, else null; `file` is null
+//               when tailwindcss is not installed
+//   aliases     every alias to Tailwind, in every mode
+//   problems    what would stop the build, the alpha guard included
+export function check({ root, out, ...opts }) {
+  const p = prepare({ root, ...opts, write: false });
+  const tw = p.tailwind;
+  const problems = [...p.allProblems];
+  if (!problems.length) {
+    for (const f of checkAlpha(p.rendered.written, p.css, p.rendered.keysFor)) {
+      problems.push(`${f.name} (${f.collection}, ${f.mode}) under ${f.where}: alpha ${f.expected} in the export, written as ${f.found}. The colour transform dropped alpha.`);
+    }
+  }
+  let theme = null;
+  if (!problems.length) {
+    const exists = fs.existsSync(out);
+    const text = exists ? fs.readFileSync(out, 'utf8') : '';
+    const differences = compareDeclarations(readDeclarations(p.css), exists ? readDeclarations(text) : {}, text);
+    theme = { file: p.rel(out), exists, upToDate: exists && !differences.length, differences };
+  }
+  return {
+    engine: p.engine,
+    theme,
+    tailwind: tw ? { file: tw.theme?.file ?? null, version: tw.theme?.version ?? null, targets: tw.targets } : null,
+    aliases: tw?.aliases ?? [],
+    problems,
+  };
+}
+
+// Every declaration that differs between what the build would write and the file, by
+// block (`:root`, `.dark`, `@theme`, `:root, .dark`). `line` is where the file has it.
+function compareDeclarations(expected, actual, text) {
+  const out = [];
+  const lines = text.split('\n');
+  const lineOf = (where, name) => {
+    if (!text) return null;
+    const selector = where.replace(/^@media .* \| /, '');
+    const opens = (l) => (where === '@theme' ? /^\s*@theme\b/.test(l) : l.includes('{') && l.slice(0, l.indexOf('{')).trim() === selector);
+    const declares = (l) => l.trim().startsWith(`${name}:`);
+    let inBlock = false;
+    for (let i = 0; i < lines.length; i++) {
+      if (opens(lines[i])) inBlock = true;
+      if (inBlock && declares(lines[i])) return i + 1;
+    }
+    return null;
+  };
+  for (const where of [...new Set([...Object.keys(expected), ...Object.keys(actual)])]) {
+    const e = expected[where] ?? {};
+    const a = actual[where] ?? {};
+    for (const name of [...new Set([...Object.keys(e), ...Object.keys(a)])]) {
+      if (e[name] === a[name]) continue;
+      out.push({ name, where, expected: e[name] ?? null, actual: a[name] ?? null, line: a[name] === undefined ? null : lineOf(where, name) });
+    }
+  }
+  return out;
+}
+
+// Run the whole pipeline. Returns a report object for the CLI to print; throws
+// PipelineError on anything that stops the build. A failed alpha guard is reported, not
+// thrown, so the caller can list every offending token.
+export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styles: stylesPath, namespace, settings = {}, defaultModes = {}, formatColorFn, tailwindFrom }) {
+  const rel = (p) => path.relative(root, p).split(path.sep).join('/') || '.';
+  for (const [flag, p] of [['--tokens', tokensDir], ['--out', out], ['--manifest', manifestPath]]) {
+    if (!inside(root, p)) throw new PipelineError(`${flag} ${p} is outside the project. Point it at a path inside ${root}.`, 2);
+  }
+  assertOurs(out, 'css', rel(out));
+  assertOurs(manifestPath, 'manifest', rel(manifestPath));
+  const previousNamespace = fs.existsSync(out) ? namespaceOf(fs.readFileSync(out, 'utf8')) : undefined;
+  const { styles, stylesRel, unpacked, engine, implicit, plan, modes, collected, rendered, tailwind, allProblems, css } = prepare({
+    root, tokens: tokensDir, styles: stylesPath, namespace, settings, defaultModes, formatColorFn, tailwindFrom, write: true,
+  });
   if (allProblems.length) {
     const err = new PipelineError('The export has problems; nothing was written.');
     err.problems = allProblems;
@@ -361,8 +488,7 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styl
   }
 
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  const stylesCss = renderStyles(styles, namespace, stylesRel, engine);
-  fs.writeFileSync(out, stylesCss ? `${rendered.css}\n${stylesCss}\n` : rendered.css);
+  fs.writeFileSync(out, css);
   fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
   fs.writeFileSync(manifestPath, `${JSON.stringify(rendered.manifest, null, 2)}\n`);
 
