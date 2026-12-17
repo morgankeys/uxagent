@@ -12,7 +12,7 @@ uxagent version.
 The starter comes with a Figma file that matches its tokens and components. Work in your
 own copy of it:
 
-1. Drag `design-system/figma/shadcn-quickstart.fig` into Figma (or use **Import** on
+1. Drag `design-system/figma/shadcn UI - Code to Figma.fig` into Figma (or use **Import** on
    Figma's home screen). It opens as a new file in your drafts. Move it to a team project
    and publish it as a library if others will use it.
 2. Give the new file's link to `/uxagent-setup`. It records it as `figma.library` in

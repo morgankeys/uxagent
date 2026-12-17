@@ -3,7 +3,7 @@
   "title": "shadcn/ui",
   "summary": "shadcn/ui on Tailwind v4, neutral theme, Light and Dark.",
   "figma": {
-    "file": "figma/shadcn-quickstart.fig",
+    "file": "figma/shadcn UI - Code to Figma.fig",
     "sha256": "19d1d995a0ede6af44276209f92d74de79d20b11bd695c4d1f253def9c18fc0e"
   },
   "config": {
