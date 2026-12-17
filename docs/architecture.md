@@ -369,7 +369,7 @@ URL) when it is not the npm registry.
 ### Starters
 
 A starter is a design system setup can copy into a project that has none: its settings,
-its docs and tokens, and later its Figma file and components. It is a one-time scaffold.
+its docs and tokens, its Figma file, and its components. It is a one-time scaffold.
 The spec is [`specs/starters.md`](specs/starters.md); the code is `src/setup/starters.mjs`.
 
 - **The question.** On a first run in a bare folder, in both modes, setup asks
@@ -387,6 +387,16 @@ The spec is [`specs/starters.md`](specs/starters.md); the code is `src/setup/sta
   (`design-system/README.md`). A file that is already there is left alone and reported:
   the project's version wins, and `/uxagent-setup` offers to reconcile the two. A config
   value the project had set is kept, and reported; a list is added to.
+- **Its tokens and Figma file**, on the same run. Token exports among the seeds
+  (`design-system/tokens/*.zip`) are built into the token stylesheet with the package's
+  own `design-tokens` script, when this run seeded one and the stylesheet isn't there
+  yet; a failure is reported with the command to run, and nothing else stops. The Figma
+  file is downloaded from `raw.githubusercontent.com` at the installed version's tag
+  (`v<version>`, from `repository` in package.json) into `design-system/figma/`. It is
+  written only when it matches `figma.sha256`, never over a file that is there, and only
+  on the run that applies the starter. When the download fails (offline, a proxy, a
+  version with no tag yet), setup carries on and prints the address to get it by hand.
+  Tests pass `fetch` in through `cli`'s `io`, so they never use the network.
 - **The stack** (`--starter-stack`), asked next when the starter has `stacks`, says how
   its components get into code, and is recorded as `starter.stack`. A stack's `config`
   takes the place of the starter's own settings (`none` sets `tokens.engine` back to

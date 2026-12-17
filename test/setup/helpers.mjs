@@ -63,7 +63,9 @@ export function snapshot(root) {
 // pass null to leave either open. `starter` answers the starter question the same way, on
 // a first run, and `starters` is the folder of starters setup reads instead of the
 // package's. Returns { code, out, err, spawned }.
-export async function setup(root, args = [], { packages = 'skip', git = 'skip', starter = 'none', starters, uxagent = true, typed = null, spawn } = {}) {
+// `fetch` stands in for the network: by default every download fails, as if offline.
+export const OFFLINE = async () => { throw Object.assign(new Error('offline'), { cause: { code: 'ENOTFOUND' } }); };
+export async function setup(root, args = [], { packages = 'skip', git = 'skip', starter = 'none', starters, uxagent = true, typed = null, spawn, fetch = OFFLINE } = {}) {
   if (uxagent) linkPackages(root, ['uxagent']);
   const firstRun = !fs.existsSync(path.join(root, '.uxagent/config.json')) && !args.some((arg) => ['--check', '--status', '--help', '--reset', '--git'].includes(arg));
   const out = [];
@@ -77,6 +79,7 @@ export async function setup(root, args = [], { packages = 'skip', git = 'skip', 
   const code = await cli([...(packages ? ['--packages', packages] : []), ...(git && firstRun ? ['--git', git] : []), ...(answerStarter ? ['--starter', starter] : []), ...args], {
     cwd: root,
     ...(starters ? { starters } : {}),
+    fetch,
     log: (line = '') => out.push(line),
     error: (line = '') => err.push(line),
     input,

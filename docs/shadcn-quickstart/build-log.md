@@ -1675,5 +1675,6 @@ have no `border` class, so in CSS `focus-visible:border-ring` paints nothing.
 | Saved | From | File | sha256 | Size |
 | --- | --- | --- | --- | --- |
 | 2026-12-15 (Figma's export time 21:33 UTC) | `CyjGotTJ6Rzmqu2Xi2GxKg`, after the notes above; Cover frame set as the thumbnail | `starters/shadcn/figma/shadcn-quickstart.fig` | `7a627e818ed2464bdc0c75b2217d6ba742245e5e43763ab0e417416ddb2ca099` | 828 KB |
+| 2026-12-16 (Figma's export time 23:56 UTC) | `CyjGotTJ6Rzmqu2Xi2GxKg`, saved with the token export of the same version (`starters/shadcn/seeds/design-system/tokens/Theme.zip`). Its 78 namespaced code syntaxes match the export's | `starters/shadcn/figma/shadcn-quickstart.fig` | `857f5c0dbb97f9c209cecdc08164b1ae09a0deb5964ad48a689b8df2c7736637` | 833 KB |
 
 Add a row each time the `.fig` is saved again (see "Each release" in `docs/releasing.md`).

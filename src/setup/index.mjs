@@ -23,7 +23,7 @@ import { apply, describe, describeEdited, describeLeftAlone, pending, plan, plan
 import { LIBRARY, PKG_NAME, VERSION, posix, sentence } from './reference.mjs';
 import { ChecklistError, PROJECT_CHECKLIST, status } from './status.mjs';
 import { starterCheckLines, starterChecks, writeMissing } from './starter-checks.mjs';
-import { StarterError, applyStarter, findStarter, listStarters, stackChoices, stackPackages, starterChoices, starterLines, starterRefusal } from './starters.mjs';
+import { StarterError, applyStarter, buildStarterTheme, downloadFigma, findStarter, listStarters, stackChoices, stackPackages, starterChoices, starterLines, starterRefusal } from './starters.mjs';
 
 const HELP = `Usage: npx uxagent setup [options]
 
@@ -283,7 +283,7 @@ async function laterStarter(config, opts, starters, asker) {
 // ---------------------------------------------------------------------------------------
 // The bare run, and `--reset` with no file.
 
-async function run(opts, { cwd, log, input, output, interactive, spawn, starters: startersDir }) {
+async function run(opts, { cwd, log, input, output, interactive, spawn, starters: startersDir, fetch: fetchFile = globalThis.fetch, designTokens }) {
   const resetAll = opts.action === 'reset';
   const asker = createAsker({ command: 'npx uxagent setup', args: [...(resetAll ? ['--reset'] : []), ...opts.answers], input, output, interactive });
   try {
@@ -442,6 +442,11 @@ async function run(opts, { cwd, log, input, output, interactive, spawn, starters
     for (const line of did) log(line);
     if (applying?.starter) {
       for (const line of starterLines(applying.starter, applying.kept)) log(line);
+      // The theme, built from the tokens the starter just seeded, and its Figma file.
+      const now = loadConfig({ cwd: root });
+      const written = new Set(result.writes.filter((w) => w.kind === 'seed').map((w) => w.path));
+      for (const line of await buildStarterTheme(now, applying.starter, written, { run: designTokens })) log(`  ${line}`);
+      for (const line of await downloadFigma(now, applying.starter, { fetch: fetchFile })) log(`  ${line}`);
       // In Production mode the default stack's components need their packages in the app.
       // Setup doesn't add them: in a bare folder the app's framework isn't there yet.
       if (applying.stack === 'default' && config.mode === 'production' && stackPackages(applying.starter).length) {

@@ -9,8 +9,11 @@ uxagent version.
 
 ## The Figma file
 
-The starter comes with a Figma file that matches its tokens and components. Work in your
-own copy of it:
+The starter comes with a Figma file that matches its tokens and components. Setup
+downloaded it into `design-system/figma/` from uxagent's repository on GitHub, at the tag
+of the uxagent version that set the project up, and checked it against the checksum in
+the starter. If the download didn't work, setup printed the address to get it by hand.
+Work in your own copy of it:
 
 1. Drag `design-system/figma/shadcn-quickstart.fig` into Figma (or use **Import** on
    Figma's home screen). It opens as a new file in your drafts. Move it to a team project
@@ -19,6 +22,21 @@ own copy of it:
    `.uxagent/config.json`.
 
 Once the link is recorded you can delete the `.fig` from the project.
+
+## The tokens
+
+The starter's tokens are the `Theme` collection of the same Figma file, exported to
+`design-system/tokens/Theme.zip`. Setup built the theme from them when it applied the
+starter, with `npx uxagent design-tokens`. Once you work in your own copy of the file,
+export its `Theme` collection again whenever it changes, replace `Theme.zip` with the
+export, and run `npx uxagent design-tokens`.
+
+## Where it comes from
+
+The Figma file, the tokens and the components are built from shadcn/ui and Tailwind CSS
+(MIT), Lucide's icons (ISC) and the Geist fonts (SIL Open Font License).
+[`starter-licences.md`](starter-licences.md) has each licence, and what the starter takes
+from each project. Keep it in the project while it holds that work.
 
 ## Rules for agents working in the Figma file
 
