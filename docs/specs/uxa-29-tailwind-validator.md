@@ -729,8 +729,8 @@ Figma values, and Tailwind's own values are never wrong. See
 `shadow` is a semantic namespace, like colour and radius. This needs new work in the token
 build: export the Figma effect styles (`shadow/2xs` to `shadow/2xl`) as
 `--<namespace>-shadow-*` and bridge them to Tailwind's `--shadow-*`. Effect styles aren't in
-the variables export, so this goes through `styles.json` or a new reader. Whether it is
-part of UXA-29 or its own issue is for Morgan to decide. Until it ships, shadcn's 38 shadow
+the variables export, so this goes through `styles.json` or a new reader. It is part of
+UXA-29 (Morgan, 2026-12-17). Until it ships, shadcn's 38 shadow
 uses are findings, so it should land before or with the class checks.
 
 ### 5. Class checks without the engine are an opt-in
@@ -787,7 +787,7 @@ starter's files (UXA-26, UXA-28); until then it runs on a fixture.
 | `schema/config.schema.json`, `docs/configuration.md` | The new options. |
 | `scripts/design-tokens/build.mjs`, `tailwind.mjs` | `bridge` on manifest entries; a `check()` that runs the build in memory and compares with the theme file; `tailwind.targets` with `nearest`; `--tailwind-dir` for `readTailwindTheme`. |
 | `scripts/design-tokens/tailwind-figma.json` (new), `tools/tailwind-figma.mjs` (new) | The mapping of Tailwind's variables to their Figma values, and the tool that writes it from the starter's Figma file and the installed Tailwind. Not needed if the values turn out to be a plain conversion. |
-| `scripts/design-tokens/` (effect styles) | Export the Figma effect styles as `--<namespace>-shadow-*` and bridge them to `--shadow-*` (decision 4), unless Morgan makes it its own issue. |
+| `scripts/design-tokens/` (effect styles) | Export the Figma effect styles as `--<namespace>-shadow-*` and bridge them to `--shadow-*` (decision 4). |
 | `scripts/design-tokens/index.mjs` | `--check`, `--check --json`, `--tailwind-dir`. Writes nothing in check mode. |
 | `agents/skills/design-tokens/SKILL.md` | `--check`, in a line. |
 | `scripts/design-validator/settings.mjs` | `THEME_RULES`, `CLASS_RULES`, the new deviations, `STYLE_RULES` without the class and theme rules; `engine` and `tailwind.classes`; the "is a token" test with bridge names; `tailwind` settings; exemptions with `classes`. |
