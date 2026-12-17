@@ -7,7 +7,7 @@ import path from 'node:path';
 import {
   initialApp,
   AGENT_TOOLS, CONFIG_REL, CONFIG_VERSION, DEFAULT_APP, DEFAULT_MODE, DEFAULT_NAMESPACE, DEFAULT_PATHS, ENGINES,
-  CUSTOM_DIR, DEFAULT_VALIDATE, LOCK_REL, MODES, MODULES, PROTOTYPES_DIR, ROLES, STACK_FACTS, STATE_DIR,
+  CUSTOM_DIR, DEFAULT_TAILWIND, DEFAULT_VALIDATE, LOCK_REL, MODES, MODULES, PROTOTYPES_DIR, ROLES, STACK_FACTS, STATE_DIR,
 } from './defaults.mjs';
 
 export class ConfigError extends Error {}
@@ -276,6 +276,7 @@ export function resolveConfig(raw, root) {
   const validate = { ...DEFAULT_VALIDATE, ...(raw.validate ?? {}) };
   validate.manifest = validate.manifest ? posix(validate.manifest) : `${paths.tokens}/manifest.json`;
   validate.tokenFiles = [...new Set([tokens.css, ...(validate.tokenFiles ?? [])])];
+  validate.tailwind = resolveTailwind(raw.validate?.tailwind);
 
   // The apps a script covers: the one named, or every app when no name is given.
   const selectApps = (name) => (name === undefined || name === null ? apps : [findApp(apps, name, mode)]);
@@ -331,4 +332,29 @@ export function updateConfig(root, mutate) {
   mutate(raw);
   fs.writeFileSync(file, `${JSON.stringify(raw, null, 2)}\n`);
   return raw;
+}
+
+// `validate.tailwind`, checked, with every default filled in.
+function resolveTailwind(raw) {
+  const where = (key) => `\`validate.tailwind${key ? `.${key}` : ''}\` in ${CONFIG_REL}`;
+  if (raw === undefined || raw === null) return { ...DEFAULT_TAILWIND };
+  if (!isObject(raw)) throw new ConfigError(`${where()} must be an object.`);
+  checkKeys(raw, Object.keys(DEFAULT_TAILWIND), '`validate.tailwind`');
+  const out = { ...DEFAULT_TAILWIND, ...raw };
+  if (![true, false, null].includes(out.classes)) throw new ConfigError(`${where('classes')} must be true, false, or null (on with \`tokens.engine\` "tailwind").`);
+  const strings = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string' && x);
+  if (out.entry !== null) {
+    out.entry = typeof out.entry === 'string' ? [out.entry] : out.entry;
+    if (!strings(out.entry)) throw new ConfigError(`${where('entry')} must be a path, a list of paths, or null.`);
+    out.entry = out.entry.map(posix);
+  }
+  if (!strings(out.semantic)) throw new ConfigError(`${where('semantic')} must be a list of Tailwind namespaces, for example ["color", "radius"].`);
+  if (!Array.isArray(out.spacingSteps) || !out.spacingSteps.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0)) {
+    throw new ConfigError(`${where('spacingSteps')} must be a list of numbers, the spacing steps that are on the scale.`);
+  }
+  if (!Array.isArray(out.knownClasses) || !out.knownClasses.every((c) => isObject(c) && typeof c.class === 'string' && c.class && typeof c.for === 'string' && c.for)) {
+    throw new ConfigError(`Each entry of ${where('knownClasses')} needs \`class\` and \`for\`, for example { "class": "toaster", "for": "Sonner's root" }.`);
+  }
+  if (!strings(out.classFunctions)) throw new ConfigError(`${where('classFunctions')} must be a list of function names.`);
+  return out;
 }

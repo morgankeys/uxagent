@@ -7,7 +7,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-  AGENT_TOOLS, DEFAULT_MODE, DEFAULT_NAMESPACE, DEFAULT_PATHS, DEFAULT_VALIDATE, MODES, MODULES, ROLES, STACK_FACTS, initialApp, initialConfig,
+  AGENT_TOOLS, DEFAULT_MODE, DEFAULT_NAMESPACE, DEFAULT_PATHS, DEFAULT_TAILWIND, DEFAULT_VALIDATE, MODES, MODULES, ROLES, STACK_FACTS, initialApp, initialConfig,
 } from '../../src/config/defaults.mjs';
 import { ConfigError, findRoot, loadConfig, resolveConfig, updateConfig } from '../../src/config/load.mjs';
 
@@ -253,6 +253,24 @@ test('tokens.engine: Tailwind makes the stylesheet theme.css and reaches the tok
   assert.equal(resolve({ tokens: { engine: null } }).tokens.engine, null);
 });
 
+test('validate.tailwind: the defaults, and a bad key says what to change', () => {
+  assert.deepEqual(resolve().validate.tailwind, DEFAULT_TAILWIND);
+  const set = resolve({ validate: { tailwind: { classes: true, entry: './src/index.css', spacingSteps: [0, 1, 2], knownClasses: [{ class: 'toaster', for: 'Sonner' }] } } }).validate.tailwind;
+  assert.equal(set.classes, true);
+  assert.deepEqual(set.entry, ['src/index.css']);
+  assert.deepEqual(set.spacingSteps, [0, 1, 2]);
+  assert.deepEqual(set.semantic, DEFAULT_TAILWIND.semantic);
+  assert.doesNotThrow(() => resolve({ validate: { tailwind: { $comment: 'ours' } } }));
+  fails({ validate: { tailwind: [] } }, /`validate\.tailwind` in \.uxagent\/config\.json must be an object/);
+  fails({ validate: { tailwind: { clases: true } } }, /`validate\.tailwind` in \.uxagent\/config\.json has an unknown key `clases`/);
+  fails({ validate: { tailwind: { classes: 'yes' } } }, /`validate\.tailwind\.classes` .* must be true, false, or null/);
+  fails({ validate: { tailwind: { entry: 3 } } }, /`validate\.tailwind\.entry`/);
+  fails({ validate: { tailwind: { semantic: 'color' } } }, /`validate\.tailwind\.semantic`/);
+  fails({ validate: { tailwind: { spacingSteps: ['4'] } } }, /`validate\.tailwind\.spacingSteps`/);
+  fails({ validate: { tailwind: { knownClasses: ['toaster'] } } }, /`validate\.tailwind\.knownClasses` .* needs `class` and `for`/);
+  fails({ validate: { tailwind: { classFunctions: [3] } } }, /`validate\.tailwind\.classFunctions`/);
+});
+
 test('updateConfig rewrites the file and keeps what it did not touch', (t) => {
   const root = tempProject(t, { $schema: './s.json', version: 2, figma: { site: null, library: null } });
   updateConfig(root, (raw) => { raw.apps = [initialApp({ name: 'web', path: 'apps/web' })]; });
@@ -299,11 +317,17 @@ test('the schema states the loader\'s defaults, and allows `$` keys wherever the
   assert.deepEqual(props.validate.properties.ignore.default, DEFAULT_VALIDATE.ignore);
   assert.deepEqual(defaults.validate.ignore, DEFAULT_VALIDATE.ignore);
   assert.deepEqual(props.validate.properties.components.properties.allow.default, DEFAULT_VALIDATE.components.allow);
+  const tw = props.validate.properties.tailwind.properties;
+  assert.deepEqual(Object.keys(tw), Object.keys(DEFAULT_TAILWIND));
+  for (const [key, value] of Object.entries(DEFAULT_TAILWIND)) {
+    assert.deepEqual(tw[key].default, value, key);
+    assert.deepEqual(defaults.validate.tailwind[key], value, key);
+  }
   // The loader takes `$schema`, `$comment`, and any other key that starts with `$` at these levels.
   const note = { $comment: 'ours' };
   assert.doesNotThrow(() => resolve({ ...note, paths: { ...note }, apps: [{ name: 'app', path: 'src', ...note }], tokens: { ...note }, validate: { ...note } }));
   const takesNote = (node) => Object.keys(node.patternProperties ?? {}).some((pattern) => new RegExp(pattern).test('$comment'));
-  const levels = { top: schema, paths: props.paths, app: props.apps.items, tokens: props.tokens, validate: props.validate };
+  const levels = { top: schema, paths: props.paths, app: props.apps.items, tokens: props.tokens, validate: props.validate, tailwind: props.validate.properties.tailwind };
   for (const [where, node] of Object.entries(levels)) assert.ok(takesNote(node), `the schema refuses $comment at ${where}`);
 });
 

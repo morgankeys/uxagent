@@ -505,6 +505,29 @@ tags written out in the same file. They do not see:
 - **Unusual source text:** an import written inside a string, or code just after a regular
   expression that contains a quote, can be misread.
 
+## Tailwind projects
+
+With `tokens.engine` set to `"tailwind"` in `.uxagent/config.json`, the validator also
+checks the theme, and the class names in every app that uses Tailwind. Without the engine,
+the class checks are an opt-in: `validate.tailwind.classes: true`. An app uses Tailwind when
+its `package.json` lists `tailwindcss` and one of its global stylesheets imports it. The
+checks need Tailwind 4, which the validator loads from the app's own `node_modules`.
+
+### Tailwind rules
+
+Every one is a deviation: in the backlog, exempted only with a `why`.
+
+| Rule | Flags |
+| --- | --- |
+| `primitive-drift` | A Tailwind variable the theme points to whose value in Figma differs from uxagent's mapping of Tailwind's values to Figma values, or whose value in the installed Tailwind differs from that mapping (a Tailwind release changed a default). Fix it in Figma. |
+| `theme-drift` | The theme file differs from what the token build would write from the Figma export: a hand edit, or an export not built yet. Fix it in Figma, then run `npx uxagent design-tokens`. |
+| `stray-theme-variable` | A CSS variable declared in the global stylesheet, outside the design system's theme file, such as the variables `shadcn add` writes. Add them to the `Theme` collection in Figma instead. |
+| `primitive-class` | A class that reads one of Tailwind's own defaults in a namespace that must come from the theme (`validate.tailwind.semantic`: colour, radius, and shadows by default), such as `bg-blue-600` or `text-white`. |
+| `arbitrary-value` | A class with a raw value in square brackets in a token category (colour, spacing, radius, shadow, type, border, ring and outline widths), such as `p-[13px]` or `bg-[#ff0000]`. |
+| `off-scale-spacing` | A class on a spacing step outside the design system's scale (`validate.tailwind.spacingSteps`), such as `p-13`. |
+| `dark-variant-on-semantic` | A `dark:` class that changes a colour, a shadow, or a radius. The theme's Dark mode holds those. |
+| `unknown-class` | A class that generates no CSS, unless it is a marker (`group`, `peer`) or listed in `validate.tailwind.knownClasses`. |
+
 ## Handling deviations
 
 Design-system validation creates and updates a running backlog of deviations,
