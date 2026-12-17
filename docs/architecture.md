@@ -661,8 +661,10 @@ belong together. `/figma-styles` records them in `design-system/tokens/styles.js
 (`config.paths.styles`), each property naming its token after the prefix. The token build
 appends one class per style to `tokens.css`, `.<namespace>-<style>` (`styles.mjs`), and
 the validator's `style-partial` rule flags a rule block that sets part of a style from its
-tokens and not the rest. The contract is "Compound styles" in
-`agents/reference/design-in-code.md`.
+tokens and not the rest. The same file's `shadows` (Figma's effect styles) are written as
+tokens instead, `--<namespace>-shadow-<name>` under `:root`, with a manifest entry each,
+and with the Tailwind engine bridged to `--shadow-<name>`. The contract is "Compound
+styles" in `agents/reference/design-in-code.md`.
 
 ### The validator
 
@@ -674,6 +676,16 @@ matched by file, rule id, and detail. Scoping
 errors (`unscoped-style`, `global-component-leak`) fail the run; deviations fail it only
 with `--strict`. Exit codes: 0, 1 a scoping error (or any deviation with `--strict`), 2
 could not run. `editor-config.mjs` is the Stylelint config editors load.
+
+With Tailwind (the contract is "Tailwind projects" in `design-in-code.md`), two more
+passes run beside Stylelint. `classes.mjs` checks class names: `class-names.mjs` finds
+them in markup, `cn()`/`cva()` calls and `@apply` (a small tokenizer, no parser package),
+and `lib/tailwind.mjs` compiles them all with the app's own Tailwind 4 in one build, then
+again with the semantic namespaces reset to `initial`; a class that only the first build
+turns into CSS reads a Tailwind default (`primitive-class`). The class rules are opt-in,
+`validate.tailwind.classes`. `theme.mjs` runs `design-tokens --check --json` and turns
+its answer into `theme-drift` and `primitive-drift`, whose fix is in Figma or a rebuild;
+they are printed apart from the code findings.
 
 Stylelint reads stylesheets and the style blocks of `.svelte`, `.vue`, and `.astro` files.
 An inline style in JSX is a JavaScript object, which Stylelint does not read, so

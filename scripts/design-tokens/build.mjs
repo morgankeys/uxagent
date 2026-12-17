@@ -7,7 +7,7 @@ import { collect, formatColor, formatValue, isTranslucent, kebab, MODE_FILE, mod
 import { checkAlpha, readDeclarations } from './guard.mjs';
 import { PipelineError } from './errors.mjs';
 import { targetKey } from './settings.mjs';
-import { className, readStyles, renderStyles, styleProblems } from './styles.mjs';
+import { className, readShadows, readStyles, renderShadows, renderStyles, shadowManifest, shadowProblems, shadowVariable, styleProblems } from './styles.mjs';
 import { bridgeNames, compareWithMapping, compareWithTailwind, figmaValueOf, hexOf, isTailwindCollection, mappedValue, nearestColor, readTailwindTheme, tailwindFigmaMapping } from './tailwind.mjs';
 
 export { PipelineError };
@@ -389,6 +389,7 @@ function prepare({ root, tokens: tokensDir, styles: stylesPath, namespace, setti
   const rel = (p) => path.relative(root, p).split(path.sep).join('/') || '.';
   // Compound styles are read first: a malformed file stops the run before anything changes.
   const styles = stylesPath ? readStyles(stylesPath, rel(stylesPath)) : [];
+  const shadows = stylesPath ? readShadows(stylesPath, rel(stylesPath)) : [];
 
   const unpacked = unpack(tokensDir, { write });
   const engine = settings.engine ?? null;
@@ -408,10 +409,16 @@ function prepare({ root, tokens: tokensDir, styles: stylesPath, namespace, setti
   const rendered = render(tokens, { plan, header: headerFor(`${rel(tokensDir)}/unpacked`, namespace, engine), formatColorFn, engine, namespace });
   const stylesRel = stylesPath ? rel(stylesPath) : '';
   const tailwind = engine === 'tailwind' ? checkTailwind(rendered.written, root, rel, tailwindFrom ?? root) : undefined;
-  const allProblems = [...collected.problems, ...rendered.problems, ...(tailwind?.problems ?? []), ...styleProblems(styles, namespace, new Set(Object.keys(rendered.manifest)), stylesRel)];
-  const stylesCss = renderStyles(styles, namespace, stylesRel, engine);
-  const css = stylesCss ? `${rendered.css}\n${stylesCss}\n` : rendered.css;
-  return { rel, styles, stylesRel, unpacked, engine, implicit, plan, modes, collected, rendered, tailwind, allProblems, css };
+  const names = new Set(Object.keys(rendered.manifest));
+  const allProblems = [
+    ...collected.problems, ...rendered.problems, ...(tailwind?.problems ?? []),
+    ...styleProblems(styles, namespace, names, stylesRel), ...shadowProblems(shadows, namespace, names, stylesRel),
+  ];
+  // Shadows join the manifest as tokens; the style classes stay out of it.
+  rendered.manifest = Object.fromEntries(Object.entries({ ...rendered.manifest, ...shadowManifest(shadows, namespace, engine) }).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+  const extra = [renderShadows(shadows, namespace, stylesRel, engine), renderStyles(styles, namespace, stylesRel, engine)].filter(Boolean);
+  const css = extra.length ? `${rendered.css}\n${extra.join('\n\n')}\n` : rendered.css;
+  return { rel, styles, shadows, stylesRel, unpacked, engine, implicit, plan, modes, collected, rendered, tailwind, allProblems, css };
 }
 
 // The read-only check behind `design-tokens --check`: build in memory from the zips (and
@@ -487,7 +494,7 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styl
   assertOurs(out, 'css', rel(out));
   assertOurs(manifestPath, 'manifest', rel(manifestPath));
   const previousNamespace = fs.existsSync(out) ? namespaceOf(fs.readFileSync(out, 'utf8')) : undefined;
-  const { styles, stylesRel, unpacked, engine, implicit, plan, modes, collected, rendered, tailwind, allProblems, css } = prepare({
+  const { styles, shadows, stylesRel, unpacked, engine, implicit, plan, modes, collected, rendered, tailwind, allProblems, css } = prepare({
     root, tokens: tokensDir, styles: stylesPath, namespace, settings, defaultModes, formatColorFn, tailwindFrom, write: true,
   });
   if (allProblems.length) {
@@ -549,6 +556,7 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styl
     styles: {
       file: stylesRel,
       classes: styles.map((s) => `.${className(namespace, s.name)}`),
+      shadows: shadows.map((s) => shadowVariable(namespace, s.name)),
       unbound: styles.flatMap((s) => Object.entries(s.unbound).map(([prop, value]) => ({ style: s.name, prop, value }))),
     },
     out: rel(out),

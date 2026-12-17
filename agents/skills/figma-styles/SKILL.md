@@ -49,9 +49,11 @@ each style's name, settings, and `boundVariables`. Without it, select a specimen
 that uses every style and call `get_variable_defs`, or search the library with
 `search_design_system`. Change nothing in the Figma file.
 
-Other kinds of style (effect, color, grid) go in the file only when each CSS property
-they set takes exactly one variable. A shadow built from several variables does not fit;
-leave it out and say so.
+Shadow effect styles (drop and inner shadows) go under `shadows`, step 4: list them with
+`figma.getLocalEffectStylesAsync()`, and for each layer read its offset, blur, spread,
+colour, and whether the colour is bound to a variable. Blur effects (layer and background
+blur) don't fit; leave them out and say so. Other kinds of style (color, grid) go under
+`styles` only when each CSS property they set takes exactly one variable.
 
 ### 3. Match each setting to a token
 
@@ -105,6 +107,29 @@ only styles whose Figma settings changed, and add new ones. The shape:
   the style's description from Figma, when it has one.
 - A style that was deleted in Figma: ask the user before removing it, since code may use
   its class.
+
+Shadow effect styles go under `shadows`, keyed by the shadow's name in code (`shadow/md`
+→ `md`; lowercase words or numbers joined by dashes, so `2xl` is fine). With Tailwind,
+use Tailwind's names (`2xs` to `2xl`) so `shadow-md` picks them up.
+
+```json
+{
+  "shadows": {
+    "md": {
+      "figma": "shadow/md",
+      "layers": [
+        { "x": 0, "y": 4, "blur": 6, "spread": -1, "color": "#0000001A" },
+        { "x": 0, "y": 2, "blur": 4, "spread": -2, "color": "#0000001A" }
+      ]
+    }
+  }
+}
+```
+
+- One layer per shadow in the effect style, in Figma's order, top first. `x`, `y`,
+  `blur`, and `spread` are pixels; `inset: true` for an inner shadow.
+- A colour is `color`, as 8-digit hex with its alpha, or `token` when Figma binds it to a
+  variable: the token after the prefix, found as in step 3.
 
 Show the user the list in plain words (each style, and anything left unbound) and let
 them correct names before going on.

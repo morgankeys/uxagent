@@ -99,3 +99,19 @@ test('a design-tokens without --check turns the drift checks off with a line', (
   assert.match(report.off, /customized and has no `--check`/);
   assert.ok(path.isAbsolute(STARTER_ZIP));
 });
+
+test('the starter\'s effect styles make shadow-* semantic: shadow-md passes, rounded-xs passes, bg-black/50 does not', async () => {
+  const p = starterProject(
+    { 'src/A.tsx': 'export const A = () => <div className="shadow-xs shadow-md shadow-2xl rounded-xs bg-black/50" />;\n' },
+    { tailwind: { classes: true } },
+  );
+  const theme = p.read(THEME);
+  assert.match(theme, /--shadcnui-shadow-md: 0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a;/);
+  assert.match(theme, /@theme inline \{\n {2}--shadow-2xs: var\(--shadcnui-shadow-2xs\);/);
+  const r = await p.run();
+  assert.deepEqual(
+    r.deviations.filter((d) => d.rule === 'primitive-class').map((d) => d.detail.match(/`([^`]+)`/)[1]),
+    ['bg-black/50'],
+  );
+  assert.deepEqual(themeRules(r), []);
+});

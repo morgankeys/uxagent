@@ -278,7 +278,8 @@ function compileUsageMap(map) {
 // token shared by several type styles does not tie a block to any one of them.
 export function compileStyles(json, namespace, rel = 'styles.json') {
   if (json === undefined) return [];
-  const styles = json?.styles;
+  // A file with only `shadows` (Figma's effect styles) has no compound styles.
+  const styles = json && typeof json === 'object' && json.styles === undefined && json.shadows !== undefined ? {} : json?.styles;
   if (!styles || typeof styles !== 'object' || Array.isArray(styles)) {
     throw new ConfigError(`${rel} should hold \`styles\`, an object that maps each style to its \`properties\`. \`npx uxagent design-tokens\` says what is wrong with it.`);
   }

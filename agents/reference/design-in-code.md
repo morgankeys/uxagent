@@ -263,6 +263,13 @@ variables at all go in `design-system/supplemental/`.
 `.<prefix>-<style>` (`.ds-body-md`), that sets every property of the style through
 `var()`. Code applies the class instead of setting those properties one by one.
 
+Shadows are the exception. A Figma effect style holds a whole shadow (offsets, blur,
+spread, and colour, in one or more layers), which no variable can hold, so `styles.json`
+records each one under `shadows` with its layers, and the build writes it as one token,
+`--<prefix>-shadow-<name>`. Code uses it as `box-shadow: var(--ds-shadow-md)`. With
+Tailwind the build bridges it to `--shadow-<name>`, so `shadow-md` reads the design
+system's shadow, and a shadow class is no longer a Tailwind default.
+
 `style-partial` flags a block that uses a style in part: it sets a property from the
 style's own token and leaves out one or more of the style's other properties (or sets
 them from other tokens). Only declarations in the same block are compared. A property

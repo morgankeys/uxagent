@@ -311,6 +311,9 @@ function printBuild(r, { say, warn, config }) {
   if (r.hidden) say(`  ${r.hidden} hidden from publishing in Figma: written, and marked hidden in the manifest.`);
   if (r.excluded.length) say(`  ${r.excluded.length} left out by the settings, e.g. ${r.excluded[0].collection}/${r.excluded[0].name}.`);
   for (const n of r.notes) say(`  Note: ${n}`);
+  if (r.styles.shadows.length) {
+    say(`  ${r.styles.shadows.length} shadow${r.styles.shadows.length === 1 ? '' : 's'} from ${r.styles.file}: ${r.styles.shadows.join(', ')}${r.engine === 'tailwind' ? ', bridged to Tailwind\'s --shadow-*' : ''}.`);
+  }
   if (r.styles.classes.length) {
     say(`  ${r.styles.classes.length} style class${r.styles.classes.length === 1 ? '' : 'es'} from ${r.styles.file}: ${r.styles.classes.join(', ')}.`);
     for (const u of r.styles.unbound) say(`  Note: the style ${u.style} sets ${u.prop} to ${u.value} in Figma without a variable, so its class leaves ${u.prop} out.`);

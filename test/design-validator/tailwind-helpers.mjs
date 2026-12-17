@@ -54,6 +54,7 @@ export const classFindings = (r) => r.deviations
 // replaces the export; `build: false` leaves the theme unbuilt.
 export const STARTER = JSON.parse(fs.readFileSync(path.join(PKG, 'starters/shadcn/starter.json'), 'utf8'));
 export const STARTER_ZIP = path.join(PKG, 'starters/shadcn/seeds/design-system/tokens/Theme.zip');
+export const STARTER_STYLES = path.join(PKG, 'starters/shadcn/seeds/design-system/tokens/styles.json');
 export const STARTER_CSS = `@import "tailwindcss";
 @import "tw-animate-css";
 @import "../design-system/tokens/theme.css";
@@ -70,6 +71,7 @@ export function starterProject(files = {}, { config = {}, tailwind = {}, zip, bu
   });
   fs.mkdirSync(path.join(p.root, 'design-system/tokens'), { recursive: true });
   fs.writeFileSync(path.join(p.root, 'design-system/tokens/Theme.zip'), zip ?? fs.readFileSync(STARTER_ZIP));
+  fs.copyFileSync(STARTER_STYLES, path.join(p.root, 'design-system/tokens/styles.json'));
   if (build) p.tokens();
   return p;
 }
