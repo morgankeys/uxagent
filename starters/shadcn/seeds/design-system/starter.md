@@ -15,7 +15,7 @@ of the uxagent version that set the project up, and checked it against the check
 the starter. If the download didn't work, setup printed the address to get it by hand.
 Work in your own copy of it:
 
-1. Drag `design-system/figma/shadcn-quickstart.fig` into Figma (or use **Import** on
+1. Drag `design-system/figma/shadcn UI - Code to Figma.fig` into Figma (or use **Import** on
    Figma's home screen). It opens as a new file in your drafts. Move it to a team project
    and publish it as a library if others will use it.
 2. Give the new file's link to `/uxagent-setup`. It records it as `figma.library` in
@@ -45,3 +45,13 @@ the parts it can't easily work out:
   It is never exported. Change it only to match a `Theme` change.
 - `npx uxagent design-tokens` turns the exported `Theme` variables into `theme.css`,
   which maps the namespaced names to the ones shadcn's components read.
+
+## Credits
+
+The starter is built from shadcn/ui and Tailwind CSS (MIT), Lucide icons (ISC, with some
+icons from Feather under MIT), and the Geist and Geist Mono fonts (SIL Open Font
+License 1.1). The Figma file's Cover says the same. Their copyright and licence notices
+are in
+[`starters/shadcn/LICENSES.md`](https://github.com/morgankeys/uxagent/blob/main/starters/shadcn/LICENSES.md)
+in the uxagent repository. Keep them with this design system if you share it outside
+your team.

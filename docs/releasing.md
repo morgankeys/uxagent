@@ -67,11 +67,11 @@ Approving needs npm 11.15 or later on your own machine (`npm install -g npm@late
    1. In Figma, open the source file (`CyjGotTJ6Rzmqu2Xi2GxKg`, "shadcn UI - Code to
       Figma"). Check that the Cover frame is still the file's thumbnail, then choose
       **Main menu > File > Save local copy**.
-   2. Replace `starters/shadcn/figma/shadcn-quickstart.fig` with it, and put its checksum
+   2. Replace `starters/shadcn/figma/shadcn UI - Code to Figma.fig` with it, and put its checksum
       in `starters/shadcn/starter.json` (`figma.sha256`):
 
       ```bash
-      shasum -a 256 starters/shadcn/figma/shadcn-quickstart.fig
+      shasum -a 256 "starters/shadcn/figma/shadcn UI - Code to Figma.fig"
       ```
 
       `npm test` fails until the two match.
