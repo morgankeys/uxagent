@@ -18,7 +18,7 @@ here is this project's now.
   system's own tier: colour roles, radius, fonts and the type scale, in modes Light and
   Dark. Its `Tailwind` collection mirrors Tailwind's default theme (the palettes, spacing,
   the full type scale). It is never exported: Tailwind provides it in code.
-- **Names.** A Theme variable `color/primary` is `--shadcnui-color-primary` in CSS. The
+- **Names.** A Theme variable `color/primary` is `--ds-color-primary` in CSS. The
   generated `theme.css` maps it onto the names shadcn and Tailwind read, `--primary` and
   `--color-primary`, so code uses Tailwind's utilities (`bg-primary`) and shadcn's
   variables, never the namespaced ones directly.
@@ -70,7 +70,7 @@ ingest a system is in uxagent's design-system platforms notes, listed in the uxa
 section of `AGENTS.md`.
 
 After a new Figma export, use the `design-tokens` skill. The design system's own variables
-start with the prefix set as `tokens.namespace` in `.uxagent/config.json` (`--shadcnui-…`).
+start with the prefix set as `tokens.namespace` in `.uxagent/config.json` (`--ds-…`).
 With `tokens.engine` set to `"tailwind"`, `npx uxagent design-tokens` writes `theme.css`:
 those variables per mode, and the bridge onto shadcn's and Tailwind's names.
 

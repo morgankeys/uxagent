@@ -343,7 +343,7 @@ export function utilityOf(cls) {
 }
 
 // The token a variable name stands for: itself when it has the prefix, the token a bridge
-// name maps to with the engine (`--primary` → `--shadcnui-color-primary`), else undefined.
+// name maps to with the engine (`--primary` → `--ds-color-primary`), else undefined.
 export function tokenOf(settings, name) {
   if (name.startsWith(settings.prefix)) return name;
   return settings.bridge?.get(name);

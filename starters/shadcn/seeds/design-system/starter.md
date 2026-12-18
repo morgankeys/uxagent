@@ -38,7 +38,7 @@ the parts it can't easily work out:
 
 - Edit the `Theme` variables, never the hidden `Tailwind` ones. `Tailwind` mirrors
   Tailwind's defaults, and is never exported.
-- `Theme` variables are namespaced: their code syntax is `var(--shadcnui-…)`. Renaming
+- `Theme` variables are namespaced: their code syntax is `var(--ds-…)`. Renaming
   the namespace with the `design-tokens` skill's `rename-namespace` command changes them
   all.
 - The `figma-only/` group draws what Figma can't (Dark fills with alpha, ring colours).

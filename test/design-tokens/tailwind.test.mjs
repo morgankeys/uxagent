@@ -16,21 +16,21 @@ test('writes theme.css: namespaced tokens per mode, Tailwind aliases as Tailwind
   const css = p.read('design-system/tokens/theme.css');
   const d = readDeclarations(css);
 
-  assert.equal(d[':root']['--shadcnui-color-primary'], 'var(--color-neutral-900)');
-  assert.equal(d[':root']['--shadcnui-color-primary-foreground'], 'var(--color-white)');
-  assert.equal(d[':root']['--shadcnui-color-border'], 'var(--color-neutral-200)');
-  assert.equal(d[':root']['--shadcnui-radius'], '10px');
-  assert.equal(d[':root']['--shadcnui-gap'], 'calc(var(--spacing) * 4)');
-  assert.equal(d['.dark']['--shadcnui-color-primary'], 'var(--color-neutral-200)');
-  assert.equal(d['.dark']['--shadcnui-color-border'], 'rgb(255 255 255 / 0.1)');
+  assert.equal(d[':root']['--ds-color-primary'], 'var(--color-neutral-900)');
+  assert.equal(d[':root']['--ds-color-primary-foreground'], 'var(--color-white)');
+  assert.equal(d[':root']['--ds-color-border'], 'var(--color-neutral-200)');
+  assert.equal(d[':root']['--ds-radius'], '10px');
+  assert.equal(d[':root']['--ds-gap'], 'calc(var(--spacing) * 4)');
+  assert.equal(d['.dark']['--ds-color-primary'], 'var(--color-neutral-200)');
+  assert.equal(d['.dark']['--ds-color-border'], 'rgb(255 255 255 / 0.1)');
 
   // A custom palette is the design system's own, so it is written.
-  assert.equal(d[':root']['--shadcnui-color-brand-500'], '#3366CC');
+  assert.equal(d[':root']['--ds-color-brand-500'], '#3366CC');
 
   // Tailwind's own theme is never written, and figma-only/ is left out.
-  assert.doesNotMatch(css, /--(shadcnui-)?color-neutral-900:/);
+  assert.doesNotMatch(css, /--(ds-)?color-neutral-900:/);
   assert.doesNotMatch(css, /ring-focus|color-mix/);
-  assert.match(css, /Namespace: shadcnui\n \* Engine: tailwind/);
+  assert.match(css, /Namespace: ds\n \* Engine: tailwind/);
 
   assert.match(r.out, /Tailwind: Tailwind's own theme, not written/);
   assert.match(r.out, /Checked against tailwindcss 4\.3\.5/);
@@ -41,13 +41,13 @@ test('type and radius that alias a Tailwind name the bridge redefines are writte
   const p = project();
   assert.equal((await p.run()).code, 0);
   const d = readDeclarations(p.read('design-system/tokens/theme.css'));
-  assert.equal(d[':root']['--shadcnui-text-sm'], '14px');
-  assert.equal(d[':root']['--shadcnui-text-sm--line-height'], '20px');
-  assert.equal(d[':root']['--shadcnui-font-weight-medium'], '500');
-  assert.equal(d[':root']['--shadcnui-radius-xs'], '2px');
+  assert.equal(d[':root']['--ds-text-sm'], '14px');
+  assert.equal(d[':root']['--ds-text-sm--line-height'], '20px');
+  assert.equal(d[':root']['--ds-font-weight-medium'], '500');
+  assert.equal(d[':root']['--ds-radius-xs'], '2px');
   // And the bridge points Tailwind's names at them, with no loop.
-  assert.equal(d['@theme']['--text-sm'], 'var(--shadcnui-text-sm)');
-  assert.equal(d['@theme']['--radius-xs'], 'var(--shadcnui-radius-xs)');
+  assert.equal(d['@theme']['--text-sm'], 'var(--ds-text-sm)');
+  assert.equal(d['@theme']['--radius-xs'], 'var(--ds-radius-xs)');
 });
 
 test('the bridge writes both names: @theme inline for utilities, plain names under each mode', async () => {
@@ -56,18 +56,18 @@ test('the bridge writes both names: @theme inline for utilities, plain names und
   const css = p.read('design-system/tokens/theme.css');
   const d = readDeclarations(css);
   assert.match(css, /@theme inline \{/);
-  assert.equal(d['@theme']['--color-primary'], 'var(--shadcnui-color-primary)');
-  assert.equal(d['@theme']['--color-brand-500'], 'var(--shadcnui-color-brand-500)');
-  assert.equal(d['@theme']['--radius-md'], 'var(--shadcnui-radius-md)');
-  assert.equal(d['@theme']['--font-sans'], 'var(--shadcnui-font-sans)');
-  assert.equal(d['@theme']['--text-sm--line-height'], 'var(--shadcnui-text-sm--line-height)');
+  assert.equal(d['@theme']['--color-primary'], 'var(--ds-color-primary)');
+  assert.equal(d['@theme']['--color-brand-500'], 'var(--ds-color-brand-500)');
+  assert.equal(d['@theme']['--radius-md'], 'var(--ds-radius-md)');
+  assert.equal(d['@theme']['--font-sans'], 'var(--ds-font-sans)');
+  assert.equal(d['@theme']['--text-sm--line-height'], 'var(--ds-text-sm--line-height)');
   assert.equal(d['@theme']['--primary'], undefined);
   // Plain names: shadcn's colours and --radius, declared under :root and .dark so they
   // follow the mode wherever .dark is set.
   const plain = d[':root, .dark'];
-  assert.equal(plain['--primary'], 'var(--shadcnui-color-primary)');
-  assert.equal(plain['--border'], 'var(--shadcnui-color-border)');
-  assert.equal(plain['--radius'], 'var(--shadcnui-radius)');
+  assert.equal(plain['--primary'], 'var(--ds-color-primary)');
+  assert.equal(plain['--border'], 'var(--ds-color-border)');
+  assert.equal(plain['--radius'], 'var(--ds-radius)');
   assert.equal(plain['--radius-md'], undefined);
   // A custom colour or any other variable of the design system's own gets no bare name:
   // it is read through the namespace or a Tailwind utility.
@@ -81,27 +81,27 @@ test('the manifest lists the namespaced tokens, with their Tailwind alias', asyn
   const p = project();
   assert.equal((await p.run()).code, 0);
   const manifest = JSON.parse(p.read('design-system/tokens/manifest.json'));
-  assert.ok(Object.keys(manifest).every((k) => k.startsWith('--shadcnui-')), Object.keys(manifest).join(', '));
-  assert.equal(manifest['--shadcnui-color-primary'].aliasOf, '--color-neutral-900');
-  assert.equal(manifest['--shadcnui-text-sm'].aliasOf, undefined);
+  assert.ok(Object.keys(manifest).every((k) => k.startsWith('--ds-')), Object.keys(manifest).join(', '));
+  assert.equal(manifest['--ds-color-primary'].aliasOf, '--color-neutral-900');
+  assert.equal(manifest['--ds-text-sm'].aliasOf, undefined);
 });
 
 test('an alias to a variable the installed Tailwind lacks stops the build', async () => {
   const p = project(STARTER, shadcnExports(), { tailwind: TAILWIND_THEME.replace(/ {2}--color-white: #fff;\n/, '') });
   const r = await p.run();
   assert.equal(r.code, 1, r.out);
-  assert.match(r.err, /--shadcnui-color-primary-foreground \(Theme, Light\) points to Tailwind\/color\/white, which is --color-white in Tailwind, but the installed tailwindcss 4\.3\.5 does not define --color-white/);
+  assert.match(r.err, /--ds-color-primary-foreground \(Theme, Light\) points to Tailwind\/color\/white, which is --color-white in Tailwind, but the installed tailwindcss 4\.3\.5 does not define --color-white/);
   assert.equal(p.exists('design-system/tokens/theme.css'), false);
 });
 
 test('an alias with no Tailwind name stops the build', async () => {
   const zips = shadcnExports();
   const light = JSON.parse(zips['Theme.zip']['Light.tokens.json']);
-  light.odd = token('number', 3, { web: 'var(--shadcnui-odd)', aliasData: ['Tailwind', 'misc/odd'] });
+  light.odd = token('number', 3, { web: 'var(--ds-odd)', aliasData: ['Tailwind', 'misc/odd'] });
   zips['Theme.zip']['Light.tokens.json'] = JSON.stringify(light);
   const r = await project(STARTER, zips).run();
   assert.equal(r.code, 1, r.out);
-  assert.match(r.err, /--shadcnui-odd \(Theme, Light\) points to Tailwind\/misc\/odd, which has no name in Tailwind's theme/);
+  assert.match(r.err, /--ds-odd \(Theme, Light\) points to Tailwind\/misc\/odd, which has no name in Tailwind's theme/);
 });
 
 test("a Figma value that differs from uxagent's mapping of Tailwind is reported, exactly", async () => {
@@ -129,7 +129,7 @@ test('without tailwindcss installed, the aliases are written and the run says th
   const r = await p.run();
   assert.equal(r.code, 0, r.err);
   assert.match(r.err, /tailwindcss is not installed here/);
-  assert.equal(readDeclarations(p.read('design-system/tokens/theme.css'))[':root']['--shadcnui-color-primary'], 'var(--color-neutral-900)');
+  assert.equal(readDeclarations(p.read('design-system/tokens/theme.css'))[':root']['--ds-color-primary'], 'var(--color-neutral-900)');
 });
 
 test('another namespace (dune) gives a matching bridge, and rename-namespace runs', async () => {
@@ -142,20 +142,20 @@ test('another namespace (dune) gives a matching bridge, and rename-namespace run
   assert.equal(d[':root, .dark']['--primary'], 'var(--dune-color-primary)');
   assert.equal(d[':root']['--dune-color-brand-500'], '#3366CC');
   assert.equal(d['@theme']['--color-brand-500'], 'var(--dune-color-brand-500)');
-  assert.doesNotMatch(p.read('design-system/tokens/theme.css'), /--shadcnui-/);
-  const rename = await p.run(['rename-namespace', '--from', 'shadcnui', '--to', 'dune', '--dry-run', 'design-system']);
+  assert.doesNotMatch(p.read('design-system/tokens/theme.css'), /--ds-/);
+  const rename = await p.run(['rename-namespace', '--from', 'ds', '--to', 'dune', '--dry-run', 'design-system']);
   assert.notEqual(rename.code, 2, rename.err);
 });
 
 test("another namespace finds the export's own prefix in a Theme-only export", async () => {
   // The Theme collection alone, as when Tailwind is implicit and there is no custom
-  // palette: its shared `shadcnui-` is swapped for the project's namespace.
+  // palette: its shared `ds-` is swapped for the project's namespace.
   const zips = shadcnExports();
   const p = project({ ...STARTER, namespace: 'dune' }, { 'Theme.zip': zips['Theme.zip'] });
   const r = await p.run();
   assert.equal(r.code, 0, r.err);
   const css = p.read('design-system/tokens/theme.css');
-  assert.doesNotMatch(css, /shadcnui/);
+  assert.doesNotMatch(css, /ds/);
   const d = readDeclarations(css);
   assert.equal(d[':root']['--dune-color-primary'], 'var(--color-neutral-900)');
   assert.equal(d[':root, .dark']['--primary'], 'var(--dune-color-primary)');
@@ -169,12 +169,12 @@ test('with no engine, the Tailwind collection is written like any other, with no
   const tw = JSON.parse(zips['Tailwind.zip']['Value.tokens.json']);
   delete tw.text;
   zips['Tailwind.zip']['Value.tokens.json'] = JSON.stringify(tw);
-  const p = project({ namespace: 'shadcnui', webNamePrefix: 'shadcnui', collections: { Theme: { modes: { Dark: '.dark' }, exclude: ['figma-only/*'] } } }, zips);
+  const p = project({ namespace: 'ds', webNamePrefix: 'ds', collections: { Theme: { modes: { Dark: '.dark' }, exclude: ['figma-only/*'] } } }, zips);
   const r = await p.run();
   assert.equal(r.code, 0, r.err);
   const css = p.read('design-system/tokens/tokens.css');
-  assert.match(css, /--shadcnui-color-neutral-900: #171717;/);
-  assert.match(css, /--shadcnui-color-primary: var\(--shadcnui-color-neutral-900\);/);
+  assert.match(css, /--ds-color-neutral-900: #171717;/);
+  assert.match(css, /--ds-color-primary: var\(--ds-color-neutral-900\);/);
   assert.doesNotMatch(css, /@theme/);
 });
 
@@ -183,7 +183,7 @@ test('compound styles become Tailwind utilities', async () => {
   p.write('design-system/tokens/styles.json', JSON.stringify({ styles: { 'ui-text': { figma: 'ui/text', kind: 'text', properties: { 'font-family': 'font-sans' } } } }));
   const r = await p.run();
   assert.equal(r.code, 0, r.err);
-  assert.match(p.read('design-system/tokens/theme.css'), /@utility shadcnui-ui-text \{ \/\* ui\/text \*\/\n {2}font-family: var\(--shadcnui-font-sans\);\n\}/);
+  assert.match(p.read('design-system/tokens/theme.css'), /@utility ds-ui-text \{ \/\* ui\/text \*\/\n {2}font-family: var\(--ds-font-sans\);\n\}/);
 });
 
 test('an unknown engine is refused', async () => {

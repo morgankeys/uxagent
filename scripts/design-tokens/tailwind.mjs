@@ -6,10 +6,10 @@
 // it is written as Tailwind's own CSS, found from the target's Figma path by the rules in
 // tailwindTarget below: `Tailwind/color/neutral/900` is `var(--color-neutral-900)`.
 //
-// Everything else is written as usual, under the namespace (`--shadcnui-color-primary`),
+// Everything else is written as usual, under the namespace (`--ds-color-primary`),
 // and a bridge maps the names Tailwind and shadcn read onto it:
-//   @theme inline { --color-primary: var(--shadcnui-color-primary); }   bg-primary
-//   :root, .dark { --primary: var(--shadcnui-color-primary); }          var(--primary)
+//   @theme inline { --color-primary: var(--ds-color-primary); }   bg-primary
+//   :root, .dark { --primary: var(--ds-color-primary); }          var(--primary)
 // A name in one of Tailwind's theme namespaces (`--color-*`, `--radius-*`, `--text-*`)
 // goes into `@theme inline`. The variables shadcn's components read by their plain name
 // (`--primary`, `--radius`; SHADCN_NAMES) also get that name. Nothing else gets a bare

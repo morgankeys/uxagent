@@ -9,7 +9,7 @@
   "config": {
     "tokens": {
       "engine": "tailwind",
-      "namespace": "shadcnui",
+      "namespace": "ds",
       "collections": {
         "Theme": {
           "modes": {

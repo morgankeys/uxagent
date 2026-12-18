@@ -84,7 +84,7 @@ the config:
 ```json
 "tokens": {
   "engine": "tailwind",
-  "namespace": "shadcnui",
+  "namespace": "ds",
   "collections": {
     "Theme": { "modes": { "Dark": ".dark" }, "exclude": ["figma-only/*"] }
   }
@@ -299,7 +299,7 @@ it can't easily work out goes in a short section of `design-system/starter.md`:
 
 - Edit the `Theme` variables, never the hidden `Tailwind` ones. `Tailwind` mirrors
   Tailwind's defaults and is never exported.
-- `Theme` variables are namespaced: their code syntax is `var(--shadcnui-…)`. A renamed
+- `Theme` variables are namespaced: their code syntax is `var(--ds-…)`. A renamed
   namespace (`npx uxagent design-tokens rename-namespace`) changes them all.
 - The `figma-only/` group draws what Figma can't (Dark fills with alpha, ring colours).
   It's never exported; change it only to match a `Theme` change.
