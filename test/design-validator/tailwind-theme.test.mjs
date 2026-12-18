@@ -26,18 +26,18 @@ test('the starter as built has no theme findings, and its bridge names are token
 test('theme-drift: a hand edit and a missing bridge line, with the advice; exempt with a reason', async () => {
   const p = starterProject();
   const css = p.read(THEME);
-  const edited = css.replace(/(--shadcnui-color-primary: )[^;]+;/, '$1var(--color-neutral-700);').replace(/\n\s*--sidebar: [^;]+;/, '');
+  const edited = css.replace(/(--ds-color-primary: )[^;]+;/, '$1var(--color-neutral-700);').replace(/\n\s*--color-sidebar: [^;]+;/, '');
   assert.notEqual(edited, css);
   p.write(THEME, edited);
   const r = await p.run();
   assert.equal(r.code, 0);
   const d = details(r.deviations, 'theme-drift');
   assert.equal(d.length, 2, d.join('\n'));
-  assert.ok(d.some((x) => /^`--shadcnui-color-primary` under `:root` is `var\(--color-neutral-700\)` in theme\.css, and the export makes it `var\(--color-neutral-900\)`\.$/.test(x)), d.join('\n'));
-  assert.ok(d.some((x) => /^`--sidebar` under `[^`]+` is missing from theme\.css; the export has it\.$/.test(x)), d.join('\n'));
-  const primary = r.deviations.find((x) => x.detail.startsWith('`--shadcnui-color-primary`'));
+  assert.ok(d.some((x) => /^`--ds-color-primary` under `:root` is `var\(--color-neutral-700\)` in theme\.css, and the export makes it `oklch\(0\.205 0 0\)`\.$/.test(x)), d.join('\n'));
+  assert.ok(d.some((x) => /^`--color-sidebar` under `[^`]+` is missing from theme\.css; the export has it\.$/.test(x)), d.join('\n'));
+  const primary = r.deviations.find((x) => x.detail.startsWith('`--ds-color-primary`'));
   assert.equal(primary.file, THEME);
-  assert.match(p.read(THEME).split('\n')[primary.line - 1], /--shadcnui-color-primary: var\(--color-neutral-700\)/);
+  assert.match(p.read(THEME).split('\n')[primary.line - 1], /--ds-color-primary: var\(--color-neutral-700\)/);
   assert.match(r.output, /design-validator: 2 theme findings\. Their fix is in Figma or a rebuild, not in code/);
   assert.match(r.output, /theme\.css is generated\. If it was edited by hand, make the change in Figma instead\./);
   // A deviation: --strict fails on it, an exemption with a reason clears it.
@@ -75,15 +75,17 @@ test('primitive-drift: a Tailwind value changed in Figma, with the three fixes a
   assert.match(p.read(f.file).split('\n')[f.line - 1], /"targetVariableName": "color\/neutral\/900"/);
   assert.match(r.output, /1 Tailwind value in Figma differs from Tailwind 4\.3\.5\./);
   assert.match(r.output, /1\. Restore Tailwind's value\. Set `Tailwind\/color\/neutral\/900` to #171717\./);
-  assert.match(r.output, /These use `Tailwind\/color\/neutral\/900`:\n {7}`--shadcnui-color-[a-z-]+` \(Theme, (Light|Dark)\)/);
+  assert.match(r.output, /These use `Tailwind\/color\/neutral\/900`:\n {7}`--ds-color-[a-z-]+` \(Theme, (Light|Dark)\)/);
   assert.match(r.output, /3\. If no Tailwind colour fits, make your own palette/);
 });
 
 test('stray-theme-variable: an override of a theme name, and a new variable, in the global CSS', async () => {
-  const css = `@import "tailwindcss";\n@import "../design-system/tokens/theme.css";\n:root {\n  --primary: red;\n  --sidebar-width: 16rem;\n}\n`;
+  // `shadcn add` writes shadcn's bare names, which the theme no longer has (UXA-33).
+  const css = `@import "tailwindcss";\n@import "../design-system/tokens/theme.css";\n:root {\n  --ds-color-primary: red;\n  --primary: red;\n  --sidebar-width: 16rem;\n}\n`;
   const r = await starterProject({}, { css }).run();
   assert.deepEqual(details(r.deviations, 'stray-theme-variable').sort(), [
-    "`--primary` in the global CSS overrides the design system's theme.css.",
+    "`--ds-color-primary` in the global CSS overrides the design system's theme.css.",
+    "`--primary` is a theme variable in the global CSS, outside the design system's theme.css.",
     "`--sidebar-width` is a theme variable in the global CSS, outside the design system's theme.css.",
   ]);
 });
@@ -106,12 +108,31 @@ test('the starter\'s effect styles make shadow-* semantic: shadow-md passes, rou
     { tailwind: { classes: true } },
   );
   const theme = p.read(THEME);
-  assert.match(theme, /--shadcnui-shadow-md: 0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a;/);
-  assert.match(theme, /@theme inline \{\n {2}--shadow-2xs: var\(--shadcnui-shadow-2xs\);/);
+  assert.match(theme, /--ds-shadow-md: 0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a;/);
+  assert.match(theme, /@theme inline \{\n {2}--shadow-2xs: var\(--ds-shadow-2xs\);/);
   const r = await p.run();
   assert.deepEqual(
     r.deviations.filter((d) => d.rule === 'primitive-class').map((d) => d.detail.match(/`([^`]+)`/)[1]),
     ['bg-black/50'],
   );
   assert.deepEqual(themeRules(r), []);
+});
+
+test('bare-theme-variable: shadcn\'s bare names, in CSS, an inline style, and a class, with the theme\'s name', async () => {
+  const p = starterProject(
+    {
+      'src/a.module.css': '.a { color: var(--primary); border-radius: var(--radius); background: var(--ds-color-card); }\n',
+      'src/B.tsx': 'export const B = () => <div className="bg-(--chart-1) text-primary" style={{ borderColor: "var(--border)" }} />;\n',
+    },
+    { tailwind: { classes: true } },
+  );
+  const r = await p.run();
+  assert.deepEqual(details(r.deviations, 'bare-theme-variable').sort(), [
+    "`--border` is shadcn's bare name, which the theme doesn't define; read `--ds-color-border`.",
+    "`--primary` is shadcn's bare name, which the theme doesn't define; read `--ds-color-primary`.",
+    "`--radius` is shadcn's bare name, which the theme doesn't define; read `--ds-radius`.",
+    "`bg-(--chart-1)`: `--chart-1` is shadcn's bare name, which the theme doesn't define; read `--ds-color-chart-1`.",
+  ]);
+  // Not also a variable outside the namespace.
+  assert.deepEqual(details(r.deviations, 'non-token-variable'), []);
 });

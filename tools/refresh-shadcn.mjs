@@ -13,6 +13,11 @@
 //                                         packages they import, each pinned to the
 //                                         newest version on npm; `styling` names the
 //                                         ones every prototype gets (Tailwind, fonts)
+//   scripts/design-tokens/shadcn-theme.json
+//                                         shadcn's neutral theme (apps/v4/registry/themes.ts):
+//                                         the value of each of its variables in light and
+//                                         dark, which the token build writes for a theme
+//                                         variable that still has shadcn's value
 //   starters/shadcn/stacks/generic/design-system/components/
 //                                         one Markdown file per component, read from its
 //                                         code: parts, variants, states, and the tokens
@@ -31,6 +36,9 @@ const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REACT = path.join(PKG, 'starters/shadcn/stacks/react');
 const GENERIC = path.join(PKG, 'starters/shadcn/stacks/generic');
 const STACK_JSON = path.join(REACT, 'stack.json');
+const SHADCN_THEME = path.join(PKG, 'scripts/design-tokens/shadcn-theme.json');
+const THEMES = 'apps/v4/registry/themes.ts';
+const THEME_NAME = 'neutral';
 const REPO = 'https://github.com/shadcn-ui/ui';
 const REGISTRY = 'apps/v4/registry/new-york-v4';
 
@@ -101,6 +109,52 @@ export function applyThemeEdits(source) {
   return { text, used };
 }
 
+// uxagent's edits to the variables the copies read by shadcn's bare names (UXA-33):
+// everything reads the design system's theme, through its namespace, so the token build
+// writes no bare names. `var(--popover)` becomes `var(--ds-color-popover)`, `var(--radius)`
+// `var(--ds-radius)`. Applied on every refresh; `rename-namespace` carries them to another
+// namespace in a project.
+export const BARE_NAMES = [
+  'background', 'foreground', 'card', 'card-foreground', 'popover', 'popover-foreground',
+  'primary', 'primary-foreground', 'secondary', 'secondary-foreground', 'muted', 'muted-foreground',
+  'accent', 'accent-foreground', 'destructive', 'destructive-foreground', 'border', 'input', 'ring',
+  'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5',
+  'sidebar', 'sidebar-foreground', 'sidebar-primary', 'sidebar-primary-foreground', 'sidebar-accent',
+  'sidebar-accent-foreground', 'sidebar-border', 'sidebar-ring', 'radius',
+];
+export function applyNameEdits(source, namespace = 'ds') {
+  let count = 0;
+  const text = source.replace(/var\(--([a-z0-9-]+)\)/g, (m, name) => {
+    if (!BARE_NAMES.includes(name)) return m;
+    count++;
+    return name === 'radius' ? `var(--${namespace}-radius)` : `var(--${namespace}-color-${name})`;
+  });
+  return { text, count };
+}
+
+// shadcn's theme `name` from themes.ts: { light: { primary: 'oklch(…)', … }, dark: { … } }.
+export function readShadcnTheme(source, name = THEME_NAME) {
+  const start = source.indexOf(`name: "${name}"`);
+  if (start < 0) throw new Error(`${THEMES} has no theme named ${name}.`);
+  const out = {};
+  for (const mode of ['light', 'dark']) {
+    const open = source.indexOf(`${mode}: {`, start);
+    const close = source.indexOf('}', open);
+    if (open < 0 || close < 0) throw new Error(`${THEMES}: the ${name} theme has no ${mode} values.`);
+    out[mode] = {};
+    for (const [, key, value] of source.slice(open, close).matchAll(/^\s*"?([a-z0-9-]+)"?:\s*"([^"]+)"/gm)) out[mode][key] = value;
+  }
+  return out;
+}
+
+export function shadcnThemeJson(theme, sha) {
+  return `${JSON.stringify({
+    $comment: 'Written by `npm run refresh-shadcn` (tools/refresh-shadcn.mjs) from shadcn\'s themes.ts. Do not edit by hand.',
+    source: { repository: REPO, commit: sha, file: THEMES, theme: THEME_NAME },
+    ...theme,
+  }, null, 2)}\n`;
+}
+
 // The npm packages a file imports: not relative, not an alias, not React itself.
 export function packagesOf(source) {
   const names = new Set();
@@ -117,9 +171,9 @@ function fetchRegistry(commit) {
   run('git', ['init', '-q', dir]);
   run('git', ['-C', dir, 'remote', 'add', 'origin', REPO]);
   run('git', ['-C', dir, 'fetch', '-q', '--depth', '1', '--filter=blob:none', 'origin', commit], { timeout: 300000 });
-  run('git', ['-C', dir, 'sparse-checkout', 'set', `${REGISTRY}/ui`, `${REGISTRY}/lib`, `${REGISTRY}/hooks`]);
+  run('git', ['-C', dir, 'sparse-checkout', 'set', '--no-cone', `${REGISTRY}/ui`, `${REGISTRY}/lib`, `${REGISTRY}/hooks`, THEMES]);
   run('git', ['-C', dir, 'checkout', '-q', 'FETCH_HEAD']);
-  return { dir: path.join(dir, REGISTRY), sha: run('git', ['-C', dir, 'rev-parse', 'HEAD']) };
+  return { dir: path.join(dir, REGISTRY), themes: path.join(dir, THEMES), sha: run('git', ['-C', dir, 'rev-parse', 'HEAD']) };
 }
 
 // ---- the generic description of a component, read from its code ------------------------
@@ -276,13 +330,14 @@ async function main() {
   const commit = values.commit ?? pinned?.source?.commit;
   if (!commit) throw new Error('Give a commit: `npm run refresh-shadcn -- --commit <sha|main>`.');
   console.log(`Fetching ${REPO} at ${commit}…`);
-  const { dir, sha } = fetchRegistry(commit);
+  const { dir, themes, sha } = fetchRegistry(commit);
 
   const files = new Map(); // path in files/ -> content
   const components = fs.readdirSync(path.join(dir, 'ui')).filter((f) => f.endsWith('.tsx')).map((f) => f.slice(0, -4)).sort();
   const editsUsed = new Set();
   for (const name of components) {
-    const { text, used } = applyThemeEdits(rewriteImports(fs.readFileSync(path.join(dir, 'ui', `${name}.tsx`), 'utf8')));
+    const { text: edited, used } = applyThemeEdits(rewriteImports(fs.readFileSync(path.join(dir, 'ui', `${name}.tsx`), 'utf8')));
+    const { text } = applyNameEdits(edited);
     for (const u of used) editsUsed.add(u);
     files.set(`src/components/ui/${name}.tsx`, text);
   }
@@ -313,6 +368,7 @@ async function main() {
     dependencies: pin([...imported, ...STACK_PACKAGES]),
   };
   fs.writeFileSync(STACK_JSON, `${JSON.stringify(stack, null, 2)}\n`);
+  fs.writeFileSync(SHADCN_THEME, shadcnThemeJson(readShadcnTheme(fs.readFileSync(themes, 'utf8')), sha));
 
   fs.rmSync(GENERIC, { recursive: true, force: true });
   const described = path.join(GENERIC, 'design-system/components');

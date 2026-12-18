@@ -170,8 +170,9 @@ variable:
 
 `scopes` and `description` come straight from the export; omit what the source lacks.
 `aliasOf` is set when the token's value references another token. With `tokens.engine`
-`"tailwind"`, `bridge` lists the names the theme maps onto the token, Tailwind's first
-(`["--color-primary", "--primary"]`): `bg-primary` and `var(--primary)` read this token.
+`"tailwind"`, `bridge` lists the Tailwind name the theme maps onto the token
+(`["--color-primary"]`): `bg-primary` reads this token. shadcn's bare names (`--primary`)
+are not written: code reads `var(--<prefix>-color-primary)`.
 `hidden` is `true` for a
 variable the designer hid from publishing in Figma, and left out otherwise. A hidden
 variable is still written to the token CSS, because other variables alias it. It is not
@@ -526,7 +527,7 @@ Every one is a deviation: in the backlog, exempted only with a `why`.
 
 | Rule | Flags |
 | --- | --- |
-| `primitive-drift` | A Tailwind variable the theme points to whose value in Figma differs from uxagent's mapping of Tailwind's values to Figma values, or whose value in the installed Tailwind differs from that mapping (a Tailwind release changed a default). Fix it in Figma. |
+| `primitive-drift` | A Tailwind variable the theme points to whose value in Figma differs from uxagent's mapping of Tailwind's values to Figma values. The theme is written with the mapping's value, so code and Figma disagree. Fix it in Figma. (An installed Tailwind that differs from the mapping is only noted: the theme holds literal values and doesn't change.) |
 | `theme-drift` | The theme file differs from what the token build would write from the Figma export: a hand edit, or an export not built yet. Fix it in Figma, then run `npx uxagent design-tokens`. |
 | `stray-theme-variable` | A CSS variable declared in the global stylesheet, outside the design system's theme file, such as the variables `shadcn add` writes. Add them to the `Theme` collection in Figma instead. |
 | `primitive-class` | A class that reads one of Tailwind's own defaults in a namespace that must come from the theme (`validate.tailwind.semantic`: colour, radius, and shadows by default), such as `bg-blue-600` or `text-white`. |
@@ -534,6 +535,7 @@ Every one is a deviation: in the backlog, exempted only with a `why`.
 | `off-scale-spacing` | A class on a spacing step outside the design system's scale (`validate.tailwind.spacingSteps`), such as `p-13`. |
 | `dark-variant-on-semantic` | A `dark:` class that changes a colour, a shadow, or a radius. The theme's Dark mode holds those. |
 | `unknown-class` | A class that generates no CSS, unless it is a marker (`group`, `peer`) or listed in `validate.tailwind.knownClasses`. |
+| `bare-theme-variable` | A read of one of shadcn's bare names (`var(--primary)`, `var(--radius)`, `bg-(--chart-1)`), in CSS, an inline style, or a class. The theme doesn't define them: read the theme's name instead, `--<prefix>-color-primary` or `--<prefix>-radius`. Code copied from shadcn's docs or added with `shadcn add` uses them. |
 
 ## Handling deviations
 

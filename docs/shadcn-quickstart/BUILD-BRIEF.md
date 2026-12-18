@@ -23,9 +23,9 @@ Two tiers, following the Figma ↔ Tailwind theme sync plan.
 
 Every variable's WEB code syntax is a CSS name. Tailwind's keep Tailwind's names
 (`spacing/2_5` is `calc(var(--spacing) * 2.5)`). The Theme tier is namespaced:
-`color/primary` is `var(--shadcnui-color-primary)`, `radius/md` is
-`var(--shadcnui-radius-md)`, and `theme.css` maps them onto shadcn's and Tailwind's names
-(`--color-primary: var(--shadcnui-color-primary)`). A new Theme variable follows the same
+`color/primary` is `var(--ds-color-primary)`, `radius/md` is
+`var(--ds-radius-md)`, and `theme.css` maps them onto shadcn's and Tailwind's names
+(`--color-primary: var(--ds-color-primary)`). A new Theme variable follows the same
 pattern; a `figma-only/` one is never exported.
 
 Text styles (22): `text-xs/normal`, `text-xs/medium`, `text-sm/normal`, `text-sm/medium`,

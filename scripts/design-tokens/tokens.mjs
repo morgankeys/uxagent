@@ -127,7 +127,7 @@ export function dropLeading(path, drop = []) {
 //   a project prefix (`acme-spacing-sm`, `acme-spacing-md`) from a group name
 //   (`spacing-sm`, `spacing-md`), so then nothing is stripped. With the Tailwind engine
 //   it can: there the names after the prefix are Tailwind's and shadcn's, so a shared
-//   first segment that is not one of those (`shadcnui-color-primary`) is the prefix.
+//   first segment that is not one of those (`ds-color-primary`) is the prefix.
 export function findWebPrefix(webNames, namespace, setting, engine = null) {
   if (typeof setting === 'string') return { prefix: setting, how: 'settings' };
   if (!webNames.length) return { prefix: '', how: 'none' };

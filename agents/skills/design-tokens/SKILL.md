@@ -199,28 +199,30 @@ style used in part.
 When `tokens.engine` is `"tailwind"` in `.uxagent/config.json` (the shadcn starter), the
 build writes `theme.css` instead of `tokens.css`:
 
-- The collection named `Tailwind` is Tailwind's own theme. It is not written, and a
-  variable that aliases it becomes Tailwind's CSS: `Tailwind/color/neutral/900` is
-  `var(--color-neutral-900)`, `spacing/4` is `calc(var(--spacing) * 4)`,
-  `line-height/sm` is `var(--text-sm--line-height)`, `radius/full` is
-  `calc(infinity * 1px)`.
-- Each one is checked against uxagent's mapping of Tailwind's values to Figma's
-  (`tailwind-figma.json` in the script's folder, for one Tailwind version). A Tailwind
-  variable Tailwind doesn't define stops the build. A Figma value that isn't exactly the
-  mapping's is reported, and Tailwind's wins: tell the designer which, since either
-  Figma's mirror was edited by mistake, or the variable needs its own value. When the
-  installed `tailwindcss` has another value than the mapping's, the build says so: update
-  uxagent, then set the Figma variables it lists. `--check` exits 1 on either, and the
-  validator reports both as `primitive-drift`.
+- The collection named `Tailwind` mirrors Tailwind's default theme, as a picker for
+  designers. It is not written, and every value in `theme.css` is a literal, so updating
+  Tailwind never changes the theme. A variable that is one of shadcn's and still has
+  shadcn's value is written as shadcn writes it (`--ds-color-primary: oklch(0.205 0 0)`,
+  from `shadcn-theme.json` in the script's folder). Any other variable that aliases
+  `Tailwind` gets Tailwind's value from uxagent's mapping (`tailwind-figma.json`, for one
+  Tailwind version): `Tailwind/color/blue/600` is `oklch(54.6% 0.245 262.881)`,
+  `spacing/4` is `1rem`, `radius/full` is `calc(infinity * 1px)`. Everything else is the
+  export's value.
+- A Figma value in the `Tailwind` collection that isn't exactly the mapping's is
+  reported, and the mapping's wins: tell the designer which, since either Figma's mirror
+  was edited by mistake, or the variable needs its own value. `--check` exits 1 on it, and
+  the validator reports it as `primitive-drift`. When the installed `tailwindcss` has
+  another value than the mapping's, the build only notes it: the theme keeps its values,
+  but Tailwind's own utilities for that value (`bg-neutral-900`) no longer match it.
 - Every other variable is written under the namespace, as without an engine. A custom
   palette collection is written too.
-- A bridge maps the names Tailwind and shadcn read onto the tokens: `--color-primary`,
-  `--color-brand-500`, `--radius-md`, and `--text-sm` in `@theme inline`, and, for the
-  variables in shadcn's theme only, its plain `--primary` and `--radius` under `:root`
-  and each mode. Components use the Tailwind utilities (`bg-primary`, `bg-brand-500`).
-  Where CSS needs a variable, use shadcn's plain name for its theme, and
-  `var(--<namespace>-…)` for the design system's own (`--<namespace>-color-brand-500`).
-  There is no bare `--brand-500`.
+- A bridge maps Tailwind's names onto the tokens in `@theme inline`: `--color-primary`,
+  `--color-brand-500`, `--radius-md`, `--text-sm`. Components use the Tailwind utilities
+  (`bg-primary`, `bg-brand-500`). Where CSS needs a variable, use the namespaced one
+  (`var(--<namespace>-color-primary)`, `var(--<namespace>-radius)`). There are no bare
+  names: not shadcn's (`--primary`, `--radius`), and not the design system's
+  (`--brand-500`). Code from shadcn's docs or `shadcn add` that reads a bare name is
+  flagged by the validator (`bare-theme-variable`), with the name to use.
 - Compound styles become Tailwind utilities (`@utility <namespace>-<style>`), and
   shadows join the bridge (`--shadow-md`), so `shadow-md` is the design system's.
 

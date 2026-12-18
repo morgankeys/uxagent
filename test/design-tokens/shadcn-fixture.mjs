@@ -22,28 +22,28 @@ export function shadcnExports() {
   const tw = (p) => ({ aliasData: ['Tailwind', p] });
   const theme = (dark) => ({
     color: {
-      primary: token('color', dark ? neutral200 : neutral900, { web: 'var(--shadcnui-color-primary)', scopes: ['FRAME_FILL'], ...tw(dark ? 'color/neutral/200' : 'color/neutral/900') }),
-      'primary-foreground': token('color', dark ? neutral900 : white, { web: 'var(--shadcnui-color-primary-foreground)', ...tw(dark ? 'color/neutral/900' : 'color/white') }),
+      primary: token('color', dark ? neutral200 : neutral900, { web: 'var(--ds-color-primary)', scopes: ['FRAME_FILL'], ...tw(dark ? 'color/neutral/200' : 'color/neutral/900') }),
+      'primary-foreground': token('color', dark ? neutral900 : white, { web: 'var(--ds-color-primary-foreground)', ...tw(dark ? 'color/neutral/900' : 'color/white') }),
       // Light aliases a primitive; Dark is translucent white, a raw value.
-      border: token('color', dark ? color(1, 1, 1, 0.1) : neutral200, { web: 'var(--shadcnui-color-border)', ...(dark ? {} : tw('color/neutral/200')) }),
+      border: token('color', dark ? color(1, 1, 1, 0.1) : neutral200, { web: 'var(--ds-color-border)', ...(dark ? {} : tw('color/neutral/200')) }),
     },
     radius: {
-      base: token('number', 10, { web: 'var(--shadcnui-radius)', scopes: ['CORNER_RADIUS'] }),
-      md: token('number', 8, { web: 'var(--shadcnui-radius-md)', scopes: ['CORNER_RADIUS'] }),
-      xs: token('number', 2, { web: 'var(--shadcnui-radius-xs)', scopes: ['CORNER_RADIUS'], ...tw('radius/xs') }),
+      base: token('number', 10, { web: 'var(--ds-radius)', scopes: ['CORNER_RADIUS'] }),
+      md: token('number', 8, { web: 'var(--ds-radius-md)', scopes: ['CORNER_RADIUS'] }),
+      xs: token('number', 2, { web: 'var(--ds-radius-xs)', scopes: ['CORNER_RADIUS'], ...tw('radius/xs') }),
     },
-    font: { sans: token('string', 'Geist', { web: 'var(--shadcnui-font-sans)', scopes: ['FONT_FAMILY'] }) },
+    font: { sans: token('string', 'Geist', { web: 'var(--ds-font-sans)', scopes: ['FONT_FAMILY'] }) },
     // The kit's own type scale aliases Tailwind's: written as values, so the bridge's
-    // --text-sm: var(--shadcnui-text-sm) cannot loop.
-    text: { sm: token('number', 14, { web: 'var(--shadcnui-text-sm)', scopes: ['FONT_SIZE'], ...tw('text/sm') }) },
-    'line-height': { sm: token('number', 20, { web: 'var(--shadcnui-text-sm--line-height)', scopes: ['LINE_HEIGHT'], ...tw('line-height/sm') }) },
-    'font-weight': { medium: token('number', 500, { web: 'var(--shadcnui-font-weight-medium)', scopes: ['FONT_WEIGHT'], ...tw('font-weight/medium') }) },
-    gap: token('number', 16, { web: 'var(--shadcnui-gap)', scopes: ['GAP'], ...tw('spacing/4') }),
+    // --text-sm: var(--ds-text-sm) cannot loop.
+    text: { sm: token('number', 14, { web: 'var(--ds-text-sm)', scopes: ['FONT_SIZE'], ...tw('text/sm') }) },
+    'line-height': { sm: token('number', 20, { web: 'var(--ds-text-sm--line-height)', scopes: ['LINE_HEIGHT'], ...tw('line-height/sm') }) },
+    'font-weight': { medium: token('number', 500, { web: 'var(--ds-font-weight-medium)', scopes: ['FONT_WEIGHT'], ...tw('font-weight/medium') }) },
+    gap: token('number', 16, { web: 'var(--ds-gap)', scopes: ['GAP'], ...tw('spacing/4') }),
     'figma-only': {
       'ring-focus': token('color', color(0.63, 0.63, 0.63, 0.5), { web: 'color-mix(in oklab, var(--ring) 50%, transparent)', hidden: true }),
     },
   });
-  const custom = { color: { brand: { 500: token('color', color(0.2, 0.4, 0.8), { web: 'var(--shadcnui-color-brand-500)' }) } } };
+  const custom = { color: { brand: { 500: token('color', color(0.2, 0.4, 0.8), { web: 'var(--ds-color-brand-500)' }) } } };
   return {
     'Tailwind.zip': { 'Value.tokens.json': modeFile('Value', tailwind) },
     'Theme.zip': { 'Light.tokens.json': modeFile('Light', theme(false)), 'Dark.tokens.json': modeFile('Dark', theme(true)) },
@@ -52,7 +52,7 @@ export function shadcnExports() {
 }
 
 // The starter config.
-export const STARTER = { engine: 'tailwind', namespace: 'shadcnui', collections: { Theme: { modes: { Dark: '.dark' }, exclude: ['figma-only/*'] } } };
+export const STARTER = { engine: 'tailwind', namespace: 'ds', collections: { Theme: { modes: { Dark: '.dark' }, exclude: ['figma-only/*'] } } };
 
 // A slice of Tailwind 4's theme.css.
 export const TAILWIND_THEME = `@theme default {
