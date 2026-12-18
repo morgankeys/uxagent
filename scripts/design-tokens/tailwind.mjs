@@ -2,18 +2,24 @@
 //
 // Tailwind already defines its own palette, spacing, radius, and type scale, so the
 // collection in Figma that mirrors them (named `Tailwind`) is implicit: it is never
-// exported, written, or configured. A variable in another collection that aliases one of
-// it is written as Tailwind's own CSS, found from the target's Figma path by the rules in
-// tailwindTarget below: `Tailwind/color/neutral/900` is `var(--color-neutral-900)`.
+// exported, written, or configured. It is a picker for designers: a variable in another
+// collection that aliases one of it is written as a literal value, so updating Tailwind
+// can never change a theme (UXA-33). The value comes, in order, from:
+//   - shadcn's theme (shadcn-theme.json), when the variable is one of shadcn's
+//     (`color/primary`) and still has shadcn's value: `oklch(0.205 0 0)`
+//   - uxagent's mapping of Tailwind (tailwind-figma.json), found from the target's Figma
+//     path by the rules in tailwindTarget below: `Tailwind/color/blue/600` is
+//     `oklch(54.6% 0.245 262.881)`
+//   - the value in the export.
+// A variable with a value of its own that is one of shadcn's, with shadcn's value, is
+// written as shadcn writes it too.
 //
-// Everything else is written as usual, under the namespace (`--ds-color-primary`),
-// and a bridge maps the names Tailwind and shadcn read onto it:
+// Everything is written under the namespace (`--ds-color-primary`), and a bridge gives a
+// name in one of Tailwind's theme namespaces (`--color-*`, `--radius-*`, `--text-*`)
+// Tailwind's name, for utilities:
 //   @theme inline { --color-primary: var(--ds-color-primary); }   bg-primary
-//   :root, .dark { --primary: var(--ds-color-primary); }          var(--primary)
-// A name in one of Tailwind's theme namespaces (`--color-*`, `--radius-*`, `--text-*`)
-// goes into `@theme inline`. The variables shadcn's components read by their plain name
-// (`--primary`, `--radius`; SHADCN_NAMES) also get that name. Nothing else gets a bare
-// name: the design system's own variables keep its namespace.
+// Nothing gets a bare name: shadcn's own (`--primary`, `--radius`) are not written, and its
+// components read the theme through the namespace (`var(--ds-color-popover)`).
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -63,10 +69,9 @@ export function tailwindTarget(figmaPath) {
 
 // ---- the bridge -------------------------------------------------------------------------
 
-// The plain names shadcn's components, charts, and sidebar read (`var(--primary)`), from
-// its theme. Only these get a plain name: any other variable is the design system's own,
-// so it is read through its namespace (`--<namespace>-color-brand-500`) or a Tailwind
-// utility (`bg-brand-500`), never a bare name.
+// The variables shadcn's theme defines, by their bare names (`--primary`). The build writes
+// none of them: the theme's own are `--<namespace>-color-primary` and `--<namespace>-radius`.
+// Used to find an export's own prefix, and to write shadcn's values.
 export const SHADCN_NAMES = [
   'background', 'foreground', 'card', 'card-foreground', 'popover', 'popover-foreground',
   'primary', 'primary-foreground', 'secondary', 'secondary-foreground', 'muted', 'muted-foreground',
@@ -76,15 +81,88 @@ export const SHADCN_NAMES = [
   'sidebar-accent-foreground', 'sidebar-border', 'sidebar-ring', 'radius',
 ];
 
+// shadcn's bare name for a token, from its name without the namespace prefix:
+// `color-primary` → `primary`, `radius` → `radius`, else undefined.
+export function shadcnNameOf(rest) {
+  const plain = rest.startsWith('color-') ? rest.slice(6) : rest;
+  if (!SHADCN_NAMES.includes(plain)) return undefined;
+  return plain === 'radius' ? (rest === 'radius' ? plain : undefined) : rest.startsWith('color-') ? plain : undefined;
+}
+
 // The names to map onto one written token. `rest` is the token's name without the
-// namespace prefix (`color-primary`). Returns { theme?: '--color-primary', plain?: '--primary' }:
-// `theme` for a name in a Tailwind namespace, `plain` for one of SHADCN_NAMES.
+// namespace prefix (`color-primary`). Returns { theme?: '--color-primary' } for a name in a
+// Tailwind namespace.
 export function bridgeNames(rest) {
   const out = {};
   if (inTailwindNamespace(`--${rest}`)) out.theme = `--${rest}`;
-  const plain = rest.startsWith('color-') ? rest.slice(6) : rest;
-  if (SHADCN_NAMES.includes(plain) && (plain === 'radius' || rest.startsWith('color-'))) out.plain = `--${plain}`;
   return out;
+}
+
+// ---- literal values --------------------------------------------------------------------
+
+let shadcn;
+export function shadcnTheme() {
+  if (!shadcn) shadcn = JSON.parse(fs.readFileSync(new URL('./shadcn-theme.json', import.meta.url), 'utf8'));
+  return shadcn;
+}
+
+// A CSS colour `oklch(L C H / A%)` or `#rrggbb[aa]` as [r, g, b, alpha 0–1], or undefined.
+function rgbaOf(value) {
+  const v = String(value).trim();
+  const rgb = oklchToRgb(v) ?? hexRgb(v);
+  if (!rgb) return undefined;
+  let alpha = 1;
+  const a = v.match(/\/\s*([\d.]+)(%?)\s*\)$/);
+  if (a) alpha = a[2] ? Number(a[1]) / 100 : Number(a[1]);
+  const h = v.match(/^#[0-9a-f]{6}([0-9a-f]{2})$/i);
+  if (h) alpha = parseInt(h[1], 16) / 255;
+  return [...rgb, alpha];
+}
+
+// A token's Figma value as [r, g, b, alpha], or undefined when it is not a colour.
+function tokenRgba(token) {
+  const rgb = figmaRgb(token);
+  if (!rgb) return undefined;
+  const v = token.value;
+  let alpha = 1;
+  if (v && typeof v === 'object' && Number.isFinite(Number(v.alpha))) alpha = Number(v.alpha);
+  else if (typeof v === 'string') alpha = rgbaOf(v)?.[3] ?? 1;
+  return [...rgb, alpha];
+}
+
+// shadcn's own value for a token, when the token is one of shadcn's variables (`rest` is
+// its name without the namespace prefix) and its Figma value is shadcn's, in either mode.
+// Colours agree to one step per channel; a radius in pixels agrees with shadcn's rem.
+export function shadcnLiteral(rest, token) {
+  const name = shadcnNameOf(rest);
+  if (!name) return undefined;
+  const theme = shadcnTheme();
+  for (const mode of ['light', 'dark']) {
+    const value = theme[mode]?.[name];
+    if (value === undefined) continue;
+    if (token.type === 'color') {
+      const want = rgbaOf(value);
+      const got = tokenRgba(token);
+      if (want && got && want.slice(0, 3).every((c, i) => Math.abs(c - got[i]) <= 1) && Math.abs(want[3] - got[3]) <= 0.01) return value;
+    } else if (token.type === 'number') {
+      const px = pxOf(value);
+      if (px !== undefined && Math.abs(px - Number(token.value)) < 0.01) return value;
+    }
+  }
+  return undefined;
+}
+
+// The literal value of an alias to Tailwind (`target` from tailwindTarget) in uxagent's
+// mapping of Tailwind, or undefined when the mapping doesn't have it.
+export function tailwindLiteral(target) {
+  const entry = mappedValue(target.path);
+  if (!entry || entry.tailwind === undefined || entry.tailwind === null) return undefined;
+  if (target.rule === 'spacing') {
+    const m = String(entry.tailwind).match(/^(-?[\d.]+)(rem|px)$/);
+    if (!m) return undefined;
+    return `${Number((Number(m[1]) * target.factor).toFixed(4))}${m[2]}`;
+  }
+  return String(entry.tailwind);
 }
 
 // ---- the installed Tailwind ---------------------------------------------------------------

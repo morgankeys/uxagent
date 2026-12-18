@@ -242,12 +242,19 @@ export async function cli(argv = [], io = {}) {
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
+// For a Tailwind that has moved on from uxagent's mapping. Information only: the theme
+// keeps its literal values.
+const changedNote = (n, version, mappingVersion) =>
+  `For your information: ${plural(n, 'Tailwind variable')} the design system points to ${n === 1 ? 'has' : 'have'} another value in tailwindcss ${version ?? ''} than in Tailwind ${mappingVersion}, which uxagent's mapping is for. The theme keeps its values, so nothing on screen changes; Tailwind's own utilities for ${n === 1 ? 'it' : 'them'} no longer match the theme`.replace('  ', ' ');
+
 // `--check`: exit 1 when the build would stop, the CSS file is not what the export makes,
-// or a Tailwind variable the design system points to has another value in Figma.
+// or a Tailwind variable the design system points to has another value in Figma. A
+// Tailwind that has moved on from uxagent's mapping is only reported: the theme holds
+// literal values, so it doesn't change.
 function printCheck(r, { say, json }) {
   const differ = (r.tailwind?.targets ?? []).filter((t) => t.differs);
   const changed = (r.tailwind?.targets ?? []).filter((t) => t.tailwindChanged);
-  const code = r.problems.length || !r.theme?.upToDate || differ.length || changed.length ? 1 : 0;
+  const code = r.problems.length || !r.theme?.upToDate || differ.length ? 1 : 0;
   if (json) {
     say(JSON.stringify(r, null, 2));
     return code;
@@ -268,7 +275,7 @@ function printCheck(r, { say, json }) {
     for (const t of differ) say(`  ${t.figma} (${t.variable}): ${t.difference}`);
   }
   if (changed.length) {
-    say(`${plural(changed.length, 'Tailwind variable')} the design system points to ${changed.length === 1 ? 'has' : 'have'} another value in tailwindcss ${r.tailwind.version ?? ''} than in Tailwind ${r.tailwind.mappingVersion}, which uxagent's mapping is for. Update uxagent, then set the Figma variables it lists:`.replace('  ', ' '));
+    say(`${changedNote(changed.length, r.tailwind.version, r.tailwind.mappingVersion)}:`);
     for (const t of changed) say(`  ${t.figma} (${t.variable}): ${t.tailwindValue}, was ${t.mappingTailwind}`);
   }
   return code;
@@ -290,8 +297,8 @@ function printBuild(r, { say, warn, config }) {
   if (r.tailwind) {
     const tw = r.tailwind;
     if (tw.implicit.length) say(`  ${tw.implicit.join(', ')}: Tailwind's own theme, not written.`);
-    if (tw.aliases) say(`  ${tw.aliases} point to Tailwind's theme: ${tw.aliases - tw.resolved} written as Tailwind's CSS${tw.resolved ? `, ${tw.resolved} as their value because the bridge redefines the Tailwind variable they point to` : ''}.`);
-    say(`  Bridge: ${tw.bridge.theme} names in @theme inline, ${tw.bridge.plain} of shadcn's plain names (--primary and the like).`);
+    if (tw.aliases) say(`  ${tw.aliases} point to Tailwind's theme, written as literal values: shadcn's where a variable still has shadcn's value, else from uxagent's mapping of Tailwind ${tw.mappingVersion}${tw.literal.export ? `, else from the export (${tw.literal.export})` : ''}.`);
+    say(`  Bridge: ${tw.bridge.theme} names in @theme inline.`);
     if (tw.theme) say(`  Checked against tailwindcss ${tw.theme.version ?? ''} (${tw.theme.file}).`.replace('  (', ' ('));
     else warn('  Note: tailwindcss is not installed here, so the aliases to Tailwind were not checked against it. Install it and run this again.');
     if (tw.differ.length) {
@@ -299,8 +306,8 @@ function printBuild(r, { say, warn, config }) {
       for (const d of tw.differ) warn(`    ${d.path} (${d.variable}): ${d.diff}`);
     }
     if (tw.changed?.length) {
-      warn(`  ${plural(tw.changed.length, 'Tailwind variable')} the design system points to ${tw.changed.length === 1 ? 'has' : 'have'} another value in tailwindcss ${tw.theme?.version ?? ''} than in Tailwind ${tw.mappingVersion}, which uxagent's mapping is for. Update uxagent, then set the Figma variables it lists.`.replace('  ', ' '));
-      for (const t of tw.changed) warn(`    ${t.figma} (${t.variable}): ${t.tailwindValue}, was ${t.mappingTailwind}`);
+      say(`  ${changedNote(tw.changed.length, tw.theme?.version, tw.mappingVersion)}.`);
+      for (const t of tw.changed) say(`    ${t.figma} (${t.variable}): ${t.tailwindValue}, was ${t.mappingTailwind}`);
     }
   }
   if (r.aliases.reference || r.aliases.aliasData) say(`  ${r.aliases.reference + r.aliases.aliasData} written as var() aliases (${r.aliases.reference} by reference, ${r.aliases.aliasData} from Figma's alias data).`);

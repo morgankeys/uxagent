@@ -143,7 +143,7 @@ command line wins over the config for that run.
 | Option | Type | Default | What it does | Read by |
 | --- | --- | --- | --- | --- |
 | `tokens` | object | `{ "namespace": null }` | The token settings. | `design-tokens`, `design-validator` |
-| `tokens.engine` | `"tailwind"` or `null` | `null` | The styling engine the design system builds on. With `"tailwind"`, the Figma collection named `Tailwind` is Tailwind's own theme: it is not exported or written, and a variable that aliases it is written as Tailwind's CSS (`var(--color-neutral-900)`), checked against the installed `tailwindcss`. The stylesheet defaults to `theme.css`, and a bridge maps Tailwind's and shadcn's names onto the namespaced tokens. See "When `design-tokens` writes the theme" below. Setup can keep `apps[].stack.styling` in step, but the token script reads only this. | `design-tokens` |
+| `tokens.engine` | `"tailwind"` or `null` | `null` | The styling engine the design system builds on. With `"tailwind"`, the Figma collection named `Tailwind` is Tailwind's own theme: it is not exported or written, and a variable that aliases it is written as a literal value (shadcn's, or Tailwind's from uxagent's mapping), so updating Tailwind never changes the theme. The stylesheet defaults to `theme.css`, and a bridge maps Tailwind's names onto the namespaced tokens. See "When `design-tokens` writes the theme" below. Setup can keep `apps[].stack.styling` in step, but the token script reads only this. | `design-tokens` |
 | `tokens.namespace` | text or `null` | `"ds"` | The prefix every token variable gets, written without dashes: `"ds"` gives `--ds-color-primary`. This is the one place the prefix is set. `null` means not chosen yet: `ds` is used, and the setup item for the prefix stays open until a prefix is written here. Letters, digits, and dashes, starting with a letter. To change it once tokens are in use, run `npx uxagent design-tokens rename-namespace --from <old> --to <new>`, which rewrites the names in the code, then set the new prefix here and rebuild. A prefix that a Figma export declares never overrides this one. | `design-tokens`, `design-validator`, `setup --status` |
 | `tokens.css` | text or `null` | `tokens.css` in `design-system/tokens/`, or `theme.css` there with `tokens.engine` `"tailwind"` | The stylesheet the token script generates. The validator never checks it. | `design-tokens`, `design-validator`, `stack-setup` (it imports this file in a prototype's global stylesheet) |
 | `tokens.webNames` | true or false | `true` | Use the web names a Figma export declares for its variables (their code syntax). With `false`, names come from each variable's path. | `design-tokens` |
@@ -186,21 +186,21 @@ prefix is closed. A design system with its own name sets its own (`"dune"` gives
 then holds:
 
 - the design system's own variables, namespaced, per mode: `--ds-color-primary`
-  under `:root` and `.dark`, pointing at Tailwind's palette where Figma aliases it
-  (`var(--color-neutral-900)`). A custom palette collection is written too
-  (`--ds-color-brand-500`).
+  under `:root` and `.dark`. Every value is a literal, so updating Tailwind never changes
+  the theme. One of shadcn's variables that still has shadcn's value is written as shadcn
+  writes it (`oklch(0.205 0 0)`); any other that aliases Tailwind's palette in Figma gets
+  Tailwind's value from uxagent's mapping (`Tailwind/color/blue/600` is
+  `oklch(54.6% 0.245 262.881)`); the rest are the export's values. A custom palette
+  collection is written too (`--ds-color-brand-500`).
 - the bridge. Each token in a Tailwind theme namespace gets Tailwind's name in
   `@theme inline` (`--color-primary: var(--ds-color-primary)`), for utilities like
-  `bg-primary` and `bg-brand-500`. The variables shadcn's components read by a plain name
-  (its theme: `--primary`, `--sidebar-ring`, `--chart-1`, `--radius`, and the rest) also
-  get that name, under `:root` and each mode's selector, for charts, the sidebar, and code
-  copied from shadcn's docs. Nothing else gets a bare name: the design system's own
-  variables, like `brand-500`, are read through the namespace or a Tailwind utility.
+  `bg-primary` and `bg-brand-500`. Nothing gets a bare name: not shadcn's (`--primary`,
+  `--radius`), whose components in the starter read `var(--ds-color-popover)` and
+  `var(--ds-radius)` instead, and not the design system's own (`--brand-500`). The
+  validator flags a bare name in code (`bare-theme-variable`).
 
 The engine covers only Tailwind itself. Which collections exist, where each mode goes, and
-what to leave out are still said in `collections`. A variable that aliases a Tailwind name
-the bridge redefines (the kit's `text-sm` aliases Tailwind's) is written as its value, so
-the bridge can't loop.
+what to leave out are still said in `collections`.
 
 When the components come from outside the project, from `node_modules` or a package that
 ships its own `theme.css`, uxagent doesn't generate a theme for them: the package's theme

@@ -14,7 +14,7 @@ description: Corner radius and shape language. Load when choosing a radius or sh
 
 ## Radius scale
 
-Every radius is derived from one value, `radius/base` (10 px, `--radius`). Change it, and
+Every radius is derived from one value, `radius/base` (10 px, `--ds-radius`). Change it, and
 the whole scale moves with it.
 
 | Step | Token (Figma) | Tailwind | Value | Use for |

@@ -11,6 +11,8 @@ import stylelint from 'stylelint';
 import selectorParser from 'postcss-selector-parser';
 import {
   INLINE_OPEN_SELECTOR,
+  bareThemeDetail,
+  bareThemeName,
   classify,
   groupFor,
   isAllowedVariable,
@@ -143,11 +145,24 @@ defineRule('non-token-variable', (root, { settings, report }) =>
     if (isCustomProperty(decl)) names.add(decl.prop);
     for (const name of [...names].sort()) {
       if (isNamespaceVar(settings, name) || isAllowedVariable(settings, name)) continue;
+      if (name !== decl.prop && bareThemeName(settings, name)) continue; // bare-theme-variable
       if (isTailwindPrimitive(settings, name)) {
         report(decl, `${code(name)} is a Tailwind primitive; use a semantic variable from ${path.basename(settings.tokensCss)}.`);
         continue;
       }
       report(decl, `${code(name)} is a CSS variable outside the token namespace (${code(settings.prefix + '*')}).`);
+    }
+  }),
+);
+
+// With the engine: a read of one of shadcn's bare names (`var(--primary)`), which the theme
+// doesn't define. Its fix is the theme's name for it.
+defineRule('bare-theme-variable', (root, { settings, report }) =>
+  eachDecl(root, (decl) => {
+    for (const name of [...new Set(varNames(decl.value))].sort()) {
+      const token = bareThemeName(settings, name);
+      if (!token || isAllowedVariable(settings, name)) continue;
+      report(decl, bareThemeDetail(settings, name, token));
     }
   }),
 );

@@ -103,7 +103,6 @@ export function checkTheme(settings, run = spawnSync) {
     }
     const tw = report.tailwind;
     for (const t of tw?.targets ?? []) {
-      if (t.missing) continue; // The build stops on it: a theme-drift problem above.
       const alias = (report.aliases ?? []).find((a) => a.figma === t.figma);
       const at = aliasLine(settings, alias, t.figma) ?? { file: themeRel, line: 1 };
       if (t.differs) {
@@ -111,9 +110,9 @@ export function checkTheme(settings, run = spawnSync) {
         add(at.file, at.line, 'primitive-drift', `${code(t.figma)} (${code(t.variable)}) is ${t.figmaValue} in Figma; Tailwind's value is ${expected}${t.tailwindValue && t.tailwindValue !== expected ? ` (${t.tailwindValue})` : ''}.`);
         drifted.push({ target: t, aliases: (report.aliases ?? []).filter((a) => a.figma === t.figma) });
       }
-      if (t.tailwindChanged) {
-        add(at.file, at.line, 'primitive-drift', `${code(t.variable)} is ${t.tailwindValue} in the installed Tailwind ${tw.version}; uxagent's mapping is for Tailwind ${tw.mappingVersion} (${t.mappingTailwind}).`);
-      }
+      // A Tailwind that has moved on from uxagent's mapping doesn't change the theme, which
+      // holds literal values (UXA-33), so it is a note, not a deviation.
+      if (t.tailwindChanged) out.notes.push(`${code(t.variable)} is ${t.tailwindValue} in the installed Tailwind ${tw.version}; uxagent's mapping, which the theme uses, is for Tailwind ${tw.mappingVersion} (${t.mappingTailwind}). The theme is unchanged.`);
     }
     if (out.deviations.some((d) => d.rule === 'theme-drift') && !out.explain.length) {
       out.explain.push(`  ${themeName} is generated. If it was edited by hand, make the change in Figma instead. Then run \`npx uxagent design-tokens\`, which also builds any export not built yet.`);
@@ -128,8 +127,9 @@ function explainDrift(drifted, tw) {
   const n = drifted.length;
   const lines = [
     `design-validator: ${n} Tailwind value${n === 1 ? '' : 's'} in Figma differ${n === 1 ? 's' : ''} from Tailwind ${tw.version ?? ''}.`.replace(' .', '.'),
-    '  Tailwind\'s defaults are the primitive tier, and Tailwind writes them, not the token build.',
-    '  So code shows Tailwind\'s value while Figma shows another. Fix it in Figma, one of three ways:',
+    '  The Tailwind collection in Figma mirrors uxagent\'s mapping of Tailwind, and the theme is',
+    '  written with the mapping\'s value, so code shows it while Figma shows another. Fix it in',
+    '  Figma, one of three ways:',
     `  1. Restore Tailwind's value. ${drifted.map(({ target: t }) => `Set ${code(t.figma)} to ${t.expected ?? t.tailwindHex}.`).join(' ')}`,
     '  2. Point the variables that use it at another Tailwind colour instead.',
   ];

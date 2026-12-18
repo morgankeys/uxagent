@@ -33,6 +33,7 @@ export const DEVIATION_RULES = [
   'off-scale-spacing',
   'dark-variant-on-semantic',
   'unknown-class',
+  'bare-theme-variable',
 ];
 // Deviations the component checks find by reading imports (components.mjs), not Stylelint.
 export const COMPONENT_RULES = ['third-party-component'];
@@ -347,6 +348,34 @@ export function utilityOf(cls) {
 export function tokenOf(settings, name) {
   if (name.startsWith(settings.prefix)) return name;
   return settings.bridge?.get(name);
+}
+
+// shadcn's bare names (`--primary`, `--radius`). With the engine the token build writes
+// none of them: the theme reads `--<prefix>-color-primary` and `--<prefix>-radius`. The
+// same list as SHADCN_NAMES in the token script (design-tokens' tailwind.mjs); a test keeps
+// them equal.
+export const SHADCN_BARE_NAMES = [
+  'background', 'foreground', 'card', 'card-foreground', 'popover', 'popover-foreground',
+  'primary', 'primary-foreground', 'secondary', 'secondary-foreground', 'muted', 'muted-foreground',
+  'accent', 'accent-foreground', 'destructive', 'destructive-foreground', 'border', 'input', 'ring',
+  'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5',
+  'sidebar', 'sidebar-foreground', 'sidebar-primary', 'sidebar-primary-foreground', 'sidebar-accent',
+  'sidebar-accent-foreground', 'sidebar-border', 'sidebar-ring', 'radius',
+];
+
+// The theme's name for one of shadcn's bare names, with the engine: `--primary` →
+// `--ds-color-primary`, `--radius` → `--ds-radius`. Else undefined.
+export function bareThemeName(settings, name) {
+  if (settings.engine !== 'tailwind' || !name.startsWith('--')) return undefined;
+  const bare = name.slice(2);
+  if (!SHADCN_BARE_NAMES.includes(bare)) return undefined;
+  return bare === 'radius' ? `${settings.prefix}radius` : `${settings.prefix}color-${bare}`;
+}
+
+// The finding for a bare name, from the token it stands for.
+export function bareThemeDetail(settings, name, token) {
+  const missing = settings.manifest && !settings.manifest[token];
+  return `\`${name}\` is shadcn's bare name, which the theme doesn't define; read \`${token}\`${missing ? ', once the theme has it' : ''}.`;
 }
 
 // Whether a variable is one code may read: a token or a bridge name; with the engine also

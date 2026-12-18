@@ -19,9 +19,10 @@ here is this project's now.
   Dark. Its `Tailwind` collection mirrors Tailwind's default theme (the palettes, spacing,
   the full type scale). It is never exported: Tailwind provides it in code.
 - **Names.** A Theme variable `color/primary` is `--ds-color-primary` in CSS. The
-  generated `theme.css` maps it onto the names shadcn and Tailwind read, `--primary` and
-  `--color-primary`, so code uses Tailwind's utilities (`bg-primary`) and shadcn's
-  variables, never the namespaced ones directly.
+  generated `theme.css` maps it onto Tailwind's name, `--color-primary`, so code uses
+  Tailwind's utilities (`bg-primary`). Where CSS needs the variable itself, it reads
+  `var(--ds-color-primary)`. shadcn's bare names (`--primary`, `--radius`) don't exist
+  here: the copied components read the namespaced ones.
 - **Components** are shadcn's, copied into the code (`components/ui/`) and listed in
   [`guidelines/components.md`](guidelines/components.md). They are this project's to
   change, not a package to update.

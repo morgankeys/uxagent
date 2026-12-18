@@ -42,8 +42,9 @@ syntax is `var(--ds-<name>)`, where `<name>` is the CSS name shadcn or Tailwind 
 (`color/primary` is `var(--ds-color-primary)`, `radius/base` is
 `var(--ds-radius)`, `line-height/sm` is `var(--ds-text-sm--line-height)`). So
 they never collide with Tailwind's own variables. The generated `theme.css` defines the
-`--ds-*` values and maps them onto the names shadcn and Tailwind read, for example
-`--color-primary: var(--ds-color-primary)` and `--radius: var(--ds-radius)`.
+`--ds-*` values, each a literal (UXA-33), and maps them onto Tailwind's names, for
+example `--color-primary: var(--ds-color-primary)`. shadcn's bare names (`--primary`,
+`--radius`) are not written; the starter's components read `--ds-*` instead.
 The CSS columns below give those mapped names. The `figma-only/` variables keep their own
 code syntax and are not exported (see "Figma-only helpers").
 
@@ -51,7 +52,7 @@ code syntax and are not exported (see "Figma-only helpers").
 
 The values are shadcn's `theme-neutral`. Each `color/<name>` has the WEB code syntax
 `var(--ds-color-<name>)`, which `theme.css` maps onto `--color-<name>` (the name
-`@theme inline` gives it) and stands for the `--<name>` that `:root` and `.dark` set. Three Dark values are white at an opacity, as shadcn writes
+`@theme inline` gives it). It stands for shadcn's `--<name>`, which is not written. Three Dark values are white at an opacity, as shadcn writes
 them, so they are raw rather than aliases.
 
 ### Base

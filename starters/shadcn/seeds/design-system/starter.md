@@ -44,7 +44,8 @@ the parts it can't easily work out:
 - The `figma-only/` group draws what Figma can't (Dark fills with alpha, ring colours).
   It is never exported. Change it only to match a `Theme` change.
 - `npx uxagent design-tokens` turns the exported `Theme` variables into `theme.css`,
-  which maps the namespaced names to the ones shadcn's components read.
+  with literal values (an alias to `Tailwind` becomes Tailwind's value), and maps the
+  namespaced names to Tailwind's for its utilities.
 
 ## Credits
 
