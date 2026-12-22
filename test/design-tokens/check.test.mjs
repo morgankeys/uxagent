@@ -14,19 +14,20 @@ const json = async (p, argv = []) => {
   return { ...r, report: JSON.parse(r.out) };
 };
 
-test('the manifest lists the bridge names mapped onto each token', async () => {
+test('the manifest lists the bridge name mapped onto each token', async () => {
   const p = project();
   assert.equal((await p.run()).code, 0);
   const manifest = JSON.parse(p.read('design-system/tokens/manifest.json'));
-  assert.deepEqual(manifest['--shadcnui-color-primary'].bridge, ['--color-primary', '--primary']);
-  assert.deepEqual(manifest['--shadcnui-radius'].bridge, ['--radius']);
-  assert.deepEqual(manifest['--shadcnui-radius-md'].bridge, ['--radius-md']);
-  assert.deepEqual(manifest['--shadcnui-color-brand-500'].bridge, ['--color-brand-500']);
-  assert.equal(manifest['--shadcnui-gap'].bridge, undefined);
+  assert.deepEqual(manifest['--ds-color-primary'].bridge, ['--color-primary']);
+  // shadcn's bare `--radius` is not written (UXA-33), and isn't a Tailwind name.
+  assert.equal(manifest['--ds-radius'].bridge, undefined);
+  assert.deepEqual(manifest['--ds-radius-md'].bridge, ['--radius-md']);
+  assert.deepEqual(manifest['--ds-color-brand-500'].bridge, ['--color-brand-500']);
+  assert.equal(manifest['--ds-gap'].bridge, undefined);
 });
 
 test('without the engine, the manifest has no bridge names', async () => {
-  const p = project({ namespace: 'shadcnui', collections: { Theme: { modes: { Dark: '.dark' }, exclude: ['figma-only/*'] } } });
+  const p = project({ namespace: 'ds', collections: { Theme: { modes: { Dark: '.dark' }, exclude: ['figma-only/*'] } } });
   assert.equal((await p.run()).code, 0);
   const manifest = JSON.parse(p.read('design-system/tokens/manifest.json'));
   assert.ok(Object.values(manifest).every((e) => e.bridge === undefined));
@@ -57,7 +58,7 @@ test('--check on a fresh build: up to date, exit 0, nothing written', async () =
   assert.equal(report.tailwind.targets.filter((t) => t.figma === 'Tailwind/color/neutral/900').length, 1);
   // Every alias in every mode, so the validator can list what uses a changed value.
   const uses = report.aliases.filter((a) => a.figma === 'Tailwind/color/neutral/900').map((a) => `${a.name} ${a.mode}`);
-  assert.deepEqual(uses.sort(), ['--shadcnui-color-primary Light', '--shadcnui-color-primary-foreground Dark']);
+  assert.deepEqual(uses.sort(), ['--ds-color-primary Light', '--ds-color-primary-foreground Dark']);
   // figma-only/ is excluded, as in the build.
   assert.doesNotMatch(JSON.stringify(report), /ring-focus/);
 });
@@ -68,7 +69,7 @@ test('--check reads a zip that was dropped in but not built, and unpacks nothing
   assert.equal(code, 1);
   assert.equal(report.theme.exists, false);
   assert.equal(report.theme.upToDate, false);
-  assert.ok(report.theme.differences.some((d) => d.name === '--shadcnui-color-primary' && d.where === ':root' && d.actual === null));
+  assert.ok(report.theme.differences.some((d) => d.name === '--ds-color-primary' && d.where === ':root' && d.actual === null));
   assert.equal(p.exists('design-system/tokens/unpacked'), false);
   assert.equal(p.exists(THEME), false);
 });
@@ -77,24 +78,24 @@ test('--check finds a hand edit, a missing bridge line, and an extra variable, w
   const p = project();
   assert.equal((await p.run()).code, 0);
   const css = p.read(THEME)
-    .replace(/(\.dark \{[\s\S]*?--shadcnui-color-primary: )var\(--color-neutral-200\)/, '$1var(--color-neutral-300)')
-    .replace(/\n\s*--primary: var\(--shadcnui-color-primary\);/, '')
-    .replace(':root {\n', ':root {\n  --shadcnui-color-extra: red;\n');
+    .replace(/(\.dark \{[\s\S]*?--ds-color-primary: )oklch\(0\.922 0 0\)/, '$1var(--color-neutral-300)')
+    .replace(/\n\s*--color-primary: var\(--ds-color-primary\);/, '')
+    .replace(':root {\n', ':root {\n  --ds-color-extra: red;\n');
   p.write(THEME, css);
   const { code, report } = await json(p);
   assert.equal(code, 1);
   const find = (name, where) => report.theme.differences.find((d) => d.name === name && d.where === where);
-  const edited = find('--shadcnui-color-primary', '.dark');
-  assert.equal(edited.expected, 'var(--color-neutral-200)');
+  const edited = find('--ds-color-primary', '.dark');
+  assert.equal(edited.expected, 'oklch(0.922 0 0)');
   assert.equal(edited.actual, 'var(--color-neutral-300)');
-  assert.equal(css.split('\n')[edited.line - 1].trim(), '--shadcnui-color-primary: var(--color-neutral-300);');
-  const missing = find('--primary', ':root, .dark');
-  assert.equal(missing.expected, 'var(--shadcnui-color-primary)');
+  assert.equal(css.split('\n')[edited.line - 1].trim(), '--ds-color-primary: var(--color-neutral-300);');
+  const missing = find('--color-primary', '@theme');
+  assert.equal(missing.expected, 'var(--ds-color-primary)');
   assert.equal(missing.actual, null);
   assert.equal(missing.line, null);
-  const extra = find('--shadcnui-color-extra', ':root');
+  const extra = find('--ds-color-extra', ':root');
   assert.equal(extra.expected, null);
-  assert.equal(css.split('\n')[extra.line - 1].trim(), '--shadcnui-color-extra: red;');
+  assert.equal(css.split('\n')[extra.line - 1].trim(), '--ds-color-extra: red;');
 });
 
 test('--check reports a Tailwind value that differs in Figma from the mapping, with the closest Tailwind colour', async () => {
@@ -123,11 +124,12 @@ test('--check reports a Tailwind value that differs in Figma from the mapping, w
   assert.match(plain.out, /1 Tailwind variable the design system points to has a different value in Figma than in Tailwind:\n {2}Tailwind\/color\/neutral\/900 \(--color-neutral-900\)/);
 });
 
-test('--check reports a Tailwind default that changed since the mapping', async () => {
+test('--check notes a Tailwind default that changed since the mapping, and passes: the theme keeps its values', async () => {
   const p = project(STARTER, shadcnExports(), { tailwind: TAILWIND_THEME.replace('--color-neutral-900: oklch(20.5% 0 none)', '--color-neutral-900: oklch(30% 0 0)') });
   assert.equal((await p.run()).code, 0);
   const { code, report } = await json(p);
-  assert.equal(code, 1);
+  assert.equal(code, 0);
+  assert.equal(report.theme.upToDate, true);
   const t = report.tailwind.targets.find((x) => x.figma === 'Tailwind/color/neutral/900');
   assert.equal(t.differs, false);
   assert.equal(t.tailwindChanged, true);
@@ -135,11 +137,20 @@ test('--check reports a Tailwind default that changed since the mapping', async 
 });
 
 test('--check lists what would stop the build, and gives no theme comparison', async () => {
-  const p = project(STARTER, shadcnExports(), { tailwind: TAILWIND_THEME.replace(/ {2}--color-white: #fff;\n/, '') });
-  const { code, report } = await json(p);
+  const zips = shadcnExports();
+  const light = JSON.parse(zips['Theme.zip']['Light.tokens.json']);
+  light.odd = token('number', 3, { web: 'var(--ds-odd)', aliasData: ['Tailwind', 'misc/odd'] });
+  zips['Theme.zip']['Light.tokens.json'] = JSON.stringify(light);
+  const { code, report } = await json(project(STARTER, zips));
   assert.equal(code, 1);
   assert.equal(report.theme, null);
-  assert.match(report.problems[0], /does not define --color-white/);
+  assert.match(report.problems[0], /has no name in Tailwind's theme/);
+});
+
+test('--check marks a Tailwind variable the installed Tailwind lacks, which no longer stops the build', async () => {
+  const p = project(STARTER, shadcnExports(), { tailwind: TAILWIND_THEME.replace(/ {2}--color-white: #fff;\n/, '') });
+  const { report } = await json(p);
+  assert.deepEqual(report.problems, []);
   assert.equal(report.tailwind.targets.find((t) => t.figma === 'Tailwind/color/white').missing, true);
 });
 

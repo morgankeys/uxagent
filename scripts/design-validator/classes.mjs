@@ -1,7 +1,8 @@
 // The Tailwind class rules (contract: "Tailwind projects" in design-in-code.md in
 // agents/reference/): `primitive-class`, `arbitrary-value`, `off-scale-spacing`,
-// `dark-variant-on-semantic`, and `unknown-class`. They run per app, in every app that uses
-// Tailwind, when `validate.tailwind.classes` is on (by default with `tokens.engine`
+// `dark-variant-on-semantic`, `unknown-class`, and `bare-theme-variable` (a class reading
+// one of shadcn's bare names; the style rules report it in CSS). They run per app, in every
+// app that uses Tailwind, when `validate.tailwind.classes` is on (by default with `tokens.engine`
 // "tailwind"). Every class is judged by the app's own Tailwind (lib/tailwind.mjs), never by a
 // copy of Tailwind's tables.
 import fs from 'node:fs';
@@ -9,8 +10,8 @@ import path from 'node:path';
 import { listSourceFiles } from './components.mjs';
 import { MARKUP_EXTENSIONS, SCRIPT_EXTENSIONS, findClasses } from './class-names.mjs';
 import { TailwindError, classJudge, isMarker, loadTailwind, tailwindApps } from './lib/tailwind.mjs';
-import { literalColors } from './lib/values.mjs';
-import { isExempt, utilityOf } from './settings.mjs';
+import { literalColors, varNames } from './lib/values.mjs';
+import { bareThemeDetail, bareThemeName, isAllowedVariable, isExempt, utilityOf } from './settings.mjs';
 
 const code = (s) => `\`${s}\``;
 const posix = (p) => p.split(path.sep).join('/');
@@ -190,6 +191,11 @@ async function checkApp(settings, app, judge, out) {
       continue;
     }
     const decls = declarations(css);
+
+    for (const name of new Set(decls.flatMap((d) => varNames(d.value)))) {
+      const token = bareThemeName(settings, name);
+      if (token && !isAllowedVariable(settings, name)) add(f, 'bare-theme-variable', `${code(f.cls)}: ${bareThemeDetail(settings, name, token)}`);
+    }
 
     if (primitive) {
       if (!namespaces.has(f.cls)) namespaces.set(f.cls, await judge.namespaceOf(f.cls));

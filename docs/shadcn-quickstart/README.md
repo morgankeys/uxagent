@@ -29,7 +29,7 @@ page; the list is in [`BUILD-BRIEF.md`](BUILD-BRIEF.md).
   governs the variables. `Tailwind` mirrors Tailwind's defaults: it is validated, never
   exported. `Theme` is shadcn's semantic tier: it exports as `theme.css` (`:root`,
   `.dark`, `@theme inline`), and components bind it. Its code names are namespaced
-  (`--shadcnui-color-primary`), and `theme.css` maps them onto the names shadcn and
+  (`--ds-color-primary`), and `theme.css` maps them onto the names shadcn and
   Tailwind read. Variables in the `figma-only/` group are never exported.
 
 ## In this folder

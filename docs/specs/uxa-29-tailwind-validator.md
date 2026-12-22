@@ -14,7 +14,7 @@ included, so a run fails on them only as it fails on any deviation (a stale back
 This spec builds on what is on main:
 
 - **The token build** (PR #16, UXA-22): `tokens.engine: "tailwind"`, the implicit `Tailwind`
-  collection, the namespaced tokens (`--shadcnui-*`), and the bridge that maps Tailwind's and
+  collection, the namespaced tokens (`--ds-*`), and the bridge that maps Tailwind's and
   shadcn's names onto them. See "When `design-tokens` writes the theme" in
   [`configuration.md`](../configuration.md#when-design-tokens-writes-the-theme).
 - **The starters spec** (PR #17, UXA-25/26/28): every prototype in a shadcn workspace gets
@@ -45,7 +45,7 @@ paths in this repo.
   semantic, but come from the Figma effect styles, which the token build must learn to
   export ([decision 4](#4-shadows-are-theme-owned)).
 - **Namespaced tokens and the bridge.** Token names keep the namespace again
-  (`--shadcnui-color-primary`), so the existing prefix test works. The bridge's names
+  (`--ds-color-primary`), so the existing prefix test works. The bridge's names
   (`--color-primary` in `@theme inline`, `--primary` under `:root` and `.dark`) count as the
   token they map to, never as stray or unknown variables.
 - **`figma-only/`** is left out by the starter's `exclude`, so the drift checks never see it.
@@ -153,8 +153,8 @@ was dropped in but not built still counts), with the project's `tokens` settings
   "engine": "tailwind",
   "theme": { "file": "design-system/tokens/theme.css", "upToDate": false,
     "differences": [
-      { "name": "--shadcnui-color-primary", "where": ".dark", "expected": "var(--color-neutral-200)", "actual": "var(--color-neutral-300)", "line": 41 },
-      { "name": "--sidebar", "where": ":root, .dark", "expected": "var(--shadcnui-color-sidebar)", "actual": null, "line": null }
+      { "name": "--ds-color-primary", "where": ".dark", "expected": "var(--color-neutral-200)", "actual": "var(--color-neutral-300)", "line": 41 },
+      { "name": "--sidebar", "where": ":root, .dark", "expected": "var(--ds-color-sidebar)", "actual": null, "line": null }
     ] },
   "tailwind": {
     "file": "src/node_modules/tailwindcss/theme.css", "version": "4.3.5",
@@ -165,8 +165,8 @@ was dropped in but not built still counts), with the project's `tokens` settings
     ]
   },
   "aliases": [
-    { "name": "--shadcnui-color-primary", "collection": "Theme", "mode": "Light", "figma": "Tailwind/color/blue/600" },
-    { "name": "--shadcnui-color-ring", "collection": "Theme", "mode": "Light", "figma": "Tailwind/color/blue/600" }
+    { "name": "--ds-color-primary", "collection": "Theme", "mode": "Light", "figma": "Tailwind/color/blue/600" },
+    { "name": "--ds-color-ring", "collection": "Theme", "mode": "Light", "figma": "Tailwind/color/blue/600" }
   ],
   "problems": []
 }
@@ -378,9 +378,9 @@ count. Variables the config excludes (`figma-only/*` in the starter) are in neit
 
 **Findings**, on the line in the theme file (or line 1 for something missing):
 
-- `` `--shadcnui-color-primary` under `.dark` is `var(--color-neutral-300)` in theme.css, and the export makes it `var(--color-neutral-200)`. ``
+- `` `--ds-color-primary` under `.dark` is `var(--color-neutral-300)` in theme.css, and the export makes it `var(--color-neutral-200)`. ``
 - `` `--sidebar` under `:root, .dark` is missing from theme.css; the export has it. ``
-- `` `--shadcnui-color-brand` under `:root` is in theme.css, but not in the export. ``
+- `` `--ds-color-brand` under `:root` is in theme.css, but not in the export. ``
 - When the build would stop, its problems, one per line, on line 1 of the theme file.
 
 One line of advice after them:
@@ -457,7 +457,7 @@ names, so `text-sm` reads the theme either way.
 - Every `rounded-*` size the `Theme` collection defines (`xs` to `4xl`, `full`) passes,
   because the bridge maps it. A size it doesn't define falls back to Tailwind's default and
   is flagged.
-- A project's own palette: `--shadcnui-color-brand-500` is written by the build, and the
+- A project's own palette: `--ds-color-brand-500` is written by the build, and the
   bridge maps `--color-brand-500` onto it, so `bg-brand-500` generates CSS. It is a
   primitive when the manifest marks it `hidden` (hidden from publishing in Figma, as
   palettes usually are), and passes when it isn't: publishing a variable is how Figma says
@@ -581,14 +581,14 @@ rebuild, not in code. A new `THEME_RULES` names them for that.
 
 ## What happens to the existing rules
 
-With the namespaced build, every token keeps the prefix (`--shadcnui-`), so
+With the namespaced build, every token keeps the prefix (`--ds-`), so
 `settings.prefix` still says what a token is. With the engine, `isNamespaceVar` becomes
 "is a token" and also accepts:
 
 - **a bridge name**, which counts as the token it maps to. The manifest records them: each
   entry gets `bridge`, the names the build mapped onto it
-  (`"--shadcnui-color-primary": { …, "bridge": ["--color-primary", "--primary"] }`). So
-  `var(--primary)` in a chart's CSS is the token `--shadcnui-color-primary`, and the
+  (`"--ds-color-primary": { …, "bridge": ["--color-primary", "--primary"] }`). So
+  `var(--primary)` in a chart's CSS is the token `--ds-color-primary`, and the
   token-usage rules (`token-wrong-property`, `token-not-for-direct-use`, and the rest) judge
   it by that token's scopes and flags. This is the bridge being expected, as UXA-22 decided.
 - a Tailwind theme variable in a namespace that may be primitive (not in

@@ -18,7 +18,7 @@ description: Color roles, contrast, and when to use each role. Load when choosin
 Every color in the interface is a role from the `Theme` collection. Name the role, never a
 palette shade: `Tailwind` colors like `neutral-900` are what the roles point to, not
 something to use directly. Each role comes in three spellings. Figma's variable is
-`color/<role>`, the CSS variable is `--shadcnui-color-<role>`, and in code with Tailwind the
+`color/<role>`, the CSS variable is `--ds-color-<role>`, and in code with Tailwind the
 utility is `bg-<role>`, `text-<role>` or `border-<role>`. Roles come in pairs: a surface,
 and the `-foreground` that goes on it.
 

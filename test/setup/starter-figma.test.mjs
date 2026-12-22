@@ -81,7 +81,7 @@ test('the starter\'s tokens are seeded and built into the theme on the same run,
   assert.deepEqual(fs.readFileSync(path.join(root, 'design-system/tokens/Theme.zip')), fs.readFileSync(path.join(shadcn.dir, 'seeds/design-system/tokens/Theme.zip')));
   // With no stack there is no Tailwind engine, so the build writes the namespaced tokens.
   assert.match(out, /Built design-system\/tokens\/tokens\.css from the shadcn\/ui starter's tokens/);
-  assert.match(read(root, 'design-system/tokens/tokens.css'), /--shadcnui-color-primary:/);
+  assert.match(read(root, 'design-system/tokens/tokens.css'), /--ds-color-primary:/);
 });
 
 test('if the theme cannot be built, setup says so and how to build it', async () => {
