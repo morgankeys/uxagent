@@ -40,11 +40,14 @@ export function setLock(root, mutate) {
   write(root, '.uxagent/lock.json', JSON.stringify(lock));
 }
 
-// Every file in the repo with its content, for comparing two states.
-export function snapshot(root) {
+// Every file in the repo with its content, for comparing two states. `skip` names folders
+// at the top to leave unread: `.git` after a commit, because git's own maintenance then
+// runs in the background, and its files can go while they are being read.
+export function snapshot(root, { skip = [] } = {}) {
   const out = {};
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (dir === root && skip.includes(entry.name)) continue;
       const full = path.join(dir, entry.name);
       if (entry.isSymbolicLink()) out[path.relative(root, full)] = '-> link';
       else if (entry.isDirectory()) walk(full);

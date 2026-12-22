@@ -39,7 +39,7 @@ function commit(root, message = 'work') {
 }
 const uncommittedFiles = (root) => git(root, 'status', '--porcelain').split('\n').filter(Boolean);
 // Every file of the project with its content. Git's own folder is not the project.
-const snapshot = (root) => Object.fromEntries(Object.entries(everything(root)).filter(([rel]) => !rel.startsWith('.git/')));
+const snapshot = (root) => everything(root, { skip: ['.git'] });
 
 // A Production install in its own git repository, committed.
 async function project(files = {}) {
