@@ -33,8 +33,9 @@ All under `design-system/`:
 - `tokens/` — Figma variables exports and their unpacked JSON (input to
   `npx uxagent design-tokens`).
 - `assets/` — mockups, images, and icons exported from Figma.
-- `supplemental/` — tokens and assets that aren't Figma variables (from production code,
-  hand-maintained, …). Check here before concluding a value has no token.
+- `supplemental/` — tokens, styles, and assets that Figma variables can't hold (from
+  production code, hand-maintained, …), such as a CSS file with an animation. Check here
+  before concluding a value has no token or an effect has no class.
 - `guidelines/` — written patterns and guidelines that tokens don't capture, one file per
   topic (color, typography, layout, accessibility, components, …). Load only the files your task needs;
   `guidelines/README.md` lists each one and when to read it. Read `components.md` before

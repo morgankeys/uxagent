@@ -136,7 +136,7 @@ else and never treats them as blockers ("Unfilled is fine": see
 | --- | --- | --- | --- | --- | --- | --- |
 | `content-ds-summary` | Summarize the design system at the top of `design-system/README.md`. | both | anytime | core | `tokens-namespace` | The summary comment is replaced with real text. |
 | `content-guidelines` | Fill in the guideline files in `design-system/guidelines/` and the content guideline, `ux/content/guidelines.md`. | both | anytime | core | | Report how many of the files are still stubs; there is no finish line. |
-| `content-supplemental` | List tokens and assets that aren't Figma variables in `design-system/supplemental/README.md`. | both | anytime | core | | The list comment is replaced, or the user says there are none. |
+| `content-supplemental` | List the tokens, styles, and assets that Figma variables can't hold in `design-system/supplemental/README.md`. | both | anytime | core | | The list comment is replaced, or the user says there are none. |
 | `content-personas` | Replace the example user and org in `ux/users/` with real ones, or delete them. | user | anytime | core | | No `example-user` or `example-org` folder is left, and the two list files name real entries or say there are none. |
 
 Exporting the design system (`/design-export`) is done as needed, so it isn't a setup item

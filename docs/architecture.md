@@ -429,8 +429,8 @@ and `src/setup/starter-checks.mjs`.
     yet.
   - `default`, afterwards: `setup --check` checks the config around the components
     (`src/setup/starter-checks.mjs`): `components.json`, the global stylesheet (Tailwind,
-    `tw-animate-css`, `shadcn/tailwind.css`, the theme's import, the dark variant), `theme.css` and its
-    generated header, `src/lib/utils.ts` exporting `cn`, the `@` alias in `tsconfig.json`,
+    `tw-animate-css`, the starter's supplemental styles, the theme's import, the dark
+    variant), the supplemental stylesheet itself, `theme.css` and its generated header, `src/lib/utils.ts` exporting `cn`, the `@` alias in `tsconfig.json`,
     `tsconfig.app.json`, and Vite's config, Tailwind's Vite plugin, the packages in
     `stack.json`, and `tokens.engine`. In a prototype workspace each prototype is checked,
     one that isn't React for Tailwind only. Each gap is printed with the line that closes

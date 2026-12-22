@@ -72,10 +72,10 @@ Edit the `validate` key in `.uxagent/config.json`:
 | --- | --- |
 | `include` | Where styles live: component files and stylesheets. Leave it out to check the `.css`, `.svelte`, `.vue`, and `.astro` files in every app's folder. Inline styles in `.jsx` and `.tsx` files are read from every app's folder whatever this says. In this and every other path or glob here, a leading `./` is accepted. |
 | `ignore` | Build output and anything generated besides tokens. Defaults to `**/node_modules/**`. |
-| `tokenFiles` | Generated token CSS other than the stylesheet `tokens.css` names, which is never scanned anyway. Usually left out. |
+| `tokenFiles` | Generated token CSS other than the stylesheet `tokens.css` names, which is never scanned anyway. Neither is `design-system/supplemental/`. Usually left out. |
 | `manifest` | The token manifest, when it is not `manifest.json` in `design-system/tokens/`. |
 | `globalStylesheets` | The one global stylesheet. If the project has none yet, create a minimal one (element defaults and type settings only) and load it once at the root. |
-| `allowedVariables` | CSS variables a framework or tool sets itself, such as `--tw-*`. |
+| `allowedVariables` | CSS variables a framework or tool sets itself, such as `--tw-*`. Ones that a stylesheet in `design-system/supplemental/` defines are allowed without being listed. |
 | `componentExtensions` | Component file types beyond `.svelte`, `.vue`, and `.astro`: map an extension to the framework whose `<style>` rules it follows, for example `{ ".mdx": "vue" }`. Add the extension to `include` too. |
 | `components.allow` | Packages whose components are part of the design system, such as the component library it is built on. Empty until the owner names them; see [Components from packages](#components-from-packages). |
 | `tailwind.classes` | Only in an app that uses Tailwind 4. On by default with the Tailwind engine (`tokens.engine`), off otherwise. Off, the validator says so in one line; see [Tailwind](#tailwind). |

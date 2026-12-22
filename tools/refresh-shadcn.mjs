@@ -13,6 +13,11 @@
 //                                         packages they import, each pinned to the
 //                                         newest version on npm; `styling` names the
 //                                         ones every prototype gets (Tailwind, fonts)
+//   starters/shadcn/stacks/react/seeds/design-system/supplemental/shadcn.css
+//                                         shadcn's own stylesheet (`shadcn/tailwind.css`):
+//                                         the shimmer and scroll-fade classes its
+//                                         components use, which don't come from Figma. A copy,
+//                                         because the package is shadcn's whole CLI
 //   scripts/design-tokens/shadcn-theme.json
 //                                         shadcn's neutral theme (apps/v4/registry/themes.ts):
 //                                         the value of each of its variables in light and
@@ -39,13 +44,14 @@ const STACK_JSON = path.join(REACT, 'stack.json');
 const SHADCN_THEME = path.join(PKG, 'scripts/design-tokens/shadcn-theme.json');
 const THEMES = 'apps/v4/registry/themes.ts';
 const THEME_NAME = 'neutral';
+const STYLES = 'packages/shadcn/src/tailwind.css';
+const SUPPLEMENTAL = path.join(REACT, 'seeds/design-system/supplemental/shadcn.css');
 const REPO = 'https://github.com/shadcn-ui/ui';
 const REGISTRY = 'apps/v4/registry/new-york-v4';
 
 // Packages every default stack has, beside what the components import: Tailwind v4 and
-// its Vite plugin, shadcn's animation utilities, shadcn itself for `shadcn/tailwind.css`
-// (the shimmer and scroll-fade classes), and the fonts the Figma file uses.
-const STACK_PACKAGES = ['tailwindcss', '@tailwindcss/vite', 'tw-animate-css', 'shadcn', '@fontsource/geist', '@fontsource/geist-mono'];
+// its Vite plugin, shadcn's animation utilities, and the fonts the Figma file uses.
+const STACK_PACKAGES = ['tailwindcss', '@tailwindcss/vite', 'tw-animate-css', '@fontsource/geist', '@fontsource/geist-mono'];
 
 const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts }).trim();
 
@@ -152,6 +158,13 @@ export function readShadcnTheme(source, name = THEME_NAME) {
   return out;
 }
 
+// shadcn's stylesheet as the starter ships it: unchanged, under a line that says what it is.
+export const supplementalCss = (css, sha) => `/* The styles shadcn/ui's components use that don't come from Figma: shimmer and
+   scroll-fade, with the variants and keyframes shadcn ships beside them. Copied from
+   shadcn/ui (MIT), ${STYLES} at ${sha.slice(0, 7)}. */
+
+${css}`;
+
 export function shadcnThemeJson(theme, sha) {
   return `${JSON.stringify({
     $comment: 'Written by `npm run refresh-shadcn` (tools/refresh-shadcn.mjs) from shadcn\'s themes.ts. Do not edit by hand.',
@@ -176,9 +189,9 @@ function fetchRegistry(commit) {
   run('git', ['init', '-q', dir]);
   run('git', ['-C', dir, 'remote', 'add', 'origin', REPO]);
   run('git', ['-C', dir, 'fetch', '-q', '--depth', '1', '--filter=blob:none', 'origin', commit], { timeout: 300000 });
-  run('git', ['-C', dir, 'sparse-checkout', 'set', '--no-cone', `${REGISTRY}/ui`, `${REGISTRY}/lib`, `${REGISTRY}/hooks`, THEMES]);
+  run('git', ['-C', dir, 'sparse-checkout', 'set', '--no-cone', `${REGISTRY}/ui`, `${REGISTRY}/lib`, `${REGISTRY}/hooks`, THEMES, STYLES]);
   run('git', ['-C', dir, 'checkout', '-q', 'FETCH_HEAD']);
-  return { dir: path.join(dir, REGISTRY), themes: path.join(dir, THEMES), sha: run('git', ['-C', dir, 'rev-parse', 'HEAD']) };
+  return { dir: path.join(dir, REGISTRY), themes: path.join(dir, THEMES), styles: path.join(dir, STYLES), sha: run('git', ['-C', dir, 'rev-parse', 'HEAD']) };
 }
 
 // ---- the generic description of a component, read from its code ------------------------
@@ -335,7 +348,7 @@ async function main() {
   const commit = values.commit ?? pinned?.source?.commit;
   if (!commit) throw new Error('Give a commit: `npm run refresh-shadcn -- --commit <sha|main>`.');
   console.log(`Fetching ${REPO} at ${commit}…`);
-  const { dir, themes, sha } = fetchRegistry(commit);
+  const { dir, themes, styles, sha } = fetchRegistry(commit);
 
   const files = new Map(); // path in files/ -> content
   const components = fs.readdirSync(path.join(dir, 'ui')).filter((f) => f.endsWith('.tsx')).map((f) => f.slice(0, -4)).sort();
@@ -376,6 +389,9 @@ async function main() {
   };
   fs.writeFileSync(STACK_JSON, `${JSON.stringify(stack, null, 2)}\n`);
   fs.writeFileSync(SHADCN_THEME, shadcnThemeJson(readShadcnTheme(fs.readFileSync(themes, 'utf8')), sha));
+
+  fs.mkdirSync(path.dirname(SUPPLEMENTAL), { recursive: true });
+  fs.writeFileSync(SUPPLEMENTAL, supplementalCss(fs.readFileSync(styles, 'utf8'), sha));
 
   fs.rmSync(GENERIC, { recursive: true, force: true });
   const described = path.join(GENERIC, 'design-system/components');

@@ -112,7 +112,7 @@ test('missing files and a global stylesheet that loads nothing are reported with
   assert.deepEqual(by('src/index.css'), [
     'does not import Tailwind',
     'does not import tw-animate-css, which the components\' animations use',
-    'does not import shadcn/tailwind.css, which has the components\' shimmer and scroll-fade classes',
+    'does not import design-system/supplemental/shadcn.css, which has styles the components use',
     'does not import the theme, design-system/tokens/theme.css',
     'does not declare the dark variant the components use',
   ]);
@@ -145,6 +145,28 @@ test('missing files are offered, and --starter-config add writes only those, nev
   assert.deepEqual(gaps.map((g) => g.file), ['tsconfig.app.json']);
   assert.match((await setup(root, ['--starter-config', 'add'])).out, /wrote nothing/);
   assert.equal((await setup(root, ['--starter-config', 'all'])).code, 2);
+});
+
+test('the starter\'s supplemental styles are seeded and imported, and a missing copy is offered', async () => {
+  const root = await production();
+  completeApp(root);
+  const sheet = 'design-system/supplemental/shadcn.css';
+  const original = read(root, sheet);
+  assert.match(original, /@utility shimmer \{/);
+  assert.match(read(root, 'design-system/supplemental/README.md'), /\[`shadcn\.css`\]\(shadcn\.css\)/);
+  assert.match(read(root, 'src/index.css'), /^@import "\.\.\/design-system\/supplemental\/shadcn\.css";$/m);
+  const gaps = () => starterChecks(loadConfig({ cwd: root }), STARTERS).gaps.filter((g) => g.file === sheet || /supplemental/.test(g.problem));
+  assert.deepEqual(gaps(), []);
+
+  fs.rmSync(path.join(root, sheet));
+  assert.deepEqual(gaps().map((g) => [g.file, g.add]), [[sheet, 'copy uxagent\'s starters/shadcn/stacks/react/seeds/design-system/supplemental/shadcn.css']]);
+  assert.equal((await setup(root, ['--starter-config', 'add'])).code, 0);
+  assert.equal(read(root, sheet), original);
+
+  // The shadcn package has the same styles, so an app that imports those needs no copy.
+  fs.rmSync(path.join(root, sheet));
+  write(root, 'src/index.css', read(root, 'src/index.css').replace(/@import "[^"]*supplemental\/shadcn\.css";/, '@import "shadcn/tailwind.css";'));
+  assert.deepEqual(gaps(), []);
 });
 
 test('the config is checked for the Tailwind engine', async () => {
@@ -188,5 +210,5 @@ test('in a prototype workspace each prototype is checked: a React one fully, ano
   for (const file of ['components.json', 'src/index.css', 'src/lib/utils.ts', 'tsconfig.json', 'vite.config.ts', 'package.json']) assert.ok(files.has(`${code}/shop/${file}`), file);
   const docs = gaps.filter((g) => g.file.startsWith(`${code}/docs/`));
   assert.deepEqual(docs.map((g) => g.file), [`${code}/docs/package.json`]);
-  assert.match(docs[0].add, /^npm install -E @fontsource\/geist@\S+ @fontsource\/geist-mono@\S+ shadcn@\S+ tw-animate-css@\S+$/);
+  assert.match(docs[0].add, /^npm install -E @fontsource\/geist@\S+ @fontsource\/geist-mono@\S+ tw-animate-css@\S+$/);
 });

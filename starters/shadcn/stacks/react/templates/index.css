@@ -4,7 +4,6 @@
    Tailwind classes. */
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "shadcn/tailwind.css";
 
 /* Geist and Geist Mono, the fonts of the design system's Figma file. */
 @import "@fontsource/geist/400.css";
@@ -23,6 +22,12 @@
 */
 /* endif */
 
+/* if:supplemental */
+/* The design system's styles that don't come from Figma: shadcn's shimmer and scroll
+   fades. See design-system/supplemental/README.md. */
+@import "{{supplemental}}";
+
+/* endif */
 @custom-variant dark (&:is(.dark *));
 
 /* if:theme */
