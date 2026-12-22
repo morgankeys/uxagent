@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { details } from './helpers.mjs';
-import { classFindings, tailwindProject } from './tailwind-helpers.mjs';
+import { GLOBAL_CSS, classFindings, tailwindProject } from './tailwind-helpers.mjs';
 
 const tsx = (classes) => `export const A = () => <div className="${classes}" />;\n`;
 
@@ -148,4 +148,18 @@ test('class findings go to the backlog, and --strict fails on them', async () =>
   const r = await p.run({ strict: true });
   assert.equal(r.code, 1);
   assert.match(p.backlog(), /\*\*L1 · off-scale-spacing\*\* — `p-13` is spacing step 13/);
+});
+
+test('an @apply of a Tailwind default in the global stylesheet still lets every class be checked', async () => {
+  const css = `${GLOBAL_CSS}\n.legacy { @apply bg-blue-600 p-4; }\n`;
+  const r = await tailwindProject({ 'src/A.tsx': tsx('rounded-lg bg-primary p-13') }, { css }).run();
+  assert.deepEqual(classFindings(r), ['off-scale-spacing p-13', 'primitive-class bg-blue-600', 'primitive-class rounded-lg']);
+  assert.doesNotMatch(r.output, /were not checked/);
+});
+
+test('an @apply in a stylesheet the global one imports turns off only primitive-class, and says so', async () => {
+  const css = `@import "tailwindcss";\n@import "./legacy.css";\n@theme inline { --color-primary: #123456; }\n`;
+  const r = await tailwindProject({ 'src/legacy.css': '.legacy { @apply bg-blue-600; }\n', 'src/A.tsx': tsx('rounded-lg p-13 nope') }, { css }).run();
+  assert.deepEqual(classFindings(r), ['off-scale-spacing p-13', 'unknown-class nope']);
+  assert.match(r.output, /In the app `web`, `primitive-class` was not checked: .*the other class rules ran/);
 });

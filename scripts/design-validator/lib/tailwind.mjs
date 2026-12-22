@@ -232,22 +232,35 @@ export const isMarker = (cls) => MARKERS.test(cls);
 export async function classJudge({ tailwind, entryFile, semantic, hiddenNames = [] }) {
   const text = entryFile ? fs.readFileSync(entryFile, 'utf8') : '@import "tailwindcss";';
   const base = entryFile ? path.dirname(entryFile) : process.cwd();
+  // The second compiler has no primitives, so an `@apply bg-blue-600` in the stylesheet
+  // would stop it. Its @apply lines are left out there: it only needs the theme. (The
+  // classes an @apply names are checked like any other, from the stylesheet's text.)
+  const applyFree = stripApply(text);
   const without = (namespaces, extra = []) => {
     const reset = `\n@theme { ${namespaces.map((ns) => `--${ns}-*: initial;`).join(' ')} }\n`;
-    const m = TAILWIND_IMPORT.exec(text);
+    const m = TAILWIND_IMPORT.exec(applyFree);
     const at = m ? m.index + m[0].length : 0;
     const tail = extra.length ? `\n@theme { ${extra.map((n) => `${n}: initial;`).join(' ')} }\n` : '';
-    return `${text.slice(0, at)}${reset}${text.slice(at)}${tail}`;
+    return `${applyFree.slice(0, at)}${reset}${applyFree.slice(at)}${tail}`;
   };
   const full = await tailwind.compile(text, base);
-  const strict = await tailwind.compile(without([...semantic], hiddenNames), base);
+  // A stylesheet it imports can still @apply a primitive. Then the primitive test is off
+  // for this app (`primitiveError` says why), and every other class rule still runs.
+  let strict = null;
+  let primitiveError = null;
+  try {
+    strict = await tailwind.compile(without([...semantic], hiddenNames), base);
+  } catch (err) {
+    primitiveError = String(err.message).split('\n')[0];
+  }
   const single = new Map();
   return {
+    primitiveError,
     build(classes) {
       const list = [...new Set(classes)];
       const a = attribute(full.build(list), list);
-      const b = attribute(strict.build(list), list);
-      return new Map(list.map((c) => [c, { css: a.get(c), primitive: a.get(c) !== null && b.get(c) === null }]));
+      const b = strict ? attribute(strict.build(list), list) : null;
+      return new Map(list.map((c) => [c, { css: a.get(c), primitive: Boolean(b) && a.get(c) !== null && b.get(c) === null }]));
     },
     // The semantic namespace a primitive class reads: the one whose removal alone makes it
     // generate nothing.
@@ -260,4 +273,9 @@ export async function classJudge({ tailwind, entryFile, semantic, hiddenNames = 
       return undefined;
     },
   };
+}
+
+// The stylesheet without its `@apply …;` declarations, comments and strings left alone.
+export function stripApply(css) {
+  return css.replace(/(\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|@apply\b[^;{}]*;?/g, (m, keep) => keep ?? '');
 }

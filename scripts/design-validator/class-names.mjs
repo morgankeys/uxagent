@@ -407,7 +407,36 @@ function collect(node, { add, skip, fns, variants }, role = 'value') {
         go(node.right, role);
         return;
       }
-      if (node.op === '||' || node.op === '??' || node.op === '+') {
+      if (node.op === '+') {
+        // A concatenation reads like a template: `"bg-" + color` builds a class at run
+        // time, so a word touching a non-string operand is left out, as in `bg-${color}`.
+        const operands = [];
+        const flat = (x) => (x?.k === 'bin' && x.op === '+' ? (flat(x.left), flat(x.right)) : operands.push(x));
+        flat(node);
+        const parts = [];
+        const others = [];
+        let pending = null;
+        for (const x of operands) {
+          if (x?.k === 'str') pending = pending ? { v: pending.v + x.v, i: pending.i } : { v: x.v, i: x.i };
+          else {
+            parts.push(pending ?? { v: '', i: undefined });
+            pending = null;
+            others.push(x);
+          }
+        }
+        parts.push(pending ?? { v: '', i: undefined });
+        if (!others.length) return go({ k: 'str', v: parts[0].v, i: parts[0].i }, role);
+        parts.forEach((part, k) => {
+          let v = part.v;
+          if (k < parts.length - 1 && !/\s$/.test(v)) v = v.replace(/\S+$/, (w) => ' '.repeat(w.length));
+          if (k > 0 && !/^\s/.test(v)) v = v.replace(/^\S+/, (w) => ' '.repeat(w.length));
+          if (v.trim()) add(v, part.i);
+        });
+        // An operand that is itself a class list (a call of cn, a conditional) is read too.
+        for (const x of others) if (x?.k === 'id' || x?.k === 'member') skip(1); else go(x, role);
+        return;
+      }
+      if (node.op === '||' || node.op === '??') {
         go(node.left, role);
         go(node.right, role);
       }
@@ -498,10 +527,20 @@ export function findClasses(text, ext, { functions = [] } = {}) {
   };
   const fns = new Set([...CLASS_FUNCTIONS, ...functions]);
 
+  // `@apply` in CSS: the whole file, or each <style> block of a component.
+  const applyIn = (from, to) => {
+    const css = text.slice(from, to).replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+    for (const m of css.matchAll(/@apply\s+([^;}]+)/g)) add(m[1].replace(/\s*!important\s*$/, ''), from + m.index + m[0].indexOf(m[1]));
+  };
   if (kind === 'css') {
-    const css = text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
-    for (const m of css.matchAll(/@apply\s+([^;}]+)/g)) add(m[1].replace(/\s*!important\s*$/, ''), m.index + m[0].indexOf(m[1]));
+    applyIn(0, text.length);
     return { classes, unchecked };
+  }
+  if (kind !== 'script') {
+    for (const m of text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)) {
+      const start = m.index + m[0].indexOf('>') + 1;
+      applyIn(start, start + m[1].length);
+    }
   }
 
   const { code, markup } = kind === 'script' ? { code: blankComments(text), markup: null } : splitFile(text, kind);

@@ -24,3 +24,44 @@ test('the pinned copies have every edit applied', () => {
   }
   assert.ok(THEME_EDITS.length > 0);
 });
+
+// cn() merges conflicting classes, and drops one it can't place in a group (it read
+// `ring-focus` as a ring colour beside `ring-ring/50`). The starter's lib/utils.ts tells it
+// the theme's names. For every class string in each copy, alone and paired with each other
+// string in the same file (as cva joins a base and a variant), cn() with that config must
+// keep what cn() kept from shadcn's original classes, edited.
+test('cn() keeps every theme class it kept before the edits', async () => {
+  const { cn } = await import('cn');
+  const { createCn } = await import('cn/config');
+  const utils = fs.readFileSync(path.join(UI, '../../lib/utils.ts'), 'utf8');
+  const config = JSON.parse(/const theme = (\{[\s\S]*?\n\})/.exec(utils)[1]);
+  const themed = createCn({ extend: config });
+  const reverse = (s) => {
+    let out = s;
+    for (const [from, to] of THEME_EDITS) {
+      if (!to) continue;
+      const re = new RegExp(`(^|[\\s:])${to.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}(?=\\s|$)`, 'g');
+      if (re.test(out) && (from !== 'ring-3')) out = out.replace(re, (_m, pre) => `${pre}${from}`);
+    }
+    return out;
+  };
+  const set = (s) => new Set(s.split(/\s+/).filter(Boolean));
+  const failures = [];
+  for (const f of fs.readdirSync(UI)) {
+    const source = fs.readFileSync(path.join(UI, f), 'utf8');
+    const strings = [...source.matchAll(/"([^"\n]*\s[^"\n]*)"/g)].map((m) => m[1]);
+    const edited = strings.filter((s) => reverse(s) !== s);
+    for (const s of edited) {
+      for (const other of ['', ...strings]) {
+        if (other === s) continue;
+        const now = `${other} ${s}`.trim();
+        const before = reverse(now);
+        const expected = set(applyThemeEdits(` ${cn(before)} `).text);
+        const actual = set(themed(now));
+        const lost = [...expected].filter((c) => !actual.has(c));
+        if (lost.length) failures.push(`${f}: cn() drops ${lost.join(', ')} from "${now}"`);
+      }
+    }
+  }
+  assert.deepEqual([...new Set(failures)].slice(0, 10), []);
+});

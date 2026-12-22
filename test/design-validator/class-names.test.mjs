@@ -60,3 +60,12 @@ test('Vue, Svelte, Astro, HTML and @apply', () => {
 test('comments are not read', () => {
   assert.deepEqual(list("// cn('no')\n/* <div className=\"no\" /> */\ncn('yes')", '.tsx'), ['yes']);
 });
+
+test('@apply in a component\'s <style> block, and concatenation with a value built at run time', () => {
+  const vue = '<template>\n  <div class="p-4" />\n</template>\n<style scoped>\n.x { @apply bg-blue-600 rounded-lg; }\n</style>\n';
+  assert.deepEqual(findClasses(vue, '.vue').classes.map((c) => `${c.cls}:${c.line}`).sort(), ['bg-blue-600:5', 'p-4:2', 'rounded-lg:5']);
+  const plus = findClasses('export const A = () => <div className={"p-4 bg-" + color + "-500 m-2"} />;\n', '.tsx');
+  assert.deepEqual(plus.classes.map((c) => c.cls), ['p-4', 'm-2']);
+  assert.equal(plus.unchecked, 1);
+  assert.deepEqual(findClasses('const a = cn("p-4 " + "m-2");\n', '.ts').classes.map((c) => c.cls), ['p-4', 'm-2']);
+});

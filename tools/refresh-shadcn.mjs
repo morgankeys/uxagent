@@ -86,6 +86,10 @@ export const THEME_EDITS = [
   ['dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-[oklch(from_var(--primary)_0.35_calc(c*0.5)_h)]', ''],
 ];
 
+// Files the starter keeps as its own, not shadcn's: lib/utils.ts configures cn() with the
+// theme's names, so class merging keeps `ring-focus` beside `ring-ring/50`.
+export const OWN_FILES = ['src/lib/utils.ts'];
+
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
 // The copy with THEME_EDITS applied, and the edits that matched nothing. A class is
@@ -348,6 +352,8 @@ async function main() {
       files.set(`src/${folder}/${f}`, rewriteImports(fs.readFileSync(path.join(dir, folder, f), 'utf8')));
     }
   }
+  // lib/utils.ts is the starter's own: its cn() knows the theme's names (OWN_FILES).
+  for (const rel of OWN_FILES) files.set(rel, fs.readFileSync(path.join(REACT, 'files', rel), 'utf8'));
   const imported = [...new Set([...files.values()].flatMap(packagesOf))].sort();
   console.log(`Pinning ${imported.length + STACK_PACKAGES.length} packages to their newest versions on npm…`);
   const pin = (names) => Object.fromEntries(names.sort().map((n) => [n, latest(n)]));
