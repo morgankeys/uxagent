@@ -111,13 +111,22 @@ export function resolveComponentExtensions(validate = {}) {
   return out;
 }
 
-// The CSS variables the stylesheets under `dir` define, by declaration or `@property`.
-function supplementalVariables(dir) {
+// The stylesheets under `dir`, and the folders that hold them (a file added to a folder
+// changes the folder, which is how a new stylesheet is noticed).
+function supplementalFiles(dir) {
+  if (!fs.existsSync(dir)) return { sheets: [], folders: [dir] };
+  const entries = fs.readdirSync(dir, { withFileTypes: true, recursive: true });
+  return {
+    sheets: entries.filter((e) => e.isFile() && e.name.endsWith('.css')).map((e) => path.join(e.parentPath, e.name)),
+    folders: [dir, ...entries.filter((e) => e.isDirectory()).map((e) => path.join(e.parentPath, e.name))],
+  };
+}
+
+// The CSS variables those stylesheets define, by declaration or `@property`.
+function supplementalVariables(sheets) {
   const names = new Set();
-  if (!fs.existsSync(dir)) return names;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true, recursive: true })) {
-    if (!entry.isFile() || !entry.name.endsWith('.css')) continue;
-    const css = fs.readFileSync(path.join(entry.parentPath, entry.name), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const sheet of sheets) {
+    const css = fs.readFileSync(sheet, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     for (const [, name] of css.matchAll(/(?:^|[{};])\s*(?:@property\s+)?(--[\w-]+)\s*[:{]/g)) names.add(name);
   }
   return names;
@@ -184,7 +193,8 @@ export function loadSettings(root) {
   const usageMapPath = config.abs(config.paths.usageMap);
   const stylesPath = config.abs(config.paths.styles);
   const manifestPath = config.abs(raw.manifest);
-  const files = [config.configPath, usageMapPath, manifestPath, stylesPath];
+  const supplemental = supplementalFiles(config.abs(config.paths.supplemental));
+  const files = [config.configPath, usageMapPath, manifestPath, stylesPath, ...supplemental.folders, ...supplemental.sheets];
   const stamp = stampOf(files);
 
   const usageMap = readJson(usageMapPath, 'the token usage map');
@@ -269,7 +279,7 @@ export function loadSettings(root) {
     // The supplemental folder is a source of the design system, as the token CSS is, so
     // nothing in it is a deviation, and code may use the variables its CSS defines.
     tokenFiles: [...new Set([...globList(raw.tokenFiles, 'validate.tokenFiles'), `${config.paths.supplemental}/**`])],
-    supplementalVariables: supplementalVariables(config.abs(config.paths.supplemental)),
+    supplementalVariables: supplementalVariables(supplemental.sheets),
     globalStylesheets: globList(raw.globalStylesheets, 'validate.globalStylesheets'),
     componentExtensions: resolveComponentExtensions(raw),
     allowedGlobalClasses: new Set(allowedGlobalClasses),

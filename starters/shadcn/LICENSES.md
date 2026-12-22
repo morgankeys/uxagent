@@ -8,7 +8,7 @@ of the repository.
 
 | What | Used for | Licence | Source |
 | --- | --- | --- | --- |
-| shadcn/ui | The components: their designs in the Figma file, and the copies of their code in the default stack | MIT | https://github.com/shadcn-ui/ui |
+| shadcn/ui | The components: their designs in the Figma file, and the copies of their code and of its stylesheet (`supplemental/shadcn.css`) in the default stack | MIT | https://github.com/shadcn-ui/ui |
 | Tailwind CSS | The hidden `Tailwind` variables in the Figma file mirror its default theme (`tailwindcss/theme.css`), and the package's token build compares with those values | MIT | https://github.com/tailwindlabs/tailwindcss |
 | Lucide | The icons, drawn into the Figma file as vectors (`icon/<lucide name>`) | ISC, with some icons from Feather under MIT | https://github.com/lucide-icons/lucide |
 | Geist and Geist Mono | The fonts the Figma file's text styles name. The file names them and doesn't contain them; install them from the source | SIL Open Font License 1.1 | https://github.com/vercel/geist-font |

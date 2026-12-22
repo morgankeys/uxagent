@@ -160,6 +160,13 @@ test('a setting that changes is seen by a process that is still running', async 
   fs.writeFileSync(manifestPath, manifest);
   assert.ok(loadSettings(proj.root).manifest);
 
+  // A supplemental stylesheet: added, then changed.
+  assert.equal(loadSettings(proj.root).supplementalVariables.has('--glow'), false);
+  proj.write('design-system/supplemental/glow.css', '@utility glow { --glow: 1; }\n');
+  assert.equal(loadSettings(proj.root).supplementalVariables.has('--glow'), true);
+  proj.write('design-system/supplemental/glow.css', '@utility glow { --glow: 1; --glow-size: 2px; }\n');
+  assert.equal(loadSettings(proj.root).supplementalVariables.has('--glow-size'), true);
+
   // A config that stops parsing is an error again, not the old settings.
   fs.writeFileSync(configPath, '{ nope');
   assert.throws(() => loadSettings(proj.root), /Could not read/);
