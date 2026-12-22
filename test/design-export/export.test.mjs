@@ -3,11 +3,20 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { run, tempProject, write } from './helpers.mjs';
+import { readZip } from '../../scripts/design-tokens/zip.mjs';
+import { run, tempProject, untar, write } from './helpers.mjs';
 
 const TARGETS = ['design-md', 'lovable', 'replit', 'bolt', 'v0', 'figma-make'];
 const read = (root, rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const exists = (root, rel) => fs.existsSync(path.join(root, rel));
+const platforms = 'design-system/export/platforms';
+// A token file as Figma's variable export writes it: the file declares its mode's name.
+const figmaFile = (mode, groups) => JSON.stringify({ ...groups, $extensions: { 'com.figma.modeName': mode } });
+const num = (value) => ({ $type: 'number', $value: value });
+const hex = (value) => ({ $type: 'color', $value: { hex: value, alpha: 1 } });
+// The names in `data-mode` selectors of a token CSS file, and the lines of one block.
+const modeSelectors = (css) => [...css.matchAll(/^:root\[data-mode="([^"]+)"\] \{$/gm)].map((m) => m[1]);
+const block = (css, selector) => css.slice(css.indexOf(`${selector} {\n`)).split('\n}')[0];
 const outsideProject = (t) => {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'uxagent-cwd-'));
   t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
@@ -191,4 +200,269 @@ test('port-report prints class names and data attributes', (t) => {
   assert.match(r.out, /data: data-kind/);
   assert.equal(run(root, ['port-report']).code, 2);
   assert.equal(run(root, ['port-report', 'src/Nope.vue']).code, 2);
+});
+
+// --- The registry --------------------------------------------------------------------------
+
+test('the registry is read the way every script reads it: backticks, several paths, the placeholder row', (t) => {
+  const root = tempProject(t);
+  write(root, 'design-system/guidelines/components.md', [
+    '# Components', '', '## Inventory', '',
+    '| Component | Figma | Code | Story | Code Connect | Notes |',
+    '| --- | --- | --- | --- | --- | --- |',
+    '| <Name> | `<Figma node link>` | `<path>` | `<story id>` | | gaps |',
+    '| Button | | `src/Button.vue` | | | |',
+    '| Card | | `src/Card.vue`, `src/Card.css` | | | |',
+    '| Gone | | `src/Gone.vue` | | | |',
+    '| Sketch | | | | | Figma only |',
+    '',
+  ].join('\n'));
+  write(root, 'src/Card.vue', '<div class="card"></div>\n');
+  write(root, 'src/Card.css', '.card { display: block; }\n');
+  const before = run(root, ['lovable']);
+  assert.equal(before.code, 0, before.err);
+  assert.match(before.out, /Ready to port, not ported yet: Button \(src\/Button\.vue\), Card \(src\/Card\.vue, src\/Card\.css\)\./);
+  assert.match(before.out, /Cannot be ported: Gone \(missing\), Sketch \(no code path\)\./);
+  assert.doesNotMatch(before.out, /Name|`/);
+
+  // A port's source is the path the registry gives, with or without backticks there.
+  write(root, 'design-system/platform-components/Button.tsx', 'export default function Button() { return <button className="btn" data-kind="primary">Go</button>; }\n');
+  write(root, 'design-system/platform-components/Card.tsx', 'export default function Card() { return <div className="card" />; }\n');
+  const manifest = (cardSource) => write(root, 'design-system/platform-components/manifest.json', JSON.stringify({ components: [
+    { name: 'Button', source: 'src/Button.vue', file: 'Button.tsx' },
+    { name: 'Card', source: cardSource, file: 'Card.tsx' },
+  ] }));
+  manifest('src/Card.vue');
+  const r = run(root, ['lovable']);
+  assert.equal(r.code, 0, r.err);
+  assert.equal(r.err, '');
+  assert.match(r.out, /Components in the packages: Button, Card\./);
+  assert.doesNotMatch(r.out, /Ready to port/);
+
+  // A source that is not one of the row's paths is still refused.
+  manifest('src/Button.vue');
+  const wrong = run(root, ['lovable']);
+  assert.match(wrong.err, /component skipped: Card: the registry's Code paths are src\/Card\.vue, src\/Card\.css; the manifest says src\/Button\.vue/);
+  assert.match(wrong.out, /Components in the packages: Button\./);
+});
+
+// --- One package failing ---------------------------------------------------------------------
+
+test('a package over its platform limit fails alone, and the message says what takes the room', (t) => {
+  const root = tempProject(t);
+  assert.equal(run(root, ['lovable']).code, 0);
+  const earlier = read(root, `${platforms}/lovable/instructions.md`);
+  write(root, 'design-system/guidelines/color.md', `# Color\n\n## Roles\n\n${'Use the primary color for the main action. '.repeat(200)}\n`);
+  write(root, 'design-system/guidelines/motion.md', `# Motion\n\n## Principles\n\n${'Quick and understated. '.repeat(100)}\n`);
+  const r = run(root, []);
+  assert.equal(r.code, 1);
+  assert.ok(exists(root, 'design-system/export/DESIGN.md'));
+  for (const f of ['replit/replit.md', 'v0/import-notes.md', 'figma-make/tokens.css']) assert.ok(exists(root, `${platforms}/${f}`), `missing ${f}`);
+  assert.ok(!exists(root, `${platforms}/bolt`), 'the package that failed is not written');
+  assert.equal(read(root, `${platforms}/lovable/instructions.md`), earlier, 'an earlier package is left as it was');
+  assert.match(r.out, /Wrote design-system\/export\/platforms\/: replit, v0, figma-make\./);
+  assert.match(r.err, /Not written: lovable, bolt\./);
+  assert.match(r.err, /design-system\/export\/platforms\/lovable\/ was left as it was, from an earlier export\./);
+  assert.doesNotMatch(r.err, /platforms\/bolt\/ was left/);
+
+  // Each part and its size, largest first, so it is clear what to shorten.
+  assert.match(r.err, /^  lovable: instructions\.md is 11,\d{3} characters\. Lovable takes 10,000 at most\. What it holds, largest first:$/m);
+  assert.match(r.err, /^  bolt: project-prompt\.md is 11,\d{3} characters\. Bolt\.new takes 10,000 at most\./m);
+  const sizes = [...r.err.split('bolt: project-prompt.md')[0].matchAll(/^ +([\d,]+)  (.+)$/gm)].map((m) => [Number(m[1].replace(/,/g, '')), m[2]]);
+  assert.deepEqual(sizes.map(([, what]) => what), ['color.md', 'motion.md', 'the opening lines', 'overview.md', 'the token table (1 token)']);
+  assert.deepEqual(sizes.map(([n]) => n), sizes.map(([n]) => n).sort((a, b) => b - a));
+  const total = Number(/instructions\.md is ([\d,]+)/.exec(r.err)[1].replace(/,/g, ''));
+  assert.equal(sizes.reduce((sum, [n]) => sum + n, 0), total, 'the parts add up to the file');
+  assert.match(r.err, /Shorten the guidelines by [\d,]+ characters between them, then run this again\./);
+  assert.match(r.out, /^Next:/m);
+
+  // Named alone, a package that fails still exits 1 and writes nothing.
+  const alone = run(root, ['bolt']);
+  assert.equal(alone.code, 1);
+  assert.doesNotMatch(alone.out, /Wrote/);
+  assert.match(alone.err, /Not written: bolt\./);
+});
+
+test('when the tokens alone are over the limit, the message does not blame the guidelines', (t) => {
+  const root = tempProject(t);
+  write(root, 'design-system/tokens/unpacked/Size/Value.tokens.json', JSON.stringify({
+    size: Object.fromEntries(Array.from({ length: 400 }, (_, i) => [`step-${i}`, num(i)])),
+  }));
+  const r = run(root, ['lovable', 'figma-make']);
+  assert.equal(r.code, 1);
+  assert.match(r.err, /^ +[\d,]+  the token table \(401 tokens\)\n +[\d,]+  the opening lines\n +[\d,]+  overview\.md$/m);
+  assert.match(r.err, /Even with no guidelines it would be [\d,]+ characters, so shortening them cannot make it fit\./);
+  assert.doesNotMatch(r.err, /Shorten the guidelines/);
+  assert.ok(exists(root, `${platforms}/figma-make/tokens.css`));
+});
+
+// --- The npm package -------------------------------------------------------------------------
+
+test('each .tgz is laid out as npm lays out a package: everything under package/', (t) => {
+  const root = tempProject(t);
+  write(root, 'design-system/platform-components/Button.tsx', 'export default function Button() { return <button className="btn" data-kind="primary">Go</button>; }\n');
+  write(root, 'design-system/platform-components/manifest.json', JSON.stringify({ components: [{ name: 'Button', source: 'src/Button.vue', file: 'Button.tsx' }] }));
+  const r = run(root, ['bolt', 'v0', 'figma-make']);
+  assert.equal(r.code, 0, r.err);
+  for (const tgz of ['bolt/design-system-design-system-0.0.0.tgz', 'v0/design-system-design-system-0.0.0.tgz', 'figma-make/design-system-0.0.0.tgz']) {
+    const entries = untar(fs.readFileSync(path.join(root, platforms, tgz)));
+    const names = Object.keys(entries);
+    assert.deepEqual(names.filter((name) => !name.startsWith('package/')), [], tgz);
+    assert.equal(JSON.parse(entries['package/package.json']).name, 'design-system', tgz);
+    assert.ok(names.includes('package/src/index.ts') && names.includes('package/src/components/Button.tsx'), tgz);
+    // The unpacked copy beside it holds the same files.
+    const folder = path.join(root, platforms, path.dirname(tgz));
+    for (const name of names) assert.equal(fs.readFileSync(path.join(folder, name), 'utf8'), entries[name], `${tgz}: ${name}`);
+  }
+  const make = untar(fs.readFileSync(path.join(root, platforms, 'figma-make/design-system-0.0.0.tgz')));
+  assert.ok('package/guidelines/Guidelines.md' in make);
+});
+
+// --- Modes -----------------------------------------------------------------------------------
+
+test('a Figma variables export says which mode it is: sibling groups are not read as modes', (t) => {
+  const root = tempProject(t);
+  const theme = (dark) => ({
+    color: { surface: hex(dark ? '#111111' : '#FFFFFF') },
+    radius: { sm: num(6), md: num(8) },
+    spacing: { sm: num(8), md: num(12) },
+    text: { sm: num(14) },
+  });
+  write(root, 'design-system/tokens/unpacked/Theme/Light.tokens.json', figmaFile('Light', theme(false)));
+  write(root, 'design-system/tokens/unpacked/Theme/Dark.tokens.json', figmaFile('Dark', theme(true)));
+  // A collection with one mode: plain tokens, whatever its groups share.
+  write(root, 'design-system/tokens/unpacked/Scale/Value.tokens.json', figmaFile('Value', { size: { sm: num(1), lg: num(2) }, border: { sm: num(3), lg: num(4) } }));
+  const r = run(root, ['design-md', 'figma-make']);
+  assert.equal(r.code, 0, r.err);
+  assert.equal(r.err, '');
+  const css = read(root, `${platforms}/figma-make/tokens.css`);
+  assert.deepEqual(modeSelectors(css), ['dark']);
+  assert.match(css, /Default mode Light is on :root\./);
+  const light = block(css, ':root');
+  for (const line of ['--color-surface: #FFFFFF;', '--radius-sm: 6px;', '--radius-md: 8px;', '--spacing-sm: 8px;', '--spacing-md: 12px;', '--text-sm: 14px;', '--size-sm: 1px;', '--size-lg: 2px;', '--border-sm: 3px;', '--border-lg: 4px;']) {
+    assert.ok(light.includes(`  ${line}\n`) || light.endsWith(`  ${line}`), `:root lacks ${line}\n${css}`);
+  }
+  const dark = block(css, ':root[data-mode="dark"]');
+  assert.match(dark, /--color-surface: #111111;/);
+  assert.doesNotMatch(dark, /--size-|--border-/, 'a one-mode collection has no mode');
+  assert.doesNotMatch(css, /^  --(sm|md|lg):/m, 'no token lost its group');
+
+  const design = read(root, 'design-system/export/DESIGN.md');
+  assert.match(design, /^rounded:\n  sm: "6px"\n  md: "8px"$/m);
+  assert.match(design, /^spacing:\n  sm: "8px"\n  md: "12px"$/m);
+  assert.match(design, /^\| Token \| Light \| Dark \|$/m);
+  assert.match(design, /^\| `surface` \| `#FFFFFF` \| `#111111` \|$/m);
+  assert.doesNotMatch(design, /^\| Token \|.*\b(radius|spacing|size|border|Value)\b/m, 'only Light and Dark are modes');
+});
+
+test('the mode of a Figma export is the name it declares, not its file name', (t) => {
+  const root = tempProject(t);
+  write(root, 'design-system/tokens/unpacked/Theme/a.tokens.json', figmaFile('Light', { color: { surface: hex('#FFFFFF') } }));
+  write(root, 'design-system/tokens/unpacked/Theme/b.tokens.json', figmaFile('Dark', { color: { surface: hex('#111111') } }));
+  assert.equal(run(root, ['figma-make']).code, 0);
+  const css = read(root, `${platforms}/figma-make/tokens.css`);
+  assert.deepEqual(modeSelectors(css), ['dark']);
+  assert.match(block(css, ':root'), /--color-surface: #FFFFFF;/);
+});
+
+test('token JSON that is not a Figma export can still keep its modes in the first path segment', (t) => {
+  const root = tempProject(t);
+  write(root, 'design-system/supplemental/brand.tokens.json', JSON.stringify({
+    light: { brand: { accent: hex('#0055FF') } },
+    dark: { brand: { accent: hex('#88AAFF') } },
+  }));
+  assert.equal(run(root, ['figma-make']).code, 0);
+  const css = read(root, `${platforms}/figma-make/tokens.css`);
+  assert.deepEqual(modeSelectors(css), ['dark']);
+  assert.match(block(css, ':root'), /--brand-accent: #0055FF;/);
+  assert.match(block(css, ':root[data-mode="dark"]'), /--brand-accent: #88AAFF;/);
+});
+
+test('the shadcn starter\'s tokens come out as Light and Dark, with every group under its own name', (t) => {
+  const root = tempProject(t);
+  fs.rmSync(path.join(root, 'design-system/tokens'), { recursive: true });
+  const zip = new URL('../../starters/shadcn/seeds/design-system/tokens/Theme.zip', import.meta.url);
+  for (const { name, data } of readZip(fs.readFileSync(zip), 'Theme.zip')) write(root, `design-system/tokens/unpacked/Theme/${name}`, data);
+  const r = run(root, ['design-md', 'figma-make']);
+  assert.equal(r.code, 0, r.err);
+  assert.doesNotMatch(r.err, /alias does not resolve|duplicate CSS name/);
+  const css = read(root, `${platforms}/figma-make/tokens.css`);
+  assert.deepEqual(modeSelectors(css), ['dark']);
+  const light = block(css, ':root');
+  for (const name of ['--radius-sm', '--radius-lg', '--text-sm', '--line-height-sm', '--font-weight-medium', '--spacing-tabs-inset', '--color-primary']) {
+    assert.match(light, new RegExp(`^  ${name}: `, 'm'), name);
+  }
+  assert.doesNotMatch(css, /^  --(xs|sm|base|md|lg|xl|2xl): /m);
+  assert.doesNotMatch(read(root, 'design-system/export/DESIGN.md'), /\| (radius|text|line-height) \|/, 'no group is a column of modes');
+});
+
+// --- Class lists built by a function ---------------------------------------------------------
+
+const BUTTON = `import { cva } from "class-variance-authority"
+import { cn } from "cn"
+
+const buttonVariants = cva(
+  "inline-flex items-center [&_svg:not([class*='size-'])]:size-4", // the base, whatever the variant
+  {
+    variants: {
+      variant: {
+        default: "bg-primary text-primary-foreground",
+        outline: ["border", "bg-background"],
+      },
+      size: { default: "h-9 px-4", "icon-sm": "size-8" },
+    },
+    compoundVariants: [{ variant: "outline", size: "icon-sm", class: "shadow-xs" }],
+    defaultVariants: { variant: "default", size: "default" },
+  }
+)
+
+function Button({ className, variant = "default", size, open, active, ...props }) {
+  return (
+    <button
+      data-slot="button"
+      className={cn(buttonVariants({ variant: "outline", size }), "relative", open && "is-open", size === "lg" ? "tall" : 'short', { "is-active": active, plain: !active }, label("nope"), \`gap-2 w-\${size}\`, className)}
+      {...props}
+    />
+  )
+}
+
+export { Button }
+`;
+
+test('port-report reads class lists built with cn and cva', (t) => {
+  const root = tempProject(t);
+  write(root, 'src/components/ui/button.tsx', BUTTON);
+  const r = run(root, ['port-report', 'src/components/ui/button.tsx']);
+  assert.equal(r.code, 0, r.err);
+  const classes = /^classes: (.*)$/m.exec(r.out)[1].split(' ');
+  assert.deepEqual(classes, [
+    'inline-flex', 'items-center', "[&_svg:not([class*='size-'])]:size-4",
+    'bg-primary', 'text-primary-foreground', 'border', 'bg-background', 'h-9', 'px-4', 'size-8', 'shadow-xs',
+    'relative', 'is-open', 'tall', 'short', 'is-active', 'plain', 'gap-2',
+  ]);
+  assert.match(r.out, /data: data-slot/);
+});
+
+test('a port of a component styled with cva is checked against the classes cva is given', (t) => {
+  const root = tempProject(t);
+  write(root, 'design-system/guidelines/components.md', '# Components\n\n## Inventory\n\n| Component | Figma | Code |\n| --- | --- | --- |\n| Button | | `src/components/ui/button.tsx` |\n');
+  write(root, 'src/components/ui/button.tsx', BUTTON);
+  write(root, 'design-system/platform-components/manifest.json', JSON.stringify({ components: [{ name: 'Button', source: 'src/components/ui/button.tsx', file: 'Button.tsx' }] }));
+  const port = (classes) => write(root, 'design-system/platform-components/Button.tsx', `export default function Button() { return <button data-slot="button" className="${classes}">Go</button>; }\n`);
+
+  port('inline-flex items-center bg-primary h-9 px-4');
+  const ok = run(root, ['v0']);
+  assert.equal(ok.code, 0, ok.err);
+  assert.match(ok.out, /Components in the packages: Button\./);
+
+  // A class with quotes in it is read whole, in the port as in the source.
+  port("inline-flex [&_svg:not([class*='size-'])]:size-4");
+  assert.equal(run(root, ['v0']).err, '');
+
+  port('inline-flex rounded-full');
+  const bad = run(root, ['v0']);
+  assert.match(bad.err, /component skipped: Button: class rounded-full is not on the source/);
+  // A variant's name is not a class.
+  port('inline-flex outline');
+  assert.match(run(root, ['v0']).err, /component skipped: Button: class outline is not on the source/);
 });

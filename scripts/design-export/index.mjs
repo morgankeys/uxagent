@@ -162,17 +162,24 @@ export async function cli(argv) {
         targets: platformIds,
       });
       const folder = rel(config, dest.platforms);
-      console.log(`  Wrote ${folder}/: ${platformIds.join(", ")}.`);
+      if (result.written.length) console.log(`  Wrote ${folder}/: ${result.written.join(", ")}.`);
+      if (result.failed.length) {
+        console.error(`  Not written: ${result.failed.map((failure) => failure.id).join(", ")}.`);
+        for (const { id, message, kept } of result.failed) {
+          console.error(`  ${id}: ${message.split("\n").join("\n    ")}`);
+          if (kept) console.error(`    ${folder}/${id}/ was left as it was, from an earlier export.`);
+        }
+        code = 1;
+      }
       const status = componentStatus(config, result.ported);
       const group = (state) => status.filter((row) => row.state === state);
-      if (result.components.length) console.log(`  Components in the packages: ${result.components.join(", ")}.`);
-      else console.log("  Components in the packages: none.");
+      if (result.written.length) console.log(`  Components in the packages: ${result.components.join(", ") || "none"}.`);
       const ready = group("ready");
       if (ready.length) console.log(`  Ready to port, not ported yet: ${ready.map((row) => `${row.name} (${row.code})`).join(", ")}.`);
       const stuck = status.filter((row) => row.state === "missing" || row.state === "no code path");
       if (stuck.length) console.log(`  Cannot be ported: ${stuck.map((row) => `${row.name} (${row.state})`).join(", ")}.`);
       for (const warning of result.warnings) console.error(`  warning: ${warning}`);
-      next.push("Each package folder has a README.md with the steps for importing it into that tool.");
+      if (result.written.length) next.push("Each package folder has a README.md with the steps for importing it into that tool.");
       if (ready.length) {
         next.push(`To add the ${ready.length} component(s) above, a React port of each has to be written and checked against its source. That needs an agent: ask it to run /design-export. Then run this command again.`);
       }

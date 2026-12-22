@@ -63,7 +63,7 @@ const inventory = `# Components
 | Component | Figma | Code | Story | Code Connect | Notes |
 | --- | --- | --- | --- | --- | --- |
 | <Name> | \`<Figma node link>\` | \`<path>\` | \`<story id>\` | | gaps |
-| Button | | src/Button.vue | | | |
+| Button | | \`src/Button.vue\` | | | |
 `;
 
 const source = `<button class="btn" data-kind="primary">Go</button>\n`;
@@ -134,7 +134,7 @@ export function selfTest() {
     assert(packed.subarray(0, 2).toString() === "PK", "zip magic missing");
     assert(packed.includes(Buffer.from("src/components/Button.tsx")), "zip is missing the port");
     const tgz = gunzipSync(readFileSync(join(out, "bolt/design-system-design-system-0.0.0.tgz")));
-    assert(tgz.includes(Buffer.from("src/index.ts")), "tarball is missing the barrel");
+    assert(tgz.includes(Buffer.from("package/src/index.ts")), "tarball is missing the barrel, or its package/ folder");
 
     write(join(components, "Button.tsx"), port.replace("btn", "other"));
     const rejected = exportDesignSystem({ config, out, componentsDir: components, targets: ["lovable"] });
@@ -157,13 +157,10 @@ export function selfTest() {
     const huge = join(root, "huge");
     const hugeConfig = project(huge);
     write(join(huge, `${DS}/guidelines/overview.md`), `# Overview\n\n## Summary\n\n${"word ".repeat(2500)}\n`);
-    let limited = false;
-    try {
-      exportDesignSystem({ config: hugeConfig, out: join(root, "huge-out"), componentsDir: components, targets: ["lovable"] });
-    } catch (err) {
-      limited = /10,000/.test(err.message);
-    }
-    assert(limited, "over-long prompt was accepted");
+    const limited = exportDesignSystem({ config: hugeConfig, out: join(root, "huge-out"), componentsDir: components, targets: ["lovable", "replit"] });
+    assert(limited.failed.length === 1 && limited.failed[0].id === "lovable" && /10,000/.test(limited.failed[0].message), "over-long prompt was accepted");
+    assert(!existsSync(join(root, "huge-out/lovable")), "over-long prompt was written");
+    assert(limited.written.join() === "replit", "a package that fits was stopped by one that does not");
     console.log("self-test ok");
   } finally {
     rmSync(root, { recursive: true, force: true });

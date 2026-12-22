@@ -2,9 +2,11 @@
 // without a native zip binary. No dependencies beyond Node 18+.
 import { crc32, gzipSync } from "node:zlib";
 
+// A zip keeps a time with no time zone. It is written in UTC, so that the same export time
+// gives the same bytes wherever the export runs.
 const dosTime = (date) => {
-  const t = ((date.getHours() & 0x1f) << 11) | ((date.getMinutes() & 0x3f) << 5) | ((date.getSeconds() / 2) & 0x1f);
-  const d = (((date.getFullYear() - 1980) & 0x7f) << 9) | (((date.getMonth() + 1) & 0xf) << 5) | (date.getDate() & 0x1f);
+  const t = ((date.getUTCHours() & 0x1f) << 11) | ((date.getUTCMinutes() & 0x3f) << 5) | ((date.getUTCSeconds() / 2) & 0x1f);
+  const d = (((date.getUTCFullYear() - 1980) & 0x7f) << 9) | (((date.getUTCMonth() + 1) & 0xf) << 5) | (date.getUTCDate() & 0x1f);
   return { t, d };
 };
 
@@ -62,10 +64,24 @@ function octal(value, length) {
   return buf;
 }
 
-function tarHeader(name, size) {
+// A ustar header holds a path as a name of up to 100 bytes and, when the path is longer, the
+// folders before it as a prefix of up to 155. A path that fits neither way is refused: cut
+// short, it would unpack as a different file.
+function tarPath(path) {
+  if (Buffer.byteLength(path) <= 100) return { name: path, prefix: "" };
+  for (let at = path.indexOf("/"); at !== -1; at = path.indexOf("/", at + 1)) {
+    const prefix = path.slice(0, at);
+    const name = path.slice(at + 1);
+    if (name && Buffer.byteLength(prefix) <= 155 && Buffer.byteLength(name) <= 100) return { name, prefix };
+  }
+  throw new Error(`The path ${path} is too long for a tarball. Give the file a shorter name.`);
+}
+
+function tarHeader(path, size) {
   const buf = Buffer.alloc(512);
-  const safe = name.replace(/\\/g, "/");
-  buf.write(safe.slice(0, 100), 0);
+  const { name, prefix } = tarPath(path.replace(/\\/g, "/"));
+  buf.write(name, 0);
+  buf.write(prefix, 345);
   octal(0o644, 8).copy(buf, 100);
   octal(0, 8).copy(buf, 108);
   octal(0, 8).copy(buf, 116);

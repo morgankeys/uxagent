@@ -104,12 +104,14 @@ export function guidelineFiles(config) {
   return [...ordered, ...all.filter((g) => !ordered.includes(g)).sort((a, b) => a.id.localeCompare(b.id))];
 }
 
+// The filled guidelines, in export order. `label` is what a message calls the guideline
+// (see guidelineFiles).
 export function readGuidelines(config) {
-  return guidelineFiles(config).flatMap(({ id, path }) => {
+  return guidelineFiles(config).flatMap(({ id, path, label }) => {
     const content = cleanGuideline(readFileSync(path, "utf8"));
     if (!content) return [];
     const title = id.charAt(0).toUpperCase() + id.slice(1);
-    return [{ id, file: basename(path), title, content }];
+    return [{ id, file: basename(path), label, title, content }];
   });
 }
 
@@ -262,6 +264,11 @@ function fileStem(file) {
   return basename(file).replace(/\.json$/i, "").replace(/\.tokens$/i, "");
 }
 
+// A guess for token JSON that keeps its modes in the first path segment (`light.color.x`,
+// `dark.color.x`): when the same rest-of-path sits under more than one first segment in a
+// file, those segments are modes. Only for files that do not say which mode they hold: in a
+// Figma variables export the first segment is a group, and `radius.sm` beside `spacing.sm`
+// would read as two modes of `sm`.
 function applyStructuralModes(list) {
   const tails = new Map();
   for (const token of list) {
@@ -281,9 +288,19 @@ function applyStructuralModes(list) {
   }
 }
 
-// Tokens with a CSS value. Modes come from a value that maps mode names to values,
-// from a repeated first path segment in one file, or from the same path in files
-// whose names differ. Selectors are chosen later; this only names the modes.
+// The mode a Figma variables export holds. Figma writes one file per mode and names the mode
+// at the top of the file. null for token JSON from anywhere else.
+function declaredMode(parsed) {
+  const name = parsed?.$extensions?.["com.figma.modeName"];
+  return typeof name === "string" && name.trim() ? name.trim() : null;
+}
+
+// Tokens with a CSS value. Modes come from a value that maps mode names to values, or from
+// the same path in more than one file: each file's mode is the one it declares (a Figma
+// variables export) or else its file name. A file that declares no mode may also keep its
+// modes in the first path segment (see applyStructuralModes). A token found in one mode only
+// is a plain token, so a collection with a single mode has no modes. Selectors are chosen
+// later; this only names the modes.
 export function readTokens(config, warn = () => {}) {
   const flat = [];
   for (const file of tokenDirs(config).flatMap((dir) => walk(dir, ".json"))) {
@@ -296,20 +313,22 @@ export function readTokens(config, warn = () => {}) {
     }
     const found = [];
     flatten(parsed, [], found);
-    const stem = fileStem(file);
+    const declared = declaredMode(parsed);
+    const stem = declared ?? fileStem(file);
     for (const token of found) {
       if (isModeMap(token.raw, token.type)) {
         for (const [mode, raw] of Object.entries(token.raw)) {
-          flat.push({ ...token, raw, mode, stem, segments: [...token.segments] });
+          flat.push({ ...token, raw, mode, stem, declared, segments: [...token.segments] });
         }
       } else {
-        flat.push({ ...token, mode: null, stem, segments: [...token.segments] });
+        flat.push({ ...token, mode: null, stem, declared, segments: [...token.segments] });
       }
     }
   }
 
   const byStem = new Map();
   for (const token of flat) {
+    if (token.declared) continue;
     const list = byStem.get(token.stem) ?? [];
     list.push(token);
     byStem.set(token.stem, list);
