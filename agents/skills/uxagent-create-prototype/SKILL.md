@@ -36,9 +36,10 @@ words joined by dashes, such as `checkout-redesign`. Say where the folder will b
 
 Then ask whether they already have a design system, in Figma or in code. If they do, the
 answer is `none`, and [`/uxagent-setup`](../uxagent-setup/SKILL.md) brings theirs in
-afterwards. If they don't, offer the starters `npx uxagent setup --help` lists, each in
-one line (shadcn/ui: React components on Tailwind, a neutral theme in Light and Dark, and a
-Figma file to copy), and say a starter is copied once and is theirs to change after.
+afterwards. If they don't, offer the starters, each in one line (shadcn/ui: React
+components on Tailwind, a neutral theme in Light and Dark, and a Figma file to copy), and
+say a starter is copied once and is theirs to change after. The command lists the starters
+it has in its `--starter` question when it is run without that answer.
 
 With a starter, ask how they want its components in code. Recommend `default` (the
 starter's own stack: each React prototype gets its components); `none` gives a written
@@ -50,13 +51,15 @@ description of each component instead, for a team that will build them in anothe
 npx uxagent create-prototype <name> --starter <name|none> [--starter-stack <default|none>] --packages add
 ```
 
-`--starter` and `--starter-stack` are the answers from step 1. Without them, setup asks.
+`--starter` and `--starter-stack` are the answers from step 1. Without them, the command
+asks: with no terminal it prints the question, creates nothing, and exits with code 3.
 
 `--packages add` installs uxagent and the packages its design check runs on into the new
 workspace. They are development tools and never part of what the user builds. It needs an
-internet connection. Use `--packages skip` only if the user asks, or there is no
-connection: the workspace is still created, and
-`npx uxagent setup --packages add` adds them later.
+internet connection. `--packages skip` leaves them out, and works only where uxagent is
+already installed for the new folder (in a folder above it, say). Run through `npx` with
+nothing installed, it stops and creates nothing, because a workspace cannot be set up
+without uxagent: with no connection, wait for one.
 
 Read everything it prints, then act on it:
 
@@ -65,7 +68,7 @@ Read everything it prints, then act on it:
 | `Question:` blocks, and it exited with code 3 | Nothing was created. Ask the user the question in plain words, then run the command again with the flag its `Answer with:` line names. |
 | "already exists here" | A folder of that name is there. Ask for another name. Do not delete the folder. |
 | "is inside a uxagent project" | Run it from a folder outside that project. |
-| "needs these places to itself" | It was run with no name, in a folder that has files where the workspace's own would go. Nothing was written. Read the user the list, and offer a new folder with a name instead. Never move or delete their files to make room unless they ask. |
+| "needs these places to itself" (or "this place") | It was run with no name, in a folder that has files where the workspace's own would go. Nothing was written. Read the user the list, and offer a new folder with a name instead. Never move or delete their files to make room unless they ask. |
 | "Not saved in git" | The workspace is set up, but the first commit was not made. The lines after it say why and give the commands. If git needs the user's name and email, ask for them and run the `git config` lines it shows; then run the commit. |
 | "one step did not finish" | The workspace is there. The lines above say which step (usually adding packages, when there is no connection) and what to run. |
 | "The workspace is in …" | It worked. Go on to step 3. |

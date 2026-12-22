@@ -227,7 +227,13 @@ Every file setup writes is one of four kinds, and the lock records which.
 
 These promises hold for every kind:
 
-- Setup never writes outside the project root.
+- Setup never writes outside the project root, and never through a link that leaves it:
+  a path that is, or goes through, such a link stops the run before anything changes.
+- A marker that lost its partner (`uxagent:start` with no `uxagent:end`, or the reverse)
+  stops the run too: with one astray, setup cannot tell its section from the project's
+  text. `--check` reports it.
+- A file with CRLF line endings is compared as if it had LF, and a rewritten section
+  keeps the file's own endings.
 - Setup never writes, resets, or removes anything in `.uxagent/customizations/`, apart
   from seeding the one README there on a first run.
 - A file at a library or generated path that uxagent did not write is never touched, by
@@ -340,11 +346,17 @@ have, and deals with missing packages:
 
 On a first run in Production mode, in a folder that is not in a git repository, setup
 offers to start one (`--git <init|skip>`). `init` runs `git init` and commits nothing.
-Prototype mode starts the repository and makes the first commit without asking.
+Prototype mode starts the repository and makes the first commit without asking. That
+commit holds the workspace's own folders whole (`.uxagent/`, the two content folders, and
+the prototypes folder, each empty or absent before the run), so a starter's built tokens
+and its Figma file are in it.
 
 The package manager is told by the nearest lockfile, from the project up to the root of
 its git repository (`packageManager()` in `src/setup/packages.mjs`), so a project inside
-a pnpm, Yarn, or Bun workspace is not given npm.
+a pnpm, Yarn, or Bun workspace is not given npm. At the root of a pnpm or Yarn 1
+workspace the command carries `-w` or `-W`. On Windows the package manager is run through
+the shell (`runCommand()`). A project on Yarn Plug'n'Play has no `node_modules`, so setup
+stops and says to set `nodeLinker: node-modules`.
 
 ### Options
 
@@ -430,9 +442,13 @@ and `src/setup/starter-checks.mjs`.
     nothing else.
   - `default`, in Prototype mode: only the registry rows. `stack-setup` reads
     `starter.stack` and gives every prototype it adds Tailwind and the fonts (`styling`
-    in `stack.json`), the stylesheet, and the Vite config (`templates/vite.config.<stack>.ts`);
+    in `stack.json`), the stylesheet, the Vite config
+    (`templates/vite.config.<stack>.ts`), and a starter page written in Tailwind classes;
     a React one also gets the files, `components.json`, the `@` alias, and every package
-    in `stack.json`. It reads the starter's folder as data, from the installed package.
+    in `stack.json`, and each component's file is added to the Code cell of its registry
+    row (`scripts/uxagent-stack-setup/registry.mjs`). A row the project changed is left
+    and named, and `--remove` takes the paths out again. It reads the starter's folder as
+    data, from the installed package.
 
   The shadcn starter's `stacks/` is written by `npm run refresh-shadcn`
   (`tools/refresh-shadcn.mjs`) from shadcn's repository at the commit pinned in
@@ -637,8 +653,10 @@ project on another stack customizes the script: `npx uxagent customize scripts/<
 ### The token pipeline
 
 `scripts/design-tokens/`, contract in `agents/skills/design-tokens/SKILL.md`. The build
-unpacks each Figma export zip in `design-system/tokens/` into `unpacked/<collection>/`
-(committed, so a token change is a readable diff), writes every variable as
+reads each Figma export zip in `design-system/tokens/`, and once the export has no
+problems unpacks it into `unpacked/<collection>/` (committed, so a token change is a
+readable diff; a build that stops leaves it untouched, and a folder there with no zip is
+still built, with a note), writes every variable as
 `--<namespace>-<name>` in `tokens.css`, and writes `manifest.json`, which the validator
 reads for Figma scopes. The namespace is `tokens.namespace` (default `ds`); a prefix an
 export declares never overrides it. Each collection's default mode goes under `:root`, and
@@ -646,7 +664,8 @@ other modes under `[data-<namespace>-<collection>="<mode>"]` or where the settin
 them. The alpha guard (`guard.mjs`) fails the build when a translucent colour lost its
 alpha. `design-tokens rename-namespace` rewrites a prefix through the apps' code and the
 design-system and UX folders (guidelines, backlog, review findings), skipping the token
-folder and the export folder, which are rebuilt.
+folder and the export folder, which are rebuilt. It lists, and does not rewrite, the mode
+attributes and style classes that carry the prefix.
 
 `design-tokens review` (`review.mjs`) lists the token uses for the agent's review to
 judge, and judges nothing. Its default scope is the uncommitted changes, or the last
@@ -718,7 +737,10 @@ Every script that reads the registry (the validator, `design-catalog`, `figma-co
 is. An inventory table has a Component column and a Code column; every such table in the
 file is read, and `design-add-components` adds rows to the first. Tables inside code
 fences and HTML comments are not read. `design-add-components` keeps the code that writes
-rows, and edits the file line by line.
+rows, and edits the file line by line. `stack-setup` edits only Code cells, in a workspace
+started from a starter (`scripts/uxagent-stack-setup/registry.mjs`). `design-catalog`
+takes every row whose code path exists as a registered component, whatever the file's
+name; the PascalCase rule only finds files that are not in the registry.
 
 ### The export
 
@@ -753,7 +775,10 @@ names it.
   `check`, adds its global stylesheet and build output to `validate`, and runs setup. The
   token `@import` is written commented out until `tokens.css` exists. In Production mode
   it exits 2. `stack-setup --remove <name>` undoes it: after a yes (`--yes`), it deletes
-  `Code/<name>/`, removes the app and its `validate` lines, and runs setup. It deletes only
+  `Code/<name>/`, removes the app, its `validate` lines, and its starter components' paths
+  in the registry, and runs setup. On Windows it starts npm through a shell
+  (`commandLine()` in `index.mjs`), because `npm.cmd` cannot be started without one. It
+  deletes only
   a folder directly under the prototypes folder.
 - `UXAGENT_PACKAGE` names where to install uxagent from (a tarball, a folder, or a git
   URL). `create-prototype` runs before uxagent is installed anywhere, so it is how an

@@ -73,7 +73,7 @@ npx uxagent@next create-prototype my-idea --starter shadcn --starter-stack defau
 npx uxagent update
 ```
 
-This installs the newest version (the newest alpha, while you are on one) and runs setup. If you customized a skill or script, it tells you which ones UX Agent changed, so you can bring the changes across.
+This installs the newest version and runs setup. While you are on an alpha, that is the newest alpha, or the release once it is out. If you customized a skill or script, it tells you which ones UX Agent changed, so you can bring the changes across.
 
 # Features
 

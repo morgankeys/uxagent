@@ -82,7 +82,6 @@ screenshot. Ctrl+C captures the entire screen without opening the menu.
   `mcp.figma.com` as it loads.
 - The package gates itself to `localhost`, but uxagent still requires the dev-only import
   and the build check above.
-- Example: `src/scripts/figma-capture.ts` in the example site.
 
 Get it: npm [`figma-capture-button`](https://www.npmjs.com/package/figma-capture-button) ·
 [source and usage](https://github.com/Anna-Arteeva/figma-capture-button).
@@ -153,8 +152,9 @@ project's components instead of generic markup. Wired to the app's `connect` rol
 up by [`figma-connect`](../skills/figma-connect/SKILL.md). Facts below were checked
 against Figma's docs in December 2026.
 
-- **Template files for every stack.** A template file (`<Component>.figma.ts`, or
-  `.figma.js`) starts with a `// url=<node link>` comment and builds the snippet with
+- **Template files for every stack.** A template file (named after the component's file:
+  `Button.figma.ts`, or `.figma.js`) starts with a `// url=<node link>` comment and builds
+  the snippet with
   `figma.code` from the instance's properties (`getEnum`, `getBoolean`, `getString`,
   `getInstanceSwap`, …). Figma calls them the recommended approach and the only actively
   maintained one: the React, HTML, SwiftUI, and Compose parsers stopped receiving updates
@@ -258,8 +258,10 @@ settings and checks that it runs.
 - **The rules.** One rule per rule in the contract and per token usage rule. Each reads
   the token manifest and the token usage map. Rule ids match the contract's, because
   rationale is matched on them.
-- **Its own config.** It extends `lint`'s Stylelint config and adds its rules at warning
-  severity. `lint`'s config never loads them.
+- **Its own config.** The validator runs with a config of its own: its rules and nothing
+  else, the scoping rules as errors and the rest as warnings. It never loads `lint`'s
+  Stylelint config, and `lint`'s config never loads its rules. Only the editor config
+  (below) can put the two together.
 - **The wrapper is the command.** It runs Stylelint through its Node API (`stylelint.lint`),
   keeps only results from its own rules, and maps each to a backlog entry. It adds the
   checks that are not about one file (`token-unclassified`, and the warning for a
@@ -283,9 +285,10 @@ settings and checks that it runs.
 - **Needs Node.** Node 22.22 or later. A project on a stack without Node can write a
   validator in the stack's language against the same contract and run that in its
   place.
-- **What it can't see:** utility classes written in markup (Tailwind and the like), and
-  styles written in JavaScript other than `style={{ … }}` objects in `.jsx` and `.tsx`
-  files: styled-components, Emotion, an `sx` prop, and any value that is computed.
+- **What it can't see:** utility classes written in markup, except Tailwind 4 classes
+  with the class checks on ([Tailwind projects](design-in-code.md#tailwind-projects)),
+  and styles written in JavaScript other than `style={{ … }}` objects in `.jsx` and
+  `.tsx` files: styled-components, Emotion, an `sx` prop, and any value that is computed.
 
 ### Prettier + ESLint
 
@@ -298,14 +301,17 @@ framework's own plugins for each (its file types and template syntax).
 
 ### `git diff --exit-code` in CI
 
-Run after `build` and the validator. Fails the job when a tracked generated file (the unpacked
-token JSON, the deviations backlog) is stale, without failing on deviations themselves.
+Run after the validator, and after `npx uxagent design-tokens` where CI runs it. Fails the
+job when a tracked generated file is stale (the deviations backlog; with the token step,
+the token CSS, the manifest, and the unpacked token JSON), without failing on deviations
+themselves. An app's `build` reads the committed token CSS and does not rebuild it.
 
 ### `git merge-tree --write-tree`
 
 Tests whether two branches merge cleanly without touching the working tree. The
-[`/uxagent-pr` skill](../skills/uxagent-pr/SKILL.md) uses it to check a branch against its base and
-against other open work.
+[`/uxagent-pr` skill](../skills/uxagent-pr/SKILL.md) (the `workflow` module; not installed
+where that module is off) uses it to check a branch against its base and against other
+open work.
 
 ## Editor
 

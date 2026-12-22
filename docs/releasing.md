@@ -300,7 +300,8 @@ coming from a tarball installs the alpha the same way; setup brings the project 
 with whatever version is installed.
 
 `npx uxagent update` moves a tester to the newest alpha: when the installed version is a
-pre-release, it follows the `next` tag instead of `latest`, and it never installs a
+pre-release, it takes the higher of the `next` and `latest` tags (so an alpha tester
+reaches 0.1.0 when it is released), and it never installs a
 version older than the installed one. A tester on a tarball of a newer commit has the
 version in that commit's `package.json`; when that is later than npm's newest alpha,
 `update` says so and installs nothing, and the tester moves to npm with

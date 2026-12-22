@@ -60,11 +60,15 @@ Read everything it prints, then act on it before going further:
 | `Question:` blocks, and it exited with code 3 | It changed nothing and is waiting for answers. See "When setup asks" below. |
 | "stopped before changing anything", with files in `.uxagent/.library/` | A file in uxagent's library was edited in this project. Setup does not overwrite it, and changed nothing. See "When a library file was edited" below. |
 | "updated from uxagent X to Y", or "Since X, uxagent changed its own version of …" | A newer uxagent was installed and setup has just brought the project along. Carry on with [`/uxagent-update`](../uxagent-update/SKILL.md) from its step 3. |
-| "Changed in this project, and left as it is" | A stub, a Cursor rule, or an entry file setup wrote was edited here. Setup left it alone. Mention it; `npx uxagent setup --reset <file>` takes uxagent's version back if the user wants that. |
+| "Changed in this project, and left as it is" (or "as they are") | A stub, a Cursor rule, or an entry file setup wrote was edited here. Setup left it alone. Mention it; `npx uxagent setup --reset <file>` takes uxagent's version back if the user wants that. |
 | "Left alone: … the project has its own … skill" | Nothing. The project's skill of that name wins; uxagent's is not offered to that tool. Mention it once if the user may not know. |
 | "uxagent setup: stopped. Nothing was changed.", with an install command | uxagent itself is not installed in this project and adding it was declined. Nothing can be set up without it: see the question about it below. |
+| "has a `<!-- uxagent:start -->` line with no …", or the same of `uxagent:end` | A marker of setup's section in `AGENTS.md`, `.gitignore`, or an entry file lost its partner, so setup cannot tell its section from the project's text. Nothing was changed. Show the user the file, remove the stray marker line or put the missing one back, and run setup again. Do not delete the text around it. |
+| "This project uses Yarn Plug'n'Play" | The project keeps no `node_modules` folder, and uxagent's scripts run from it. Nothing was changed. Tell the user what it asks for (`nodeLinker: node-modules` in `.yarnrc.yml`, then `yarn install`) and let them decide: it changes how their project installs packages. |
+| "git does not ignore node_modules/" | Packages were just installed and would show up as files to commit. Offer to add the line it shows to `.gitignore`. |
+| "Note: this project is already set up, so `--…` was not used" | A first-run answer was given on a later run. Nothing is wrong; the note says how to make that change now. |
 | "Not installed: …" | Some packages the scripts need are missing. The commands it names will not run until they are added; see the packages question below. |
-| "a prototype workspace needs these places to itself", or "Prototype mode needs a folder with no code in it" | A prototype workspace was asked for in a folder that cannot be one. Nothing was written. Read the user what it listed, and offer what it offers: a new folder ([`/uxagent-create-prototype`](../uxagent-create-prototype/SKILL.md)), or Production mode here. Never move or delete their files to make room unless they ask. |
+| "a prototype workspace needs these places to itself" (or "this place"), or "Prototype mode needs a folder with no code in it" | A prototype workspace was asked for in a folder that cannot be one. Nothing was written. Read the user what it listed, and offer what it offers: a new folder ([`/uxagent-create-prototype`](../uxagent-create-prototype/SKILL.md)), or Production mode here. Never move or delete their files to make room unless they ask. |
 | "is moved across by hand" | The user chose to migrate an old prototyping-kit workspace. Nothing was changed; the numbered steps say what goes where. Offer to do them with the user. |
 | "Started the design system from the … starter" | A starter was applied. Its files are the project's now. Any "Kept this project's …" lines under it are settings the project had already, which the starter would have set differently: mention them. Then check "Left alone" for the starter's files (below). |
 | "Left alone: … the … starter has its own version, but a file was already here" | The starter was applied over files the project already had, and setup didn't write over them. Offer to reconcile each one: read both (the starter's version is in the `uxagent` package's `starters/` folder, under `node_modules/`), say what differs, and ask whether to merge the starter's into theirs or keep theirs. Change nothing without a yes. |
@@ -113,7 +117,7 @@ again with their answers, as the last lines of the output show. How to put each 
 - *Starting a git repository.* The folder is not one yet. Say what git gives them: every
   change you make can be looked at before it is kept, and undone afterwards. Setup only
   runs `git init`; it commits nothing. Recommend yes. Say that you can look after branches
-  and commits for them later (the `workflow` module, which step 6 offers). If they say
+  and commits for them later (the `workflow` module, which step 7 offers). If they say
   no, carry on, and record `project-git` as `opted out`.
 - *Where the design-system files go.* Their repo already has a `design-system/` folder in
   use. Suggest a folder beside their docs, and say it can be moved later.
@@ -301,8 +305,8 @@ after each. Before each one, say in a sentence what it is for; after it, say wha
 - **Required items:** set them up without asking the user to decide, and say in a
   sentence what each guards against.
 - **A script that does not fit the stack:** uxagent's scripts run from the installed
-  package, and are written for a Node project styled with CSS, CSS modules, or Svelte,
-  Vue, or Astro style blocks. Where a skill says its script needs changing for this
+  package, and are written for a Node project styled with CSS, CSS modules, Svelte,
+  Vue, or Astro style blocks, or Tailwind 4. Where a skill says its script needs changing for this
   stack, make the script the project's own first
   (`npx uxagent customize scripts/<name>`, see
   [`/uxagent-customize`](../uxagent-customize/SKILL.md)), and change that version, never
