@@ -269,7 +269,7 @@ export function desired(config, lock, { starter = null, stack = null } = {}) {
 
   // A starter's file takes the place of setup's own seed at the same path.
   // So does a file of the stack chosen for it.
-  const fromStarter = new Map([...starterSeeds(starter, paths), ...(starter ? stackSeeds(starter, stack, config) : [])]);
+  const fromStarter = new Map([...starterSeeds(starter, paths, stack), ...(starter ? stackSeeds(starter, stack, config) : [])]);
   for (const [rel, source] of fromStarter) seeds.set(rel, source);
 
   return { library, generated, blocks, seeds, fromStarter: new Set(fromStarter.keys()), kept, skills, scripts, customized };

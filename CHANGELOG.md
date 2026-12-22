@@ -65,7 +65,8 @@ The first release.
   fonts, and a React one the components. `none` writes a description of each component
   in `design-system/components/` instead, to build in any stack. Either way, each
   component gets a row in the registry, and the design system's README and its colour,
-  type, shape and layout guidelines are shadcn/ui's own, written for its tokens.
+  type, shape and layout guidelines are shadcn/ui's own, written for its tokens. The
+  README and `starter.md` describe the choice made: copied components, or descriptions.
 - Styles that don't come through from Figma, such as an animation or a mask, can live in
   `design-system/supplemental/` as CSS files. They are part of the design system: the
   validator doesn't check them, and code may use the CSS variables they define. The

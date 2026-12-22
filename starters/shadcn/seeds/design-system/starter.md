@@ -1,11 +1,22 @@
 # Starter: shadcn/ui
 
-This design system started from uxagent's shadcn/ui starter: shadcn/ui on Tailwind v4,
-with the neutral theme in Light and Dark. Setup copied the starter once, when the project
+This design system started from uxagent's shadcn/ui starter: shadcn/ui with the neutral
+theme in Light and Dark. Setup copied the starter once, when the project
 was set up. Every file it wrote belongs to this project now, so change them as you like.
 Later versions of the starter don't reach this project, and setup never applies a starter
 again. `starter` in `.uxagent/config.json` records which starter it was, and from which
 uxagent version.
+
+## The components
+
+<!-- if:components -->
+The starter's components are React on Tailwind v4. In a prototype workspace, each React
+prototype gets its own copy in `components/ui/` when `/uxagent-stack-setup` adds it. In
+Production mode, setup copied them into the app.
+<!-- else -->
+The project was set up without the starter's component code. Each component is described in
+`design-system/components/` instead, to build in any stack.
+<!-- endif -->
 
 ## The Figma file
 
@@ -43,9 +54,14 @@ the parts it can't easily work out:
   all.
 - The `figma-only/` group draws what Figma can't (Dark fills with alpha, ring colours).
   It is never exported. Change it only to match a `Theme` change.
+<!-- if:components -->
 - `npx uxagent design-tokens` turns the exported `Theme` variables into `theme.css`,
   with literal values (an alias to `Tailwind` becomes Tailwind's value), and maps the
   namespaced names to Tailwind's for its utilities.
+<!-- else -->
+- `npx uxagent design-tokens` turns the exported `Theme` variables into `tokens.css`,
+  with literal values (an alias to `Tailwind` becomes Tailwind's value).
+<!-- endif -->
 
 ## Credits
 

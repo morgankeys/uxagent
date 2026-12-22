@@ -40,9 +40,8 @@ section of `AGENTS.md`.
 
 - **Do** pick the step by what the element is (the table above), so the same kind of thing
   always has the same corner.
-- **Don't** use arbitrary radii (`rounded-[4px]`). A few of shadcn's components do
-  (Checkbox's `rounded-[4px]`, the chart legend's `rounded-[2px]`); treat them as
-  exceptions to keep, not a pattern to copy.
+- **Don't** use arbitrary radii (`rounded-[4px]`). A radius the scale lacks is a gap to
+  raise, not to write.
 
 ## Open questions
 

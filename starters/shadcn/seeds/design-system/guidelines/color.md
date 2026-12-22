@@ -35,20 +35,21 @@ and the `-foreground` that goes on it.
 | Border | `color/border` | `border-border` (the default border) | Dividers and the edges of cards and tables | Form fields: use Input |
 | Input | `color/input` | `border-input` | The edges of inputs, selects and textareas | Containers |
 | Ring | `color/ring` | `ring-ring`, `outline-ring` | Focus rings | Decoration |
-| Chart | `color/chart-1` … `color/chart-5` | `fill-chart-1`, `var(--chart-1)` | Data series in charts, in order | Interface elements |
+| Chart | `color/chart-1` … `color/chart-5` | `fill-chart-1`, `var(--ds-color-chart-1)` | Data series in charts, in order | Interface elements |
 | Sidebar | `color/sidebar`, `color/sidebar-*` | `bg-sidebar`, `text-sidebar-foreground`, … | The Sidebar component and what is in it | The rest of the page |
 
 ## States and overlays
 
 - **Hover** darkens or lightens with opacity on the same role (`hover:bg-primary/90`), or
   moves to Accent for neutral items (`hover:bg-accent`).
-- **Focus** is a ring in the Ring role at half opacity (`focus-visible:ring-[3px]
+- **Focus** is a ring in the Ring role at half opacity (`focus-visible:ring-focus
   focus-visible:ring-ring/50`), with the border set to Ring. In Figma it is the `ring/focus` effect style.
 - **Invalid** is a ring in Destructive (`aria-invalid:ring-destructive/20`, 40% in Dark),
   with the border set to Destructive. In Figma it is `ring/invalid`.
 - **Disabled** is the same colors at half opacity (`disabled:opacity-50`), never a role of
   its own.
-- **Overlays** behind dialogs and sheets are black at 50% (`bg-black/50`).
+- **Overlays** behind dialogs and sheets use the Overlay role (`color/overlay`,
+  `bg-overlay`), black at 50%.
 
 ## Themes
 
@@ -64,11 +65,11 @@ components there.
 - **Do** pair a surface with its own foreground (`bg-card text-card-foreground`). Each
   pair is checked for contrast together.
 - **Do** add a role to the `Theme` collection in Figma when nothing fits, and export again.
-  A new role reaches code through `theme.css`.
+  A new role reaches code through the generated token CSS.
 - **Don't** use Tailwind's palette classes (`bg-neutral-900`, `text-red-600`) in
   components. They skip the roles, so they don't follow Dark or a change of theme.
 - **Don't** write color values or new variables in the global stylesheet. Theme values
-  live in the tokens; the stylesheet only imports `theme.css`.
+  live in the tokens; the stylesheet only imports the generated token CSS.
 
 ## Open questions
 
