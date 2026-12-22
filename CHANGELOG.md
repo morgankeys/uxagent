@@ -32,7 +32,7 @@ The first release.
 - `npx uxagent customize` makes a skill or script the project's own, and the change log
   shows what a later release changed in it.
 
-## 0.1.0-alpha.2 (unreleased)
+## 0.1.0-alpha.2 (2026-12-22)
 
 - `npx uxagent design-tokens` can build a Tailwind v4 theme, for the shadcn starter. Set
   `tokens.engine` to `"tailwind"` in `.uxagent/config.json`. The Figma collection named
