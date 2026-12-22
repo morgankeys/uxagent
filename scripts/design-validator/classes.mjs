@@ -124,6 +124,7 @@ export async function checkClasses(settings) {
       out.notes.push(`The classes of the app \`${app.name}\` were not checked: Tailwind could not compile ${app.entries[0]} (${String(err.message).split('\n')[0]}). Fix that, then run it again.`);
       continue;
     }
+    if (judge.primitiveError) out.notes.push(`In the app \`${app.name}\`, \`primitive-class\` was not checked: without Tailwind's default values, a stylesheet ${app.entries[0]} imports no longer compiles (${judge.primitiveError}). That is usually an \`@apply\` of a Tailwind default in an imported file; the other class rules ran.`);
     out.apps.push(app.name);
     await checkApp(settings, app, judge, out);
   }

@@ -520,6 +520,10 @@ the class checks are an opt-in: `validate.tailwind.classes: true`. An app uses T
 its `package.json` lists `tailwindcss` and one of its global stylesheets imports it. The
 checks need Tailwind 4, which the validator loads from the app's own `node_modules`.
 
+Classes are read from `class` and `className` attributes, from `cn()`, `cva()` and the
+like, and from `@apply` in stylesheets and in components' `<style>` blocks. A class built
+at run time (`"bg-" + color`, `` `bg-${color}` ``) is counted, never guessed at.
+
 ### Tailwind rules
 
 Every one is a deviation: in the backlog, exempted only with a `why`.
