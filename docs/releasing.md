@@ -222,9 +222,9 @@ That is the first alpha on npm (see "Alpha testing"), or 0.1.0 if there is none.
    that no release uses within 48 hours of being added expires; add it again if it did.
 2. In the package's settings, under Publishing access, choose "Require two-factor
    authentication and disallow tokens".
-3. Follow "Each release". For 0.1.0 with no alpha before it, leave out `npm version` and
-   `npm run changes` in step 1: `package.json` already says 0.1.0, and
-   `changes/0.1.0.json` already exists, with `previous: null` as the first release.
+3. Follow "Each release". That day was 0.1.0-alpha.1: its entry,
+   `changes/0.1.0-alpha.1.json`, has `previous: null` as the first release, and every
+   later entry is written by comparing with the tag before it.
 
 ### After 0.1.0 is public
 
@@ -251,15 +251,16 @@ Nothing goes to npm or into `changes/`. From a clean checkout of the commit to t
 ```bash
 git switch main && git pull && npm ci && npm test && npm run test:docs
 npm pack --pack-destination ~/uxagent-tarballs
-mv ~/uxagent-tarballs/uxagent-0.1.0.tgz ~/uxagent-tarballs/uxagent-0.1.0-$(git rev-parse --short HEAD).tgz
+V=$(node -p "require('./package.json').version")
+mv ~/uxagent-tarballs/uxagent-$V.tgz ~/uxagent-tarballs/uxagent-$V-$(git rev-parse --short HEAD).tgz
 ```
 
-Every tarball says 0.1.0, the version in `package.json`, so the commit in the file name
-tells them apart. Send it to the tester, who points `UXAGENT_PACKAGE` at it (an absolute
+Every tarball says the version in `package.json`, so the commit in the file name tells
+them apart. `npm pack` makes the folder when it is not there. Send it to the tester, who points `UXAGENT_PACKAGE` at it (an absolute
 path):
 
 ```bash
-export UXAGENT_PACKAGE=/path/to/uxagent-0.1.0-abc1234.tgz
+export UXAGENT_PACKAGE=/path/to/uxagent-<version>-abc1234.tgz
 
 # In an existing codebase:
 npm install -D "$UXAGENT_PACKAGE"
@@ -278,9 +279,9 @@ An alpha is a release like any other, numbered `0.1.0-alpha.1`, `0.1.0-alpha.2`,
 on: follow "Each release" with that version. The workflow stages a version with a `-` in
 it under the `next` tag, so `latest` does not move, and you approve each one.
 
-- In the first alpha, delete `changes/0.1.0.json` before `npm run changes`. 0.1.0 is not
-  released yet, and an entry for it would ship in every alpha. `npm run changes` writes
-  it again at 0.1.0, comparing with the last alpha's tag.
+- `changes/` holds one entry per version that was released, so there is none for 0.1.0
+  until 0.1.0 itself: `npm run changes` writes it then, comparing with the last alpha's
+  tag.
 - A one-line `CHANGELOG.md` entry is enough for an alpha; the 0.1.0 entry sums them up.
 
 Testers install the alpha by its tag:
@@ -300,6 +301,7 @@ with whatever version is installed.
 
 `npx uxagent update` moves a tester to the newest alpha: when the installed version is a
 pre-release, it follows the `next` tag instead of `latest`, and it never installs a
-version older than the installed one. A tester on a tarball says 0.1.0, which is later
-than any `0.1.0-alpha.N`, so `update` refuses; such a tester moves to npm with
-`npm install -D -E uxagent@next` and then `npx uxagent setup`.
+version older than the installed one. A tester on a tarball of a newer commit has the
+version in that commit's `package.json`; when that is later than npm's newest alpha,
+`update` says so and installs nothing, and the tester moves to npm with
+`npm install -D -E uxagent@next` and then `npx uxagent setup` once that alpha is out.

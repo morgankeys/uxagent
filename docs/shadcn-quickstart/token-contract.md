@@ -33,7 +33,7 @@ below, and nothing in the file binds them directly.
 The palettes are Tailwind 4.3.5's, converted from OKLCH to sRGB. Where two palettes share
 a value (neutral, zinc and mauve at 50), the Theme aliases neutral.
 
-## `Theme` (modes `Light` and `Dark`; 90 variables)
+## `Theme` (modes `Light` and `Dark`; 105 variables)
 
 ### Namespace
 
@@ -206,7 +206,8 @@ different variant.
   components use (with a `leading-none` variant where components set it), and `typography/h1` … `typography/blockquote` from shadcn's Typography
   page. They bind `font/*` and size, weight and line height from Theme.
   Geist has no italic, so the blockquote is upright.
-- **Effect styles (9):** `shadow/2xs` … `shadow/2xl` with Tailwind's values, plus
+- **Effect styles (11):** `shadow/2xs` … `shadow/2xl` with Tailwind's values,
+  `shadow/sidebar-outline` and `shadow/sidebar-outline-hover` for the Sidebar, plus
   `ring/focus` (`ring-ring/50`, spread 3) and `ring/invalid` (`ring-destructive/20`). The
   two rings bind their colour to the Theme variables `figma-only/ring-focus` and
   `figma-only/ring-invalid`. An effect colour bound to a variable takes the variable's
@@ -217,6 +218,6 @@ different variant.
 ## What is raw on purpose
 
 Values with no token are set by hand, and each is listed with its reason in
-[`build-log.md`](build-log.md): arbitrary classes like `rounded-[4px]` and `min-w-5`,
+[`build-log.md`](build-log.md): arbitrary classes like `min-w-5`,
 tracking and leading multipliers with no text style, Sonner's own CSS, and the stand-in
 viewport for overlays.

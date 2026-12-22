@@ -1,7 +1,10 @@
 # Spec: Tailwind checks in the design validator (UXA-29)
 
-Status: decided by Morgan on 2026-12-17 (see [Decisions](#decisions)). Step 2 of the plan,
-`design-tokens --check`, is built (PR #26); the rest is not.
+Status: decided by Morgan on 2026-12-17 (see [Decisions](#decisions)), built, and shipped
+in 0.1.0-alpha.2. UXA-33 changed the theme after this was written: it holds literal values
+under namespaced variables (`--ds-*`) with an `@theme inline` bridge and no bare names,
+and the validator gained `bare-theme-variable`. Where this spec and the contract in
+`agents/reference/design-in-code.md` differ, the contract is right.
 
 In a project whose styling engine is Tailwind, the validator checks the theme and the class
 names, because neither Tailwind nor shadcn does. It compares the theme in code with the Figma

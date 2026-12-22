@@ -19,14 +19,17 @@ UX Agent is designed to leverage AI agents and AI-native IDEs. However, many UX 
 
 # Getting started
 
+> [!important]
+> UX Agent is in alpha. Until 0.1.0 is released, the alphas are published on npm under the `next` tag, and a plain `npm install uxagent` gets an empty placeholder. Use `uxagent@next`, as the commands below do. Expect things to change between alphas; the [changelog](https://github.com/morgankeys/uxagent/blob/main/CHANGELOG.md) says what did.
+
 ## NPM
 Install UX Agent via `npm` in any repository. You will need Node 22.22 or later.
 
 ```
-npm install -D uxagent
+npm install -D -E uxagent@next
 ```
 
-This installs uxagent as a development dependency, so that it doesn't affect your production build.
+This installs uxagent as a development dependency, so that it doesn't affect your production build. `-E` records the exact version, so everyone on the project runs the same alpha.
 
 
 Next, set up UX Agent within the project:
@@ -35,7 +38,7 @@ Next, set up UX Agent within the project:
 npx uxagent setup
 ```
 
-This adds UX Agent's skills and docs to a `.uxagent/` folder, creates starter `design-system/` and `ux/` folders, and adds skill stubs to your agent's skill folders so that all skills are visible to agents by default. It asks before it adds anything to your `package.json`. You can run it again at any time.
+This adds UX Agent's skills and docs to a `.uxagent/` folder, creates starter `design-system/` and `ux/` folders, and adds skill stubs to your agent's skill folders so that the skills are visible to agents by default. It asks before it adds anything to your `package.json`. You can run it again at any time.
 
 Lastly, have your agent run this skill:
 
@@ -51,17 +54,26 @@ You can also handle setup manually: `npx uxagent setup --status` shows what is l
 No codebase yet? Create a prototype workspace:
 
 ```
-npx uxagent create-prototype my-idea
+npx uxagent@next create-prototype my-idea
 ```
 
 This makes a `my-idea` folder with everything set up, including git. Open it in your editor and have your agent run `/uxagent-stack-setup` to create your first prototype, then `/uxagent-setup` to bring in your design system.
+
+## Starting from a starter design system
+No design system yet either? In a folder with no code, setup asks whether to start from a starter. The first one is [shadcn/ui](https://ui.shadcn.com): its tokens, a Figma file to copy, its guidelines, and (if you want them) its components on React, TypeScript, and Tailwind v4. To choose without being asked:
+
+```
+npx uxagent@next create-prototype my-idea --starter shadcn --starter-stack default
+```
+
+`--starter none` brings your own design system instead, and `--starter-stack none` gives you a written description of each component to build in any stack. A starter is copied once: after that every file is yours, and updates never touch it. An existing codebase is never asked, but `npx uxagent setup --starter shadcn` works there too, and never writes over a file.
 
 ## Updating
 ```
 npx uxagent update
 ```
 
-This installs the newest version and runs setup. If you customized a skill or script, it tells you which ones UX Agent changed, so you can bring the changes across.
+This installs the newest version (the newest alpha, while you are on one) and runs setup. If you customized a skill or script, it tells you which ones UX Agent changed, so you can bring the changes across.
 
 # Features
 
@@ -105,7 +117,7 @@ UX Agent's setup skills (see All skills below) are also designed around this use
 
 
 # Compatibility
-UX Agent installs as a dev dependency, so your project needs Node (22.22 or later). Its scripts are written for styles in CSS, CSS modules, or Svelte, Vue, or Astro style blocks, plus inline styles in JSX. Other CSS-in-JS (styled-components, Emotion) is not checked. The validator runs on Stylelint, which stays your project's own dev dependency; setup offers to add it.
+UX Agent installs as a dev dependency, so your project needs Node (22.22 or later). Its scripts are written for styles in CSS, CSS modules, or Svelte, Vue, or Astro style blocks, plus inline styles in JSX. In a project that uses Tailwind 4, the validator also reads class names, and the token pipeline can write a Tailwind theme. Other CSS-in-JS (styled-components, Emotion) is not checked. The validator runs on Stylelint, which stays your project's own dev dependency; setup offers to add it.
 
 While UX Agent is designed for the stack above, it keeps your exported token values as JSON, so you could work with your agent to adapt the token script to produce variables for non-web platforms.
 
@@ -186,7 +198,7 @@ The `design-system/` and `ux/` folders can be renamed or moved in the config. UX
 | `uxagent-create-prototype` | Creates a new prototype workspace in a new folder.                                                                                        |
 | `uxagent-stack-setup`      | Adds a prototype to a workspace: helps you choose a stack, then scaffolds the code. Prototype mode only.                                  |
 | `uxagent-editor-setup`     | Sets up syntax highlighting and lint underlines in your editor.                                                                           |
-| `uxagent-pr`               | Commits your changes, pushes, and opens a pull request.                                                                                   |
+| `uxagent-pr`               | Commits your changes, pushes, and opens a pull request. Part of the `workflow` module, which is on in Prototype mode and off by default in Production mode. |
 | **Design system**          |                                                                                                                                           |
 | `design-tokens`            | Regenerates design tokens from a Figma export. Also reviews whether tokens are used for their intended purpose.                           |
 | `design-validator`         | Sets up the design-system validator and works through what it finds.                                                                      |
@@ -233,8 +245,9 @@ UX Agent keeps every setting for a project in one file, `.uxagent/config.json`. 
 | `figma`    | Links to your Figma files, or `false` if you do not use Figma.                                                     |
 | `modules`  | Turns a part of UX Agent on or off: `tokens`, `validator`, `figma`, `catalog`, `export`, `workflow`, `lint`, `ci`. |
 | `skills`   | Leaves out a single skill.                                                                                         |
-| `tokens`   | The prefix for your CSS variables (`ds` by default), and how each Figma collection and mode is written.            |
-| `validate` | What the validator checks and what it allows: global stylesheets, allowed values, exemptions, allowlisted packages. |
+| `starter`  | The starter design system setup applied, if any. Setup writes it; it is a record, not a setting to change.        |
+| `tokens`   | The prefix for your CSS variables (`ds` by default), how each Figma collection and mode is written, and whether the design system builds on Tailwind (`engine`). |
+| `validate` | What the validator checks and what it allows: global stylesheets, allowed values, exemptions, allowlisted packages, and the Tailwind class checks. |
 
 The `workflow`, `lint`, and `ci` modules are off by default in Production mode and on in Prototype mode. Every option is described in the [configuration reference](https://github.com/morgankeys/uxagent/blob/main/docs/configuration.md).
 
@@ -253,3 +266,5 @@ Working on UX Agent itself? Start with [`AGENTS.md`](https://github.com/morganke
 
 # License
 MIT. See [LICENSE](https://github.com/morgankeys/uxagent/blob/main/LICENSE).
+
+The shadcn/ui starter includes other people's work under the MIT, ISC, and SIL Open Font licences (shadcn/ui, Tailwind CSS, Lucide, and the Geist fonts). Their notices are in [`starters/shadcn/LICENSES.md`](https://github.com/morgankeys/uxagent/blob/main/starters/shadcn/LICENSES.md).

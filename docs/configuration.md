@@ -6,6 +6,11 @@ project: setup never rewrites it. Edit it by hand or let `/uxagent-setup` fill i
 run `npx uxagent setup` again so the skill stubs, rules, and the block in `AGENTS.md`
 follow the change.
 
+Two commands change it when a person asks for what they do, and each says what it
+changed: `npx uxagent setup --starter <name>`, which adds a starter's settings to a
+project that has no design system yet, and `npx uxagent stack-setup`, which records a
+prototype under `apps` (and takes it out again with `--remove`).
+
 This page lists every option. The file's schema, `schema/config.schema.json` in the
 package, describes the same options, and the `$schema` line at the top of the file lets
 an editor check it as you type.
@@ -98,7 +103,8 @@ the Figma setup items are `n/a` and `figma-connect` has nothing to do.
 ## `modules`
 
 Turns a part of uxagent on or off. A module that is off installs none of its skills,
-scripts, stubs, routing rows, or Cursor rules, and its setup items are `n/a`. The docs in
+stubs, routing rows, or Cursor rules, and its setup items are `n/a`. Its commands still
+run when someone types them, because scripts run from the installed package. The docs in
 `.uxagent/.library/context/`, `reference/`, and `prompts/` are written whatever the modules.
 `core` (setup, design-system conventions, guiding users, troubleshooting, the prototype
 commands, and editor setup) is always on and is not listed.
@@ -124,8 +130,8 @@ a yes.
 ## `skills`
 
 Leaves out one skill. Set the skill's name to `false`, for example
-`{ "uxagent-pr": false }`, and run `npx uxagent setup`: its copy, its script, its stubs,
-and its routing row are removed. `true` or a missing key keeps the skill while its module
+`{ "uxagent-pr": false }`, and run `npx uxagent setup`: its copy, its stubs, and its
+routing row are removed. Its command, if it has one, still runs from the package. `true` or a missing key keeps the skill while its module
 is on. A name that is not a skill stops setup with the list of skills, so a typo is not an
 opt-out that does nothing.
 

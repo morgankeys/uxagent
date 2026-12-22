@@ -34,7 +34,8 @@ Text styles (22): `text-xs/normal`, `text-xs/medium`, `text-sm/normal`, `text-sm
 `typography/h1…h4, p, lead, large, small, muted, inline-code, blockquote`. They bind
 `font/sans` or `font/mono`, `text/*`, `line-height/*` and `font-weight/*`, all from Theme.
 
-Effect styles (9): `shadow/2xs, xs, sm, md, lg, xl, 2xl` (Tailwind's values), `ring/focus`
+Effect styles (11): `shadow/2xs, xs, sm, md, lg, xl, 2xl` (Tailwind's values),
+`shadow/sidebar-outline` and `shadow/sidebar-outline-hover`, `ring/focus`
 (`ring-[3px] ring-ring/50`) and `ring/invalid` (`ring-destructive/20`). The two rings' colours
 bind the Theme variables `figma-only/ring-focus` and `figma-only/ring-invalid`, so they
 follow Light and Dark. No shadow is drawn behind its node, as in CSS.

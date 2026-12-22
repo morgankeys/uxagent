@@ -2,8 +2,11 @@
 
 A proposal for UXA-25, UXA-26 and UXA-28, with recommendations for UXA-23 and UXA-24.
 These issues are in the project "Offer a shadcn starter design system and Figma file in
-setup". Nothing here is built yet. Each decision Morgan needs to make is in
-[Decisions for Morgan](#decisions-for-morgan), with a recommendation.
+setup". Status: built, and shipped in 0.1.0-alpha.2 (the code is `src/setup/starters.mjs`,
+`src/setup/starter-checks.mjs`, and `starters/shadcn/`; "Starters" in
+[`../architecture.md`](../architecture.md) describes what was built). The decisions are in
+[Decisions for Morgan](#decisions-for-morgan), each with the recommendation it was made
+from.
 
 A **starter** is a design system that setup can copy into a project that has none: its
 tokens, its Figma file, its docs, and, if the user wants them, its components in code.

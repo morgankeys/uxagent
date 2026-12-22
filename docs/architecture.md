@@ -86,6 +86,7 @@ src/setup/                  setup, update, and customize; they always run from t
   status.mjs                the setup checklist, the status file, and setup --status
   reference.mjs             where the package is, its version, what it ships, blob hashes, the two zones
   starters.mjs              starter design systems: listing them, the question, applying one's settings
+  starter-checks.mjs        the files around a starter's default stack: what setup --check reads, what --starter-config add writes
 src/index.mjs               the package's main export: the config loader
 scripts/<skill name>/       one script per skill that has one; index.mjs exports cli
 agents/                     what agents in a project read
@@ -107,9 +108,11 @@ starters/<name>/            a starter design system, described by its starter.js
   stacks/react/             the default stack: stack.json, the component files, templates
   stacks/generic/           the none stack: a description of each component
   figma/                    the starter's .fig, kept in the repo but left out of the package (setup downloads it)
+  LICENSES.md               the third-party notices for what the starter copies; shipped
 schema/config.schema.json   the JSON schema of .uxagent/config.json
 tools/changes.mjs           npm run changes: writes the change-log entry for a release (not shipped)
 tools/refresh-shadcn.mjs    npm run refresh-shadcn: the shadcn starter's pinned components and descriptions (not shipped)
+tools/tailwind-figma.mjs    writes scripts/design-tokens/tailwind-figma.json from tools/tailwind-figma/Tailwind.tokens.json (not shipped)
 test/<area>/                node --test suites, one folder per area
 test/docs/                  the doc checks (npm run test:docs)
 docs/                       for people working on the package; not shipped
@@ -219,7 +222,7 @@ Every file setup writes is one of four kinds, and the lock records which.
 | --- | --- | --- | --- |
 | **Library** | `.uxagent/.library/skills/*`, `.uxagent/.library/context/*` | uxagent | Replaces it whenever uxagent's version changes. Edited here: stops before changing anything, names the file, and says how to keep the edit (customize the skill) or drop it (`--reset`). |
 | **Generated** | skill stubs, Cursor rules, the entry files setup created | uxagent | Rewrites it from the config while untouched. Changed by a person: leaves it and says so. |
-| **Seeded** | `.uxagent/config.json`, `design-system/README.md`, `design-system/guidelines/*`, the files in `ux/`, the README in `.uxagent/customizations/context/`, the Prototype mode root files | the project | Nothing, ever. Written once when absent and never seeded before, so a seed the project deleted stays deleted and a seed a later version adds still arrives. |
+| **Seeded** | `.uxagent/config.json`, `design-system/README.md`, `design-system/guidelines/*`, the files in `ux/`, the README in `.uxagent/customizations/context/`, the Prototype mode root files | the project | Nothing, ever. Written once when absent and never seeded before, so a seed the project deleted stays deleted and a seed a later version adds still arrives. The one exception is the config when a person runs `setup --starter <name>` in a project with no design system yet: setup adds the starter's settings to it (see "Starters"). |
 | **Marked block** | the uxagent block in `AGENTS.md`, the section in `.gitignore`, a pointer to `AGENTS.md` in an agent entry file the project already had | the project, outside the markers | Rewrites the text between `uxagent:start` and `uxagent:end` on every run. Text outside the markers is never touched. |
 
 These promises hold for every kind:
@@ -341,7 +344,7 @@ Prototype mode starts the repository and makes the first commit without asking.
 
 The package manager is told by the nearest lockfile, from the project up to the root of
 its git repository (`packageManager()` in `src/setup/packages.mjs`), so a project inside
-a pnpm or yarn workspace is not given npm.
+a pnpm, Yarn, or Bun workspace is not given npm.
 
 ### Options
 
@@ -370,7 +373,8 @@ URL) when it is not the npm registry.
 
 A starter is a design system setup can copy into a project that has none: its settings,
 its docs and tokens, its Figma file, and its components. It is a one-time scaffold.
-The spec is [`specs/starters.md`](specs/starters.md); the code is `src/setup/starters.mjs`.
+The spec is [`specs/starters.md`](specs/starters.md); the code is `src/setup/starters.mjs`
+and `src/setup/starter-checks.mjs`.
 
 - **The question.** On a first run in a bare folder, in both modes, setup asks
   `--starter <name|none>` after the mode, with no default. The choices are the folders in
@@ -540,8 +544,10 @@ Three skills have no script, and why:
 
 `core` is always on. The others are on unless the mode or `modules` in the config turns
 them off. A module that is off installs none of its skills, stubs, routing rows, or
-Cursor rules, the launcher does not offer its commands, and its checklist items are
-`n/a`. The docs are written whatever the modules, because they link to each other.
+Cursor rules, and its checklist items are `n/a`. Its commands are still there: scripts
+run from the installed package, so `npx uxagent --help` lists every command and each one
+runs when someone types it. The docs are written whatever the modules, because they link
+to each other.
 
 | Module | Carries | Production default |
 | --- | --- | --- |
@@ -884,12 +890,25 @@ Prototype mode, from an empty folder:
 
 ```bash
 export UXAGENT_PACKAGE=/tmp/uxagent-try/uxagent-<version>.tgz
-npm exec --yes --package="$UXAGENT_PACKAGE" -- uxagent create-prototype my-idea --packages add
+npm exec --yes --package="$UXAGENT_PACKAGE" -- uxagent create-prototype my-idea --starter shadcn --starter-stack default --packages add
 cd my-idea
 npx uxagent stack-setup --name shop --stack react
-npx uxagent design-validator --strict
+npm --prefix Code/shop run build
+npx uxagent design-validator
 npx uxagent setup --check
 ```
+
+Without a terminal, `create-prototype` stops for each answer it was not given, so pass
+`--starter` (and `--starter-stack` with a starter) as above; `--starter none` gives the
+workspace with no design system. With the shadcn starter, `design-validator --strict`
+exits 1 on a fresh prototype: shadcn's own components carry about 69 known deviations,
+and the starter seeds no exemptions for them (decision 6 in
+[`specs/uxa-29-tailwind-validator.md`](specs/uxa-29-tailwind-validator.md)). With
+`--starter none`, `--strict` exits 0.
+
+Setup downloads the starter's Figma file from GitHub at the tag `v<version>`. Before that
+tag is pushed the download fails with a 404 and setup says how to fetch it later; that is
+expected for an unreleased version.
 
 To try an update between two versions:
 
