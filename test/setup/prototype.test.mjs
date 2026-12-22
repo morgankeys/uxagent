@@ -188,6 +188,15 @@ test('files the workspace does not write are left where they are, and .gitignore
   assert.match(out, /3 files or folders that were already here are not in that commit\. `git status` lists them\./);
 });
 
+test('the first commit holds the theme a starter builds, so nothing is left over in an empty folder', async () => {
+  const root = tempRepo();
+  const { code, out } = await setup(root, [...PROTOTYPE, '--starter', 'shadcn', '--starter-stack', 'default'], withGit);
+  assert.equal(code, 0, out);
+  assert.ok(git(root, 'ls-files').out.split('\n').includes('design-system/tokens/theme.css'));
+  assert.equal(git(root, 'status', '--porcelain').out.trim(), '');
+  assert.doesNotMatch(out, /not in that commit/);
+});
+
 test('Prototype mode needs a folder with no code in it', async () => {
   const root = tempRepo(CODEBASE);
   linkPackages(root, ['uxagent']);

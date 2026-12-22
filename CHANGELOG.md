@@ -12,12 +12,16 @@ customized.
 
 - `npx uxagent design-tokens` can build a Tailwind v4 theme, for the shadcn starter. Set
   `tokens.engine` to `"tailwind"` in `.uxagent/config.json`. The Figma collection named
-  `Tailwind` is then Tailwind's own theme: it isn't written, and aliases to it become
-  Tailwind's CSS (`var(--color-neutral-900)`), checked against the installed
-  `tailwindcss`. The design system's own variables stay namespaced, and a bridge maps
-  Tailwind's names onto them (`--color-primary` in `@theme inline`), plus shadcn's plain
-  names for the variables in its theme (`--primary` under `:root` and `.dark`). The
-  file is `theme.css`.
+  `Tailwind` is then Tailwind's own theme: it isn't written, and a variable that aliases
+  it gets a literal value (`oklch(0.205 0 0)`), so updating Tailwind never changes the
+  theme. The design system's variables are namespaced (`--ds-color-primary`), and a bridge
+  maps Tailwind's names onto them (`--color-primary` in `@theme inline`), for classes like
+  `bg-primary`. shadcn's bare names (`--primary`, `--radius`) are not written: the
+  starter's components read the namespaced ones. `ds` is the default namespace; set your
+  own in `tokens.namespace`. The file is `theme.css`.
+- `npx uxagent design-validator` flags shadcn's bare names in code (`bare-theme-variable`:
+  `var(--primary)`, `bg-(--chart-1)`) and says which name to use instead. Code pasted from
+  shadcn that reads them needs that change, because the theme doesn't define them.
 - `npx uxagent design-tokens --check` says whether the token CSS is what the export makes,
   writing nothing, and with the Tailwind engine whether the Tailwind values Figma uses are
   the installed Tailwind's. `--json` prints the details, and `--tailwind-dir` reads
@@ -34,7 +38,8 @@ customized.
 - A starter can offer a choice of how its components get into code:
   `--starter-stack <default|none>`. For shadcn/ui, `default` is shadcn's own stack: every
   shadcn component (pinned copies of its new-york-v4 registry), React, TypeScript,
-  Tailwind v4, and the Geist fonts. In Production mode setup copies them into the app; in
+  Tailwind v4, the Geist fonts, and the `shadcn` package, whose stylesheet has the shimmer
+  and scroll-fade classes some components use. In Production mode setup copies them into the app; in
   a prototype workspace `npx uxagent stack-setup` gives every prototype Tailwind and the
   fonts, and a React one the components. `none` writes a description of each component
   in `design-system/components/` instead, to build in any stack. Either way, each

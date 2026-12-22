@@ -4,6 +4,7 @@
    Tailwind classes. */
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 /* Geist and Geist Mono, the fonts of the design system's Figma file. */
 @import "@fontsource/geist/400.css";

@@ -43,8 +43,9 @@ const REPO = 'https://github.com/shadcn-ui/ui';
 const REGISTRY = 'apps/v4/registry/new-york-v4';
 
 // Packages every default stack has, beside what the components import: Tailwind v4 and
-// its Vite plugin, shadcn's animation utilities, and the fonts the Figma file uses.
-const STACK_PACKAGES = ['tailwindcss', '@tailwindcss/vite', 'tw-animate-css', '@fontsource/geist', '@fontsource/geist-mono'];
+// its Vite plugin, shadcn's animation utilities, shadcn itself for `shadcn/tailwind.css`
+// (the shimmer and scroll-fade classes), and the fonts the Figma file uses.
+const STACK_PACKAGES = ['tailwindcss', '@tailwindcss/vite', 'tw-animate-css', 'shadcn', '@fontsource/geist', '@fontsource/geist-mono'];
 
 const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts }).trim();
 
