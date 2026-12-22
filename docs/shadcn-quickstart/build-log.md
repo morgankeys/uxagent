@@ -1676,6 +1676,7 @@ have no `border` class, so in CSS `focus-visible:border-ring` paints nothing.
 | --- | --- | --- | --- | --- |
 | 2026-12-15 (Figma's export time 21:33 UTC) | `CyjGotTJ6Rzmqu2Xi2GxKg`, after the notes above; Cover frame set as the thumbnail | `starters/shadcn/figma/shadcn UI - Code to Figma.fig` | `7a627e818ed2464bdc0c75b2217d6ba742245e5e43763ab0e417416ddb2ca099` | 828 KB |
 | 2026-12-17 (Figma's export time 00:00 UTC) | `CyjGotTJ6Rzmqu2Xi2GxKg`, with the Credits paragraph on the Cover (`133:136`); Cover is the thumbnail | `starters/shadcn/figma/shadcn UI - Code to Figma.fig` | `19d1d995a0ede6af44276209f92d74de79d20b11bd695c4d1f253def9c18fc0e` | 836 KB |
-| 2026-12-21 (the date of the commit that replaced it, PR #31; Figma's export time was not recorded) | `CyjGotTJ6Rzmqu2Xi2GxKg`, after the `ds` namespace and literal theme values (UXA-33); the Figma version was not recorded | `starters/shadcn/figma/shadcn UI - Code to Figma.fig` | `cc06957d4324bc1da9ddc2765e26eb0e47e72cd30ca12f9893d36c1f951ad4a0` | 837 KB |
+| 2026-12-22 (Figma's export time 04:23 UTC) | `CyjGotTJ6Rzmqu2Xi2GxKg`, with the 15 new Theme variables and the `--ds-` code names; Cover is the thumbnail | `starters/shadcn/figma/shadcn UI - Code to Figma.fig` | `cc06957d4324bc1da9ddc2765e26eb0e47e72cd30ca12f9893d36c1f951ad4a0` | 837 KB |
+| 2026-12-22 (Figma's export time 05:23 UTC) | `CyjGotTJ6Rzmqu2Xi2GxKg`, with the Theme note on Foundations (`110:150`) corrected: 38 colours, `--ds-`, no bare names; Cover is the thumbnail | `starters/shadcn/figma/shadcn UI - Code to Figma.fig` | `39aff03ed6b734e3353e87422033de35e1ed23f9d9866937d5e2db5afe3cf13f` | 838 KB |
 
 Add a row each time the `.fig` is saved again (see "Each release" in `docs/releasing.md`).

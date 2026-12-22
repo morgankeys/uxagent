@@ -429,7 +429,7 @@ and `src/setup/starter-checks.mjs`.
     yet.
   - `default`, afterwards: `setup --check` checks the config around the components
     (`src/setup/starter-checks.mjs`): `components.json`, the global stylesheet (Tailwind,
-    `tw-animate-css`, the theme's import, the dark variant), `theme.css` and its
+    `tw-animate-css`, `shadcn/tailwind.css`, the theme's import, the dark variant), `theme.css` and its
     generated header, `src/lib/utils.ts` exporting `cn`, the `@` alias in `tsconfig.json`,
     `tsconfig.app.json`, and Vite's config, Tailwind's Vite plugin, the packages in
     `stack.json`, and `tokens.engine`. In a prototype workspace each prototype is checked,
@@ -926,7 +926,7 @@ npx uxagent setup --check
 Without a terminal, `create-prototype` stops for each answer it was not given, so pass
 `--starter` (and `--starter-stack` with a starter) as above; `--starter none` gives the
 workspace with no design system. With the shadcn starter, `design-validator --strict`
-exits 1 on a fresh prototype: shadcn's own components carry about 69 known deviations,
+exits 1 on a fresh prototype: shadcn's own components carry about 65 known deviations,
 and the starter seeds no exemptions for them (decision 6 in
 [`specs/uxa-29-tailwind-validator.md`](specs/uxa-29-tailwind-validator.md)). With
 `--starter none`, `--strict` exits 0.

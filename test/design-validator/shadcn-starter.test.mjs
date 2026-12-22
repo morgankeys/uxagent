@@ -30,6 +30,9 @@ test('the shadcn starter\'s components take every value from its theme', async (
   assert.ok(by('dark-variant-on-semantic').length > 0, 'the class checks ran');
   assert.deepEqual(r.scopingErrors, [], 'no style of the starter is in the wrong place');
   assert.deepEqual(by('arbitrary-value').map((d) => `${d.file}: ${d.detail}`), []);
+  // Every class exists, but for a slip of shadcn's own (`origin-top-center`) and the class
+  // Sonner reads. Any other is a stylesheet the starter doesn't import.
+  assert.deepEqual(by('unknown-class').map((d) => d.detail.match(/`([^`]+)`/)[1]).sort(), ['origin-top-center', 'toaster']);
   assert.deepEqual(by('theme-drift').concat(by('primitive-drift'), by('stray-theme-variable')).map((d) => d.detail), []);
   assert.deepEqual(by('primitive-class').map((d) => d.detail.match(/`([^`]+)`/)[1]).sort(), ['group-data-[viewport=false]/navigation-menu:shadow', 'shadow']);
 });

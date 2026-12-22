@@ -134,6 +134,7 @@ export function starterChecks(config, starters) {
       const imports = (name) => new RegExp(`@import\\s+(?:url\\()?["']${escape(name)}["']`).test(body);
       if (!imports('tailwindcss')) gap(css, 'does not import Tailwind', '@import "tailwindcss";');
       if (react && !imports('tw-animate-css')) gap(css, 'does not import tw-animate-css, which the components\' animations use', '@import "tw-animate-css";');
+      if (react && !imports('shadcn/tailwind.css')) gap(css, 'does not import shadcn/tailwind.css, which has the components\' shimmer and scroll-fade classes', '@import "shadcn/tailwind.css";');
       const themeImport = posixRel(path.posix.dirname(css), themeRel);
       const themeLine = `@import "${themeImport.startsWith('.') ? themeImport : `./${themeImport}`}";`;
       const loadsTheme = [themeImport, `./${themeImport}`].some(imports);

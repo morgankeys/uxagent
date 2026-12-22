@@ -41,7 +41,8 @@ The first release.
   otherwise Tailwind's), so updating Tailwind never changes the theme. Every variable
   stays namespaced (`--ds-color-primary`), and a bridge gives each one Tailwind's name
   for its utilities (`--color-primary` in `@theme inline`, for `bg-primary`). Nothing
-  gets a bare name: there is no `--primary`. The file is `theme.css`.
+  gets a bare name: there is no `--primary`. `ds` is the default namespace; set your own
+  in `tokens.namespace`. The file is `theme.css`.
 - `npx uxagent design-tokens --check` says whether the token CSS is what the export makes,
   writing nothing, and with the Tailwind engine whether the Tailwind values Figma uses are
   Tailwind's, by the mapping that ships with uxagent. `--json` prints the details, and
@@ -59,7 +60,9 @@ The first release.
 - A starter can offer a choice of how its components get into code:
   `--starter-stack <default|none>`. For shadcn/ui, `default` is shadcn's own stack: every
   shadcn component (pinned copies of its new-york-v4 registry), React, TypeScript,
-  Tailwind v4, and the Geist fonts. In Production mode setup copies them into the app; in
+  Tailwind v4, the Geist fonts, and the `shadcn` package, whose stylesheet has the
+  shimmer and scroll-fade classes some components use. In Production mode setup copies
+  them into the app; in
   a prototype workspace `npx uxagent stack-setup` gives every prototype Tailwind and the
   fonts, and a React one the components. `none` writes a description of each component
   in `design-system/components/` instead, to build in any stack. Either way, each
@@ -92,10 +95,10 @@ The first release.
   thumb and destructive text colours, the focus ring width, the message bubbles, and a few
   radii, sizes and offsets are now Theme variables in its Figma file and tokens, so the
   validator finds no bracketed or hard-coded value in them. A new workspace with the
-  starter's components still starts with 69 deviations in them, all in the backlog: 55
-  `dark:` variants that shadcn writes in the class, and 14 smaller ones (classes Tailwind
-  does not generate, Sonner's own variables, two bare `shadow` classes, and two spacing
-  steps off the scale). They are shadcn's own
+  starter's components still starts with 65 deviations in them, all in the backlog: 55
+  `dark:` variants that shadcn writes in the class, and 10 smaller ones (Sonner's own
+  variables and class, two bare `shadow` classes, two spacing steps off the scale, and
+  one class Tailwind does not generate). They are shadcn's own
   choices, kept as upstream writes them, so `npx uxagent design-validator --strict`
   fails there until they are given a rationale or an exemption.
 - The shadcn/ui starter ships its tokens (`design-system/tokens/Theme.zip`), and setup
