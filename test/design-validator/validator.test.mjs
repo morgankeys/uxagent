@@ -108,6 +108,82 @@ test('non-token-font-family and raw-typography', async () => {
   ]);
 });
 
+test('the `font` shorthand is read part by part: weight, size, line height, and family', async () => {
+  const size = 'var(--ds-type-body-size)';
+  const family = 'var(--ds-type-body-family)';
+  const lines = [
+    '.a {',
+    '  font: bold 16px/1.5 Arial, sans-serif;', // 4: weight, size, line height, family
+    `  font: ${size} ${family};`, // 5
+    `  font: var(--ds-type-body-weight) ${size}/var(--ds-type-body-line) ${family}, sans-serif;`, // 6
+    '  font: inherit;', // 7
+    '  font: caption;', // 8
+    '  font: menu;', // 9
+    '  font: var(--ds-type-body);', // 10: one token for the whole shorthand
+    `  font: 600 ${size} ${family};`, // 11: weight
+    `  font: italic small-caps ${size}/20px ${family};`, // 12: line height
+    `  font: 1.25rem ${family};`, // 13: size
+    `  font: ${size} "Helvetica Neue", Helvetica;`, // 14: family
+    `  font: italic ${size}/normal ${family};`, // 15: line height
+    `  font: normal ${size} ${family};`, // 16: `normal` names no weight
+    '  font: 12px/var(--ds-type-body-line) system-ui;', // 17: size, family
+    `  font: calc(${size} * 1.2) ${family};`, // 18
+    `  font: calc(1rem + 2px) ${family};`, // 19: size
+    '  font: STATUS-BAR;', // 20
+    '}',
+  ];
+  const proj = makeProject({ 'src/lib/A.svelte': svelte(lines.join('\n')), 'src/B.tsx': "export const B = () => <p style={{ font: 'bold 12px Arial' }} />;\n" });
+  const r = await proj.run();
+  const only = (file) => r.deviations.filter((d) => d.file === file && /^(raw-font-size|raw-typography|non-token-font-family)$/.test(d.rule));
+  assert.deepEqual(summary(only('src/lib/A.svelte')), [
+    'non-token-font-family@14',
+    'non-token-font-family@17',
+    'non-token-font-family@4',
+    'raw-font-size@13',
+    'raw-font-size@17',
+    'raw-font-size@19',
+    'raw-font-size@4',
+    'raw-typography@11',
+    'raw-typography@12',
+    'raw-typography@15',
+    'raw-typography@4',
+  ]);
+  assert.deepEqual(summary(only('src/B.tsx')), ['non-token-font-family@1', 'raw-font-size@1', 'raw-typography@1']);
+  assert.ok(details(r.deviations, 'raw-font-size').includes('`font: bold 16px/1.5 Arial, sans-serif` uses a raw length.'));
+  assert.ok(details(r.deviations, 'raw-typography').includes('`font: bold 16px/1.5 Arial, sans-serif` uses a literal value.'));
+  assert.ok(details(r.deviations, 'non-token-font-family').includes('`font: bold 16px/1.5 Arial, sans-serif` does not resolve through a token.'));
+});
+
+test('raw-spacing reads the old names of the gap properties', async () => {
+  const proj = makeProject({
+    'src/lib/A.svelte': svelte('.a {\n  grid-gap: 4px;\n  grid-row-gap: 2px 3px;\n  grid-column-gap: 1rem;\n  grid-gap: var(--ds-spacing-md);\n  grid-row-gap: 0;\n}'),
+  });
+  const r = await proj.run();
+  assert.deepEqual(summary(r.deviations.filter((d) => d.rule === 'raw-spacing')), ['raw-spacing@4', 'raw-spacing@5', 'raw-spacing@6']);
+});
+
+test('what is inside url() is an address, not a value: a fragment id is no color', async () => {
+  const proj = makeProject({
+    'src/lib/A.svelte': svelte(
+      [
+        '.a {',
+        '  fill: url(#abc);', // 4: three hex digits, and an id
+        '  mask: url(#fade) no-repeat;', // 5: `fade` is four hex digits
+        '  background: url(#abc) red;', // 6: the color beside it is still read
+        '  filter: URL(#bad);', // 7
+        '  background-image: url(sprite.svg#fff), linear-gradient(#000, transparent);', // 8
+        '  margin: url(10px);', // 9
+        '}',
+      ].join('\n'),
+    ),
+  });
+  const r = await proj.run();
+  assert.deepEqual(r.deviations.map((d) => `${d.line} ${d.rule} ${d.detail}`), [
+    '6 hardcoded-color `background: url(#abc) red` uses a literal color.',
+    '8 hardcoded-color `background-image: url(sprite.svg#fff), linear-gradient(#000, transparent)` uses a literal color.',
+  ]);
+});
+
 test('non-token-variable: definitions and references outside the namespace; allowed patterns pass', async () => {
   const proj = makeProject({
     'src/lib/A.svelte': svelte('.a { --gap: 4px; padding: var(--other-space); margin: var(--tw-space-x); }'),
@@ -220,6 +296,97 @@ test('css modules: top-level :global() and a :global switch are errors; nested e
   });
   const r = await proj.run();
   assert.deepEqual(summary(r.scopingErrors), ['unscoped-style@3', 'unscoped-style@4']);
+});
+
+test('astro: <style is:inline> is not scoped either', async () => {
+  const proj = makeProject({
+    'src/components/Inline.astro': '---\n---\n<h1>x</h1>\n<style is:inline>\nh1 { margin: 0; }\n.x { margin: 0; }\n</style>\n',
+    'src/components/Define.astro': '---\nconst c = "red";\n---\n<h1 class="t">x</h1>\n<style define:vars={{ c }}>\n.t { margin: 0; }\n</style>\n',
+  });
+  const r = await proj.run();
+  assert.deepEqual(r.scopingErrors.map((e) => `${e.file}:${e.line} ${e.detail}`), ['src/components/Inline.astro:5 `<style is:inline>` is not scoped.']);
+});
+
+test('svelte: a <style> in <svelte:head> is global, so a scoping error', async () => {
+  const proj = makeProject({
+    'src/lib/Head.svelte': '<svelte:head>\n  <title>x</title>\n  <style>\n    body { margin: 0; }\n  </style>\n</svelte:head>\n<p class="a">x</p>\n<style>\n  .a { margin: 0; }\n</style>\n',
+    'src/lib/After.svelte': '<svelte:head><title>x</title></svelte:head>\n<!-- <svelte:head> -->\n<p>x</p>\n<style>\n  p { margin: 0; }\n</style>\n',
+  });
+  const r = await proj.run();
+  assert.deepEqual(r.scopingErrors.map((e) => `${e.file}:${e.line} ${e.detail}`), ['src/lib/Head.svelte:4 `<style>` in `<svelte:head>` is not scoped.']);
+});
+
+test('css modules: a selector with no class or id of the module is global, so a scoping error', async () => {
+  const css = [
+    'h1 { margin: 0; }',
+    '.card h2, .card > p { margin: 0; }',
+    '.card, li { margin: 0; }',
+    '* { margin: 0; }',
+    '#main a:hover { margin: 0; }',
+    'a:not(.plain) { margin: 0; }',
+    ':is(.card, .panel) p { margin: 0; }',
+    '.card { h3 { margin: 0; } & > li { margin: 0; } }',
+    '@media (width > 40rem) { ul { margin: 0; } .card { margin: 0; } }',
+    ':root { color-scheme: dark; }',
+    '[data-component="Card"] p { margin: 0; }',
+    '[data-open] { margin: 0; }',
+    'html[data-theme="dark"] p { margin: 0; }',
+    '@keyframes spin { from { rotate: 0deg; } 50% { rotate: 180deg; } to { rotate: 360deg; } }',
+    '@font-face { font-family: X; src: url(x.woff2); }',
+    '@property --ds-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }',
+    ':export { gap: 0; }',
+    ':local(.card) em { margin: 0; }',
+    ':global(.x) p { margin: 0; }',
+  ].join('\n');
+  const proj = makeProject({
+    'src/lib/Card.module.css': css,
+    // A Vue <style module> is a CSS module; a scoped block is scoped by the framework.
+    'src/lib/Module.vue': '<template><div :class="$style.a"><p>x</p></div></template>\n<style module>\n.a { margin: 0; }\np { margin: 0; }\n</style>\n',
+    'src/lib/Scoped.vue': '<template><p>x</p></template>\n<style scoped>\np { margin: 0; }\n</style>\n',
+    'src/lib/Card.svelte': svelte('p { margin: 0; }'),
+  });
+  const r = await proj.run();
+  assert.deepEqual(r.scopingErrors.map((e) => `${e.file.split('/').pop()}@${e.line} ${e.detail}`), [
+    'Card.module.css@1 `h1` is not nested under one of the component\'s own selectors.',
+    'Card.module.css@3 `.card, li` is not nested under one of the component\'s own selectors.',
+    'Card.module.css@4 `*` is not nested under one of the component\'s own selectors.',
+    'Card.module.css@6 `a:not(.plain)` is not nested under one of the component\'s own selectors.',
+    'Card.module.css@9 `ul` is not nested under one of the component\'s own selectors.',
+    'Card.module.css@10 `:root` is not nested under one of the component\'s own selectors.',
+    'Card.module.css@13 `html[data-theme="dark"] p` is not nested under one of the component\'s own selectors.',
+    'Card.module.css@19 `:global(.x) p` is not nested under one of the component\'s own selectors.',
+    'Module.vue@4 `p` is not nested under one of the component\'s own selectors.',
+  ]);
+  assert.equal(r.code, 1);
+});
+
+test('a <style> block in a language the validator cannot read is named as not checked, and fails nothing', async () => {
+  const proj = makeProject({
+    'src/lib/Scss.vue': '<template><div class="a"/></template>\n<style scoped lang="scss">\n// a comment\n.a { .b { color: red; } }\n</style>\n',
+    'src/lib/Mixed.svelte': '<div class="a"></div>\n<style lang="less">\n.a { color: red; }\n</style>\n<style lang=\'stylus\'>\n.b\n  color red\n</style>\n<style>\n.c { color: red; }\n</style>\n',
+    'src/lib/Sass.astro': '---\n---\n<p class="a">x</p>\n<style lang="sass">\n.a\n  color: red\n</style>\n',
+    'src/lib/Type.vue': '<template><i/></template>\n<style scoped type="text/x-scss">\ni { color: red; }\n</style>\n',
+    'src/lib/Css.vue': '<template><i class="a"/></template>\n<style scoped lang="css">\n.a { color: red; }\n</style>\n<style scoped lang="postcss">\n.a { margin: 4px; }\n</style>\n<style scoped lang="scss">\n</style>\n',
+  });
+  const r = await proj.run();
+  assert.equal(r.code, 0);
+  // What is CSS is checked as ever.
+  assert.deepEqual(r.deviations.map((d) => `${d.file}:${d.line} ${d.rule}`), ['src/lib/Css.vue:3 hardcoded-color', 'src/lib/Css.vue:6 raw-spacing', 'src/lib/Mixed.svelte:10 hardcoded-color']);
+  const CONTRACT = "the validator contract (design-in-code.md in uxagent's reference docs)";
+  const notes = r.output.split('\n').filter((l) => l.includes('not checked'));
+  assert.deepEqual(notes, [
+    `  src/lib/Mixed.svelte: 2 \`<style>\` blocks written in less and stylus were not checked, because the validator reads CSS only. Check them by hand; see ${CONTRACT}.`,
+    `  src/lib/Sass.astro: 1 \`<style>\` block written in sass was not checked, because the validator reads CSS only. Check it by hand; see ${CONTRACT}.`,
+    `  src/lib/Scss.vue: 1 \`<style>\` block written in scss was not checked, because the validator reads CSS only. Check it by hand; see ${CONTRACT}.`,
+    `  src/lib/Type.vue: 1 \`<style>\` block written in scss was not checked, because the validator reads CSS only. Check it by hand; see ${CONTRACT}.`,
+  ]);
+  assert.deepEqual(r.styleBlocksUnchecked, [
+    { file: 'src/lib/Mixed.svelte', count: 2, languages: ['less', 'stylus'] },
+    { file: 'src/lib/Sass.astro', count: 1, languages: ['sass'] },
+    { file: 'src/lib/Scss.vue', count: 1, languages: ['scss'] },
+    { file: 'src/lib/Type.vue', count: 1, languages: ['scss'] },
+  ]);
+  assert.doesNotMatch(proj.backlog(), /not checked/);
 });
 
 test('a plain stylesheet must keep its rules inside @scope', async () => {
@@ -397,6 +564,8 @@ test('cli: --help prints the options and exit codes, writes nothing, and needs n
     const help = lines.join('\n');
     assert.match(help, /^Usage: npx uxagent design-validator \[--strict\] \[--app <name>\] \[--components-json\]/);
     for (const option of ['--strict', '--app <name>', '--components-json', 'Exit codes:']) assert.ok(help.includes(option), option);
+    // Everything a run checks is named: styles, components, and with Tailwind the classes and the theme.
+    for (const part of ['style rules', 'component checks', 'style={{ ... }}', 'Tailwind 4', 'class names', 'validate.tailwind.classes', 'tokens.engine', 'theme.css', 'a setting it cannot use']) assert.ok(help.includes(part), part);
   }
   assert.deepEqual(fs.readdirSync(none), []);
 });

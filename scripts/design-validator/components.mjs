@@ -179,23 +179,53 @@ export function allowed(pkg, allow) {
   });
 }
 
-// What the project itself says is this codebase: tsconfig/jsconfig path aliases, and
-// workspace or file dependencies in package.json.
-export function readProjectContext(root) {
-  const aliases = [];
-  for (const name of ['tsconfig.json', 'jsconfig.json']) {
-    const json = readJsonc(path.join(root, name));
-    for (const key of Object.keys(json?.compilerOptions?.paths ?? {})) aliases.push(key);
+// What the project itself says is this codebase, for the files of one app (`folder`, from
+// the project root): tsconfig/jsconfig path aliases, and workspace or file dependencies in
+// package.json. Read from every folder from the app's up to the project root, so an app in
+// a monorepo or a prototype workspace has its own, and the root's still count. In each
+// folder: every `tsconfig*.json` and `jsconfig*.json` (a Vite project keeps its paths in
+// `tsconfig.app.json`), and the configs they list under `references`.
+export function readProjectContext(root, folder = '.') {
+  const top = path.resolve(root);
+  const dirs = [];
+  for (let dir = path.resolve(top, folder); ; dir = path.dirname(dir)) {
+    dirs.push(dir);
+    if (dir === top || path.dirname(dir) === dir) break;
   }
+  if (!dirs.includes(top)) dirs.push(top);
+
+  const aliases = new Set();
+  const seen = new Set();
+  const readConfig = (file, depth = 0) => {
+    if (seen.has(file) || depth > 8) return;
+    seen.add(file);
+    const json = readJsonc(file);
+    for (const key of Object.keys(json?.compilerOptions?.paths ?? {})) aliases.add(key);
+    for (const ref of Array.isArray(json?.references) ? json.references : []) {
+      if (typeof ref?.path !== 'string') continue;
+      // A reference names a config file, or a folder with a tsconfig.json.
+      const target = path.resolve(path.dirname(file), ref.path);
+      readConfig(/\.json$/i.test(target) ? target : path.join(target, 'tsconfig.json'), depth + 1);
+    }
+  };
   const local = new Set();
-  const pkg = readJsonc(path.join(root, 'package.json'));
-  if (typeof pkg?.name === 'string') local.add(pkg.name);
-  for (const field of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
-    for (const [name, version] of Object.entries(pkg?.[field] ?? {})) {
-      if (typeof version === 'string' && /^(workspace|file|link|portal):/.test(version)) local.add(name);
+  for (const dir of dirs) {
+    let names = [];
+    try {
+      names = fs.readdirSync(dir).filter((n) => /^(tsconfig|jsconfig)(\..+)?\.json$/.test(n)).sort();
+    } catch {
+      // No such folder: nothing to read.
+    }
+    for (const name of names) readConfig(path.join(dir, name));
+    const pkg = readJsonc(path.join(dir, 'package.json'));
+    if (typeof pkg?.name === 'string') local.add(pkg.name);
+    for (const field of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
+      for (const [name, version] of Object.entries(pkg?.[field] ?? {})) {
+        if (typeof version === 'string' && /^(workspace|file|link|portal):/.test(version)) local.add(name);
+      }
     }
   }
-  return { aliases, localPackages: local };
+  return { aliases: [...aliases], localPackages: local };
 }
 
 // JSON with comments and trailing commas (tsconfig.json). Undefined when missing or unreadable.
@@ -282,7 +312,14 @@ export function localComponentName(settings, file) {
 
 // Runs both component checks over the source folders.
 export function scanComponents(settings) {
-  const context = readProjectContext(settings.root);
+  // Each file is read with the context of the app whose folder it is in (the deepest one).
+  const folders = [...settings.sourceFolders].sort((a, b) => b.length - a.length);
+  const contexts = new Map();
+  const contextOf = (rel) => {
+    const folder = folders.find((f) => f === '.' || rel === f || rel.startsWith(`${f}/`)) ?? '.';
+    if (!contexts.has(folder)) contexts.set(folder, readProjectContext(settings.root, folder));
+    return contexts.get(folder);
+  };
   const registry = readRegistry(settings.registryPath);
   const deviations = [];
   const unregistered = [];
@@ -296,7 +333,7 @@ export function scanComponents(settings) {
       continue;
     }
     if (!isExempt(settings, rel, COMPONENT_RULE)) {
-      deviations.push(...componentFindings(text, { rel, kind: fileKind(settings, ext), context, allow: settings.componentAllow }));
+      deviations.push(...componentFindings(text, { rel, kind: fileKind(settings, ext), context: contextOf(rel), allow: settings.componentAllow }));
     }
     const name = localComponentName(settings, file);
     if (name && !isRegistered(registry, { name, file: rel })) {

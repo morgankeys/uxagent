@@ -28,6 +28,7 @@ test('the shadcn starter\'s components take every value from its theme', async (
   const r = await starterProject(starterFiles(), { tailwind: { classes: true } }).run();
   const by = (rule) => r.deviations.filter((d) => d.rule === rule);
   assert.ok(by('dark-variant-on-semantic').length > 0, 'the class checks ran');
+  assert.deepEqual(r.scopingErrors, [], 'no style of the starter is in the wrong place');
   assert.deepEqual(by('arbitrary-value').map((d) => `${d.file}: ${d.detail}`), []);
   assert.deepEqual(by('theme-drift').concat(by('primitive-drift'), by('stray-theme-variable')).map((d) => d.detail), []);
   assert.deepEqual(by('primitive-class').map((d) => d.detail.match(/`([^`]+)`/)[1]).sort(), ['group-data-[viewport=false]/navigation-menu:shadow', 'shadow']);

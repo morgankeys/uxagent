@@ -69,20 +69,33 @@ them stable once chosen, because rationale is matched on them.
 | Rule | Flags |
 | --- | --- |
 | `hardcoded-color` | A literal color (hex, `rgb()`, `hsl()`, named) in a color property **or** a color-bearing shorthand (`border*`, `outline`, `background*`, `box-shadow`, `text-shadow`), including as a `var()` fallback. |
-| `raw-spacing` | A raw length in `margin`, `padding`, `gap`, `row-gap`, or `column-gap`, including one mixed with a token or inside `calc()`. |
+| `raw-spacing` | A raw length in `margin`, `padding`, `gap`, `row-gap`, or `column-gap` (also under their older names `grid-gap`, `grid-row-gap`, and `grid-column-gap`), including one mixed with a token or inside `calc()`. |
 | `raw-border-radius` | A raw length in `border-radius` or its longhands. |
-| `non-token-font-family` | A `font-family` that does not resolve through a token. |
-| `raw-font-size` | A raw length in `font-size`. |
-| `raw-typography` | A literal `font-weight`, `line-height`, or `letter-spacing`. |
+| `non-token-font-family` | A `font-family`, or the family in the `font` shorthand, that does not resolve through a token. |
+| `raw-font-size` | A raw length in `font-size`, or as the size in the `font` shorthand. |
+| `raw-typography` | A literal `font-weight`, `line-height`, or `letter-spacing`, or a literal weight or line height in the `font` shorthand. |
 | `non-token-variable` | A CSS variable outside the project's token namespace (`--<prefix>-*`). |
 | `local-token-override` | A component redefining a namespace token with a literal value. |
-| `unscoped-style` | **Scoping error.** A style block in a component file that is not scoped, or an escape to global scope (`:global()` and the like) that is not nested under one of the component's own selectors. |
+| `unscoped-style` | **Scoping error.** A style block in a component file that is not scoped, a selector in a CSS module that targets nothing of the module's own, or an escape to global scope (`:global()` and the like) that is not nested under one of the component's own selectors. |
 | `global-component-leak` | **Scoping error.** A rule in the global stylesheet whose selector targets a component: a class, an id, or a `data-component` or variant attribute, unless the class is on the allowed global classes list. |
 | `third-party-component` | A component a file renders from a package that is not on the components allowlist. Read from imports, not styles: see [Component checks](#component-checks). |
 
 The style rules read CSS: stylesheets, CSS modules, the style blocks of component files,
 and `style="…"` attributes in their markup. In `.jsx` and `.tsx` files they also read
 inline styles written as `style={{ … }}`; see [Inline styles in JSX](#inline-styles-in-jsx).
+
+In a value, nothing inside `url()` is read: it is an address, and `url(#abc)` names an
+element, not a color. The `font` shorthand is read part by part, each part under its own
+rule; a system font (`caption`, `menu`), an allowed keyword such as `inherit`, and one
+`var()` for the whole shorthand pass.
+
+They read CSS only, so these are not checked:
+
+- **A `<style>` block in another language** (`lang="scss"`, `less`, `sass`, `stylus`).
+  The run names each file with a block it could not read in one line. The line is not a finding: it never
+  goes to the backlog and never changes the exit code. Check those blocks by hand.
+- **`-webkit-text-stroke` and `-webkit-text-stroke-width`.** A color or a width written
+  there is not checked; `-webkit-text-stroke-color` is.
 
 Allowed values the rules ignore (`0`, `inherit`, `auto`, `transparent`, `currentcolor`, and
 so on), explicit exemptions (a file that defines primitives the export lacks), how the
@@ -113,10 +126,20 @@ The validator tells them apart by selector, not only by file:
   for use anywhere, such as a visually hidden helper for screen-reader text. Each entry
   names the class and what it is for. Adding one is a design-system decision for the
   owner, held to the same standard as the usage map: never add a class to clear an error.
-- **In a component file,** every style block is scoped. A framework escape to global scope
+- **In a component file,** every style block is scoped. A block the framework leaves
+  global is `unscoped-style`: Svelte's `<style global>` and a `<style>` inside
+  `<svelte:head>`, a Vue `<style>` with neither `scoped` nor `module`, and Astro's
+  `<style is:global>` and `<style is:inline>`. A framework escape to global scope
   is fine nested under the component's own selector (`.card :global(p)` styles text
   rendered inside the card) and an error on its own (`:global(p)` styles every paragraph):
   `unscoped-style`.
+- **In a CSS module,** and in a Vue `<style module>` block, only classes and ids are
+  scoped. So every selector needs something of the module's own: a class, an id, or a
+  `data-` attribute that is not on `html` or `:root`, also inside `:is()`, `:where()`, or
+  `:has()`. A rule nested under such a selector has it too. `h1`, `*`, `:root`, and
+  `a:not(.plain)` reach every page that loads the module: `unscoped-style`. Keyframe
+  selectors (`from`, `50%`), `:export`, and `:import()` hold no component styles and are
+  skipped.
 
 **Fixing a scoping error** means moving the style to its home. A component's style moves
 into its scoped block. A style that really should apply everywhere moves into the global
@@ -424,9 +447,12 @@ three of these hold.
 1. **It names a package.** These are this codebase, never a package:
    - a relative or absolute path (`./Card.svelte`, `../ui`);
    - a path alias: one starting `$` (`$lib/`), `@/`, `~/`, or `#`, or one listed under
-     `compilerOptions.paths` in `tsconfig.json` or `jsconfig.json` at the project root;
-   - a package that the root `package.json` declares with a `workspace:`, `file:`,
-     `link:`, or `portal:` version, and the project's own package name.
+     `compilerOptions.paths` in a `tsconfig*.json` or `jsconfig*.json` file
+     (`tsconfig.app.json` counts) in the app's folder or a folder above it, up to the
+     project root, or in a config one of those files lists under `references`;
+   - a package that a `package.json` in the app's folder or a folder above it, up to the
+     project root, declares with a `workspace:`, `file:`, `link:`, or `portal:` version,
+     and the `name` of each of those `package.json` files.
 
    The framework is not a design-system choice, so these are never flagged either:
    `react`, `react-dom`, `preact`, `solid-js`, `vue`, `svelte`, `astro`, `next`, `nuxt`,
@@ -507,8 +533,10 @@ tags written out in the same file. They do not see:
   auto-import plugin, and web components a side-effect import defines
   (`import 'some-ui/button.js'`, then `<some-button>`).
 - **Aliases set only in the bundler** (`resolve.alias` in a Vite config) or inherited
-  through `extends` in `tsconfig.json`. Imports through them look like packages; list the
-  alias under `compilerOptions.paths` in the root `tsconfig.json` or `jsconfig.json`.
+  through `extends` in a `tsconfig.json`, and imports that resolve through `baseUrl`
+  (`components/Card`). Imports through them look like packages; list the alias under
+  `compilerOptions.paths` in a `tsconfig.json` or `jsconfig.json` in the app's folder or
+  at the project root.
 - **Files outside every app's folder**, and file types it does not read, such as MDX.
 - **Unusual source text:** an import written inside a string, or code just after a regular
   expression that contains a quote, can be misread.
@@ -522,8 +550,12 @@ its `package.json` lists `tailwindcss` and one of its global stylesheets imports
 checks need Tailwind 4, which the validator loads from the app's own `node_modules`.
 
 Classes are read from `class` and `className` attributes, from `cn()`, `cva()` and the
-like, and from `@apply` in stylesheets and in components' `<style>` blocks. A class built
-at run time (`"bg-" + color`, `` `bg-${color}` ``) is counted, never guessed at.
+like, and from `@apply` in stylesheets and in components' `<style>` blocks. In a component
+file's markup, a `{…}` inside a quoted class value is an expression, and the strings
+written out in it are read: `class="p-4 {active ? 'bg-primary' : ''}"`. A class built
+at run time (`"bg-" + color`, `` `bg-${color}` ``, `text-{size}`) is counted, never
+guessed at. Two things are not counted: the parameters where a class function is defined
+(`function cn(...inputs) { … }`), and a class read from a CSS module (`styles.card`).
 
 ### Tailwind rules
 
@@ -533,12 +565,12 @@ Every one is a deviation: in the backlog, exempted only with a `why`.
 | --- | --- |
 | `primitive-drift` | A Tailwind variable the theme points to whose value in Figma differs from uxagent's mapping of Tailwind's values to Figma values. The theme is written with the mapping's value, so code and Figma disagree. Fix it in Figma. (An installed Tailwind that differs from the mapping is only noted: the theme holds literal values and doesn't change.) |
 | `theme-drift` | The theme file differs from what the token build would write from the Figma export: a hand edit, or an export not built yet. Fix it in Figma, then run `npx uxagent design-tokens`. |
-| `stray-theme-variable` | A CSS variable declared in the global stylesheet, outside the design system's theme file, such as the variables `shadcn add` writes. Add them to the `Theme` collection in Figma instead. |
+| `stray-theme-variable` | A CSS variable declared in the global stylesheet, outside the design system's theme file, such as the variables `shadcn add` writes. Add them to the `Theme` collection in Figma instead. The declaration is this one finding, never `non-token-variable` as well; what its value reads is still checked. |
 | `primitive-class` | A class that reads one of Tailwind's own defaults in a namespace that must come from the theme (`validate.tailwind.semantic`: colour, radius, and shadows by default), such as `bg-blue-600` or `text-white`. |
 | `arbitrary-value` | A class with a raw value in square brackets in a token category (colour, spacing, radius, shadow, type, border, ring and outline widths), such as `p-[13px]` or `bg-[#ff0000]`. |
 | `off-scale-spacing` | A class on a spacing step outside the design system's scale (`validate.tailwind.spacingSteps`), such as `p-13`. |
 | `dark-variant-on-semantic` | A `dark:` class that changes a colour, a shadow, or a radius. The theme's Dark mode holds those. |
-| `unknown-class` | A class that generates no CSS, unless it is a marker (`group`, `peer`) or listed in `validate.tailwind.knownClasses`. |
+| `unknown-class` | A class that generates no CSS, unless it is a marker (`group`, `peer`), listed in `validate.tailwind.knownClasses`, or defined in a `<style>` block of the same file. |
 | `bare-theme-variable` | A read of one of shadcn's bare names (`var(--primary)`, `var(--radius)`, `bg-(--chart-1)`), in CSS, an inline style, or a class. The theme doesn't define them: read the theme's name instead, `--<prefix>-color-primary` or `--<prefix>-radius`. Code copied from shadcn's docs or added with `shadcn add` uses them. |
 
 ## Handling deviations
@@ -561,7 +593,11 @@ not a place to hide violations.
 - **`Rationale:` lines are the one editable part.** Everything else is generated. Before
   rewriting, the validator parses the previous backlog and carries each rationale forward
   by matching **file + rule + detail**. Line numbers are not part of the match, so they
-  drift freely. Nobody copies a key by hand.
+  drift freely. Nobody copies a key by hand. A rationale can run over several lines:
+  indent each further line by two or more spaces, with no blank line before it.
+- **Entries that share file, rule, and detail keep their own rationale.** Their
+  rationales are handed out in order, each to the entry nearest its old line, and each
+  once. An entry left over gets the sentinel.
 - **New deviations get a sentinel.** A deviation with nothing carried forward gets
   `Unknown — needs review`. Agents write their best guess of why instead; the sentinel
   stays only when the reason is genuinely unclear, which flags it for the owner.
@@ -569,7 +605,9 @@ not a place to hide violations.
   detail text changes, its rationale is dropped on the next run. Because the backlog is
   tracked in git, the loss shows in `git diff`.
 - **Written only when its content changes.** A run that finds the same deviations and
-  rationale leaves the file untouched, so it never shows up as a spurious diff.
+  rationale leaves the file untouched, so it never shows up as a spurious diff. Line
+  endings do not matter: a backlog saved with Windows line endings reads the same, and
+  that difference alone is not a change.
 
 Example entry:
 
@@ -592,8 +630,10 @@ Example entry:
 - `npx uxagent design-validator --strict` also exits 1 when any deviation exists, on count
   alone. It is a local-only flag; CI does not use it. With `--app <name>`, only that
   app's deviations and scoping errors count.
-- It **exits 2 when it could not run**: no config, a setting it cannot use, an app name
-  that is not in the config, or styles it cannot parse.
+- It **exits 2 when it could not run**, and says which file and what is wrong: no config,
+  a setting it cannot use (a value of the wrong kind under `validate`, an exemption that
+  names a rule that does not exist, a usage map that is not in its format), an app name
+  that is not in the config, or styles it cannot parse (a stylesheet, or one selector).
 - **Rationale never gates.** A deviation with no rationale is reported the same way as one
   with a full explanation, in both modes.
 - CI runs `npx uxagent design-validator`, then `git diff --exit-code`. Validation fails CI in two ways only: a

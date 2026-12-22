@@ -29,6 +29,7 @@ import {
   normalize,
   rawLengths,
   rawNumbersOrKeywords,
+  stringify,
   varNames,
   parse,
 } from './lib/values.mjs';
@@ -49,7 +50,7 @@ function defineRule(id, check, { kinds = ['global', 'component', 'stylesheet', '
     if (!kinds.includes(info.kind) || isExempt(settings, info.rel, id)) return;
     const report = (node, detail) =>
       stylelint.utils.report({ ruleName, result, node, message: `${detail} (${ruleName})` });
-    check(root, { settings, info, report });
+    check(root, { settings, info, report, result });
   };
   rule.ruleName = ruleName;
   rule.messages = {};
@@ -78,7 +79,9 @@ function eachDecl(root, fn) {
 // ---- Validator contract: values -------------------------------------------------------
 
 const COLOR_PROP = /^(color|fill|stroke|caret-color|accent-color|scrollbar-color|box-shadow|text-shadow|filter|backdrop-filter|-webkit-text-fill-color|.*-color|background.*|border.*|outline.*|column-rule.*|text-decoration.*|text-emphasis.*)$/;
-const SPACING_PROP = /^(margin(-.+)?|padding(-.+)?|gap|row-gap|column-gap)$/;
+// `grid-gap` and its longhands are the old names of the gap properties, which browsers
+// still read.
+const SPACING_PROP = /^(margin(-.+)?|padding(-.+)?|(grid-)?(row-|column-)?gap)$/;
 const RADIUS_PROP = /^border(-.+)?-radius$/;
 
 defineRule('hardcoded-color', (root, { settings, report }) =>
@@ -90,15 +93,65 @@ defineRule('hardcoded-color', (root, { settings, report }) =>
   }),
 );
 
+// The `font` shorthand, part by part: `[style variant weight stretch] size[/line-height]
+// family`. Returns { before, size, lineHeight, family } as value text (`before` is what
+// stands before the size), or null when the value has no parts to read: a system font
+// (`caption`, `menu`), a keyword such as `inherit`, or one `var()` for the whole shorthand.
+const SYSTEM_FONTS = new Set(['caption', 'icon', 'menu', 'message-box', 'small-caption', 'status-bar']);
+const FONT_SIZES = new Set(['xx-small', 'x-small', 'small', 'medium', 'large', 'x-large', 'xx-large', 'xxx-large', 'larger', 'smaller']);
+function fontShorthand(value, allowed) {
+  const nodes = parse(value).nodes;
+  // Terms: the nodes between spaces, up to the first comma. The rest is more of the family.
+  const comma = nodes.findIndex((n) => n.type === 'div' && n.value === ',');
+  const head = nodes.slice(0, comma < 0 ? nodes.length : comma).filter((n) => n.type !== 'space' && n.type !== 'comment');
+  const terms = head.filter((n) => n.type !== 'div');
+  if (terms.length === 1 && comma < 0) {
+    const only = terms[0];
+    if (only.type === 'function' && only.value.toLowerCase() === 'var') return null;
+    if (only.type === 'word' && (SYSTEM_FONTS.has(only.value.toLowerCase()) || allowed.has(only.value.toLowerCase()))) return null;
+  }
+  const isVar = (n) => n.type === 'function' && n.value.toLowerCase() === 'var';
+  const isSize = (n) => {
+    if (n.type === 'function') return !isVar(n);
+    if (n.type !== 'word') return false;
+    const unit = /^[+-]?(?:\d*\.)?\d+(?:e[+-]?\d+)?([a-z%]*)$/i.exec(n.value)?.[1];
+    return (unit !== undefined && unit !== '') || FONT_SIZES.has(n.value.toLowerCase());
+  };
+  const slash = head.findIndex((n) => n.type === 'div' && n.value === '/');
+  let size;
+  let lineHeight;
+  let familyFrom;
+  if (slash > 0) {
+    size = head[slash - 1];
+    lineHeight = head[slash + 1];
+    familyFrom = lineHeight ? terms.indexOf(lineHeight) + 1 : terms.length;
+  } else {
+    // No line height: the size is the first length, size keyword, or calculation. With
+    // none (every part a token), the family is the last term and the size the one before.
+    size = terms.find(isSize) ?? (terms.length > 1 ? terms[terms.length - 2] : undefined);
+    familyFrom = size ? terms.indexOf(size) + 1 : terms.length - 1;
+  }
+  const sizeAt = size ? terms.indexOf(size) : familyFrom;
+  const family = [...terms.slice(familyFrom), ...(comma < 0 ? [] : nodes.slice(comma))];
+  return {
+    before: terms.slice(0, Math.max(sizeAt, 0)).map((n) => stringify(n)),
+    size: size ? stringify(size) : '',
+    lineHeight: lineHeight ? stringify(lineHeight) : '',
+    family,
+  };
+}
+
 for (const [id, test] of [
   ['raw-spacing', (p) => SPACING_PROP.test(p)],
   ['raw-border-radius', (p) => RADIUS_PROP.test(p)],
-  ['raw-font-size', (p) => p === 'font-size'],
+  ['raw-font-size', (p) => p === 'font-size' || p === 'font'],
 ]) {
   defineRule(id, (root, { settings, report }) =>
     eachDecl(root, (decl, prop) => {
       if (isCustomProperty(decl) || !test(prop)) return;
-      if (rawLengths(decl.value, settings.allowedValues).length) {
+      // In the `font` shorthand, the size is one part of the value.
+      const value = prop === 'font' ? fontShorthand(decl.value, settings.allowedValues)?.size ?? '' : decl.value;
+      if (rawLengths(value, settings.allowedValues).length) {
         report(decl, `${code(declText(decl))} uses a raw length.`);
       }
     }),
@@ -112,8 +165,11 @@ const GENERIC_FAMILIES = new Set([
 ]);
 defineRule('non-token-font-family', (root, { settings, report }) =>
   eachDecl(root, (decl, prop) => {
-    if (prop !== 'font-family') return;
-    const nodes = parse(decl.value).nodes.filter((n) => n.type !== 'div' && n.type !== 'space');
+    if (prop !== 'font-family' && prop !== 'font') return;
+    // In the `font` shorthand, the family is what follows the size and line height.
+    const all = prop === 'font' ? fontShorthand(decl.value, settings.allowedValues)?.family : parse(decl.value).nodes;
+    if (!all) return;
+    const nodes = all.filter((n) => n.type !== 'div' && n.type !== 'space');
     const isToken = (n) => n.type === 'function' && n.value.toLowerCase() === 'var' && n.nodes[0] && isNamespaceVar(settings, n.nodes[0].value);
     const isKeyword = (n) => n.type === 'word' && settings.allowedValues.has(n.value.toLowerCase());
     const isGeneric = (n) => n.type === 'word' && GENERIC_FAMILIES.has(n.value.toLowerCase());
@@ -127,6 +183,7 @@ defineRule('non-token-font-family', (root, { settings, report }) =>
 
 const WEIGHT_KEYWORDS = new Set(['normal', 'bold', 'bolder', 'lighter']);
 const NORMAL = new Set(['normal']);
+const SHORTHAND_WEIGHTS = new Set(['bold', 'bolder', 'lighter']);
 defineRule('raw-typography', (root, { settings, report }) =>
   eachDecl(root, (decl, prop) => {
     const a = settings.allowedValues;
@@ -134,15 +191,27 @@ defineRule('raw-typography', (root, { settings, report }) =>
     if (prop === 'font-weight') found = rawNumbersOrKeywords(decl.value, a, WEIGHT_KEYWORDS);
     else if (prop === 'line-height') found = rawNumbersOrKeywords(decl.value, a, NORMAL, { withUnits: true });
     else if (prop === 'letter-spacing') found = [...rawLengths(decl.value, a), ...rawNumbersOrKeywords(decl.value, a, NORMAL)];
-    else return;
+    else if (prop === 'font') {
+      // The shorthand: a weight before the size, and the line height after the `/`. Before
+      // the size, `normal` may stand for the style, variant, or stretch, so it names no weight.
+      const parts = fontShorthand(decl.value, a);
+      if (!parts) return;
+      found = [
+        ...parts.before.flatMap((term) => rawNumbersOrKeywords(term, a, SHORTHAND_WEIGHTS)),
+        ...rawNumbersOrKeywords(parts.lineHeight, a, NORMAL, { withUnits: true }),
+      ];
+    } else return;
     if (found.length) report(decl, `${code(declText(decl))} uses a literal value.`);
   }),
 );
 
-defineRule('non-token-variable', (root, { settings, report }) =>
+defineRule('non-token-variable', (root, { settings, info, report }) =>
   eachDecl(root, (decl) => {
     const names = new Set(varNames(decl.value));
-    if (isCustomProperty(decl)) names.add(decl.prop);
+    // With the engine, a variable declared in the global stylesheet is one finding, and it
+    // is `stray-theme-variable`'s. What the declaration reads is still checked here.
+    const stray = settings.engine === 'tailwind' && info.kind === 'global';
+    if (isCustomProperty(decl) && !stray) names.add(decl.prop);
     for (const name of [...names].sort()) {
       if (isNamespaceVar(settings, name) || isAllowedVariable(settings, name)) continue;
       if (name !== decl.prop && bareThemeName(settings, name)) continue; // bare-theme-variable
@@ -182,19 +251,27 @@ defineRule(
 // writes. A theme variable in the global CSS is outside it: `shadcn add` writes its
 // components' variables into the file components.json names. Runs on the global
 // stylesheet only, so the theme file itself, where the bridge's names live, is never read.
+// Read once per version of the theme file, so an editor's Stylelint sees a rebuilt theme.
 const themeNames = new Map();
 function namesInTheme(settings) {
   const file = path.resolve(settings.root, settings.tokensCss);
-  if (!themeNames.has(file)) {
+  let stamp = 'missing';
+  try {
+    const stat = fs.statSync(file);
+    stamp = `${stat.mtimeMs}:${stat.size}`;
+  } catch {
+    // No theme yet: every variable is outside it.
+  }
+  if (themeNames.get(file)?.stamp !== stamp) {
     let text = '';
     try {
       text = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     } catch {
-      // No theme yet: every variable is outside it.
+      // As above.
     }
-    themeNames.set(file, new Set([...text.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1])));
+    themeNames.set(file, { stamp, names: new Set([...text.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1])) });
   }
-  return themeNames.get(file);
+  return themeNames.get(file).names;
 }
 
 defineRule(
@@ -343,13 +420,18 @@ function collectRules(root) {
 
 // Split a parsed selector into compounds, tracking CSS-module style `:global` / `:local`
 // switches. A compound is local when, in local mode, it has anything other than a
-// `:global(...)` pseudo or a nesting `&`.
-function hasLocalCompound(selector) {
+// `:global(...)` pseudo or a nesting `&`. That holds where the framework scopes every
+// selector of a block (Svelte, Vue's `scoped`, Astro). A CSS module (`cssModule`) only
+// rewrites classes and ids, so there a compound is local when it has one of the module's
+// own: see `ownsCompound`.
+function hasLocalCompound(selector, cssModule) {
   let mode = 'local';
   let compound = [];
   let local = false;
   const flush = () => {
-    if (mode === 'local' && compound.some((n) => !isGlobalPseudo(n) && n.type !== 'nesting')) local = true;
+    if (mode === 'local') {
+      if (cssModule ? ownsCompound(compound) : compound.some((n) => !isGlobalPseudo(n) && n.type !== 'nesting')) local = true;
+    }
     compound = [];
   };
   for (const node of selector.nodes) {
@@ -369,14 +451,53 @@ function hasLocalCompound(selector) {
 }
 const isGlobalPseudo = (n) => n.type === 'pseudo' && n.value.toLowerCase() === ':global';
 
-function ruleIsLocal(rule) {
-  let local = false;
-  selectorParser((sel) => {
-    local = sel.nodes.length > 0 && sel.nodes.every((s) => hasLocalCompound(s));
-  }).processSync(rule.selector);
-  return local;
+// In a CSS module: whether a compound targets the component, the way the contract tells a
+// component style from a global one ("Scoping: global or component"): by a class or an id,
+// also inside `:is()`, `:where()`, `:has()`, or `:local()`, or by a `data-` attribute that is
+// not a theme switch on `html` or `:root`. `h1`, `*`, `:root`, and `a:not(.x)` reach every
+// page that loads the module.
+function ownsCompound(nodes) {
+  return nodes.some((n) => {
+    if (n.type === 'class' || n.type === 'id') return true;
+    if (n.type === 'attribute') return /^data-/i.test(n.attribute) && !onRootElement(n);
+    if (n.type !== 'pseudo' || !n.nodes?.length || /^:(global|not)$/i.test(n.value)) return false;
+    return n.nodes.some((sel) => sel.nodes?.length && ownsCompound(sel.nodes));
+  });
 }
 
+// ICSS, the part of CSS modules that passes values to and from JavaScript: `:export { … }`
+// and `:import("…") { … }` hold names, not styles.
+const isIcss = (rule) => /^:(export|import\b)/i.test(rule.selector.trim());
+
+// The rule's selector, parsed, or undefined when it cannot be parsed. That is reported as
+// Stylelint reports it for its own rules, as a parse error on the file and once per rule
+// block: the validator stops on it (exit 2), and an editor shows it instead of a crash.
+const unparsed = new WeakMap();
+function parseSelector(rule, result) {
+  try {
+    return selectorParser().astSync(rule.selector);
+  } catch (err) {
+    if (!unparsed.has(result)) unparsed.set(result, new WeakSet());
+    if (!unparsed.get(result).has(rule)) {
+      unparsed.get(result).add(rule);
+      const why = String(err?.message ?? err).split('\n')[0];
+      result.warn(`Cannot parse the selector ${code(normalize(rule.selector))} (${why})`, { node: rule, stylelintType: 'parseError' });
+    }
+    return undefined;
+  }
+}
+
+// A selector that cannot be parsed counts as local: the parse error is its report.
+function ruleIsLocal(rule, result, cssModule) {
+  const sel = parseSelector(rule, result);
+  if (!sel) return true;
+  return sel.nodes.length > 0 && sel.nodes.every((s) => hasLocalCompound(s, cssModule));
+}
+
+// How a component file's style block is scoped: { tag, scoped, where, cssModule }. `tag` is
+// the block's opening tag, `where` the element that makes a block global whatever its tag
+// says, and `cssModule` is true for a block whose classes alone are scoped (Vue's
+// `<style module>`).
 const STYLE_TAG = /<style\b([^>]*)>\s*$/i;
 function blockScope(root, framework) {
   const m = STYLE_TAG.exec(root.raws?.codeBefore ?? '');
@@ -385,28 +506,50 @@ function blockScope(root, framework) {
   const tag = normalize(`<style${attrs}>`.replace(/\s+lang=("[^"]*"|'[^']*'|\S+)/i, ''));
   const has = (re) => re.test(attrs);
   let scoped = true;
-  if (framework === 'vue') scoped = has(/\s(scoped|module)(\s|=|$)/i);
-  else if (framework === 'astro') scoped = !has(/\sis:global(\s|=|$)/i);
-  else if (framework === 'svelte') scoped = !has(/\sglobal(\s|=|$)/i);
-  return { tag, scoped };
+  let where;
+  let cssModule = false;
+  if (framework === 'vue') {
+    scoped = has(/\s(scoped|module)(\s|=|$)/i);
+    cssModule = scoped && !has(/\sscoped(\s|=|$)/i);
+  } else if (framework === 'astro') {
+    // `is:inline` leaves the block as written, so nothing scopes it.
+    scoped = !has(/\sis:(global|inline)(\s|=|$)/i);
+  } else if (framework === 'svelte') {
+    scoped = !has(/\sglobal(\s|=|$)/i);
+    // Svelte leaves a <style> inside <svelte:head> as it is: it styles the whole page.
+    if (scoped && inSvelteHead(root)) {
+      scoped = false;
+      where = '<svelte:head>';
+    }
+  }
+  return { tag, scoped, where, cssModule };
+}
+
+// The root's own source is the block alone; postcss-html keeps the whole file beside it.
+function inSvelteHead(root) {
+  const file = root.source?.input?.document ?? root.document?.source?.input?.css;
+  if (typeof file !== 'string') return false;
+  const before = file.slice(0, root.source?.start?.offset ?? 0).replace(/<!--[\s\S]*?-->/g, '');
+  return before.lastIndexOf('<svelte:head') > before.lastIndexOf('</svelte:head');
 }
 
 defineRule(
   'unscoped-style',
-  (root, { info, report }) => {
+  (root, { info, report, result }) => {
     if (info.kind === 'component') {
-      const { tag, scoped } = blockScope(root, info.framework);
+      const { tag, scoped, where, cssModule } = blockScope(root, info.framework);
       if (!scoped) {
         const first = root.first ?? root;
-        return report(first, `${code(tag)} is not scoped.`);
+        return report(first, `${code(tag)}${where ? ` in ${code(where)}` : ''} is not scoped.`);
       }
+      const module = cssModule || info.framework === 'css-module';
       const reported = new Set();
       root.walkRules((rule) => {
-        if (inKeyframes(rule)) return;
+        if (inKeyframes(rule) || (module && isIcss(rule))) return;
         for (let p = rule.parent; p; p = p.parent) if (reported.has(p)) return;
         let ancestorLocal = false;
-        for (let p = rule.parent; p; p = p.parent) if (p.type === 'rule' && ruleIsLocal(p)) ancestorLocal = true;
-        if (ancestorLocal || ruleIsLocal(rule)) return;
+        for (let p = rule.parent; p; p = p.parent) if (p.type === 'rule' && ruleIsLocal(p, result, module)) ancestorLocal = true;
+        if (ancestorLocal || ruleIsLocal(rule, result, module)) return;
         reported.add(rule);
         report(rule, `${code(normalize(rule.selector))} is not nested under one of the component's own selectors.`);
       });
@@ -430,19 +573,17 @@ defineRule(
 
 defineRule(
   'global-component-leak',
-  (root, { settings, report }) =>
+  (root, { settings, report, result }) =>
     root.walkRules((rule) => {
       if (inKeyframes(rule)) return;
       const offending = new Set();
-      selectorParser((sel) => {
-        sel.walk((node) => {
-          if (node.type === 'class' && !settings.allowedGlobalClasses.has(node.value)) offending.add(`.${node.value}`);
-          else if (node.type === 'id') offending.add(`#${node.value}`);
-          else if (node.type === 'attribute' && /^data-/i.test(node.attribute) && !onRootElement(node)) {
-            offending.add(`[${node.attribute}]`);
-          }
-        });
-      }).processSync(rule.selector);
+      parseSelector(rule, result)?.walk((node) => {
+        if (node.type === 'class' && !settings.allowedGlobalClasses.has(node.value)) offending.add(`.${node.value}`);
+        else if (node.type === 'id') offending.add(`#${node.value}`);
+        else if (node.type === 'attribute' && /^data-/i.test(node.attribute) && !onRootElement(node)) {
+          offending.add(`[${node.attribute}]`);
+        }
+      });
       if (offending.size) {
         report(
           rule,

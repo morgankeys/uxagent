@@ -7,6 +7,7 @@
 // The style rules run on Stylelint (plugin.mjs), on stylesheets and style blocks, and on
 // the inline styles of JSX files as inline-styles.mjs writes them out; the component checks
 // read imports (components.mjs). All feed the same backlog.
+import fs from 'node:fs';
 import path from 'node:path';
 import stylelint from 'stylelint';
 import { writeBacklog } from './backlog.mjs';
@@ -15,7 +16,7 @@ import { checkClasses } from './classes.mjs';
 import { checkInlineStyles } from './inline-styles.mjs';
 import { tailwindApps } from './lib/tailwind.mjs';
 import { checkTheme } from './theme.mjs';
-import { designSystemConfig } from './stylelint-config.mjs';
+import { designSystemConfig, unreadStyleBlocks } from './stylelint-config.mjs';
 import { ConfigError, GATE_RULES, THEME_RULES, inScope, loadSettings } from './settings.mjs';
 import { findRoot } from 'uxagent/config';
 
@@ -71,6 +72,8 @@ export async function validate({ root, cwd = process.cwd(), strict = false, app,
       if (w.rule === 'CssSyntaxError') broken.push(`${rel(r.source)}:${w.line}  ${w.text}`);
       else add(rel(r.source), w);
     }
+    // A selector the rules could not parse (plugin.mjs reports it as Stylelint does).
+    for (const e of r.parseErrors ?? []) broken.push(`${rel(r.source)}:${e.line}  ${e.text}`);
     for (const w of r.invalidOptionWarnings ?? []) broken.push(`${rel(r.source)}  ${w.text}`);
   }
 
@@ -79,6 +82,9 @@ export async function validate({ root, cwd = process.cwd(), strict = false, app,
     for (const b of broken) log(`  ${b}`);
     return { code: 2, deviations, scopingErrors };
   }
+
+  // <style> blocks in a language the rules cannot read (`lang="scss"`): named, never silent.
+  const styleBlocks = await styleBlocksUnchecked(settings, result.results.map((r) => r.source).filter(Boolean), rel);
 
   // Inline styles in JSX: the same rules, on the entries written out as literals.
   const inline = await checkInlineStyles(settings);
@@ -130,6 +136,12 @@ export async function validate({ root, cwd = process.cwd(), strict = false, app,
     );
   }
 
+  for (const { file, count, languages } of styleBlocks) {
+    log(
+      `  ${file}: ${count} \`<style>\` block${count === 1 ? '' : 's'} written in ${languages.join(' and ')} ${count === 1 ? 'was' : 'were'} not checked, because the validator reads CSS only. Check ${count === 1 ? 'it' : 'them'} by hand; see ${CONTRACT}.`,
+    );
+  }
+
   if (classes.unchecked.length) {
     const n = classes.unchecked.reduce((sum, f) => sum + f.count, 0);
     const files = classes.unchecked.length;
@@ -144,7 +156,11 @@ export async function validate({ root, cwd = process.cwd(), strict = false, app,
     }
   }
   if (settings.engine === 'tailwind' && settings.manifest && !settings.bridgeKnown) {
-    log(`warning: the token manifest has no bridge names, so \`var(--primary)\` and the like count as variables outside the tokens. Run \`npx uxagent design-tokens\` again to record them.`);
+    // The theme has no bare names (`--primary`): a bridge name is Tailwind's name for a
+    // token (`--color-primary: var(--ds-color-primary)` in `@theme inline`).
+    log(
+      `warning: the token manifest records no bridge names, so Tailwind's names for the tokens (\`var(--color-primary)\`) are read as Tailwind primitives, not as the tokens they stand for. Run \`npx uxagent design-tokens\` again to record them.`,
+    );
   }
 
   for (const file of inline.unreadable) log(`warning: ${file} is nested too deeply to read, so its inline styles were not checked.`);
@@ -160,7 +176,37 @@ export async function validate({ root, cwd = process.cwd(), strict = false, app,
   }
 
   const code = scopingErrors.length || (strict && deviations.length) ? 1 : 0;
-  return { code, deviations, scopingErrors, changed, unregistered: components.unregistered, inlineUnchecked: inline.unchecked, classesUnchecked: classes.unchecked };
+  return {
+    code,
+    deviations,
+    scopingErrors,
+    changed,
+    unregistered: components.unregistered,
+    inlineUnchecked: inline.unchecked,
+    classesUnchecked: classes.unchecked,
+    styleBlocksUnchecked: styleBlocks,
+  };
+}
+
+// The component files Stylelint read (`sources`, absolute) that have <style> blocks it could
+// not: [{ file, count, languages }], by file. Not findings: they never reach the backlog
+// and never change the exit code.
+async function styleBlocksUnchecked(settings, sources, rel) {
+  const out = [];
+  for (const source of sources) {
+    const file = rel(source);
+    if (!inScope(settings, file) || !settings.componentExtensions[path.extname(source).toLowerCase()]) continue;
+    let text;
+    try {
+      text = fs.readFileSync(source, 'utf8');
+    } catch {
+      continue;
+    }
+    if (!/<style\b[^>]*\s(?:lang|type)\s*=/i.test(text)) continue;
+    const languages = await unreadStyleBlocks(source, text);
+    if (languages.length) out.push({ file, count: languages.length, languages: [...new Set(languages)].sort() });
+  }
+  return out.sort((a, b) => a.file.localeCompare(b.file));
 }
 
 // Local components with no registry row: input for the skill, never a failure.
@@ -199,14 +245,23 @@ stylesheets, style blocks, and inline styles written as style={{ ... }} in .jsx 
 prints a summary. Settings are under \`validate\` in ${CONFIG}; the token prefix is
 \`tokens.namespace\`.
 
+In an app that uses Tailwind 4, it also checks class names: a class that reads a
+Tailwind default where the design system has its own, a bracketed value, spacing off
+the scale, a dark: colour, and a class that generates no CSS. These checks are on with
+\`tokens.engine\` "tailwind", and with \`validate.tailwind.classes\` otherwise. With
+the engine it also checks the theme: that theme.css is what the token export builds,
+that the Tailwind values in Figma are Tailwind's, and that the global stylesheet
+declares no variables of its own.
+
   --strict            Exit 1 on any deviation, not only on scoping errors.
   --app <name>        Check one app. The other apps' backlog entries are kept as they are.
   --components-json   Run only the component checks and print them as JSON. Writes nothing.
   -h, --help          Show this help.
 
 Exit codes: 0 no scoping errors (deviations are in the backlog). 1 a scoping error, or
-any deviation with --strict. 2 it could not run: a bad option, no config, a style file
-that does not parse.`;
+any deviation with --strict. 2 it could not run: a bad option, no config,
+a setting it cannot use, an app name that is not in the config, or styles it cannot
+parse.`;
 
 // `--components-json`: the component checks alone, as JSON on stdout (see componentReport).
 // Reads the source and writes nothing, not even the backlog.

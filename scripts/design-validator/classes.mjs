@@ -148,6 +148,8 @@ async function checkApp(settings, app, judge, out) {
   const extensions = [...SCRIPT_EXTENSIONS, ...MARKUP_EXTENSIONS, ...Object.keys(settings.componentExtensions), '.css'];
   const isTokenFile = (rel) => settings.tokenFiles.some((g) => path.matchesGlob(rel, g));
   const found = [];
+  // The classes each component file's own <style> blocks define: known in that file.
+  const ownClasses = new Map();
   for (const file of listSourceFiles(scoped, extensions)) {
     const rel = posix(path.relative(settings.root, file));
     if (isTokenFile(rel)) continue;
@@ -157,8 +159,9 @@ async function checkApp(settings, app, judge, out) {
     } catch {
       continue;
     }
-    const { classes, unchecked } = findClasses(text, path.extname(file), { functions: settings.tailwind.classFunctions });
+    const { classes, unchecked, defined } = findClasses(text, path.extname(file), { functions: settings.tailwind.classFunctions });
     if (unchecked) out.unchecked.push({ file: rel, count: unchecked });
+    if (defined.size) ownClasses.set(rel, defined);
     for (const c of classes) found.push({ ...c, file: rel });
   }
   if (!found.length) return;
@@ -187,7 +190,7 @@ async function checkApp(settings, app, judge, out) {
     const { css, primitive } = judged.get(f.cls);
     const { variants, utility } = partsOf(f.cls);
     if (css === null) {
-      if (!isMarker(f.cls) && !settings.tailwind.knownClasses.has(f.cls)) add(f, 'unknown-class', `${code(f.cls)} generates no CSS.`);
+      if (!isMarker(f.cls) && !settings.tailwind.knownClasses.has(f.cls) && !ownClasses.get(f.file)?.has(f.cls)) add(f, 'unknown-class', `${code(f.cls)} generates no CSS.`);
       continue;
     }
     const decls = declarations(css);

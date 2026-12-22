@@ -64,6 +64,10 @@ export function findStyleObjects(text) {
   // True where an operand may start, so `/` opens a regular expression and `<` an element.
   // False after a value, where they are division and less-than.
   let operand = true;
+  // Where a `<` was tried as an element and was not one. Whether it is one depends only on
+  // the text after it, so it is tried once: without this, text that looks like elements
+  // inside one another (a run of generic function types) is read again for each of them.
+  const notElements = new Set();
 
   const lineStarts = [0];
   for (let k = 0; k < n; k++) if (text.charCodeAt(k) === 10) lineStarts.push(k + 1);
@@ -240,16 +244,45 @@ export function findStyleObjects(text) {
     return true;
   }
 
+  // After type parameters, on the `(` of what may be a parameter list: true when it is one,
+  // so that `<T>(x: T) => void` and `<T>(x: T): T => x` are a function type and an arrow
+  // function, and `<p>(optional)</p>` is still an element.
+  function parameterList() {
+    let depth = 0;
+    for (let j = i; j < n; j++) {
+      const c = text[j];
+      if (c === '(') depth++;
+      else if (c === ')' && --depth === 0) return /^\s*(?:=>|:[^;<{]*=>)/.test(text.slice(j + 1, j + 200));
+      else if (c === '<' && text[j + 1] === '/') return false;
+    }
+    return false;
+  }
+
   // On a `<`: reads one element, with its attributes and children, and stops after it.
   // False when the text is not an element after all; the caller goes back.
   function element() {
+    const at = i;
+    if (notElements.has(at)) return false;
+    if (readElement()) return true;
+    notElements.add(at);
+    return false;
+  }
+
+  function readElement() {
     i++;
     const nameStart = i;
     while (i < n && NAME_PART.test(text[i])) i++;
     const name = text.slice(nameStart, i);
     space();
-    // `<T,>(x) => …` and `<T extends U>(x) => …` are type parameters.
+    // `<T,>(x) => …` and `<T extends U>(x) => …` are type parameters, and so is `<T>` right
+    // before a parameter list.
     if (name && (text[i] === ',' || text[i] === '=' || matchAt(TYPE_PARAMETER))) return false;
+    if (name && text[i] === '>' && text[i + 1] === '(') {
+      i++;
+      const typeParameters = parameterList();
+      i--;
+      if (typeParameters) return false;
+    }
     if (name && text[i] === '<' && !typeArguments()) return false;
 
     for (;;) {

@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { makeZip } from '../design-tokens/helpers.mjs';
 import { readZip } from '../../scripts/design-tokens/zip.mjs';
 import { tokensCheck } from '../../scripts/design-validator/theme.mjs';
-import { details } from './helpers.mjs';
+import { details, makeProject } from './helpers.mjs';
 import { STARTER_ZIP, starterProject } from './tailwind-helpers.mjs';
 
 const THEME = 'design-system/tokens/theme.css';
@@ -88,6 +88,39 @@ test('stray-theme-variable: an override of a theme name, and a new variable, in 
     "`--primary` is a theme variable in the global CSS, outside the design system's theme.css.",
     "`--sidebar-width` is a theme variable in the global CSS, outside the design system's theme.css.",
   ]);
+});
+
+test('a variable declared in the global CSS is one finding, stray-theme-variable; what it reads is still checked', async () => {
+  const css = `@import "tailwindcss";\n@import "../design-system/tokens/theme.css";\n:root {\n  --sidebar-width: 16rem;\n  --ds-color-primary: red;\n  --panel: var(--outside);\n}\n@theme inline {\n  --color-brand: var(--ds-color-primary);\n}\nbody { color: var(--elsewhere); }\n`;
+  const r = await starterProject({}, { css }).run();
+  assert.deepEqual(r.deviations.filter((d) => d.file === 'src/index.css').map((d) => `${d.line} ${d.rule} ${d.detail.match(/`([^`]+)`/)[1]}`).sort(), [
+    '11 non-token-variable --elsewhere',
+    '4 stray-theme-variable --sidebar-width',
+    '5 stray-theme-variable --ds-color-primary',
+    '6 non-token-variable --outside',
+    '6 stray-theme-variable --panel',
+    '9 stray-theme-variable --color-brand',
+  ]);
+  // Without the engine there is no stray-theme-variable, and the declaration is reported as ever.
+  const plain = await makeProject({ 'src/styles/global.css': ':root { --sidebar-width: 16rem; }\n' }).run();
+  assert.deepEqual(plain.deviations.map((d) => `${d.rule} ${d.detail}`), ['non-token-variable `--sidebar-width` is a CSS variable outside the token namespace (`--ds-*`).']);
+});
+
+test('a manifest with no bridge names: one warning that says what follows from it', async () => {
+  const p = starterProject({ 'src/chart.module.css': '.chart { background: var(--color-muted); }\n' });
+  assert.doesNotMatch((await p.run()).output, /bridge names/);
+  // A manifest from a token build that did not record them.
+  const file = path.join(p.root, 'design-system/tokens/manifest.json');
+  const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
+  for (const entry of Object.values(manifest)) delete entry.bridge;
+  fs.writeFileSync(file, JSON.stringify(manifest));
+  const r = await p.run();
+  assert.equal(r.code, 0);
+  assert.deepEqual(
+    r.output.split('\n').filter((l) => l.includes('bridge names')),
+    ["warning: the token manifest records no bridge names, so Tailwind's names for the tokens (`var(--color-primary)`) are read as Tailwind primitives, not as the tokens they stand for. Run `npx uxagent design-tokens` again to record them."],
+  );
+  assert.deepEqual(details(r.deviations, 'non-token-variable'), ['`--color-muted` is a Tailwind primitive; use a semantic variable from theme.css.']);
 });
 
 test('non-token-variable names a Tailwind primitive in a semantic namespace', async () => {

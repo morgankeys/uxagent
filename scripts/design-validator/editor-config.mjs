@@ -11,8 +11,8 @@
 // `npx uxagent editor-setup` writes either, and corrects it when run again.
 //
 // `extends` keeps the editor showing `lint`'s CSS errors too: set it to lint's config
-// file. The project root is found from the current folder (the nearest `.uxagent/config.json`);
-// pass `root` to name it. `lint` never uses this, and the validator builds the same config
+// file. The project root is found from the current folder (the nearest `.uxagent/config.json`),
+// or failing that from where this file is installed; pass `root` to name it. `lint` never uses this, and the validator builds the same config
 // itself. See /uxagent-editor-setup.
 //
 // The editor shows findings in stylesheets and style blocks only. Inline styles in JSX
@@ -23,4 +23,7 @@ import { designSystemConfig } from './stylelint-config.mjs';
 export { designSystemConfig };
 
 // With no options: the design-system rules alone. Outside a uxagent project it is empty.
-export default findRoot() ? designSystemConfig() : {};
+// An editor may start Stylelint in another folder than the project's, so when the current
+// folder is in no project, the one this file is installed in is used.
+const root = findRoot() ?? findRoot(import.meta.dirname);
+export default root ? designSystemConfig({ root }) : {};
