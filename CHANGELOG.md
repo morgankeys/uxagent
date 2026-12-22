@@ -132,8 +132,11 @@ Fixed, from a review of the whole package before this release:
   other than `true` or `false`.
 - **Setup also:** writes nothing to a `CLAUDE.md` or `GEMINI.md` that is a link to
   `AGENTS.md`; copes with two skills folders that are one folder through a link; says so
-  when `--git`, `--design-system`, or `--kit` is given on a later run and not used; and
-  notes when git does not ignore `node_modules/` after it added packages.
+  when `--git`, `--design-system`, or `--kit` is given on a later run and not used;
+  notes when git does not ignore `node_modules/` after it added packages; and adds
+  uxagent to a project when the one Node finds, there or in a folder above, is another
+  version (it used to count that one as installed, so a new workspace could end up with
+  no uxagent of its own).
 - **Design tokens.** A build that stops leaves `unpacked/` as it was. A folder under
   `unpacked/` whose zip is gone is still built, and the build says so and names it when
   it clashes. A stroke or border weight is a width (`px`); a font weight stays unitless.
