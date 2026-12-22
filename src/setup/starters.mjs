@@ -24,8 +24,9 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { CONFIG_REL, DEFAULT_MODE, initialApp } from '../config/defaults.mjs';
 import { projectPath } from '../config/load.mjs';
-import { PKG_ROOT, VERSION, listFiles } from './reference.mjs';
+import { PKG_ROOT, VERSION, listFiles, outsideProject } from './reference.mjs';
 
 const PKG_JSON = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'), 'utf8'));
 
@@ -262,8 +263,16 @@ export function stackSeeds(starter, stack, config) {
 // The settings a stack needs that depend on the project: in Production mode, the default
 // stack's global stylesheet is the app's, and the app is TypeScript styled with Tailwind.
 // `raw` is changed in place, filling only what is unset.
+// A config that leaves `apps` out has one app, `app`, in `src` (the one a new config
+// starts with): it is written down here, so the stack has an app to record itself in. A
+// config with an empty `apps` has no app, and so nowhere to put the components: that stops
+// setup before it changes anything.
 export function applyStackPaths(raw, starter, stack) {
-  if (stack !== 'default' || raw.mode !== 'production' || !reactStack(starter) || !raw.apps?.[0]) return;
+  if (stack !== 'default' || (raw.mode ?? DEFAULT_MODE) !== 'production' || !reactStack(starter)) return;
+  raw.apps ??= [initialApp()];
+  if (!raw.apps.length) {
+    throw new StarterError(`The ${starter.title} starter's default stack puts its components in the project's app, and this project has none: \`apps\` in ${CONFIG_REL} is empty. Record the app there first, for example { "name": "app", "path": "src" }, then run this again. Or take the starter without code: \`--starter-stack none\`. Nothing was changed.`);
+  }
   const app = raw.apps[0];
   raw.validate ??= {};
   raw.validate.globalStylesheets ??= [];
@@ -342,10 +351,16 @@ export function figmaUrl(starter) {
 // the checksum in starter.json. A failure (offline, a proxy, a version with no tag yet) is
 // not an error: setup carries on and says where to get the file by hand. Returns the lines
 // to print.
+// Setup looks at where the file goes before it writes anything (`also` in plan.mjs's
+// `apply()`), and stops on a link that leads outside the project. The same is checked
+// here, for whoever calls this on its own: nothing is fetched or written then.
 export async function downloadFigma(config, starter, { fetch: get = globalThis.fetch } = {}) {
   if (!starter?.figma?.file || !starter.figma.sha256) return [];
   const rel = figmaPath(config, starter);
   if (fs.existsSync(config.abs(rel))) return [`Left ${rel} as it is: a file is already there.`];
+  if (outsideProject(config.root, [rel]).length) {
+    return [`Did not download the ${starter.title} starter's Figma file: ${rel} is, or goes through, a link that leads outside the project, and setup writes only inside it. Replace the link with a real folder, then save the file there by hand (${figmaUrl(starter) ?? 'from the uxagent repository on GitHub'}).`];
+  }
   const url = figmaUrl(starter);
   const byHand = (why) => [
     `Could not download the ${starter.title} starter's Figma file (${why}). Setup carried on without it.`,

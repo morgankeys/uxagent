@@ -20,7 +20,7 @@ import { LOCK_REL } from '../config/defaults.mjs';
 import { ConfigError } from '../config/load.mjs';
 import { desired, markersFor } from './desired.mjs';
 import { readLock, serializeLock } from './lock.mjs';
-import { LIBRARY, VERSION, blobHash, customSkill, isCustom, matches, withEndingsOf } from './reference.mjs';
+import { LIBRARY, VERSION, blobHash, customSkill, isCustom, lf, matches, outsideMessage, outsideProject, realPath, sameFile, textWithEndingsOf, withEndingsOf } from './reference.mjs';
 import { checklistText, statusPlan } from './status.mjs';
 
 const readBytes = (file) => (fs.existsSync(file) ? fs.readFileSync(file) : null);
@@ -28,6 +28,24 @@ const readText = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') 
 
 // ---------------------------------------------------------------------------------------
 // Marked sections in files the project owns.
+
+// What is wrong with the markers in a file, or null when they come in pairs (or there are
+// none). Setup rewrites what is between a start line and the end line after it. A marker
+// that lost its partner would make it take the project's text for its own section, or
+// write a second section, so setup stops on one (`unpaired` in the plan).
+function markerProblem(text, [start, end]) {
+  let open = false;
+  for (let at = 0; ;) {
+    const s = text.indexOf(start, at);
+    const e = text.indexOf(end, at);
+    if (s < 0 && e < 0) return open ? `a \`${start}\` line with no \`${end}\` line after it` : null;
+    const isStart = s >= 0 && (e < 0 || s < e);
+    if (isStart && open) return `two \`${start}\` lines with no \`${end}\` line between them`;
+    if (!isStart && !open) return `a \`${end}\` line with no \`${start}\` line before it`;
+    open = isStart;
+    at = isStart ? s + start.length : e + end.length;
+  }
+}
 
 function setBlock(current, [start, end], content, createWith = '') {
   const block = `${start}\n${content}\n${end}`;
@@ -48,6 +66,14 @@ function removeBlock(current, [start, end]) {
 
 // ---------------------------------------------------------------------------------------
 // The plan.
+
+// The lock as this plan leaves it, and whether that is a change. Like a marked section, it
+// is compared without its line endings and written with the ones the file has.
+function lockWrite(root, text) {
+  const current = readText(path.join(root, LOCK_REL));
+  if (current === null) return { lockText: text, lockChanged: true };
+  return { lockText: textWithEndingsOf(current, text), lockChanged: lf(current) !== text };
+}
 
 // Every file setup wants whole, with where the lock records it and its content.
 function wholeFiles(want) {
@@ -81,6 +107,7 @@ export function plan(config, { reset = null, today, starter = null, stack = null
   const deletes = []; // paths
   const edited = []; // library files that were edited here: setup stops on these
   const changed = []; // generated files the project changed, which this plan does not write
+  const unpaired = []; // files whose uxagent markers are not a pair: setup stops on these too
   const kept = [...want.kept]; // files left alone for another reason: { path, reason }
   const notes = [];
   const next = { uxagent: VERSION, library: {}, generated: {}, blocks: [], seeded: [...lock.seeded] };
@@ -114,28 +141,53 @@ export function plan(config, { reset = null, today, starter = null, stack = null
 
   // Files the lock records that are no longer wanted (a skill opted out, a module or an
   // agent tool turned off, a file the package no longer ships).
+  // Two paths can be one file (a skills folder that is a link to another one). A file that
+  // is still wanted under its other name is not removed under this one.
+  let wantedReal = null;
+  const stillWanted = (rel) => {
+    wantedReal ??= new Set([...files.keys()].map((wanted) => realPath(abs(wanted))));
+    return wantedReal.has(realPath(abs(rel)));
+  };
   for (const section of ['library', 'generated', 'retired']) {
     for (const [rel, entry] of Object.entries(lock[section])) {
       if (files.has(rel) || isCustom(rel)) continue;
       const current = readBytes(abs(rel));
       if (current === null) continue;
+      if (stillWanted(rel)) continue;
       if (matches(current, entry.ref)) deletes.push(rel);
       else kept.push({ path: rel, reason: 'uxagent no longer installs it (its skill or module is off, or the package dropped it), but it was changed here, so it was not deleted' });
     }
   }
 
+  // A section is compared without its line endings, and written with the file's own, so a
+  // checkout with CRLF is neither out of date for ever nor left with two kinds of ending.
   for (const block of want.blocks) {
     const current = readText(abs(block.path));
-    const content = setBlock(current, block.markers, block.content, block.createWith);
-    if (content !== current) writes.push({ path: block.path, kind: 'block', action: current === null ? 'create' : 'update section in', bytes: content });
+    const problem = current === null ? null : markerProblem(current, block.markers);
+    if (problem) {
+      unpaired.push({ path: block.path, problem });
+      if (lock.blocks.includes(block.path)) next.blocks.push(block.path);
+      continue;
+    }
+    const content = setBlock(current === null ? null : lf(current), block.markers, block.content, block.createWith);
+    if (current === null) writes.push({ path: block.path, kind: 'block', action: 'create', bytes: content });
+    else if (content !== lf(current)) writes.push({ path: block.path, kind: 'block', action: 'update section in', bytes: textWithEndingsOf(current, content) });
     next.blocks.push(block.path);
   }
   for (const rel of lock.blocks) {
-    if (want.blocks.some((b) => b.path === rel)) continue;
+    // A path that is a link to a file whose section is wanted has that section, not one
+    // of its own to take out.
+    if (want.blocks.some((b) => b.path === rel || sameFile(abs(b.path), abs(rel)))) continue;
     const current = readText(abs(rel));
     if (current === null) continue;
-    const content = removeBlock(current, markersFor(rel));
-    if (content !== current) writes.push({ path: rel, kind: 'block', action: 'remove section from', bytes: content });
+    const problem = markerProblem(current, markersFor(rel));
+    if (problem) {
+      unpaired.push({ path: rel, problem });
+      next.blocks.push(rel);
+      continue;
+    }
+    const content = removeBlock(lf(current), markersFor(rel));
+    if (content !== lf(current)) writes.push({ path: rel, kind: 'block', action: 'remove section from', bytes: textWithEndingsOf(current, content) });
   }
 
   // A seed is written only if it is absent and was never seeded before, so a file the
@@ -156,10 +208,12 @@ export function plan(config, { reset = null, today, starter = null, stack = null
 
   // The status file gets a row per checklist item.
   const status = statusPlan(config, checklistText(root), today);
-  if (status.action) writes.push({ path: config.paths.setupStatus, kind: 'status', action: status.action, bytes: status.content, added: status.added });
+  if (status.action) {
+    const now = readText(abs(config.paths.setupStatus));
+    writes.push({ path: config.paths.setupStatus, kind: 'status', action: status.action, bytes: now === null ? status.content : textWithEndingsOf(now, status.content), added: status.added });
+  }
   if (status.problem) notes.push(status.problem);
 
-  const lockText = serializeLock(next);
   return {
     root,
     config,
@@ -167,10 +221,10 @@ export function plan(config, { reset = null, today, starter = null, stack = null
     deletes,
     edited,
     changed,
+    unpaired,
     kept,
     notes,
-    lockText,
-    lockChanged: readText(abs(LOCK_REL)) !== lockText,
+    ...lockWrite(root, serializeLock(next)),
     previousVersion: lock.uxagent,
     skills: want.skills,
     scripts: want.scripts,
@@ -227,58 +281,56 @@ export function planReset(config, targets) {
       }
     }
   }
-  const lockText = serializeLock({ ...lock, uxagent: lock.uxagent ?? VERSION });
-  return { root, writes, deletes: [], edited: [], changed: [], kept: [], notes: [], unchanged, skipped, problems, lockText, lockChanged: readText(path.join(root, LOCK_REL)) !== lockText };
+  return { root, writes, deletes: [], edited: [], changed: [], unpaired: [], kept: [], notes: [], unchanged, skipped, problems, ...lockWrite(root, serializeLock({ ...lock, uxagent: lock.uxagent ?? VERSION })) };
 }
 
+// Removes the folders a deleted file leaves empty. A folder that is a link is the
+// project's, and stays, and so does everything above it.
 function pruneEmpty(root, rel) {
   for (let dir = path.dirname(rel); dir !== '.' && dir !== '/'; dir = path.dirname(dir)) {
     const full = path.join(root, dir);
-    if (!fs.existsSync(full) || fs.readdirSync(full).length) return;
-    fs.rmdirSync(full);
+    try {
+      if (fs.lstatSync(full).isSymbolicLink() || fs.readdirSync(full).length) return;
+      fs.rmdirSync(full);
+    } catch {
+      return;
+    }
   }
 }
 
-// Writes what a plan lists, and nothing else.
-export function apply(result) {
+// Writes what a plan lists, and nothing else. `also` is what the run will write besides
+// the plan (a starter's Figma file, the files of `--starter-config add`): those paths are
+// looked at with the plan's own, before anything is written.
+export function apply(result, { also = [] } = {}) {
   const root = path.resolve(result.root);
   const inside = (rel) => {
     const file = path.resolve(root, rel);
     if (!file.startsWith(root + path.sep)) throw new Error(`uxagent setup: refusing to touch ${rel}, which is outside the project.`);
     return file;
   };
-  // A link in the project can lead out of it: a file, or a folder on the way to one. Setup
-  // writes only inside the project, so it looks at every place first and stops before the
-  // first write if one of them is somewhere else.
-  const realRoot = fs.realpathSync(root);
-  const lands = (file) => {
-    for (let at = file; ; at = path.dirname(at)) {
-      let link = false;
-      try {
-        link = fs.lstatSync(at).isSymbolicLink();
-        const real = fs.realpathSync(at);
-        return real === realRoot || real.startsWith(realRoot + path.sep);
-      } catch {
-        if (link) return false; // A link to nothing: writing would create its target.
-      }
-    }
-  };
-  const outside = [...result.writes.map((w) => w.path), ...result.deletes].filter((rel) => !lands(inside(rel)));
-  if (outside.length) {
-    throw new ConfigError(
-      `setup stopped before changing anything, because ${outside.length === 1 ? 'this path is, or goes through, a link' : 'these paths are, or go through, links'} ` +
-      `that lead outside the project:\n${outside.map((rel) => `  ${rel}`).join('\n')}\n` +
-      'Setup writes only inside the project. Replace the link with a real file or folder, then run `npx uxagent setup` again.',
-    );
-  }
+  // Every place this run writes, the lock among them, is looked at before the first write.
+  const places = [...result.writes.map((w) => w.path), ...result.deletes, ...(result.lockChanged ? [LOCK_REL] : []), ...also];
+  for (const rel of places) inside(rel);
+  const outside = [...new Set(outsideProject(root, places))];
+  if (outside.length) throw new ConfigError(outsideMessage(outside));
+
+  // Two paths can be one file: a skills folder that is a link to another one. It is
+  // written once, and a file that was just written is not removed under its other name.
+  const written = new Set();
   for (const w of result.writes) {
     const file = inside(w.path);
+    const real = realPath(file);
+    if (written.has(real)) continue;
+    written.add(real);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     if (w.source) fs.copyFileSync(w.source, file);
     else fs.writeFileSync(file, w.bytes);
   }
   for (const rel of result.deletes) {
-    fs.rmSync(inside(rel));
+    const file = inside(rel);
+    if (written.has(realPath(file))) continue;
+    // Gone already, when it was removed under another name.
+    fs.rmSync(file, { force: true });
     pruneEmpty(root, rel);
   }
   if (result.lockChanged) {
@@ -372,6 +424,17 @@ export function describeEdited(result) {
   return lines;
 }
 const customSkillHint = (skill) => `${customSkill(skill)}/`;
+
+// The files whose uxagent markers are not a pair, and what to do about each. Setup changes
+// nothing while there is one.
+export function describeUnpaired(result) {
+  const lines = [];
+  for (const { path: rel, problem } of result.unpaired ?? []) {
+    lines.push(`${rel} has ${problem}. Setup rewrites what is between the two markers, so with one of them astray it cannot tell its own section from this project's text.`);
+    lines.push('    Remove the stray marker line, or put the missing one back so the pair is around setup\'s section again. Nothing else in the file needs to change.');
+  }
+  return lines;
+}
 
 // What a plan left alone, and what the user can do about it.
 export function describeLeftAlone(result) {

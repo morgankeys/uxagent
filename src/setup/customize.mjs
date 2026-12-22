@@ -20,7 +20,7 @@ import { ConfigError, findRoot, loadConfig } from '../config/load.mjs';
 import { changesSince, compareVersions, releases } from './changes.mjs';
 import { liveSkills } from './desired.mjs';
 import { readLock } from './lock.mjs';
-import { apply, describe, describeEdited, plan } from './plan.mjs';
+import { apply, describe, describeEdited, describeUnpaired, plan } from './plan.mjs';
 import { LIBRARY, PKG_ROOT, VERSION, contentId, customScript, customSkill, hasScript, isCustomized, listFiles, matches, posix, readManifest } from './reference.mjs';
 
 const HELP = `Usage: npx uxagent customize [scripts/<name> | skills/<name>] [options]
@@ -223,7 +223,9 @@ function follow(config, name) {
   const mine = (rel) => rel.startsWith(`${LIBRARY}/skills/${name}/`);
   const result = plan(config, { reset: mine });
   apply(result);
-  return describe(result, { applied: true });
+  // A file whose markers are not a pair is not written, here or by setup.
+  const unpaired = describeUnpaired(result);
+  return [...describe(result, { applied: true }), ...unpaired.map((line) => `  ${line}`), ...(unpaired.length ? ['    Then run `npx uxagent setup`, so that file follows too.'] : [])];
 }
 
 function make(config, item, { log }) {
@@ -240,10 +242,12 @@ function make(config, item, { log }) {
   }
   // Setup has to be able to run: an edited library file of another skill, or a doc, would
   // stop it half way through pointing things at the new version.
-  const blocking = item.kind === 'skills' ? plan(config).edited.filter((e) => e.skill !== item.name) : [];
-  if (blocking.length) {
+  // So would a file whose uxagent markers are not a pair.
+  const planned = item.kind === 'skills' ? plan(config) : { edited: [], unpaired: [] };
+  const blocking = planned.edited.filter((e) => e.skill !== item.name);
+  if (blocking.length || planned.unpaired.length) {
     log('uxagent customize: stopped before changing anything.');
-    for (const line of describeEdited({ config, edited: blocking })) log(`  ${line}`);
+    for (const line of [...describeEdited({ config, edited: blocking }), ...describeUnpaired(planned)]) log(`  ${line}`);
     log(`  Then run \`npx uxagent customize ${item.key}\` again.`);
     return 1;
   }

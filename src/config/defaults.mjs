@@ -53,9 +53,12 @@ export const PROTOTYPES_DIR = 'Code';
 // is not set.
 export const DEFAULT_NAMESPACE = 'ds';
 
-// Styling engines `tokens.engine` can name. An engine provides the primitive tier itself
-// (Tailwind's defaults), so the token build writes only the semantic tier, with the
-// engine's own names and no namespace.
+// Styling engines `tokens.engine` can name. An engine has the primitive tier itself
+// (Tailwind's defaults), so the Figma collection that mirrors it is never written: a token
+// that aliases it gets a literal value. Every token is still written under the namespace
+// (`--ds-color-primary`), and a bridge in `@theme inline` gives it the engine's name
+// (`--color-primary`) for utilities. Nothing gets a bare name: shadcn's `--primary` is not
+// written.
 export const ENGINES = ['tailwind'];
 
 export const DEFAULT_VALIDATE = {

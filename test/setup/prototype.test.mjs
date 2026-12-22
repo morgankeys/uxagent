@@ -6,6 +6,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { loadConfig } from '../../src/config/load.mjs';
 import { prototypeSeeds } from '../../src/setup/desired.mjs';
+import { listStarters } from '../../src/setup/starters.mjs';
 import { PKG, exists, git, linkPackages, manifest, read, readJson, realGit, setup, snapshot, tempRepo, write } from './helpers.mjs';
 
 const PROTOTYPE = ['--mode', 'prototype'];
@@ -186,6 +187,32 @@ test('files the workspace does not write are left where they are, and .gitignore
   assert.ok(committed.includes('.gitignore') && committed.includes('AGENTS.md'));
   for (const rel of ['notes.txt', 'LICENSE', '.claude/settings.local.json']) assert.ok(!committed.includes(rel), rel);
   assert.match(out, /3 files or folders that were already here are not in that commit\. `git status` lists them\./);
+});
+
+test('with a starter, the tokens it builds and the Figma file it downloads are in the first commit too', async () => {
+  const shadcn = listStarters().find((s) => s.name === 'shadcn');
+  const fig = fs.readFileSync(path.join(shadcn.dir, shadcn.figma.file));
+  const fetch = async () => ({ ok: true, status: 200, arrayBuffer: async () => fig.buffer.slice(fig.byteOffset, fig.byteOffset + fig.byteLength) });
+  // A file that was here before is still the owner's call, and is the only thing left over.
+  const root = tempRepo({ 'notes.txt': 'ideas' });
+  const { code, out } = await setup(root, [...PROTOTYPE, '--starter', 'shadcn', '--starter-stack', 'default'], { ...withGit, fetch });
+  assert.equal(code, 0, out);
+  assert.match(out, /Built design-system\/tokens\/theme\.css from the shadcn\/ui starter's tokens/);
+  assert.match(out, /Downloaded the shadcn\/ui starter's Figma file to design-system\/figma\//);
+  const committed = git(root, 'ls-files').out.split('\n');
+  for (const rel of ['design-system/tokens/theme.css', 'design-system/tokens/manifest.json', `design-system/figma/${path.basename(shadcn.figma.file)}`]) {
+    assert.ok(committed.includes(rel), `${rel} is committed`);
+  }
+  assert.ok(committed.some((rel) => rel.startsWith('design-system/tokens/unpacked/')), 'the unpacked exports are committed');
+  assert.equal(git(root, 'status', '--porcelain').out, '?? notes.txt');
+  assert.match(out, /One file or folder that was already here is not in that commit\. `git status` lists it\./);
+
+  // With nothing here before, nothing is left over, and nothing is said to be.
+  const clean = tempRepo();
+  const second = await setup(clean, [...PROTOTYPE, '--starter', 'shadcn', '--starter-stack', 'default'], { ...withGit, fetch });
+  assert.equal(second.code, 0, second.out);
+  assert.equal(git(clean, 'status', '--porcelain').out, '');
+  assert.doesNotMatch(second.out, /already here/);
 });
 
 test('Prototype mode needs a folder with no code in it', async () => {

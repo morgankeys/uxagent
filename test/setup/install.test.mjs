@@ -282,6 +282,50 @@ test('an existing CLAUDE.md that already points at AGENTS.md is left alone', asy
   assert.equal(read(root, 'CLAUDE.md'), claude);
 });
 
+test('an entry file that is a link to AGENTS.md already points there: nothing is written to it', async () => {
+  const agents = '# Our agents file\n\nHouse rules.\n';
+  const root = tempRepo({ ...CODEBASE, 'AGENTS.md': agents });
+  fs.symlinkSync('AGENTS.md', path.join(root, 'CLAUDE.md'));
+  fs.symlinkSync(path.join(root, 'AGENTS.md'), path.join(root, 'GEMINI.md'));
+  const { code, out } = await setup(root);
+  assert.equal(code, 0, out);
+  for (const rel of ['CLAUDE.md', 'GEMINI.md']) assert.ok(fs.lstatSync(path.join(root, rel)).isSymbolicLink(), `${rel} is still a link`);
+  // AGENTS.md has its own block, once, and no pointer to itself.
+  const text = read(root, 'AGENTS.md');
+  assert.ok(text.startsWith(agents));
+  assert.equal(text.match(/<!-- uxagent:start -->/g).length, 1);
+  assert.match(text, /\.uxagent\/\.library\/skills\/uxagent-setup\/SKILL\.md/);
+  assert.doesNotMatch(text, /Also read \[`AGENTS\.md`\]/);
+  assert.doesNotMatch(out, /CLAUDE\.md|GEMINI\.md/);
+  const lock = readJson(root, '.uxagent/lock.json');
+  assert.deepEqual(lock.blocks, ['.gitignore', 'AGENTS.md']);
+  assert.ok(!('CLAUDE.md' in lock.generated) && !('GEMINI.md' in lock.generated));
+
+  // So the check passes, and a second run changes nothing.
+  const check = await setup(root, ['--check']);
+  assert.equal(check.code, 0, check.out);
+  const before = snapshot(root);
+  assert.match((await setup(root)).out, /up to date/);
+  assert.deepEqual(snapshot(root), before);
+
+  // A project an earlier uxagent wrote a pointer through the link for is put right: the
+  // pointer's place is taken by the block, and nothing takes the block out again.
+  setLock(root, (l) => { l.blocks.push('CLAUDE.md'); });
+  write(root, 'AGENTS.md', `${agents}\n<!-- uxagent:start -->\n@AGENTS.md\n\nAlso read [\`AGENTS.md\`](AGENTS.md): it holds the design-system rules for this repo.\n<!-- uxagent:end -->\n`);
+  assert.equal((await setup(root)).code, 0);
+  assert.equal(read(root, 'AGENTS.md'), text);
+  assert.equal((await setup(root, ['--check'])).code, 0);
+
+  // A link to an AGENTS.md that is not there yet is the same thing.
+  const fresh = tempRepo(CODEBASE);
+  fs.symlinkSync('AGENTS.md', path.join(fresh, 'CLAUDE.md'));
+  assert.equal((await setup(fresh)).code, 0);
+  assert.ok(fs.lstatSync(path.join(fresh, 'CLAUDE.md')).isSymbolicLink());
+  assert.ok(read(fresh, 'AGENTS.md').startsWith('# AGENTS.md\n\nInstructions for AI agents working in this repo.\n\n<!-- uxagent:start -->'));
+  assert.ok(!('CLAUDE.md' in readJson(fresh, '.uxagent/lock.json').generated));
+  assert.equal((await setup(fresh, ['--check'])).code, 0);
+});
+
 test('an old prototyping-kit workspace: setup asks whether to migrate', async () => {
   const kit = { 'Agents/skills/setup/SKILL.md': 'x', 'Docs/Design system/README.md': 'y', 'Code/src/app.ts': '' };
   const root = tempRepo(kit);
@@ -331,8 +375,19 @@ test('a design-system folder that is in use is never seeded into: setup asks whe
   const taken = await setup(root, ['--design-system', 'design-system']);
   assert.equal(taken.code, 2);
   assert.match(taken.err, /design-system\/ already exists and has files in it/);
+  assert.match(taken.err, /Choose another folder with `--design-system <folder>`, for example docs\/design-system\.$/);
   assert.equal((await setup(root, ['--design-system', '../elsewhere'])).code, 2);
   assert.ok(!exists(root, '.uxagent'));
+  // Not in uxagent's own folder, and not the UX folder itself.
+  const state = await setup(root, ['--design-system', '.uxagent/design-system']);
+  assert.equal(state.code, 2);
+  assert.equal(state.err, 'uxagent setup: `--design-system` cannot be .uxagent/ or a folder inside it, not `.uxagent/design-system`: .uxagent/ is uxagent\'s own folder, where setup writes and removes files. Choose another folder, for example docs/design-system.');
+  for (const folder of ['ux', './ux/']) {
+    const inUx = await setup(root, ['--design-system', folder]);
+    assert.equal(inUx.code, 2, folder);
+    assert.equal(inUx.err, `uxagent setup: \`--design-system\` cannot be the UX folder (ux/): the two are two folders. Choose another folder, for example docs/design-system.`);
+  }
+  assert.ok(!exists(root, '.uxagent') && !exists(root, 'ux'));
 
   const { code } = await setup(root, ['--design-system', 'docs/ds/']);
   assert.equal(code, 0);
@@ -384,6 +439,24 @@ test('running setup again changes nothing, and reports that', async () => {
   assert.equal(again.code, 0);
   assert.match(again.out, /already set up in Production mode, so `--mode` was not used/);
   assert.deepEqual(snapshot(root), before);
+});
+
+test('the other first-run answers on a later run are not used either, and setup says so', async () => {
+  const root = await installed();
+  const before = snapshot(root);
+  const { code, out } = await setup(root, ['--git', 'init', '--design-system', 'docs/ds', '--kit', 'keep']);
+  assert.equal(code, 0, out);
+  assert.match(out, /^ {2}Note: this project is already set up, so `--git` was not used: setup offers to start a git repository only on its first run\. To start one yourself: `git init`\.$/m);
+  assert.match(out, /^ {2}Note: this project is already set up, so `--design-system` was not used\. Its design-system folder is design-system\/\. To move it, move the folder, change `paths\.designSystem` in \.uxagent\/config\.json to match, and run `npx uxagent setup` again\.$/m);
+  assert.match(out, /^ {2}Note: this project is already set up, so `--kit` was not used: it answers a question setup asks only on its first run, in a workspace made from the old prototyping-kit template\.$/m);
+  assert.deepEqual(snapshot(root), before);
+  assert.ok(!exists(root, '.git') && !exists(root, 'docs/ds'));
+
+  // The folder the project already uses is no news, and a first run has nothing to note.
+  assert.doesNotMatch((await setup(root, ['--design-system', 'design-system/'])).out, /Note:/);
+  const first = await setup(tempRepo(CODEBASE), ['--git', 'skip', '--design-system', 'docs/ds']);
+  assert.equal(first.code, 0, first.out);
+  assert.doesNotMatch(first.out, /was not used/);
 });
 
 test('seeded files are never rewritten, and a deleted one stays deleted', async () => {

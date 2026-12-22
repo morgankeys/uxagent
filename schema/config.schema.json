@@ -24,7 +24,7 @@
     "paths": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The two content folders, relative to the project root. `.uxagent/` does not move, and each app's folder is its `path` under `apps`.",
+      "description": "The two content folders, relative to the project root. `.uxagent/` does not move, and each app's folder is its `path` under `apps`. They are two folders, and neither is in `.uxagent/`.",
       "patternProperties": { "^\\$": {} },
       "properties": {
         "designSystem": { "type": "string", "default": "design-system", "description": "The design-system folder: token exports, assets, guidelines, usage map, backlog, and the export folder." },
@@ -114,7 +114,7 @@
         "engine": {
           "enum": ["tailwind", null],
           "default": null,
-          "description": "The styling engine the design system builds on. \"tailwind\": the Figma collection named Tailwind is Tailwind's own theme, so it is never exported or written, and a variable that aliases it is written as Tailwind's CSS (var(--color-neutral-900)). The build checks those against the installed tailwindcss, writes the stylesheet to theme.css by default, and adds a bridge that maps Tailwind's names (--color-primary in @theme inline) onto the namespaced tokens, plus shadcn's plain names (--primary under :root and each mode) for the variables in shadcn's theme. null: no engine."
+          "description": "The styling engine the design system builds on. \"tailwind\": the Figma collection named Tailwind is Tailwind's own theme, so it is never exported or written, and a variable that aliases it is written as a literal value (shadcn's, or Tailwind's from uxagent's mapping), so updating Tailwind never changes the theme. Every token is written under the namespace (--ds-color-primary), to theme.css by default, and a bridge in @theme inline maps Tailwind's names onto the namespaced tokens (--color-primary: var(--ds-color-primary)). Nothing gets a bare name: shadcn's own (--primary, --radius) are not written. null: no engine."
         },
         "namespace": {
           "type": ["string", "null"],

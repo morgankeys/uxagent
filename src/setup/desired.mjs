@@ -14,7 +14,7 @@ import path from 'node:path';
 import { CUSTOM_DIR, DEFAULT_PATHS, PROTOTYPES_DIR, STATE_DIR } from '../config/defaults.mjs';
 import { ConfigError, projectPath as mapPath } from '../config/load.mjs';
 import { stackSeeds, starterSeeds } from './starters.mjs';
-import { DOC_FOLDERS, LIBRARY, PKG_ROOT, customSkill, hasScript, isCustomized, listFiles, posix, readManifest, sentence } from './reference.mjs';
+import { DOC_FOLDERS, LIBRARY, PKG_ROOT, customSkill, hasScript, isCustomized, lf, listFiles, posix, readManifest, sameFile, sentence } from './reference.mjs';
 
 export const MD_MARKERS = ['<!-- uxagent:start -->', '<!-- uxagent:end -->'];
 export const HASH_MARKERS = ['# uxagent:start', '# uxagent:end'];
@@ -92,7 +92,8 @@ export function desired(config, lock, { starter = null, stack = null } = {}) {
   const manifest = readManifest();
   checkSkillNames(config, manifest);
   const exists = (rel) => fs.existsSync(path.join(root, rel));
-  const read = (rel) => (exists(rel) ? fs.readFileSync(path.join(root, rel), 'utf8') : null);
+  // Read to be compared with what setup would write, so without regard to line endings.
+  const read = (rel) => (exists(rel) ? lf(fs.readFileSync(path.join(root, rel), 'utf8')) : null);
   const ours = (rel) => rel in lock.generated;
 
   // The skills that are on, and which of them the project has made its own.
@@ -215,9 +216,12 @@ export function desired(config, lock, { starter = null, stack = null } = {}) {
     createWith: '# AGENTS.md\n\nInstructions for AI agents working in this repo.\n\n',
   });
 
-  // Entry files for tools that are not sure to read AGENTS.md on their own.
+  // Entry files for tools that are not sure to read AGENTS.md on their own. One that is a
+  // link to AGENTS.md is AGENTS.md: the tool reads the block already, and anything written
+  // to it would land in that file.
   for (const [tool, rel] of Object.entries(ENTRY_FILES)) {
     if (!config.agents.includes(tool)) continue;
+    if (sameFile(path.join(root, rel), path.join(root, 'AGENTS.md'))) continue;
     const link = posix(path.relative(path.dirname(rel), 'AGENTS.md'));
     const whole = entryFile(tool, link);
     const current = read(rel);

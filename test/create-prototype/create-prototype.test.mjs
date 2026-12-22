@@ -22,7 +22,7 @@ async function create(cwd, args = [], { run, typed = null, env = gitEnv() } = {}
   output.on('data', (chunk) => out.push(String(chunk).replace(/\n$/, '')));
   if (typed) input.end(typed.map((line) => `${line}\n`).join(''));
   const real = (command, commandArgs, options) => {
-    const result = spawnSync(command, commandArgs, { ...options, stdio: 'pipe', encoding: 'utf8', env: { ...env, ...(options.env?.UXAGENT_PACKAGE ? { UXAGENT_PACKAGE: options.env.UXAGENT_PACKAGE } : {}) } });
+    const result = spawnSync(command, commandArgs, { ...options, stdio: 'pipe', encoding: 'utf8', env: { ...env, ...Object.fromEntries(['UXAGENT_PACKAGE', 'UXAGENT_RERUN_AS'].filter((key) => options.env?.[key]).map((key) => [key, options.env[key]])) } });
     out.push(result.stdout.trimEnd());
     err.push(result.stderr.trimEnd());
     return result;
@@ -168,6 +168,40 @@ test('it asks nothing: setup adds the packages a workspace needs without a quest
   assert.equal(bad.code, 2);
   assert.match(bad.err, /`--packages` takes `add` or `skip`, not `maybe`\./);
   assert.deepEqual(fs.readdirSync(parent).sort(), ['fourth', 'my-idea', 'other']);
+});
+
+test('with no terminal and a question open, the command to run again is this one, not setup', async () => {
+  const parent = workdir();
+  const { code, out, err } = await create(parent, ['my-idea', '--packages', 'skip']);
+  assert.equal(code, 3, out + err);
+  assert.match(out, /^uxagent create-prototype: one answer is needed before it can go on\. Nothing was changed\.$/m);
+  assert.match(out, /^ {2}Answer with: --starter <shadcn\|none>$/m);
+  // The folder is gone again, so `npx uxagent setup` there would have nowhere to run. The
+  // answers already given are kept, and the mode is this command's own.
+  assert.match(out, /^Then run it again with the answers:\n {2}npx uxagent create-prototype my-idea --packages skip --starter <shadcn\|none>$/m);
+  assert.doesNotMatch(out, /npx uxagent setup --mode|--mode prototype/);
+  assert.match(err, /the workspace was not created, and my-idea\/ was removed again/);
+  assert.deepEqual(fs.readdirSync(parent), []);
+
+  // The starter's own question, once the starter is answered.
+  const stack = await create(parent, ['my-idea', '--starter', 'shadcn']);
+  assert.equal(stack.code, 3);
+  assert.match(stack.out, /^ {2}npx uxagent create-prototype my-idea --starter shadcn --starter-stack <default\|none>$/m);
+
+  // With no name the folder stays, and setup's own command is the one that runs there.
+  const inPlace = path.join(workdir(), 'idea');
+  fs.mkdirSync(inPlace);
+  const here = await create(inPlace, []);
+  assert.equal(here.code, 3);
+  assert.match(here.out, /^uxagent setup: one answer is needed/m);
+  assert.match(here.out, /^ {2}npx uxagent setup --mode prototype --starter <shadcn\|none>$/m);
+});
+
+test('--help says where the starters are listed', async () => {
+  const { code, out } = await create(workdir(), ['--help']);
+  assert.equal(code, 0);
+  assert.match(out, /Setup asks when this is not given, and its\s+question lists the starters\./);
+  assert.doesNotMatch(out, /setup --help` lists the starters/);
 });
 
 test('with uxagent installed nowhere, --packages skip stops setup, and the new folder is removed again', async () => {
