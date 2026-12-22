@@ -897,6 +897,7 @@ release is tagged, then stages the release on npm (see [`releasing.md`](releasin
 Pack this tree, then install the tarball in a scratch folder outside the repo.
 
 ```bash
+mkdir -p /tmp/uxagent-try
 npm pack --pack-destination /tmp/uxagent-try
 ```
 

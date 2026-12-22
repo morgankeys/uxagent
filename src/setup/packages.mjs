@@ -20,7 +20,7 @@ export function findPackage(fromDir, name) {
   }
 }
 
-const installedVersion = (dir) => {
+export const installedVersion = (dir) => {
   try {
     return JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).version ?? null;
   } catch {
@@ -41,17 +41,27 @@ export function requirements(skills) {
   return [...out.values()];
 }
 
+// The installed uxagent a project's commands would run, or null when there is none, or when
+// what is found is another version than this one. Node looks in the folders above too, so a
+// new workspace can find a uxagent that has nothing to do with it (an older one, or npm's
+// 0.0.0 placeholder, which has no commands). That one does not count as installed: the
+// project needs the version that wrote its skills and docs.
+export function installedSelf(fromDir) {
+  const dir = findPackage(fromDir, PKG_NAME);
+  return dir && installedVersion(dir) === VERSION ? dir : null;
+}
+
 // uxagent itself, as a package a project needs.
 export const selfPackage = (skills = []) => ({ name: PKG_NAME, version: VERSION, for: skills.map((s) => s.name), ...selfSpec() });
 
 // The packages those scripts need that a file in `fromDir` could not import. With `self`,
-// uxagent itself is one of them: the project runs every command from its installed
-// uxagent, and a customized script imports the loader as `uxagent/config`. `self: false`
+// uxagent itself is one of them (see `installedSelf()`): the project runs every command from
+// its installed uxagent, and a customized script imports the loader as `uxagent/config`. `self: false`
 // leaves it out (a script inside the package imports its own package).
 export function missingPackages(fromDir, skills, { self = true } = {}) {
   const needed = requirements(skills);
   if (self && skills.length) needed.unshift(selfPackage(skills));
-  return needed.filter((p) => !findPackage(fromDir, p.name));
+  return needed.filter((p) => !(p.name === PKG_NAME ? installedSelf(fromDir) : findPackage(fromDir, p.name)));
 }
 
 // Where to install uxagent itself from, when it is not the npm registry: UXAGENT_PACKAGE

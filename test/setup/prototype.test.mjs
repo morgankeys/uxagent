@@ -6,6 +6,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { loadConfig } from '../../src/config/load.mjs';
 import { prototypeSeeds } from '../../src/setup/desired.mjs';
+import { installedSelf } from '../../src/setup/packages.mjs';
 import { listStarters } from '../../src/setup/starters.mjs';
 import { PKG, exists, git, linkPackages, manifest, read, readJson, realGit, setup, snapshot, tempRepo, write } from './helpers.mjs';
 
@@ -239,7 +240,7 @@ test('a prototype workspace gets its packages without a question, uxagent itself
   // Stands in for `npm install`.
   const spawn = (command, args, options) => {
     if (command === 'git') return realGit()(command, args, options);
-    for (const spec of args.filter((arg) => arg.includes('@'))) write(root, `node_modules/${spec.slice(0, spec.lastIndexOf('@'))}/package.json`, '{}');
+    for (const spec of args.filter((arg) => arg.includes('@'))) write(root, `node_modules/${spec.slice(0, spec.lastIndexOf('@'))}/package.json`, JSON.stringify({ version: spec.slice(spec.lastIndexOf('@') + 1) }));
     return { status: 0 };
   };
   const { code, out, spawned } = await setup(root, PROTOTYPE, { packages: null, uxagent: false, spawn });
@@ -266,7 +267,7 @@ test('adding the packages: package.json and the lockfile are part of the first c
   const spawn = (command, args, options) => {
     if (command === 'git') return realGit()(command, args, options);
     write(root, 'package-lock.json', '{}\n');
-    for (const spec of args.filter((arg) => arg.includes('@'))) write(root, `node_modules/${spec.slice(0, spec.lastIndexOf('@'))}/package.json`, '{}');
+    for (const spec of args.filter((arg) => arg.includes('@'))) write(root, `node_modules/${spec.slice(0, spec.lastIndexOf('@'))}/package.json`, JSON.stringify({ version: spec.slice(spec.lastIndexOf('@') + 1) }));
     return { status: 0 };
   };
   const { code, out, spawned } = await setup(root, PROTOTYPE, { packages: 'add', uxagent: false, spawn });
@@ -343,4 +344,25 @@ test('the first commit: when it is not made, setup says exactly why and what to 
   assert.match(nested.out, new RegExp(`^Not saved in git: this folder is inside another git repository \\(${outer.replace(/[.\\/]/g, '\\$&')}\\), so no repository was started for it and nothing was committed\\.$`, 'm'));
   assert.ok(!exists(inner, '.git'));
   assert.equal(git(outer, 'diff', '--cached', '--name-only').out, '');
+});
+
+test('a uxagent of another version in a folder above does not count as the workspace\'s own', async () => {
+  // npm's 0.0.0 placeholder, which has no commands, installed in the folder above.
+  const above = tempRepo({ 'node_modules/uxagent/package.json': JSON.stringify({ name: 'uxagent', version: '0.0.0' }) });
+  const root = path.join(above, 'my-idea');
+  fs.mkdirSync(root);
+  const { version } = JSON.parse(fs.readFileSync(path.join(PKG, 'package.json'), 'utf8'));
+  const { code, out, spawned } = await setup(root, PROTOTYPE, { packages: null, uxagent: false, spawn: (command) => {
+    if (command === 'npm') linkPackages(root);
+    return { status: 0, stdout: '', stderr: '' };
+  } });
+  assert.equal(code, 0, out);
+  assert.match(spawned.join('\n'), new RegExp(`^npm install -D -E uxagent@${version.replaceAll('.', '\\.')} `, 'm'));
+  assert.equal(readJson(root, '.uxagent/config.json').$schema, '../node_modules/uxagent/schema/config.schema.json');
+
+  // The same version above does count: a monorepo keeps it at its root.
+  const mono = tempRepo({ 'packages/app/src/main.ts': '' });
+  linkPackages(mono);
+  assert.equal(installedSelf(path.join(mono, 'packages/app')), path.join(mono, 'node_modules/uxagent'));
+  assert.equal(installedSelf(root), path.join(root, 'node_modules/uxagent'));
 });

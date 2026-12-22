@@ -250,13 +250,14 @@ Nothing goes to npm or into `changes/`. From a clean checkout of the commit to t
 
 ```bash
 git switch main && git pull && npm ci && npm test && npm run test:docs
+mkdir -p ~/uxagent-tarballs
 npm pack --pack-destination ~/uxagent-tarballs
 V=$(node -p "require('./package.json').version")
 mv ~/uxagent-tarballs/uxagent-$V.tgz ~/uxagent-tarballs/uxagent-$V-$(git rev-parse --short HEAD).tgz
 ```
 
 Every tarball says the version in `package.json`, so the commit in the file name tells
-them apart. `npm pack` makes the folder when it is not there. Send it to the tester, who points `UXAGENT_PACKAGE` at it (an absolute
+them apart. `npm pack` needs the folder to exist, hence the `mkdir`. Send it to the tester, who points `UXAGENT_PACKAGE` at it (an absolute
 path):
 
 ```bash

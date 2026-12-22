@@ -18,7 +18,7 @@ import { changedSince } from './customize.mjs';
 import { detect } from './detect.mjs';
 import { isRepo, notIgnored } from './git.mjs';
 import { KIT_STEPS, firstPrototypeRun } from './prototype.mjs';
-import { addCommand, addPackages, findPackage, missingPackages, packageManager, plugAndPlay, plugAndPlayLines, versionNotes } from './packages.mjs';
+import { addCommand, addPackages, findPackage, installedSelf, installedVersion, missingPackages, packageManager, plugAndPlay, plugAndPlayLines, versionNotes } from './packages.mjs';
 import { apply, describe, describeEdited, describeLeftAlone, describeUnpaired, pending, plan, planReset } from './plan.mjs';
 import { LIBRARY, PKG_NAME, VERSION, posix, sentence } from './reference.mjs';
 import { ChecklistError, PROJECT_CHECKLIST, status } from './status.mjs';
@@ -150,7 +150,7 @@ function projectRelative(root, cwd, given) {
 
 // `$schema` in a new config: the schema inside the installed package, wherever that is.
 function schemaPath(root) {
-  const dir = findPackage(root, PKG_NAME);
+  const dir = installedSelf(root);
   return `../${dir ? posix(path.relative(root, dir)) : `node_modules/${PKG_NAME}`}/schema/config.schema.json`;
 }
 
@@ -382,6 +382,8 @@ async function run(opts, { cwd, log, input, output, interactive, spawn, platform
     // version that wrote its skills and docs.
     const self = missing.some((p) => p.name === PKG_NAME);
     const others = missing.filter((p) => p.name !== PKG_NAME);
+    const stray = self ? findPackage(root, PKG_NAME) : null;
+    const other = stray && (installedVersion(stray) ?? 'another version');
     const choices = ['add', 'skip'];
     let packages = 'none';
     if (opts.packages !== undefined && !choices.includes(opts.packages)) {
@@ -392,7 +394,7 @@ async function run(opts, { cwd, log, input, output, interactive, spawn, platform
     } else if (self) {
       packages = await asker.ask({
         id: 'packages',
-        question: `uxagent is not installed in this project: this run comes from somewhere else (a bare \`npx uxagent\`, or a global install). A project needs its own, so that every command runs the version its skills and docs were written by. Setup will add uxagent as a dev dependency${others.length ? `, with the ${others.length === 1 ? 'package' : `${others.length} packages`} its scripts need` : ''}:`,
+        question: `${other ? `The uxagent this project would use is ${other}, and this run is ${VERSION}, from` : 'uxagent is not installed in this project: this run comes from'} somewhere else (a bare \`npx uxagent\`, or a global install). A project needs its own, so that every command runs the version its skills and docs were written by. Setup will add uxagent as a dev dependency${others.length ? `, with the ${others.length === 1 ? 'package' : `${others.length} packages`} its scripts need` : ''}:`,
         detail: [addCommand(root, missing).join(' '), ...others.map((p) => `${p.name}@${p.version}  (for ${sentence(p.for)})`)],
         flag: '--packages',
         choices: [
