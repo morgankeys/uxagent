@@ -9,7 +9,7 @@ import { makeProject } from './helpers.mjs';
 export const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 // Links packages from this repo's node_modules into the project's.
-export function linkPackages(root, names = ['tailwindcss', '@tailwindcss/node', 'tw-animate-css']) {
+export function linkPackages(root, names = ['tailwindcss', '@tailwindcss/node', 'tw-animate-css', 'shadcn']) {
   for (const name of names) {
     const to = path.join(root, 'node_modules', name);
     fs.mkdirSync(path.dirname(to), { recursive: true });
@@ -57,6 +57,7 @@ export const STARTER_ZIP = path.join(PKG, 'starters/shadcn/seeds/design-system/t
 export const STARTER_STYLES = path.join(PKG, 'starters/shadcn/seeds/design-system/tokens/styles.json');
 export const STARTER_CSS = `@import "tailwindcss";
 @import "tw-animate-css";
+@import "shadcn/tailwind.css";
 @import "../design-system/tokens/theme.css";
 @custom-variant dark (&:is(.dark *));
 `;

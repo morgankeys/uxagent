@@ -54,7 +54,7 @@ export function firstPrototypeRun(root, opts, { bare, schema, tools, log, starte
     // The workspace is uxagent's to set up, git included: its setup is the first commit.
     finish: (result, spawn) => [
       '',
-      ...firstCommit(root, result.writes.map((w) => w.path), spawn ? { run: spawn } : {}),
+      ...firstCommit(root, [...result.writes.map((w) => w.path), designSystem], spawn ? { run: spawn } : {}),
       '',
       'Next:',
       '  1. Create the first prototype: `npx uxagent stack-setup`. With an agent, ask it to run /uxagent-stack-setup instead: it helps you choose what to build the prototype with.',
@@ -125,9 +125,10 @@ const COMMIT_MESSAGE = 'Set up the prototype workspace with uxagent';
 const LOCKFILES = ['package.json', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock', 'bun.lockb'];
 
 // Leaves the new workspace as a git repository with its setup as the first commit, or says
-// exactly why it did not. Only what setup wrote is committed: the files of this run, and
-// all of `.uxagent/`, which is setup's own folder (it was empty or absent before, or the
-// run would have stopped on it). Anything else that was in the folder is left for its
+// exactly why it did not. Only what setup wrote is committed: the files of this run, all of
+// the design system (a starter's theme and Figma file are added after the plan), and all of
+// `.uxagent/`. Both folders were empty or absent before, or the run would have stopped on
+// them. Anything else that was in the folder is left for its
 // owner to decide about. Returns the lines to print.
 export function firstCommit(root, written, { run = spawnSync } = {}) {
   const git = (...args) => {

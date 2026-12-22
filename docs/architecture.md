@@ -413,7 +413,7 @@ The spec is [`specs/starters.md`](specs/starters.md); the code is `src/setup/sta
     yet.
   - `default`, afterwards: `setup --check` checks the config around the components
     (`src/setup/starter-checks.mjs`): `components.json`, the global stylesheet (Tailwind,
-    `tw-animate-css`, the theme's import, the dark variant), `theme.css` and its
+    `tw-animate-css`, `shadcn/tailwind.css`, the theme's import, the dark variant), `theme.css` and its
     generated header, `src/lib/utils.ts` exporting `cn`, the `@` alias in `tsconfig.json`,
     `tsconfig.app.json`, and Vite's config, Tailwind's Vite plugin, the packages in
     `stack.json`, and `tokens.engine`. In a prototype workspace each prototype is checked,

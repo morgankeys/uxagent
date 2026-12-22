@@ -112,6 +112,7 @@ test('missing files and a global stylesheet that loads nothing are reported with
   assert.deepEqual(by('src/index.css'), [
     'does not import Tailwind',
     'does not import tw-animate-css, which the components\' animations use',
+    'does not import shadcn/tailwind.css, which has the components\' shimmer and scroll-fade classes',
     'does not import the theme, design-system/tokens/theme.css',
     'does not declare the dark variant the components use',
   ]);
@@ -187,5 +188,5 @@ test('in a prototype workspace each prototype is checked: a React one fully, ano
   for (const file of ['components.json', 'src/index.css', 'src/lib/utils.ts', 'tsconfig.json', 'vite.config.ts', 'package.json']) assert.ok(files.has(`${code}/shop/${file}`), file);
   const docs = gaps.filter((g) => g.file.startsWith(`${code}/docs/`));
   assert.deepEqual(docs.map((g) => g.file), [`${code}/docs/package.json`]);
-  assert.match(docs[0].add, /^npm install -E @fontsource\/geist@\S+ @fontsource\/geist-mono@\S+ tw-animate-css@\S+$/);
+  assert.match(docs[0].add, /^npm install -E @fontsource\/geist@\S+ @fontsource\/geist-mono@\S+ shadcn@\S+ tw-animate-css@\S+$/);
 });
