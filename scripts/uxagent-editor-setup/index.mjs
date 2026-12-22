@@ -106,7 +106,9 @@ const editorConfigFile = (extend, target) => `// For the editor only. The Stylel
 // Written by \`npx uxagent editor-setup\`.
 import { designSystemConfig } from './${target}';
 
-export default designSystemConfig({ extends: ['./${extend}'] });
+// \`root\` is this file's folder, the project root, so the rules find the project
+// whatever folder the editor starts Stylelint in.
+export default designSystemConfig({ root: import.meta.dirname, extends: ['./${extend}'] });
 `;
 
 function readText(file) {

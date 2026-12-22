@@ -59,8 +59,12 @@ needs one it does not offer, see "Another stack" below.
 **In a workspace started from a starter design system** (`starter` in
 `.uxagent/config.json`, with `"stack": "default"`), the starter's theme is built on
 Tailwind, so every prototype gets Tailwind v4 and the starter's fonts, whatever its stack.
-A React prototype also gets the starter's components, ready to import (`@/components/ui/…`);
-Vue and plain HTML get none, because the starter's components are React. So recommend
+A React prototype also gets the starter's components, ready to import
+(`@/components/ui/…`), and the command records each one's file in the Code column of
+`design-system/guidelines/components.md`. It names any row it left alone because the row
+was changed in the workspace; add the file to those by hand if it belongs there. Vue and
+plain HTML get no components, because the starter's are React. The blank starter page is
+written with Tailwind classes in every stack. So recommend
 React there unless the user has a reason not to, and say they can still write CSS modules
 or style blocks beside Tailwind.
 
@@ -138,7 +142,10 @@ npx uxagent stack-setup --remove <name>
 ```
 
 It deletes `Code/<name>/`, takes the prototype out of `.uxagent/config.json` (its entry
-under `apps` and its lines under `validate`), and runs setup. It asks first, and says
+under `apps` and its lines under `validate`) and its starter components' paths out of the
+registry's Code column, and runs setup. Registry rows you added that point into the
+removed prototype are left: `npx uxagent design-catalog` lists them under "the code path
+does not exist". It asks first, and says
 whether the folder holds changes that are not committed, which cannot be brought back.
 Put that question to the user in plain words; add `--yes` only once they have said yes.
 Afterwards run `npx uxagent design-validator`, so the backlog stops listing its files.
@@ -157,8 +164,8 @@ When the user needs a stack the command does not offer, in Prototype mode:
 4. Run `npx uxagent setup`, so `AGENTS.md` and the editor rules name the new folder.
 
 uxagent's scripts read CSS, CSS modules, and Svelte, Vue, and Astro style blocks as they
-are, and inline styles written as `style={{ … }}` in `.jsx` and `.tsx` files. A stack
-styled another way (utility classes, styled-components or another CSS-in-JS library) needs
-the validator's script changed first (see [`/design-validator`](../design-validator/SKILL.md) and
+are, inline styles written as `style={{ … }}` in `.jsx` and `.tsx` files, and Tailwind 4
+classes. A stack styled another way (another utility library, styled-components or another
+CSS-in-JS library) needs the validator's script changed first (see [`/design-validator`](../design-validator/SKILL.md) and
 [`/uxagent-customize`](../uxagent-customize/SKILL.md)), and tell
 the user that cost before they choose.

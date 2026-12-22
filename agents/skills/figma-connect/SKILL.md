@@ -40,8 +40,9 @@ component, and `--app <name>` when the config has more than one app and no compo
 named.
 
 - `figma` is `false` in `.uxagent/config.json`: stop. The project does not use Figma.
-- The component is not in the registry, or has no code path or Figma node link: fix the
-  row first, following the registry rules (for a component built from Figma, the node
+- The component is not in the registry, has no code path or Figma node link, or its code
+  path points outside the project: fix the row first, following the registry rules (for a
+  component built from Figma, the node
   link is the one the user gave). Never invent a link or a path.
 - Every setup line is `ok`: go to step 3.
 
@@ -75,9 +76,12 @@ Run the script again: every setup line should be `ok`.
 For the component asked for, or, when connecting all, for each one the script lists as
 ready:
 
-1. Run `npx uxagent figma-connect <Name>`. It writes `<Name>.figma.ts` (or `.js`) next to
-   the component, with the Figma URL, the source, and one property per row of the
-   registry's property mapping. An existing file is left alone: read it instead.
+1. Run `npx uxagent figma-connect <Name>`. It writes the file next to the component's
+   code, named after the code file (`Button.figma.ts` beside `Button.tsx`,
+   `alert-dialog.figma.ts` beside `alert-dialog.tsx`; `.js` when the app has no
+   TypeScript), with the Figma URL, the source, and one property per row of the registry's
+   property mapping. Put a registry name that holds a space in quotes. An existing file is
+   left alone: read it instead.
 2. Read the Figma component with the Figma MCP server. Load Figma's own Code Connect
    skill if one is available; it knows the template API. Compare the component's
    properties and variants with the file, and with the code component's real props:
@@ -165,6 +169,7 @@ output together.
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
 | The script says a file does not match `codeConnect.include` | The include glob in `figma.config.json` is narrower than where the files are | Widen the glob; do not move the file away from its component. |
+| `--connect` says `connect` is "n/a" | The app's `connect` command is set to `"n/a"`: Code Connect's check is switched off for this app | Nothing ran, and that is not a failure. To use it, set `connect` as step 2 says. |
 | `connect` says a file is unreadable | A syntax error, or a template that builds a snippet with string concatenation | Fix the file; build snippets only with `figma.code`. |
 | `connect` or publish says the URL is not a component | The link points at a frame or an instance, not the main component | Replace it in the registry and the file with the main component's link (right-click it in Figma, Copy link to selection). |
 | Publish fails with a permission error | The token lacks a scope, or the seat or plan does not include Code Connect | Check the token scopes and plan in [`tooling.md`](../../reference/tooling.md#figma-code-connect). |

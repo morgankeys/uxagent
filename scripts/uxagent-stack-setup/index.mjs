@@ -7,7 +7,9 @@
 //      workspace started from a starter design system, adds the starter (starter.mjs);
 //   2. moves it to its folder under the prototypes folder (`Code/<name>/`);
 //   3. records it under `apps` in the config, with its stack and commands, and tells the
-//      validator which stylesheet is its global one and where its build output goes;
+//      validator which stylesheet is its global one and where its build output goes; the
+//      starter's components it copied get their files recorded in the component registry
+//      (registry.mjs);
 //   4. installs its packages;
 //   5. runs `uxagent setup`, so AGENTS.md and the editor rules name the new folder.
 // Steps 1 and 4 need the network. If step 1 fails, nothing is left in the workspace. After
@@ -15,8 +17,9 @@
 // command that finishes the job.
 //
 // Script contract: exports `cli(argv)` and returns an exit code. Imports only `node:`
-// built-ins, files in this folder, `uxagent/ask`, and `uxagent/config`. It runs
-// `uxagent setup` as a command, from the same installed package it imports those from.
+// built-ins, files in this folder, `uxagent/ask`, `uxagent/config`, and (in registry.mjs)
+// `uxagent/registry`. It runs `uxagent setup` as a command, from the same installed
+// package it imports those from.
 //   0  done
 //   1  a step failed: scaffolding, installing the packages, or the setup run
 //   2  the command could not run: bad options, no prototype workspace here, or no npm
@@ -29,7 +32,8 @@ import { parseArgs } from 'node:util';
 import { AnswerError, EXIT_NEEDS_ANSWER, createAsker } from 'uxagent/ask';
 import { ConfigError, findRoot, initialApp, loadConfig, updateConfig } from 'uxagent/config';
 import { BUILD_OUTPUT, DEFAULT_STACK, SCAFFOLDER, STACKS, scaffoldCommand } from './stacks.mjs';
-import { addStarter, starterStack } from './starter.mjs';
+import { forgetCode, recordCode } from './registry.mjs';
+import { addStarter, componentFiles, starterStack } from './starter.mjs';
 
 const CONFIG = '.uxagent/config.json';
 
@@ -54,19 +58,48 @@ design check; the starter passes it), installs the prototype's packages, records
 the design tokens in its global stylesheet. It needs npm and an internet connection.
 
 --remove <name> throws a prototype away: it deletes Code/<name>/ and takes the prototype
-out of ${CONFIG} (its entry under \`apps\`, and its lines under \`validate\`). It
-asks first; --yes answers. The design system and the other prototypes are not touched.
-What was committed can be brought back with git; what was not is gone.
+out of ${CONFIG} (its entry under \`apps\`, and its lines under \`validate\`) and
+out of the component registry's Code column (the starter's components it had). It asks
+first; --yes answers. The rest of the design system and the other prototypes are not
+touched. What was committed can be brought back with git; what was not is gone.
 
 In a workspace started from a starter design system with its default stack, every
 prototype also gets Tailwind v4 and the starter's fonts, because the starter's theme is
-built on Tailwind, and a React prototype gets the starter's components.
+built on Tailwind, and its starter page is styled with Tailwind classes. A React
+prototype gets the starter's components too, and the component registry
+(design-system/guidelines/components.md) gets each one's file in its Code column.
 
 It works in a prototype workspace, which \`npx uxagent create-prototype <name>\` makes.`;
 
 const uxagentBin = () => path.join(path.dirname(fileURLToPath(import.meta.resolve('uxagent/package.json'))), 'bin/uxagent.mjs');
 const lastLines = (text, n = 12) => String(text ?? '').trim().split('\n').slice(-n).map((line) => `    ${line}`);
 const sentence = (items) => (items.length < 3 ? items.join(' and ') : `${items.slice(0, -1).join(', ')}, and ${items.at(-1)}`);
+const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+// How to start an outside command: [command, args, options]. On Windows npm and npx are
+// batch files (npm.cmd), which cannot be started without a shell. A shell takes the
+// command as one line of text, so an argument that holds a space or a character the shell
+// reads is put in quotes. Everything else (node, git) is a program and starts as it is.
+const BATCH_FILES = new Set(['npm', 'npx']);
+const shellWord = (arg) => (/^[\w@+=:,./\\-]+$/.test(arg) ? arg : `"${arg.replace(/"/g, '""')}"`);
+export function commandLine(command, args, platform = process.platform) {
+  if (platform !== 'win32' || !BATCH_FILES.has(command)) return [command, args, {}];
+  return [[command, ...args.map(shellWord)].join(' '), [], { shell: true }];
+}
+
+// A prototype's copies of the starter's components, with each file from the project root:
+// what the registry's Code column holds for it.
+const starterFiles = (starter, appPath) => (starter ? componentFiles(starter).map((c) => ({ ...c, file: `${appPath}/${c.copy}` })) : []);
+
+// The registry is the project's own file. When it cannot be read or written, the prototype
+// is created or removed all the same, and the result carries the reason as `problem`.
+const registryStep = (step, nothing) => {
+  try {
+    return step();
+  } catch (err) {
+    return { ...nothing, problem: err.message };
+  }
+};
 
 // The part of a scaffold's `build` script that checks types, when it has one
 // (`tsc -b && vite build`), so the prototype gets a `check` command of its own.
@@ -76,10 +109,12 @@ function typeCheck(build) {
 }
 
 // Turns a fresh scaffold into a blank prototype: the scaffolder's demo page goes, and the
-// stack's starter files take its place. Returns the app's commands, as run from the root.
-function prepare(dir, stack, name, appPath, tokens) {
+// stack's starter files take its place. `tailwind` says the prototype is styled with
+// Tailwind (a starter's), so the starter page is too. Returns the app's commands, as run
+// from the root.
+function prepare(dir, stack, name, appPath, tokens, tailwind) {
   for (const rel of stack.remove) fs.rmSync(path.join(dir, rel), { recursive: true, force: true });
-  for (const [rel, text] of Object.entries(stack.files(name, tokens))) {
+  for (const [rel, text] of Object.entries(stack.files(name, tokens, { tailwind }))) {
     fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
     fs.writeFileSync(path.join(dir, rel), text);
   }
@@ -116,16 +151,25 @@ async function remove(name, { root, config, argv, yes, io, say, warn, stop, run 
   }
   const target = path.join(root, app.path);
   const exists = fs.existsSync(target);
-  const status = exists ? run('git', ['status', '--porcelain', '--', app.path], { cwd: root }) : { ok: true, output: '' };
+  // Every file, one per line: without --untracked-files=all a folder that was never
+  // committed is one line, however many files it holds.
+  const status = exists ? run('git', ['status', '--porcelain', '--untracked-files=all', '--', app.path], { cwd: root }) : { ok: true, output: '' };
   const unsaved = status.ok ? status.output.split('\n').filter(Boolean).length : null;
+  const tracked = unsaved ? run('git', ['ls-files', '--', app.path], { cwd: root }).output.trim() : '';
+  const registry = config.paths.registry;
+  const recorded = starterFiles(starterStack(config), app.path).map((c) => c.file);
+  const inRegistry = registryStep(() => forgetCode(config.abs(registry), recorded, { write: false }), { removed: 0 }).removed;
   const detail = [
     exists ? `It deletes ${app.path}/ and everything in it, and takes the prototype out of ${CONFIG}.` : `${app.path}/ is already gone. This takes the prototype out of ${CONFIG}.`,
     unsaved === null
       ? 'This workspace is not in git, so the folder cannot be brought back.'
       : unsaved
-        ? `It has ${unsaved} ${unsaved === 1 ? 'file' : 'files'} with changes that are not committed. Those cannot be brought back; what was committed can, with git.`
+        ? tracked
+          ? `It has ${count(unsaved, 'file')} with changes that are not committed. Those cannot be brought back; what was committed can, with git.`
+          : `None of it is committed (${count(unsaved, 'file')}), so it cannot be brought back.`
         : exists ? 'Everything in it is committed, so git can bring it back.' : null,
-    'The design system and the other prototypes are not touched.',
+    inRegistry ? `It also takes the prototype's ${count(inRegistry, 'component file')} out of the Code column of ${registry}.` : null,
+    inRegistry ? 'The rest of the design system and the other prototypes are not touched.' : 'The design system and the other prototypes are not touched.',
   ].filter(Boolean);
 
   const asker = createAsker({ command: 'npx uxagent stack-setup', args: argv, input: io.input, output: io.output, interactive: io.interactive });
@@ -157,6 +201,7 @@ async function remove(name, { root, config, argv, yes, io, say, warn, stop, run 
       }
     }
   });
+  const forgot = registryStep(() => forgetCode(config.abs(registry), recorded), { removed: 0, left: [] });
   const refreshed = run(process.execPath, [uxagentBin(), 'setup', '--packages', 'skip'], { cwd: root });
 
   const left = names.filter((n) => n !== name);
@@ -165,6 +210,9 @@ async function remove(name, { root, config, argv, yes, io, say, warn, stop, run 
   say('What it did:');
   if (exists) say(`  Deleted ${app.path}/`);
   say(`  Took it out of ${CONFIG}: its entry under \`apps\`, and its lines under \`validate\``);
+  if (forgot.removed) say(`  Took its ${count(forgot.removed, 'component file')} out of the Code column of ${registry}`);
+  if (forgot.problem) say(`  Did not take its component files out of the Code column of ${registry}, which could not be changed (${forgot.problem}). Take them out by hand`);
+  if (forgot.left.length) say(`  Left ${count(forgot.left.length, 'row')} of ${registry} naming its files, because ${forgot.left.length === 1 ? 'its Code cell is' : 'their Code cells are'} not a plain list of paths: ${sentence(forgot.left)}. Take the path out by hand`);
   if (refreshed.ok) say('  Ran `npx uxagent setup`, so AGENTS.md and the editor rules no longer name it');
   say('');
   say(left.length ? `Still in this workspace: ${sentence(left)}.` : 'This workspace has no prototype now. `npx uxagent stack-setup` creates one.');
@@ -181,15 +229,17 @@ async function remove(name, { root, config, argv, yes, io, say, warn, stop, run 
   return 0;
 }
 
-// `io` is for tests: { cwd, out(line), err(line), run, input, output, interactive }. `run`
-// stands in for every outside command: the scaffolder, npm, and `uxagent setup`.
+// `io` is for tests: { cwd, out(line), err(line), run, input, output, interactive,
+// platform }. `run` stands in for every outside command: the scaffolder, npm, git, and
+// `uxagent setup`. `platform` stands in for `process.platform`.
 export async function cli(argv = [], io = {}) {
   const say = io.out ?? ((line) => console.log(line));
   const warn = io.err ?? ((line) => console.error(line));
   const cwd = path.resolve(io.cwd ?? process.cwd());
   const exec = io.run ?? spawnSync;
   const run = (command, args, options) => {
-    const result = exec(command, args, { encoding: 'utf8', stdio: 'pipe', ...options });
+    const [program, programArgs, how] = commandLine(command, args, io.platform);
+    const result = exec(program, programArgs, { encoding: 'utf8', stdio: 'pipe', ...options, ...how });
     return { ok: result.status === 0, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
   };
   const stop = (...lines) => {
@@ -302,6 +352,7 @@ export async function cli(argv = [], io = {}) {
   process.on('SIGINT', hold);
   let commands;
   let starterDid = [];
+  let inRegistry = { recorded: 0, left: [] };
   try {
     const [command, ...commandArgs] = scaffoldCommand(stack, name);
     const scaffold = run(command, commandArgs, { cwd: work });
@@ -312,7 +363,7 @@ export async function cli(argv = [], io = {}) {
       for (const line of lastLines(scaffold.output)) warn(line);
       return 1;
     }
-    commands = prepare(path.join(work, name), stack, name, appPath, tokens);
+    commands = prepare(path.join(work, name), stack, name, appPath, tokens, Boolean(starter));
     if (starter) starterDid = addStarter(path.join(work, name), stack, starter, tokens);
     fs.renameSync(path.join(work, name), target);
   } finally {
@@ -332,6 +383,12 @@ export async function cli(argv = [], io = {}) {
     };
   });
 
+  // The starter's rows in the registry have no code until a prototype holds the
+  // components. Now one does.
+  if (starter && stack.id === 'react') {
+    inRegistry = registryStep(() => recordCode(config.abs(config.paths.registry), starterFiles(starter, appPath)), inRegistry);
+  }
+
   // 4 and 5. From here the prototype exists and is recorded: a failure is one command to rerun.
   say('Installing its packages.');
   const installed = run('npm', ['install', '--no-audit', '--no-fund'], { cwd: target });
@@ -344,6 +401,12 @@ export async function cli(argv = [], io = {}) {
   say(`  Scaffolded ${appPath}/ with ${SCAFFOLDER.name} ${SCAFFOLDER.version} (template ${stack.template})`);
   say(`  Replaced the scaffolder's demo page with a blank starter page. The demo is styled without the design system, so it fails the design check; the starter passes it`);
   for (const line of starterDid) say(`  ${line}`);
+  if (inRegistry.recorded) say(`  Recorded ${count(inRegistry.recorded, 'component file')} in the Code column of ${config.paths.registry}, so the catalog and Code Connect find them`);
+  if (inRegistry.problem) say(`  Did not record the components' files in the Code column of ${config.paths.registry}, which could not be changed (${inRegistry.problem}). Add them by hand`);
+  if (inRegistry.left.length) {
+    const [is, was] = inRegistry.left.length === 1 ? ['it is', 'it was'] : ['they are', 'they were'];
+    say(`  Left ${count(inRegistry.left.length, 'row')} of ${config.paths.registry} as ${is}, because ${was} changed in this workspace and it is not certain ${is} the starter's: ${sentence(inRegistry.left)}. Add the new file to the Code column of the ones it belongs in`);
+  }
   if (installed.ok) say(`  Installed its packages into ${appPath}/node_modules/`);
   const wired = Object.entries(commands).filter(([, command]) => command).map(([role]) => role);
   say(`  Recorded it under \`apps\` in ${CONFIG}: its stack, and its ${sentence(wired)} command${wired.length === 1 ? '' : 's'}`);

@@ -6,17 +6,18 @@
 // component stays with the agent (the figma-connect skill).
 //
 // Script contract: exports `cli(argv)` and returns an exit code. Imports only `node:`
-// built-ins, files in this folder, and `uxagent/config`.
-//   0  done (a report, a scaffold, or a `connect` run that passed)
+// built-ins, files in this folder, `uxagent/config`, and `uxagent/registry`.
+//   0  done (a report, a scaffold, a `connect` run that passed, or `connect` is "n/a")
 //   1  the component asked for cannot be scaffolded yet, or `connect` failed
-//   2  the command could not run: bad options, no project, an unknown component
+//   2  the command could not run: bad options, no project, an unknown component, or a
+//      component whose code path is outside the project
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { ConfigError, findRoot, loadConfig } from 'uxagent/config';
 import { isFigmaNodeLink, readRegistry } from 'uxagent/registry';
-import { MAPPING_EXTENSIONS, mappingPath, scaffold } from './scaffold.mjs';
+import { MAPPING_EXTENSIONS, codeStem, mappingPath, scaffold } from './scaffold.mjs';
 
 const HELP = `Usage: npx uxagent figma-connect [component] [--app <name>] [--connect]
 
@@ -28,9 +29,10 @@ Connect file, the ones ready for one (a code path and a Figma node link, but no 
 the ones that cannot have one yet.
 
 With a component (its name in the registry): checks the setup, and writes a starting
-Code Connect file next to the component's code when it has none, filled in from its
-registry row and property mapping. Then lists the other components that could be
-connected. An existing file is never changed.
+Code Connect file next to the component's code when it has none, named after the code
+file (Button.figma.ts beside Button.tsx) and filled in from its registry row and property
+mapping. Then lists the other components that could be connected. An existing file is
+never changed.
 
   --app <name>   Only the components whose code is in this app's folder; also picks
                  whose \`connect\` command runs. Needed only with more than one app.
@@ -50,7 +52,12 @@ function readJson(file) {
   }
 }
 
+// A registry name as one word of a command line: in quotes when it holds a space.
+const commandWord = (name) => (/^[\w.-]+$/.test(name) ? name : `"${name}"`);
+
 const inFolder = (rel, folder) => folder === '.' || rel === folder || rel.startsWith(`${folder}/`);
+// True when a path from the registry points out of the project (`../x`, `/x`, `C:\x`).
+const leavesProject = (rel) => path.isAbsolute(rel) || path.win32.isAbsolute(rel) || path.posix.normalize(rel).split('/')[0] === '..';
 
 // The Code Connect setup, checked where an app can have it: the app's folder, then the
 // project root. Returns [{ ok, text }] and the config file found.
@@ -96,15 +103,21 @@ export function checkSetup(config, app) {
 // state: 'connected' | 'ready' | 'no-figma' | 'no-code'.
 export function inventory(config, registry, apps) {
   const out = [];
+  // A path counts as in an app by where it leads, so `src/../../x` is in no app.
+  const appOf = (rel) => (leavesProject(rel) ? undefined : apps.find((a) => inFolder(path.posix.normalize(rel), a.path)));
   for (const row of registry.rows) {
-    const codePath = row.code[0];
-    const app = codePath ? apps.find((a) => inFolder(codePath, a.path)) : undefined;
-    if (codePath && !app) continue; // code in another app's folder, or outside every app
+    // A Code cell can hold a path per app (one per prototype): the first in a selected app.
+    const codePath = row.code.find(appOf) ?? row.code[0];
+    const app = codePath ? appOf(codePath) : undefined;
+    if (codePath && !app) continue; // code in another app's folder, outside every app, or outside the project
     let mapping = null;
     if (codePath) {
       const dir = path.posix.dirname(codePath);
       const base = path.posix.basename(codePath).replace(/\.[^.]+$/, '');
-      for (const stem of [...new Set([row.name, base])]) {
+      // The file's own name first, then the names an older file can have. The registry's
+      // name is tried only when it is a plain file name: it is a label, not a path.
+      const label = /[\\/]/.test(row.name) ? [] : [row.name];
+      for (const stem of [...new Set([codeStem(codePath), base, ...label])]) {
         for (const ext of MAPPING_EXTENSIONS) {
           const rel = path.posix.join(dir, `${stem}${ext}`);
           if (!mapping && fs.existsSync(config.abs(rel))) mapping = rel;
@@ -185,9 +198,12 @@ export async function cli(argv = [], io = {}) {
     target = items.find((i) => i.row.name.toLowerCase() === wanted.toLowerCase());
     if (!target) {
       const any = registry.rows.find((r) => r.name.toLowerCase() === wanted.toLowerCase());
-      warn(any
-        ? `figma-connect: \`${any.name}\` is in the registry, but its code is not in ${v.app ? `the app \`${v.app}\`` : 'any app\'s folder'}.`
-        : `figma-connect: \`${wanted}\` is not in the component registry (${registryRel}). Registered: ${registry.rows.map((r) => r.name).join(', ') || 'none yet'}. Add its row first.`);
+      const outside = any?.code.find(leavesProject);
+      warn(outside
+        ? `figma-connect: ${any.name}'s code path in the registry, ${outside}, is outside this project, so no Code Connect file was written. A component's code and its Code Connect file are in the project: fix its Code column (${registryRel}:${any.line}).`
+        : any
+          ? `figma-connect: \`${any.name}\` is in the registry, but its code is not in ${v.app ? `the app \`${v.app}\`` : 'any app\'s folder'}.`
+          : `figma-connect: \`${wanted}\` is not in the component registry (${registryRel}). Registered: ${registry.rows.map((r) => r.name).join(', ') || 'none yet'}. Add its row first.`);
       return 2;
     }
   }
@@ -233,18 +249,24 @@ export async function cli(argv = [], io = {}) {
     say('  Run `npx uxagent figma-connect <name>` for each one.');
   }
 
+  let passed = false;
   if (v.connect) {
     const cmd = app.commands.connect;
     say('');
-    if (!cmd || cmd === 'n/a') {
+    if (cmd === 'n/a') {
+      // The same answer as the setup check above: "n/a" is a decision, not a gap.
+      say(`\`connect\` is "n/a" in the app \`${app.name}\`: Code Connect's check is not used in this project, so there was nothing to run.`);
+    } else if (!cmd) {
       say(`\`connect\` has no command in the app \`${app.name}\`, so nothing was run. Wire it first (the figma-connect skill says how).`);
       code = code || 1;
     } else {
       say(`Running \`${cmd}\` …`);
       const r = spawnSync(cmd, { cwd: config.root, shell: true, encoding: 'utf8', env: process.env });
       for (const line of `${r.stdout ?? ''}${r.stderr ?? ''}`.trimEnd().split('\n')) if (line) say(`  ${line}`);
-      if (r.status === 0) say('`connect` passed.');
-      else {
+      if (r.status === 0) {
+        say('`connect` passed.');
+        passed = true;
+      } else {
         say(`\`connect\` failed (exit ${r.status ?? r.signal}). Fix the files it names, then run this again with --connect.`);
         code = 1;
       }
@@ -255,9 +277,9 @@ export async function cli(argv = [], io = {}) {
   say('Next:');
   const steps = [];
   if (!setupOk) steps.push('Finish the setup items marked todo above (the figma-connect skill has the steps).');
-  if (target && target.state === 'ready') steps.push(`Complete ${target.row.name}'s Code Connect file: check each property against the Figma component, then run \`npx uxagent figma-connect ${target.row.name} --connect\`.`);
+  if (target && target.state === 'ready') steps.push(`Complete ${target.row.name}'s Code Connect file: check each property against the Figma component, then run \`npx uxagent figma-connect ${commandWord(target.row.name)} --connect\`.`);
   if (!target && items.some((i) => i.state === 'ready')) steps.push('Connect a component with `npx uxagent figma-connect <name>`.');
-  if (code === 0 && v.connect) steps.push(`Mark each component whose file passes with ✓ under Code Connect in ${registryRel}.`);
+  if (code === 0 && passed) steps.push(`Mark each component whose file passes with ✓ under Code Connect in ${registryRel}.`);
   steps.push('Publishing is the owner\'s step: `npx figma connect publish` on their machine, with FIGMA_ACCESS_TOKEN in the project\'s .env.');
   steps.forEach((s, i) => say(`  ${i + 1}. ${s}`));
   return code;
@@ -279,9 +301,9 @@ function doOne(config, target, registry, { say }) {
     return 1;
   }
   const ext = usesTypeScript(config, app) ? '.figma.ts' : '.figma.js';
-  const rel = mappingPath(codePath, row.name, ext);
+  const rel = mappingPath(codePath, ext);
   const props = registry.mappings[row.name.toLowerCase()] ?? [];
-  fs.writeFileSync(config.abs(rel), scaffold({ row, mapping: props, codePath }));
+  fs.writeFileSync(config.abs(rel), scaffold({ row, mapping: props, codePath, source: fs.readFileSync(config.abs(codePath), 'utf8') }));
   say(`Wrote ${rel}: a starting Code Connect file for ${row.name}, with ${props.length} ${props.length === 1 ? 'property' : 'properties'} from the registry's property mapping.`);
   const { include } = checkSetup(config, app);
   if (Array.isArray(include) && include.length) {

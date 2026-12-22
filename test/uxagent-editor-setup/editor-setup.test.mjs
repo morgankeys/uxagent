@@ -65,6 +65,8 @@ test('a project with no editor files gets both, with an extension for each file 
   // The project has a Stylelint config, so the editor's file extends it and adds the rules.
   const editor = p.read('stylelint.editor.config.mjs');
   assert.ok(editor.includes(`import { designSystemConfig } from './${EDITOR_CONFIG}';`), editor);
+  // It names the project root as its own folder, so the editor's working folder does not matter.
+  assert.ok(editor.includes("designSystemConfig({ root: import.meta.dirname, extends: ['./"), editor);
   assert.match(editor, /extends: \['\.\/stylelint\.config\.mjs'\]/);
   assert.match(r.out, /Nothing was installed/);
   assert.match(r.out, /code --install-extension svelte\.svelte-vscode/);
@@ -294,6 +296,22 @@ test('no app yet, an unsupported editor, and no project each say so and write no
 
   const out = await cli([], { cwd: fs.mkdtempSync(path.join(os.tmpdir(), 'ds-editor-none-')), out() {}, err() {} });
   assert.equal(out, 2);
+});
+
+test('a string JSON does not accept leaves the file untouched too, without a crash', async () => {
+  // Each closes its quotes, so only JSON's own rules for a string refuse it: a tab typed
+  // inside a key, an escape that does not exist, and the same in a value.
+  for (const broken of ['{ "editor.tab\tSize": 2 }\n', '{ "a\\x": 1 }\n', '{ "a": "one\ttwo" }\n', '{ "stylelint.configFile": "bad\\qescape" }\n', '{ "a": ["\\u12"] }\n']) {
+    const p = project({ ...SVELTE, files: { ...SVELTE.files, '.vscode/settings.json': broken } });
+    const r = await p.run();
+    assert.equal(r.code, 1, JSON.stringify(broken));
+    assert.equal(p.read('.vscode/settings.json'), broken);
+    assert.match(r.err, /\.vscode\/settings\.json was left untouched: it could not be read as JSON \(a string holds a character or an escape that JSON does not allow \(at character \d+\)\)/);
+    assert.equal(p.exists('stylelint.editor.config.mjs'), false);
+    assert.ok(p.exists('.vscode/extensions.json'), 'the other file is still written');
+  }
+  assert.throws(() => applyOps('{ "a\\x": 1 }', [{ op: 'set', key: 'b', value: 1 }]), JsoncError);
+  assert.throws(() => readKey('{ "a": "x\ty" }', 'a'), JsoncError);
 });
 
 test('jsonc: new properties and items go in without disturbing anything around them', () => {

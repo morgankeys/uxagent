@@ -5,7 +5,7 @@
 // design-catalog skill).
 //
 // Script contract: exports `cli(argv)` and returns an exit code. Imports only `node:`
-// built-ins, files in this folder, and `uxagent/config`.
+// built-ins, files in this folder, `uxagent/config`, and `uxagent/registry`.
 //   0  done
 //   1  --check, and a registered component has no story
 //   2  the command could not run: bad options, no project
@@ -29,9 +29,12 @@ The component inventory: reads the component registry
 It also says whether the app's workbench commands (\`stories\`, \`stories-build\`) are
 wired. It changes nothing.
 
-A component file is a .svelte, .vue, or .astro file (plus any extension in
+A registered component is a registry row whose code path exists, whatever the file is
+called (button.tsx counts as much as Button.tsx). A file that is not in the registry is
+taken for a component when it is a .svelte, .vue, or .astro file (plus any extension in
 \`validate.componentExtensions\`), or a .jsx or .tsx file, named in PascalCase; an
-index file takes its folder's name. A story is <Name>.stories.<ext> next to it.
+index file takes its folder's name. A story is <Name>.stories.<ext> next to the file,
+named after the component or after the file (button.stories.tsx).
 
   --app <name>   Only this app's folder.
   --check        Exit 1 when a registered component with code has no story.
@@ -82,12 +85,41 @@ function listFiles(root, folder, ignore) {
   return out;
 }
 
-// The story file for a component file, or null.
-function storyFor(rel, name, files) {
-  const dir = path.posix.dirname(rel);
-  const base = path.posix.basename(rel).replace(/\.[^.]+$/, '');
-  const stems = new Set([name, base]);
-  return files.find((f) => path.posix.dirname(f) === dir && STORY.test(f) && stems.has(path.posix.basename(f).replace(STORY, ''))) ?? null;
+const pascal = (s) => s.split(/[^A-Za-z0-9]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join('');
+
+// The story file for a component, or null. It is beside the component's file (or in the
+// component's folder, when the registry names a folder), and named after the component,
+// after the file (button.stories.tsx), after the file in PascalCase
+// (AlertDialog.stories.tsx beside alert-dialog.tsx), or, for an index file, after its
+// folder. The folder is read as it is, so a story is found wherever the registry points.
+function storyFor(root, rel, name, isFolder = false) {
+  const dir = isFolder ? rel : path.posix.dirname(rel);
+  const base = isFolder ? 'index' : path.posix.basename(rel).replace(/\.[^.]+$/, '');
+  const own = base === 'index' ? path.posix.basename(dir) : base;
+  const stems = new Set([name, base, own, pascal(own)]);
+  let entries;
+  try {
+    entries = fs.readdirSync(path.resolve(root, dir)).sort();
+  } catch {
+    return null;
+  }
+  const story = entries.find((f) => STORY.test(f) && stems.has(f.replace(STORY, '')));
+  return story ? path.posix.join(dir, story) : null;
+}
+
+// What a path in a Code cell names: { file } for a file, or for a folder its index file
+// when it has one and { file, isFolder } when it has none. Null when nothing is there.
+function codeTarget(root, cell, extensions) {
+  const rel = path.posix.normalize(cell).replace(/\/$/, '');
+  let stat;
+  try {
+    stat = fs.statSync(path.resolve(root, rel));
+  } catch {
+    return null;
+  }
+  if (!stat.isDirectory()) return { file: rel };
+  const index = fs.readdirSync(path.resolve(root, rel)).sort().find((f) => /^index\.[^.]+$/.test(f) && extensions.has(path.extname(f).toLowerCase()));
+  return index ? { file: `${rel}/${index}` } : { file: rel, isFolder: true };
 }
 
 // The inventory for the selected apps.
@@ -98,17 +130,33 @@ export function inventory(config, apps) {
   const ignore = Array.isArray(config.validate.ignore) ? config.validate.ignore : config.validate.ignore ? [config.validate.ignore] : [];
   const files = [...new Set(apps.flatMap((a) => listFiles(config.root, a.path, ignore)))].sort();
 
-  const components = [];
+  // A code path is this run's when it is in a selected app's folder. With every app
+  // selected, so is a path outside them all (a shared folder beside the apps), so that no
+  // row goes unlisted.
+  const all = apps.length === config.apps.length;
+  const mine = (rel) => all || apps.some((a) => inFolder(rel, a.path));
+
+  // By file, so a file the registry names and the folder scan finds is listed once.
+  const byFile = new Map();
+  // Registered: the registry says what a component is, so its file's name and extension
+  // are not checked (the shadcn starter's files are button.tsx, alert-dialog.tsx).
+  for (const row of rows) {
+    for (const cell of row.code.filter(mine)) {
+      const target = codeTarget(config.root, cell, extensions);
+      if (target && !byFile.has(target.file)) byFile.set(target.file, { name: row.name, file: target.file, row, story: storyFor(config.root, target.file, row.name, target.isFolder) });
+    }
+  }
+  // The rest of the apps' files: only a name can say which of them are components.
   for (const rel of files) {
     const name = componentName(rel, extensions);
-    if (!name) continue;
-    const row = rows.find((r) => r.code.includes(rel)) ?? rows.find((r) => r.name.toLowerCase() === name.toLowerCase());
-    components.push({ name, file: rel, row: row ?? null, story: storyFor(rel, name, files) });
+    if (!name || byFile.has(rel)) continue;
+    const row = rows.find((r) => r.name.toLowerCase() === name.toLowerCase());
+    byFile.set(rel, { name, file: rel, row: row ?? null, story: storyFor(config.root, rel, name) });
   }
-  const inApps = (rel) => apps.some((a) => inFolder(rel, a.path));
+  const components = [...byFile.values()].sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
   const listed = new Set(components.filter((c) => c.row).map((c) => c.row));
-  const missingCode = rows.filter((r) => r.code.length && r.code.some(inApps) && !listed.has(r) && !r.code.some((c) => fs.existsSync(config.abs(c))));
-  const noCode = apps.length === config.apps.length ? rows.filter((r) => !r.code.length) : [];
+  const missingCode = rows.filter((r) => r.code.some(mine) && !listed.has(r) && !r.code.some((c) => fs.existsSync(config.abs(c))));
+  const noCode = all ? rows.filter((r) => !r.code.length) : [];
   return { registryFound: Boolean(registry), components, missingCode, noCode };
 }
 
