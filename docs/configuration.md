@@ -240,13 +240,21 @@ to the project root.
 | `validate.allowedGlobalClasses` | list of `{ "class", "for" }` | `[]` | Utility classes that are meant for use anywhere. `class` is the name without the dot; `for` says what it is for. Adding one is the design-system owner's decision; never add one to clear a scoping error. | `design-validator` |
 | `validate.allowedValues` | list of text | `[]` | Literal values the value rules ignore, on top of `0`, `auto`, `inherit`, `initial`, `unset`, `revert`, `revert-layer`, `transparent`, `currentcolor`, and `none`. | `design-validator` |
 | `validate.allowedVariables` | list of patterns | `[]` | CSS variables that are not tokens but are set by a framework or tool, for example `"--tw-*"`. `*` matches any run of characters. | `design-validator` |
-| `validate.exemptions` | list of `{ "files", "rules", "why" }` | `[]` | Files allowed to break specific deviation rules. `files` is a glob or a list of them, `rules` a rule id or a list of them (without `ds/`), and `why` is required. Scoping errors cannot be exempted. | `design-validator` |
+| `validate.exemptions` | list of `{ "files", "rules", "why", "classes" }` | `[]` | Files allowed to break specific deviation rules. `files` is a glob or a list of them, `rules` a rule id or a list of them (without `ds/`), and `why` is required. `classes` is optional: it narrows the exemption to those classes, for the class rules. Scoping errors cannot be exempted. | `design-validator` |
 | `validate.componentExtensions` | object of extension to `"svelte"`, `"vue"`, or `"astro"` | none | Extra component file types, each mapped to the framework whose style-block rules it follows, for example `{ ".mdx": "astro" }`. `.svelte`, `.vue`, and `.astro` are known already. | `design-validator`, `design-catalog` |
 | `validate.components` | object | `{ "allow": [] }` | Settings for the component checks, which read the imports in every app's folder. | `design-validator`, `design-add-components` |
 | `validate.components.allow` | list of package names | `[]` | Packages whose components are part of the design system, so rendering them is not a `third-party-component` deviation. A name covers the package and its subpaths; a name ending in `/*` covers a family, for example `"@radix-ui/*"`. Adding one is the design-system owner's decision. `design-add-components` adds the ones you accept. | `design-validator`, `design-add-components` |
+| `validate.tailwind` | object | `{}` | Settings for the Tailwind checks: the theme checks with `tokens.engine` `"tailwind"`, and the class checks in every app that uses Tailwind. | `design-validator` |
+| `validate.tailwind.classes` | `true`, `false`, or `null` | `null`: on with `tokens.engine` `"tailwind"`, off without | Whether the class checks run in apps that use Tailwind. Set `true` to check them without the engine: the first run lists every class that uses Tailwind's defaults where a design system would use its own theme. | `design-validator` |
+| `validate.tailwind.entry` | path, list of paths, or `null` | `null`: for each app, its global stylesheet (or the one `components.json` names) that imports `tailwindcss` | The stylesheet Tailwind compiles from, for the class checks. | `design-validator` |
+| `validate.tailwind.semantic` | list of Tailwind namespaces | `["color", "radius", "shadow", "inset-shadow", "drop-shadow", "text-shadow"]` | Namespaces a class must take from the theme, never from Tailwind's defaults. | `design-validator` |
+| `validate.tailwind.spacingSteps` | list of numbers | Tailwind's named spacing scale: 0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4 to 12, then 14, 16, 20 to 64 in fours, 72, 80, and 96 | The spacing steps on the design system's scale. A class on another step is `off-scale-spacing`. | `design-validator` |
+| `validate.tailwind.knownClasses` | list of `{ "class", "for" }` | `[]` | Classes used on purpose that Tailwind does not generate, such as a hook for a library's own CSS. | `design-validator` |
+| `validate.tailwind.classFunctions` | list of names | `[]` | Functions whose string arguments are class lists, besides `cn`, `clsx`, `classnames`, `cx`, `twMerge`, `twJoin`, `cva`, and `tv`. | `design-validator` |
 
 The parts of an entry in `validate.allowedGlobalClasses` are `class` and `for`; the parts
-of an entry in `validate.exemptions` are `files`, `rules`, and `why`.
+of an entry in `validate.exemptions` are `files`, `rules`, `why`, and `classes`; the parts of
+an entry in `validate.tailwind.knownClasses` are `class` and `for`.
 
 ## Examples
 

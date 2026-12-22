@@ -69,6 +69,27 @@ export const DEFAULT_VALIDATE = {
   allowedVariables: [],
   exemptions: [],
   components: { allow: [] },
+  tailwind: {},
+};
+
+// The Tailwind namespaces a class must take from the semantic tier (the theme), never from
+// Tailwind's defaults: `validate.tailwind.semantic`.
+export const TAILWIND_SEMANTIC = ['color', 'radius', 'shadow', 'inset-shadow', 'drop-shadow', 'text-shadow'];
+
+// Tailwind's named spacing scale, the steps the shadcn starter's Figma file mirrors in its
+// `Tailwind` collection: `validate.tailwind.spacingSteps`.
+export const TAILWIND_SPACING_STEPS = [
+  0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 72, 80, 96,
+];
+
+// `validate.tailwind`, every key with its default.
+export const DEFAULT_TAILWIND = {
+  classes: null, // on with `tokens.engine` "tailwind", off without
+  entry: null, // each app's global stylesheet that imports tailwindcss
+  semantic: TAILWIND_SEMANTIC,
+  spacingSteps: TAILWIND_SPACING_STEPS,
+  knownClasses: [],
+  classFunctions: [],
 };
 
 // One entry of `apps`, as written into a config: every stack fact and command role

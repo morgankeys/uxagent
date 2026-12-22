@@ -90,3 +90,66 @@ test('the styles file moves with paths.designSystem', async () => {
   assert.equal(r.code, 0, r.err);
   assert.match(p.read('docs/ds/tokens/tokens.css'), /\.ds-body-md \{/);
 });
+
+// ---- shadows: Figma's effect styles --------------------------------------------------------
+
+const SHADOWS = {
+  shadows: {
+    md: {
+      figma: 'shadow/md',
+      description: 'Raised cards',
+      layers: [
+        { x: 0, y: 4, blur: 6, spread: -1, color: '#0000001A' },
+        { x: 0, y: 2, blur: 4, spread: -2, color: '#0000001a' },
+      ],
+    },
+    '2xs': { layers: [{ y: 1, color: '#0000000D' }] },
+    focus: { layers: [{ spread: 3, token: 'color-primary', inset: true }] },
+  },
+};
+
+test('each shadow becomes a variable under the namespace, and a token in the manifest', async () => {
+  const p = project(SHADOWS);
+  const r = await p.run();
+  assert.equal(r.code, 0, r.err);
+  const css = p.read('design-system/tokens/tokens.css');
+  assert.match(css, /\/\* Shadows from design-system\/tokens\/styles\.json: Figma's effect styles\. \*\/\n:root \{\n/);
+  assert.match(css, / {2}--acme-shadow-md: 0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a; \/\* shadow\/md \*\//);
+  assert.match(css, / {2}--acme-shadow-2xs: 0 1px 0 0 #0000000d;\n/);
+  assert.match(css, / {2}--acme-shadow-focus: inset 0 0 0 3px var\(--acme-color-primary\);/);
+  // No engine, no bridge.
+  assert.doesNotMatch(css, /@theme/);
+  const manifest = JSON.parse(p.read('design-system/tokens/manifest.json'));
+  assert.deepEqual(manifest['--acme-shadow-md'], { type: 'shadow', collection: 'Effect styles', description: 'Raised cards', figma: 'shadow/md' });
+  assert.match(r.out, /3 shadows from design-system\/tokens\/styles\.json: --acme-shadow-md, --acme-shadow-2xs, --acme-shadow-focus\./);
+  // The check agrees with what was written.
+  const c = await p.run(['--check']);
+  assert.equal(c.code, 0, c.out + c.err);
+});
+
+test('a shadow whose colour token is missing, or whose name a variable has, stops the build', async () => {
+  const p = project({ shadows: { md: { layers: [{ y: 4, blur: 6, token: 'color-shade' }] } } });
+  const r = await p.run();
+  assert.equal(r.code, 1);
+  assert.match(r.err, /the shadow `md` takes its colour from `color-shade`, but the export has no --acme-color-shade/);
+  assert.equal(p.exists('design-system/tokens/tokens.css'), false);
+});
+
+test('a malformed shadow is exit 2 before anything changes', async () => {
+  const cases = [
+    [{ shadows: { Md: { layers: [{ color: '#000' }] } } }, /shadow name `Md` should be lowercase/],
+    [{ shadows: { md: { layers: [] } } }, /needs `layers`/],
+    [{ shadows: { md: { layers: [{ y: '4px', color: '#000' }] } } }, /gives `y` the value "4px"/],
+    [{ shadows: { md: { layers: [{ y: 4 }] } } }, /needs either `color`.*not neither/],
+    [{ shadows: { md: { layers: [{ color: '#000', token: 'color-primary' }] } } }, /not both/],
+    [{ shadows: { md: { layers: [{ color: 'rgba(0,0,0,.1)' }] } } }, /Write it as hex/],
+    [{ shadows: { md: { layers: [{ token: '--acme-color-primary' }] } } }, /Write the token after the prefix/],
+    [{ shadows: { md: { layers: [{ color: '#000', opacity: 1 }] } } }, /unknown key `opacity`/],
+  ];
+  for (const [styles, message] of cases) {
+    const p = project(styles);
+    const r = await p.run();
+    assert.equal(r.code, 2, JSON.stringify(styles));
+    assert.match(r.err, message);
+  }
+});

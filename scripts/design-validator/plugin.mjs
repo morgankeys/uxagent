@@ -5,6 +5,8 @@
 // "Scoping: global or component", "Inline styles in JSX").
 // Rule ids are matched by the backlog's rationale
 // carry-forward: never rename one.
+import fs from 'node:fs';
+import path from 'node:path';
 import stylelint from 'stylelint';
 import selectorParser from 'postcss-selector-parser';
 import {
@@ -14,8 +16,10 @@ import {
   isAllowedVariable,
   isExempt,
   isNamespaceVar,
+  isTailwindPrimitive,
   loadSettings,
   restrictingScopes,
+  tokenOf,
 } from './settings.mjs';
 import { tokenPattern } from './lib/patterns.mjs';
 import {
@@ -139,6 +143,10 @@ defineRule('non-token-variable', (root, { settings, report }) =>
     if (isCustomProperty(decl)) names.add(decl.prop);
     for (const name of [...names].sort()) {
       if (isNamespaceVar(settings, name) || isAllowedVariable(settings, name)) continue;
+      if (isTailwindPrimitive(settings, name)) {
+        report(decl, `${code(name)} is a Tailwind primitive; use a semantic variable from ${path.basename(settings.tokensCss)}.`);
+        continue;
+      }
       report(decl, `${code(name)} is a CSS variable outside the token namespace (${code(settings.prefix + '*')}).`);
     }
   }),
@@ -148,18 +156,52 @@ defineRule(
   'local-token-override',
   (root, { settings, report }) =>
     eachDecl(root, (decl) => {
-      if (!isCustomProperty(decl) || !isNamespaceVar(settings, decl.prop)) return;
+      if (!isCustomProperty(decl) || !tokenOf(settings, decl.prop)) return;
       if (varNames(decl.value).length) return;
       report(decl, `${code(decl.prop)} redefines a namespace token with a literal value: ${code(normalize(decl.value))}.`);
     }),
   { kinds: ['component', 'stylesheet', 'inline'] },
 );
 
+// With the engine, the theme is the design system's theme file, which the token build
+// writes. A theme variable in the global CSS is outside it: `shadcn add` writes its
+// components' variables into the file components.json names. Runs on the global
+// stylesheet only, so the theme file itself, where the bridge's names live, is never read.
+const themeNames = new Map();
+function namesInTheme(settings) {
+  const file = path.resolve(settings.root, settings.tokensCss);
+  if (!themeNames.has(file)) {
+    let text = '';
+    try {
+      text = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    } catch {
+      // No theme yet: every variable is outside it.
+    }
+    themeNames.set(file, new Set([...text.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1])));
+  }
+  return themeNames.get(file);
+}
+
+defineRule(
+  'stray-theme-variable',
+  (root, { settings, report }) => {
+    if (settings.engine !== 'tailwind') return;
+    const theme = namesInTheme(settings);
+    const file = path.basename(settings.tokensCss);
+    root.walkDecls((decl) => {
+      if (!isCustomProperty(decl) || isAllowedVariable(settings, decl.prop)) return;
+      if (theme.has(decl.prop)) report(decl, `${code(decl.prop)} in the global CSS overrides the design system's ${file}.`);
+      else report(decl, `${code(decl.prop)} is a theme variable in the global CSS, outside the design system's ${file}.`);
+    });
+  },
+  { kinds: ['global'] },
+);
+
 // ---- Token usage ------------------------------------------------------------------------
 
 function tokensIn(settings, decl) {
   if (isCustomProperty(decl)) return [];
-  return [...new Set(varNames(decl.value).filter((n) => isNamespaceVar(settings, n)))];
+  return [...new Set(varNames(decl.value).map((n) => tokenOf(settings, n)).filter(Boolean))];
 }
 
 function selectorChain(node) {

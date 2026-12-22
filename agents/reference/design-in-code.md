@@ -263,6 +263,13 @@ variables at all go in `design-system/supplemental/`.
 `.<prefix>-<style>` (`.ds-body-md`), that sets every property of the style through
 `var()`. Code applies the class instead of setting those properties one by one.
 
+Shadows are the exception. A Figma effect style holds a whole shadow (offsets, blur,
+spread, and colour, in one or more layers), which no variable can hold, so `styles.json`
+records each one under `shadows` with its layers, and the build writes it as one token,
+`--<prefix>-shadow-<name>`. Code uses it as `box-shadow: var(--ds-shadow-md)`. With
+Tailwind the build bridges it to `--shadow-<name>`, so `shadow-md` reads the design
+system's shadow, and a shadow class is no longer a Tailwind default.
+
 `style-partial` flags a block that uses a style in part: it sets a property from the
 style's own token and leaves out one or more of the style's other properties (or sets
 them from other tokens). Only declarations in the same block are compared. A property
@@ -504,6 +511,33 @@ tags written out in the same file. They do not see:
 - **Files outside every app's folder**, and file types it does not read, such as MDX.
 - **Unusual source text:** an import written inside a string, or code just after a regular
   expression that contains a quote, can be misread.
+
+## Tailwind projects
+
+With `tokens.engine` set to `"tailwind"` in `.uxagent/config.json`, the validator also
+checks the theme, and the class names in every app that uses Tailwind. Without the engine,
+the class checks are an opt-in: `validate.tailwind.classes: true`. An app uses Tailwind when
+its `package.json` lists `tailwindcss` and one of its global stylesheets imports it. The
+checks need Tailwind 4, which the validator loads from the app's own `node_modules`.
+
+Classes are read from `class` and `className` attributes, from `cn()`, `cva()` and the
+like, and from `@apply` in stylesheets and in components' `<style>` blocks. A class built
+at run time (`"bg-" + color`, `` `bg-${color}` ``) is counted, never guessed at.
+
+### Tailwind rules
+
+Every one is a deviation: in the backlog, exempted only with a `why`.
+
+| Rule | Flags |
+| --- | --- |
+| `primitive-drift` | A Tailwind variable the theme points to whose value in Figma differs from uxagent's mapping of Tailwind's values to Figma values, or whose value in the installed Tailwind differs from that mapping (a Tailwind release changed a default). Fix it in Figma. |
+| `theme-drift` | The theme file differs from what the token build would write from the Figma export: a hand edit, or an export not built yet. Fix it in Figma, then run `npx uxagent design-tokens`. |
+| `stray-theme-variable` | A CSS variable declared in the global stylesheet, outside the design system's theme file, such as the variables `shadcn add` writes. Add them to the `Theme` collection in Figma instead. |
+| `primitive-class` | A class that reads one of Tailwind's own defaults in a namespace that must come from the theme (`validate.tailwind.semantic`: colour, radius, and shadows by default), such as `bg-blue-600` or `text-white`. |
+| `arbitrary-value` | A class with a raw value in square brackets in a token category (colour, spacing, radius, shadow, type, border, ring and outline widths), such as `p-[13px]` or `bg-[#ff0000]`. |
+| `off-scale-spacing` | A class on a spacing step outside the design system's scale (`validate.tailwind.spacingSteps`), such as `p-13`. |
+| `dark-variant-on-semantic` | A `dark:` class that changes a colour, a shadow, or a radius. The theme's Dark mode holds those. |
+| `unknown-class` | A class that generates no CSS, unless it is a marker (`group`, `peer`) or listed in `validate.tailwind.knownClasses`. |
 
 ## Handling deviations
 

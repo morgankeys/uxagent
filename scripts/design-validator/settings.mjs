@@ -25,14 +25,28 @@ export const DEVIATION_RULES = [
   'token-unclassified',
   'style-partial',
   'third-party-component',
+  'primitive-drift',
+  'theme-drift',
+  'stray-theme-variable',
+  'primitive-class',
+  'arbitrary-value',
+  'off-scale-spacing',
+  'dark-variant-on-semantic',
+  'unknown-class',
 ];
 // Deviations the component checks find by reading imports (components.mjs), not Stylelint.
 export const COMPONENT_RULES = ['third-party-component'];
+// Deviations that compare the theme with the Figma export and with Tailwind (theme.mjs),
+// with `tokens.engine` "tailwind". Their fix is in Figma or a rebuild, so the summary
+// prints them first, under their own heading.
+export const THEME_RULES = ['primitive-drift', 'theme-drift'];
+// Deviations in the class names of apps that use Tailwind (classes.mjs).
+export const CLASS_RULES = ['primitive-class', 'arbitrary-value', 'off-scale-spacing', 'dark-variant-on-semantic', 'unknown-class'];
 // Scoping errors: never in the backlog, always fail `validate`.
 export const GATE_RULES = ['unscoped-style', 'global-component-leak'];
 export const ALL_RULES = [...DEVIATION_RULES, ...GATE_RULES];
 // The rules Stylelint runs (plugin.mjs).
-export const STYLE_RULES = ALL_RULES.filter((r) => !COMPONENT_RULES.includes(r));
+export const STYLE_RULES = ALL_RULES.filter((r) => ![...COMPONENT_RULES, ...THEME_RULES, ...CLASS_RULES].includes(r));
 // The rules that run on an inline style in JSX (inline-styles.mjs): every style rule but
 // the scoping errors. An inline style reaches its own element only, and has no selector.
 export const INLINE_RULES = STYLE_RULES.filter((r) => !GATE_RULES.includes(r));
@@ -47,6 +61,20 @@ export const INLINE_OPEN_SELECTOR = 'inline-style[open]';
 const DEFAULT_ALLOWED_VALUES = [
   '0', 'auto', 'inherit', 'initial', 'unset', 'revert', 'revert-layer', 'transparent', 'currentcolor', 'none',
 ];
+
+// Tailwind 4's theme namespaces, longest first so `--text-shadow-*` is not read as `--text-*`.
+// A variable in one of them is Tailwind's (or the bridge's, which redefines Tailwind's
+// names); one in a namespace outside `validate.tailwind.semantic` may be used straight
+// from Tailwind's defaults.
+export const TAILWIND_NAMESPACES = [
+  'outline-width', 'border-width', 'ring-width', 'inset-shadow', 'drop-shadow', 'text-shadow', 'font-weight', 'breakpoint', 'container', 'perspective',
+  'tracking', 'leading', 'radius', 'shadow', 'aspect', 'animate', 'color', 'blur', 'ease', 'text', 'font', 'spacing', 'default',
+];
+
+// The Tailwind namespace of a variable (`--color-blue-600` → `color`), or undefined.
+export function tailwindNamespace(name) {
+  return TAILWIND_NAMESPACES.find((ns) => name === `--${ns}` || name.startsWith(`--${ns}-`));
+}
 
 // The style files checked under each app's folder when `validate.include` is not set.
 export const STYLE_FILES = '**/*.{css,svelte,vue,astro}';
@@ -121,7 +149,10 @@ export function loadSettings(root) {
       );
     }
     if (!e.why) throw new ConfigError(`Exemption for ${e.files} has no \`why\`.`);
-    return { files: asList(e.files), rules };
+    if (e.classes !== undefined && (!Array.isArray(e.classes) || !e.classes.every((c) => typeof c === 'string' && c))) {
+      throw new ConfigError(`Exemption for ${e.files} has \`classes\` that is not a list of classes.`);
+    }
+    return { files: asList(e.files), rules, classes: e.classes ? new Set(e.classes) : undefined };
   });
 
   const allowedGlobalClasses = asList(raw.allowedGlobalClasses).map((c) => {
@@ -131,12 +162,38 @@ export function loadSettings(root) {
     return c.class.replace(/^\./, '');
   });
 
+  // With `tokens.engine` "tailwind", the token build maps Tailwind's and shadcn's names onto
+  // the tokens (the bridge), and the manifest records them on each token as `bridge`.
+  const engine = config.modules.tokens === false ? null : config.tokens.engine;
+  const bridge = new Map();
+  let bridgeKnown = false;
+  for (const [token, entry] of Object.entries(manifest ?? {})) {
+    if (!Array.isArray(entry?.bridge)) continue;
+    bridgeKnown = true;
+    for (const name of entry.bridge) bridge.set(name, token);
+  }
+  const tailwind = raw.tailwind;
+
   const settings = {
     root: config.root,
     configPath: config.configPath,
     mode: config.mode,
     namespace,
     prefix: `--${namespace}-`,
+    engine,
+    bridge,
+    bridgeKnown,
+    tailwind: {
+      ...tailwind,
+      // Whether the class checks run in apps that use Tailwind.
+      classes: tailwind.classes ?? engine === 'tailwind',
+      semantic: new Set(tailwind.semantic),
+      spacingSteps: new Set(tailwind.spacingSteps),
+      knownClasses: new Set(tailwind.knownClasses.map((c) => c.class)),
+    },
+    tokensCss: config.tokens.css,
+    tokensDir: config.paths.tokens,
+    apps: config.apps,
     include: raw.include ? asList(raw.include) : config.sourceGlobs(STYLE_FILES),
     ignore: asList(raw.ignore),
     tokenFiles: asList(raw.tokenFiles),
@@ -221,7 +278,8 @@ function compileUsageMap(map) {
 // token shared by several type styles does not tie a block to any one of them.
 export function compileStyles(json, namespace, rel = 'styles.json') {
   if (json === undefined) return [];
-  const styles = json?.styles;
+  // A file with only `shadows` (Figma's effect styles) has no compound styles.
+  const styles = json && typeof json === 'object' && json.styles === undefined && json.shadows !== undefined ? {} : json?.styles;
   if (!styles || typeof styles !== 'object' || Array.isArray(styles)) {
     throw new ConfigError(`${rel} should hold \`styles\`, an object that maps each style to its \`properties\`. \`npx uxagent design-tokens\` says what is wrong with it.`);
   }
@@ -258,12 +316,55 @@ export function classify(settings, file) {
   return { rel, kind: 'stylesheet' };
 }
 
-export function isExempt(settings, rel, rule) {
-  return settings.exemptions.some((e) => e.rules.includes(rule) && matches(rel, e.files));
+// Whether a finding is exempt. `cls`, for the class rules, is the class as written: an
+// exemption with `classes` covers a class listed as written, or by its utility without
+// variants (`text-white` covers `hover:text-white`). An exemption with `classes` covers
+// nothing else.
+export function isExempt(settings, rel, rule, cls) {
+  return settings.exemptions.some((e) => {
+    if (!e.rules.includes(rule) || !matches(rel, e.files)) return false;
+    if (!e.classes) return true;
+    return cls !== undefined && (e.classes.has(cls) || e.classes.has(utilityOf(cls)));
+  });
 }
 
+// A class without its variants: `dark:hover:bg-input/50` → `bg-input/50`. Splits on colons
+// outside brackets and parentheses.
+export function utilityOf(cls) {
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < cls.length; i++) {
+    const c = cls[i];
+    if (c === '[' || c === '(') depth++;
+    else if (c === ']' || c === ')') depth--;
+    else if (c === ':' && depth === 0) start = i + 1;
+  }
+  return cls.slice(start);
+}
+
+// The token a variable name stands for: itself when it has the prefix, the token a bridge
+// name maps to with the engine (`--primary` → `--shadcnui-color-primary`), else undefined.
+export function tokenOf(settings, name) {
+  if (name.startsWith(settings.prefix)) return name;
+  return settings.bridge?.get(name);
+}
+
+// Whether a variable is one code may read: a token or a bridge name; with the engine also
+// Tailwind's own variables (`--tw-*`) and its theme variables in a namespace that may be
+// primitive (not in `validate.tailwind.semantic`).
 export function isNamespaceVar(settings, name) {
-  return name.startsWith(settings.prefix);
+  if (tokenOf(settings, name)) return true;
+  if (settings.engine !== 'tailwind') return false;
+  if (name.startsWith('--tw-')) return true;
+  const ns = tailwindNamespace(name);
+  return ns !== undefined && !settings.tailwind.semantic.has(ns);
+}
+
+// A Tailwind primitive in a semantic namespace (`--color-blue-600`), with the engine.
+export function isTailwindPrimitive(settings, name) {
+  if (settings.engine !== 'tailwind' || tokenOf(settings, name)) return false;
+  const ns = tailwindNamespace(name);
+  return ns !== undefined && settings.tailwind.semantic.has(ns);
 }
 
 export function isAllowedVariable(settings, name) {

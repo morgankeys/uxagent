@@ -135,7 +135,7 @@ test('missing files are offered, and --starter-config add writes only those, nev
   const { code, out } = await setup(root, ['--starter-config', 'add']);
   assert.equal(code, 0, out);
   assert.match(out, /Wrote the missing files around the starter's components: src\/lib\/utils\.ts, tsconfig\.json, and vite\.config\.ts\./);
-  assert.equal(read(root, 'src/lib/utils.ts'), 'export { cn } from "cn"\n');
+  assert.equal(read(root, 'src/lib/utils.ts'), fs.readFileSync(new URL('../../starters/shadcn/stacks/react/files/src/lib/utils.ts', import.meta.url), 'utf8'));
   assert.deepEqual(readJson(root, 'tsconfig.json').compilerOptions.paths, { '@/*': ['./src/*'] });
   assert.match(read(root, 'vite.config.ts'), /@tailwindcss\/vite/);
   // tsconfig.app.json exists, so it is still only reported.

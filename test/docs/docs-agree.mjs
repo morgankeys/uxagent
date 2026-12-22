@@ -128,7 +128,7 @@ for (const file of ['templates/agents-block.md', ...trackedFiles('templates/curs
 // 4. The validator contract and the validator name the same rules, and agree on which are
 //    scoping errors.
 const contract = read('agents/reference/design-in-code.md');
-const contractRules = [...tableRows(contract, '## Validator contract'), ...tableRows(contract, '### Usage rules')]
+const contractRules = [...tableRows(contract, '## Validator contract'), ...tableRows(contract, '### Usage rules'), ...tableRows(contract, '### Tailwind rules')]
   .map(([rule, flags]) => ({ id: codeIn(rule), gate: /\*\*Scoping error\.\*\*/.test(flags ?? '') }))
   .filter((r) => r.id);
 const settings = read('scripts/design-validator/settings.mjs');

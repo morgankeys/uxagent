@@ -48,6 +48,63 @@ const IMPORTS = [
 ];
 export const rewriteImports = (source) => IMPORTS.reduce((text, [from, to]) => text.replaceAll(`"${from}`, `"${to}`), source);
 
+// uxagent's edits to the copies, so every value they use comes from the theme (UXA-29,
+// decisions 2 and 6): each class on the left becomes the class on the right, with its
+// variants kept; '' drops the class, when the theme's Dark mode already covers it. Applied
+// on every refresh. A class shadcn no longer writes is reported, so the list stays true.
+export const THEME_EDITS = [
+  ['bg-black/50', 'bg-overlay'],
+  ['text-white', 'text-destructive-foreground'],
+  ['bg-white', 'bg-slider-thumb'],
+  ['ring-[3px]', 'ring-focus'],
+  ['ring-3', 'ring-focus'],
+  ['rounded-[2px]', 'rounded-xs'],
+  ['rounded-[4px]', 'rounded-checkbox'],
+  ['rounded-[calc(var(--radius)-5px)]', 'rounded-kbd'],
+  ['text-[0.8rem]', 'text-calendar-label'],
+  ['border-[1.5px]', 'border-indicator'],
+  ['p-[3px]', 'p-tabs-inset'],
+  ['ml-[-0.35rem]', '-ml-kbd-offset'],
+  ['mr-[-0.35rem]', '-mr-kbd-offset'],
+  ['ml-[-0.45rem]', '-ml-button-offset'],
+  ['mr-[-0.45rem]', '-mr-button-offset'],
+  ['shadow-[0_0_0_1px_var(--sidebar-border)]', 'shadow-sidebar-outline'],
+  ['shadow-[0_0_0_1px_var(--sidebar-accent)]', 'shadow-sidebar-outline-hover'],
+  ['bg-[oklch(from_var(--primary)_0.93_calc(c*0.4)_h)]', 'bg-bubble-primary'],
+  ['bg-[oklch(from_var(--primary)_0.88_calc(c*0.5)_h)]', 'bg-bubble-primary-hover'],
+  ['bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]', 'bg-bubble-secondary-hover'],
+  ['bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)]', 'bg-bubble-muted-hover'],
+  ['dark:*:data-[slot=bubble-content]:bg-[oklch(from_var(--primary)_0.3_calc(c*0.4)_h)]', ''],
+  ['dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-[oklch(from_var(--primary)_0.35_calc(c*0.5)_h)]', ''],
+];
+
+// Files the starter keeps as its own, not shadcn's: lib/utils.ts configures cn() with the
+// theme's names, so class merging keeps `ring-focus` beside `ring-ring/50`.
+export const OWN_FILES = ['src/lib/utils.ts'];
+
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+
+// The copy with THEME_EDITS applied, and the edits that matched nothing. A class is
+// matched whole: after a space, a quote, a backtick or a variant's colon, and before a
+// space, a quote or a backtick. A class with variants is matched by its utility.
+export function applyThemeEdits(source) {
+  let text = source;
+  const used = new Set();
+  for (const [from, to] of THEME_EDITS) {
+    const full = from.includes(':');
+    const re = full
+      ? new RegExp(`(^|[\\s"'\`])${escapeRe(from)}(?=[\\s"'\`])`, 'g')
+      : new RegExp(`(^|[\\s"'\`:])${escapeRe(from)}(?=[\\s"'\`])`, 'g');
+    text = text.replace(re, (_m, pre) => {
+      used.add(from);
+      return to ? `${pre}${to}` : pre === ' ' || pre === '' ? '' : pre;
+    });
+  }
+  // A dropped class leaves a double space, or a space before the quote.
+  text = text.replace(/"([^"\n]*)"/g, (m, inner) => (/ {2}|^ | $/.test(inner) && used.size ? `"${inner.replace(/ {2,}/g, ' ').trim()}"` : m));
+  return { text, used };
+}
+
 // The npm packages a file imports: not relative, not an alias, not React itself.
 export function packagesOf(source) {
   const names = new Set();
@@ -227,12 +284,21 @@ async function main() {
 
   const files = new Map(); // path in files/ -> content
   const components = fs.readdirSync(path.join(dir, 'ui')).filter((f) => f.endsWith('.tsx')).map((f) => f.slice(0, -4)).sort();
-  for (const name of components) files.set(`src/components/ui/${name}.tsx`, rewriteImports(fs.readFileSync(path.join(dir, 'ui', `${name}.tsx`), 'utf8')));
+  const editsUsed = new Set();
+  for (const name of components) {
+    const { text, used } = applyThemeEdits(rewriteImports(fs.readFileSync(path.join(dir, 'ui', `${name}.tsx`), 'utf8')));
+    for (const u of used) editsUsed.add(u);
+    files.set(`src/components/ui/${name}.tsx`, text);
+  }
+  const unused = THEME_EDITS.filter(([from]) => !editsUsed.has(from)).map(([from]) => from);
+  if (unused.length) console.warn(`refresh-shadcn: these theme edits matched nothing, so shadcn no longer writes the class; check THEME_EDITS: ${unused.join(', ')}`);
   for (const folder of ['lib', 'hooks']) {
     for (const f of fs.readdirSync(path.join(dir, folder)).filter((x) => /^[^_].*\.tsx?$/.test(x)).sort()) {
       files.set(`src/${folder}/${f}`, rewriteImports(fs.readFileSync(path.join(dir, folder, f), 'utf8')));
     }
   }
+  // lib/utils.ts is the starter's own: its cn() knows the theme's names (OWN_FILES).
+  for (const rel of OWN_FILES) files.set(rel, fs.readFileSync(path.join(REACT, 'files', rel), 'utf8'));
   const imported = [...new Set([...files.values()].flatMap(packagesOf))].sort();
   console.log(`Pinning ${imported.length + STACK_PACKAGES.length} packages to their newest versions on npm…`);
   const pin = (names) => Object.fromEntries(names.sort().map((n) => [n, latest(n)]));

@@ -47,6 +47,27 @@ customized.
   files: they are the project's, so a gap doesn't fail the check. A missing one it offers
   to write from the starter: `npx uxagent setup --starter-config add`.
 
+- `npx uxagent design-validator` checks Tailwind projects. With the Tailwind engine it
+  reports `theme-drift` (the theme isn't what the export builds) and `primitive-drift` (a
+  Tailwind value in Figma isn't exactly Tailwind's), apart from the code findings, since
+  their fix is in Figma or a rebuild. Class checks (`primitive-class`, `arbitrary-value`,
+  `off-scale-spacing`, `dark-variant-on-semantic`, `unknown-class`) read class names in
+  markup, `cn()` and `cva()` calls and `@apply`, and compile them with the app's own
+  Tailwind 4. They are on with the engine and opt-in otherwise:
+  `validate.tailwind.classes`. In the global CSS, `stray-theme-variable` flags a theme
+  variable defined outside `theme.css`.
+- Tailwind values in Figma are compared exactly with a mapping that ships with uxagent
+  (Tailwind 4.3.5), not with a tolerance, and a Tailwind release that changes a default
+  is reported.
+- Shadows come from Figma's effect styles: `/figma-styles` records them under `shadows`
+  in `design-system/tokens/styles.json`, and the token build writes each as
+  `--<namespace>-shadow-<name>`, bridged to Tailwind's `--shadow-<name>`. The shadcn/ui
+  starter ships its shadows.
+- The shadcn/ui starter's components take every value from the theme: overlay, slider
+  thumb and destructive text colours, the focus ring width, the message bubbles, and a few
+  radii, sizes and offsets are now Theme variables in its Figma file and tokens, so the
+  validator finds no hard-coded value in them.
+
 - The shadcn/ui starter ships its tokens (`design-system/tokens/Theme.zip`), and setup
   builds the theme from them when it applies the starter, so the first prototype has it.
   Setup also downloads the starter's Figma file into `design-system/figma/` from GitHub,
