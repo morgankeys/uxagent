@@ -588,6 +588,40 @@ test('findStyleObjects: TypeScript angle brackets are not elements, and nothing 
   assert.deepEqual(entries(text), [['8 width=100'], ['11 height=50']]);
 });
 
+test('findStyleObjects: generic function types do not make the scan slow, and nothing after them is lost', () => {
+  const timed = (text) => {
+    const start = performance.now();
+    const found = entries(text);
+    return { found, ms: performance.now() - start };
+  };
+  // Each `<T>(…) => …` used to be tried as an element, with every later one inside it.
+  let text = '';
+  for (let k = 0; k < 40; k++) text += `type H${k} = { on: <T>(x: T) => void };\n`;
+  text += "export const A = () => <div style={{ color: 'red' }} />;\n";
+  let r = timed(text);
+  assert.deepEqual(r.found, [['41 color="red"']]);
+  assert.ok(r.ms < 1000, `took ${r.ms} ms`);
+
+  // The same for text that only looks like an element and never closes: tried once each.
+  text = '';
+  for (let k = 0; k < 40; k++) text += `const c${k} = a <b && d > (e);\nlet v${k} = x as <U>y;\n`;
+  text += "export const B = () => <div style={{ color: 'blue' }} />;\n";
+  r = timed(text);
+  assert.deepEqual(r.found, [['81 color="blue"']]);
+  assert.ok(r.ms < 1000, `took ${r.ms} ms`);
+});
+
+test('findStyleObjects: `<T>(…) =>` is type parameters; an element whose text starts with a bracket is still an element', () => {
+  const text = [
+    'type A = { on: <T>(x: T) => void; off: <T, U>(x: T, y: U): void };',
+    'const f = { g: <T>(x: T): T => x };',
+    'export const P = () => <p>(optional) <b style={{ margin: 1 }} /></p>;',
+    'export const Q = () => <Trans>(see <i style={{ margin: 2 }}>note</i>)</Trans>;',
+    'export const R = () => <Trans>(a) and <i style={{ margin: 3 }} /></Trans>;',
+  ].join('\n');
+  assert.deepEqual(entries(text), [['3 margin=1'], ['4 margin=2'], ['5 margin=3']]);
+});
+
 test('findStyleObjects: text that never closes, or closes too often, ends the scan without a throw', () => {
   for (const text of [
     '<div style={{ color: "red"',

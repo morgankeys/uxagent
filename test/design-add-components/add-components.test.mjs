@@ -256,6 +256,54 @@ test('on a terminal it asks, and writes what the answers say', async () => {
   assert.deepEqual(p.allow(), ['lucide-react']);
 });
 
+test('a bad flag after a question answered at the prompt still lets go of the terminal', async () => {
+  const p = project();
+  const before = snapshot(p);
+  // A terminal that stays open: nothing ends the input, as nothing ends a real one.
+  const input = new PassThrough();
+  const output = new PassThrough();
+  input.write('Card\n');
+  const r = await p.add(['--packages', 'left-pad'], { interactive: true, input, output });
+  assert.equal(r.code, 2);
+  assert.match(r.err, /`left-pad` is not in the proposed packages/);
+  assert.deepEqual(snapshot(p), before);
+  // readline was closed: it no longer listens to the input, so the process can end.
+  assert.equal(input.listenerCount('data') + input.listenerCount('readable') + input.listenerCount('end'), 0, 'the asker still holds the terminal');
+});
+
+test('two files with the same component name: one row is added, and it says which file got it', async () => {
+  const files = {
+    'src/components/Button/index.tsx': BUTTON,
+    'src/widgets/Button.tsx': BUTTON,
+    'src/components/Card.tsx': CARD,
+  };
+  const p = project(files);
+  const dry = await p.add(['--components', 'all', '--dry-run']);
+  assert.equal(dry.code, 0, dry.err);
+  assert.match(dry.out, /Would add 2 rows in design-system\/guidelines\/components\.md: Button, Card\./);
+  assert.doesNotMatch(dry.out, /Already in the registry/);
+  assert.match(dry.out, /^More than one file is named Button\. The row is for src\/components\/Button\/index\.tsx; src\/widgets\/Button\.tsx would get no row\.$/m);
+
+  const r = await p.add(['--components', 'all']);
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /Added 2 rows in design-system\/guidelines\/components\.md: Button, Card\./);
+  assert.doesNotMatch(r.out, /Already in the registry/);
+  assert.match(r.out, /^More than one file is named Button\. The row is for src\/components\/Button\/index\.tsx; src\/widgets\/Button\.tsx got no row\.$/m);
+  assert.match(r.out, /^ {2}If they are one component, add the other path to the row's Code cell\. If they are two, give one of them another name\.$/m);
+  assert.equal(p.read(REGISTRY).match(/^\| Button \|/gm).length, 1);
+  assert.match(p.read(REGISTRY), /^\| Button \| .* \| `src\/components\/Button\/index\.tsx` \|/m);
+
+  // A name the registry already had is still said to be there, once per file.
+  const again = addRows(p.read(REGISTRY), [{ name: 'Button', file: 'src/widgets/Button.tsx' }, { name: 'Button', file: 'src/other/Button.tsx' }]);
+  assert.deepEqual([again.added, again.sameName, again.skipped.map((c) => c.file)], [[], [], ['src/widgets/Button.tsx', 'src/other/Button.tsx']]);
+
+  // With no registry yet, the new file gets one row for the name too.
+  const fresh = addRows(null, [{ name: 'Button', file: 'a/Button.tsx' }, { name: 'button', file: 'b/button.tsx' }, { name: 'Card', file: 'a/Card.tsx' }]);
+  assert.deepEqual(fresh.added.map((c) => c.file), ['a/Button.tsx', 'a/Card.tsx']);
+  assert.deepEqual(fresh.sameName, [{ name: 'button', file: 'b/button.tsx', kept: 'a/Button.tsx' }]);
+  assert.equal(fresh.text.match(/^\| button \|/gim).length, 1);
+});
+
 test('with nothing to propose it says so and exits 0', async () => {
   const p = project({ 'src/lib.ts': 'export const x = 1;\n' });
   const r = await p.add();

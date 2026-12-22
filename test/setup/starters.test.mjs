@@ -8,7 +8,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { loadConfig } from '../../src/config/load.mjs';
 import { listStarters } from '../../src/setup/starters.mjs';
-import { exists, read, readJson, remove, setup, snapshot, tempRepo, write } from './helpers.mjs';
+import { exists, read, readJson, remove, setConfig, setup, snapshot, tempRepo, write } from './helpers.mjs';
 
 const VERSION = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
 
@@ -243,6 +243,35 @@ test('the default stack in Production mode copies the components into the app, a
   assert.doesNotMatch(registry, /<Name> \|/);
   assert.match(out, /^ {4}npm install -E cn@0\.5\.2 tailwindcss@4\.3\.5$/m);
   assert.ok(!exists(root, 'design-system/components'), 'the descriptions are for `none`');
+});
+
+test('the default stack on a later run needs an app to put the components in', async () => {
+  // No app recorded: there is nowhere for the components to go, so nothing is changed.
+  const root = tempRepo();
+  await setup(root, ['--mode', 'production', '--starter', 'none'], stacked);
+  setConfig(root, (config) => { config.apps = []; });
+  await setup(root, [], stacked);
+  const before = snapshot(root);
+  const { code, err } = await setup(root, ['--starter', 'kit', '--starter-stack', 'default'], stacked);
+  assert.equal(code, 2);
+  assert.equal(err, 'uxagent setup: The Kit starter\'s default stack puts its components in the project\'s app, and this project has none: `apps` in .uxagent/config.json is empty. Record the app there first, for example { "name": "app", "path": "src" }, then run this again. Or take the starter without code: `--starter-stack none`. Nothing was changed.');
+  assert.deepEqual(snapshot(root), before);
+  // Without code, it has no need of one.
+  assert.equal((await setup(root, ['--starter', 'kit', '--starter-stack', 'none'], stacked)).code, 0);
+
+  // `apps` left out of the config is one app, `app`, in `src`: the components go there, and
+  // the app is written down with what the stack makes it.
+  const other = tempRepo();
+  await setup(other, ['--mode', 'production', '--starter', 'none'], stacked);
+  setConfig(other, (config) => { delete config.apps; });
+  await setup(other, [], stacked);
+  const applied = await setup(other, ['--starter', 'kit', '--starter-stack', 'default'], stacked);
+  assert.equal(applied.code, 0, applied.out + applied.err);
+  const raw = readJson(other, '.uxagent/config.json');
+  assert.deepEqual(raw.validate.globalStylesheets, ['src/index.css']);
+  assert.deepEqual(raw.apps.map((app) => [app.name, app.path, app.stack.language, app.stack.styling]), [['app', 'src', 'typescript', 'tailwind']]);
+  assert.equal(read(other, 'src/components/ui/button.tsx'), 'export const Button = 1\n');
+  assert.equal((await setup(other, ['--check'], stacked)).code, 0);
 });
 
 test('the default stack in Prototype mode is recorded, and the components wait for stack-setup', async () => {

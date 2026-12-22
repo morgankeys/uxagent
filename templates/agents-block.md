@@ -80,6 +80,8 @@ These apply to every task.
   spacing, or radius. A style is either global (in the global stylesheet) or a
   component's (in its scoped block), never in the other's place; the validator fails when
   one is. Never weaken that check or add to the allowed global classes list to clear it.
+  In a project styled with Tailwind, a class from the design system's theme takes the
+  place of a scoped style: see "In a Tailwind project" in `{{doc:context/design-system.md}}`.
 <!-- endif -->
 <!-- if:workflow -->
 - **Keep tracks of work organized.** A new thread starts a new branch from an up-to-date
@@ -118,6 +120,6 @@ These apply to every task.
     finding that fails the validator and CI. Fix them before carrying on; ask the user only
     when it is unclear whether a style should apply everywhere.
 <!-- endif -->
-- Keep the code, `ux/`, and `{{designSystem}}/` in sync when a change spans them.
+- Keep the code, `{{ux}}/`, and `{{designSystem}}/` in sync when a change spans them.
 - When you learn a durable convention, record it in `.uxagent/customizations/context/`,
   in the folder for its subject, and add a row for it to this file, outside this section.

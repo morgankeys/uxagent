@@ -102,6 +102,61 @@ test('local components are never flagged: relative, aliases, tsconfig paths, wor
   assert.deepEqual(flagged(r), []);
 });
 
+test('each app is read with its own tsconfig and package.json, and the project root\'s', async () => {
+  const page = [
+    "import { Button } from '@components/Button';",
+    "import { Icon } from '@acme/ui';",
+    "import { Shared } from '@shared/Shared';",
+    "import { Self } from 'shop/Self';",
+    "import { Other } from 'some-ui';",
+    'export const Page = () => <><Button /><Icon /><Shared /><Self /><Other /></>;',
+    '',
+  ].join('\n');
+  const proj = makeProject(
+    {
+      'tsconfig.json': JSON.stringify({ compilerOptions: { paths: { '@shared/*': ['./shared/*'] } } }),
+      'package.json': JSON.stringify({ name: 'workspace', private: true }),
+      'apps/shop/tsconfig.json': JSON.stringify({ compilerOptions: { paths: { '@components/*': ['./src/components/*'] } } }),
+      'apps/shop/package.json': JSON.stringify({ name: 'shop', dependencies: { '@acme/ui': 'workspace:*', 'some-ui': '^1.0.0' } }),
+      'apps/shop/src/Page.tsx': page,
+      // The other app has neither alias nor the workspace package: there they are packages.
+      'apps/admin/package.json': JSON.stringify({ name: 'admin', dependencies: { '@acme/ui': '^2.0.0' } }),
+      'apps/admin/src/Page.tsx': page,
+    },
+    { config: { include: null }, root: { apps: [{ name: 'shop', path: 'apps/shop' }, { name: 'admin', path: 'apps/admin' }] } },
+  );
+  const r = await proj.run();
+  assert.deepEqual(r.deviations.filter((d) => d.rule === RULE).map((d) => `${d.file}:${d.line} ${d.package}`), [
+    'apps/admin/src/Page.tsx:1 @components/Button',
+    'apps/admin/src/Page.tsx:2 @acme/ui',
+    'apps/admin/src/Page.tsx:4 shop',
+    'apps/admin/src/Page.tsx:5 some-ui',
+    'apps/shop/src/Page.tsx:5 some-ui',
+  ]);
+});
+
+test('path aliases in a tsconfig the root one references, or one beside it, are this codebase', async () => {
+  const page = "import { Button } from '@components/Button';\nimport { Tile } from '@tiles/Tile';\nimport { Leaf } from '@leaf/Leaf';\nimport { Other } from 'some-ui';\nexport const Page = () => <><Button /><Tile /><Leaf /><Other /></>;\n";
+  // The Vite template: the root tsconfig.json has only `references`.
+  const vite = makeProject({
+    'src/Page.tsx': page,
+    'tsconfig.json': JSON.stringify({ files: [], references: [{ path: './tsconfig.app.json' }, { path: './tsconfig.node.json' }, { path: './packages/tiles' }, { path: './gone' }] }),
+    'tsconfig.app.json': '{\n  // comments, as tsc allows\n  "compilerOptions": { "paths": { "@components/*": ["./src/components/*"] } },\n}\n',
+    'tsconfig.node.json': JSON.stringify({ compilerOptions: {}, references: [{ path: './tsconfig.json' }] }),
+    'packages/tiles/tsconfig.json': JSON.stringify({ compilerOptions: { paths: { '@tiles/*': ['./src/*'] } }, references: [{ path: './leaf.json' }] }),
+    'packages/tiles/leaf.json': JSON.stringify({ compilerOptions: { paths: { '@leaf/*': ['./leaf/*'] } } }),
+  });
+  assert.deepEqual(details((await vite.run()).deviations, RULE), [msg('Other', 'some-ui')]);
+  // Not referenced, but beside the root one: read as well. A jsconfig counts the same.
+  const beside = makeProject({
+    'src/Page.tsx': page,
+    'tsconfig.json': JSON.stringify({ files: [] }),
+    'tsconfig.app.json': JSON.stringify({ compilerOptions: { paths: { '@components/*': ['./src/components/*'], '@tiles/*': ['./t/*'] } } }),
+    'jsconfig.json': JSON.stringify({ compilerOptions: { paths: { '@leaf/*': ['./l/*'] } } }),
+  });
+  assert.deepEqual(details((await beside.run()).deviations, RULE), [msg('Other', 'some-ui')]);
+});
+
 test('ordinary library imports are not components: utilities, hooks, types, classes, providers, the framework', async () => {
   const proj = makeProject({
     'src/A.tsx': [

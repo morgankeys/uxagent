@@ -84,3 +84,40 @@ test('rename-namespace refuses missing options, folders outside the project, and
   r = await p.run(['rename-namespace', '--from', 'a b', '--to', 'ds', 'src']);
   assert.equal(r.code, 2);
 });
+
+test('rename-namespace lists the mode attributes and style classes it leaves for a person to change', async () => {
+  const p = project();
+  p.write('design-system/tokens/styles.json', JSON.stringify({ styles: { 'body-md': { properties: { 'font-size': 'type-body-md-size' } } } }));
+  p.write('src/App.tsx', [
+    'export const App = () => (',
+    '  <main data-acme-scheme="dark" data-acme-size="compact">',
+    '    <p className="acme-body-md">Hi</p>',
+    '    <p style={{ color: "var(--acme-color-primary)", fontSize: "var(--acme-body-md)" }} data-acmeish-x="1">Hi</p>',
+    '  </main>',
+    ');',
+    '',
+  ].join('\n'));
+  p.write('src/theme.css', '[data-acme-scheme="dark"] .acme-body-md-wide, .not-acme-body-md { color: red; }\n');
+  const before = p.read('src/App.tsx');
+
+  const dry = await p.run(['rename-namespace', '--from', 'acme', '--to', 'ds', '--dry-run', 'src']);
+  assert.equal(dry.code, 0, dry.err);
+  assert.match(dry.out, /Not rewritten: 4 uses of the old prefix that are not variable names, in 2 files\./);
+  assert.match(dry.out, /data-acme-<collection> becomes data-ds-<collection>/);
+  assert.match(dry.out, /acme-<style> becomes ds-<style>/);
+  assert.match(dry.out, /  src\/App\.tsx: 2 mode attributes, 1 style class\n/);
+  assert.match(dry.out, /  src\/theme\.css: 1 mode attribute\n/);
+  assert.equal(p.read('src/App.tsx'), before);
+
+  const r = await p.run(['rename-namespace', '--from', 'acme', '--to', 'ds', 'src']);
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /Change the mode attributes and style classes listed above by hand/);
+  // Only the variable names changed.
+  assert.equal(p.read('src/App.tsx'), before.replaceAll('--acme-', '--ds-'));
+  assert.match(p.read('src/App.tsx'), /data-acme-scheme="dark".*\n.*className="acme-body-md"/);
+
+  // Nothing of the kind: nothing is said about it.
+  const q = project();
+  const quiet = await q.run(['rename-namespace', '--from', 'acme', '--to', 'ds', 'src']);
+  assert.doesNotMatch(quiet.out, /Not rewritten|by hand/);
+});

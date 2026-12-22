@@ -40,7 +40,8 @@ const REGISTRY = `# Components
 `;
 
 function makeProject({ config = {}, files = {} } = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'figma-connect-'));
+  // In a folder of its own, so a test can see that nothing was written beside the project.
+  const root = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'figma-connect-')), 'project');
   const write = (rel, text) => {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
     fs.writeFileSync(path.join(root, rel), text);
@@ -173,6 +174,91 @@ test('--connect runs the app\'s connect command and reports its result', async (
   assert.match(r.out, /has no command in the app `app`, so nothing was run/);
 });
 
+// A registry whose rows are as people write them: the Component cell is a label, not a file name.
+const registryOf = (...rows) => `# Components\n\n| Component | Figma | Code | Story | Code Connect | Notes |\n| --- | --- | --- | --- | --- | --- |\n${rows.map(([name, code]) => `| ${name} | \`${LINK}\` | \`${code}\` | | | |`).join('\n')}\n`;
+
+test('the file is named after the code file and sits beside it, whatever the registry calls the component', async () => {
+  const p = makeProject({
+    files: {
+      ...SETUP,
+      'design-system/guidelines/components.md': registryOf(
+        ['Forms/Badge', 'src/components/Badge.svelte'],
+        ['Alert banner', 'src/components/ui/alert-banner.tsx'],
+        ['../../../../escaped', 'src/components/Card.svelte'],
+        ['Menu', 'src/components/Menu/index.jsx'],
+        ['1st thing', 'src/components/1st-thing.svelte'],
+      ),
+      'src/components/ui/alert-banner.tsx': 'function AlertBanner() { return null }\nconst alertBannerVariants = {}\nexport { AlertBanner, alertBannerVariants }\n',
+      'src/components/Menu/index.jsx': 'export default function Menu() { return null }\n',
+      'src/components/1st-thing.svelte': '<div></div>\n',
+    },
+  });
+  const before = fs.readdirSync(path.dirname(p.root)).sort();
+
+  let r = await p.run(['Forms/Badge']);
+  assert.equal(r.code, 0, r.out + r.err);
+  assert.match(r.out, /Wrote src\/components\/Badge\.figma\.js: a starting Code Connect file for Forms\/Badge/);
+  let text = p.read('src/components/Badge.figma.js');
+  assert.match(text, /example: figma\.code`<Badge \/>`/);
+  assert.match(text, /imports: \['import Badge from "src\/components\/Badge\.svelte"'\]/);
+  assert.match(text, /id: 'forms-badge'/);
+
+  // A name with a space: the JSX and the import use the name the code file exports.
+  r = await p.run(['Alert banner']);
+  assert.equal(r.code, 0, r.out + r.err);
+  assert.match(r.out, /Wrote src\/components\/ui\/alert-banner\.figma\.js/);
+  assert.ok(!p.exists('src/components/ui/Alert banner.figma.js'));
+  text = p.read('src/components/ui/alert-banner.figma.js');
+  assert.match(text, /example: figma\.code`<AlertBanner \/>`/);
+  assert.match(text, /imports: \['import \{ AlertBanner \} from "src\/components\/ui\/alert-banner\.tsx"'\]/);
+  assert.match(r.out, /Complete Alert banner's Code Connect file: .* then run `npx uxagent figma-connect "Alert banner" --connect`\./);
+  // Once written, it is found again, and left alone.
+  r = await p.run(['Alert banner']);
+  assert.match(r.out, /Alert banner already has a Code Connect file: src\/components\/ui\/alert-banner\.figma\.js/);
+
+  // A name that is a path writes beside the code all the same, never where the name points.
+  r = await p.run(['../../../../escaped']);
+  assert.equal(r.code, 0, r.out + r.err);
+  assert.match(r.out, /Wrote src\/components\/Card\.figma\.js/);
+  assert.match(p.read('src/components/Card.figma.js'), /<Card \/>/);
+
+  // An index file takes its folder's name; a name that cannot start an identifier gets one that can.
+  r = await p.run(['Menu']);
+  assert.equal(r.code, 0, r.out + r.err);
+  assert.match(r.out, /Wrote src\/components\/Menu\/Menu\.figma\.js/);
+  assert.match(p.read('src/components/Menu/Menu.figma.js'), /'import Menu from "src\/components\/Menu\/index\.jsx"'/);
+  r = await p.run(['1st thing']);
+  assert.equal(r.code, 0, r.out + r.err);
+  assert.match(p.read('src/components/1st-thing.figma.js'), /<Component1stThing \/>/);
+
+  assert.deepEqual(fs.readdirSync(path.dirname(p.root)).sort(), before, 'nothing was written above the project');
+});
+
+test('a code path that leaves the project is refused: exit 2, a plain message, nothing written', async () => {
+  const p = makeProject({ files: SETUP });
+  const outside = path.join(p.root, '../outside');
+  fs.mkdirSync(outside);
+  fs.writeFileSync(path.join(outside, 'Thing.svelte'), '<div></div>\n');
+  p.write('design-system/guidelines/components.md', registryOf(['Thing', 'src/../../outside/Thing.svelte']));
+  const r = await p.run(['Thing']);
+  assert.equal(r.code, 2, r.out + r.err);
+  assert.match(r.err, /figma-connect: Thing's code path in the registry, src\/\.\.\/\.\.\/outside\/Thing\.svelte, is outside this project, so no Code Connect file was written\./);
+  assert.doesNotMatch(r.out + r.err, /\n\s+at /, 'no stack trace');
+  assert.deepEqual(fs.readdirSync(outside), ['Thing.svelte']);
+  // The report does not look for a file out there either.
+  fs.writeFileSync(path.join(outside, 'Thing.figma.js'), '// url=x\n');
+  assert.doesNotMatch((await p.run()).out, /Connected/);
+});
+
+test('--connect with `connect` set to "n/a" runs nothing and is not a failure', async () => {
+  const p = makeProject({ config: { apps: [{ name: 'app', path: 'src', commands: { connect: 'n/a' } }] }, files: SETUP });
+  const r = await p.run(['--connect']);
+  assert.match(r.out, /ok {4}`connect` is "n\/a" for the app `app`\./);
+  assert.match(r.out, /`connect` is "n\/a" in the app `app`: Code Connect's check is not used in this project, so there was nothing to run\./);
+  assert.doesNotMatch(r.out, /Wire it first|Mark each component whose file passes/);
+  assert.equal(r.code, 0, r.out);
+});
+
 test('with two apps, a component picks its app; --connect alone needs --app', async () => {
   const apps = [{ name: 'web', path: 'src' }, { name: 'docs', path: 'docs-site' }];
   const p = makeProject({ config: { apps }, files: SETUP });
@@ -185,6 +271,26 @@ test('with two apps, a component picks its app; --connect alone needs --app', as
   r = await p.run(['--app', 'docs']);
   assert.equal(r.code, 0);
   assert.match(r.out, /No component in the registry .* has its code in the app `docs`/);
+});
+
+test('a row with a code path per app is read for the app asked for', async () => {
+  const apps = [{ name: 'web', path: 'src' }, { name: 'docs', path: 'docs-site' }];
+  const p = makeProject({
+    config: { apps },
+    files: {
+      ...SETUP,
+      'design-system/guidelines/components.md': registryOf(['Button', 'src/components/Button.svelte`, `docs-site/button.svelte']),
+      'docs-site/button.svelte': '<div></div>\n',
+    },
+  });
+  let r = await p.run(['--app', 'docs']);
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /Ready to connect.*\(1\):\n {2}Button {2}docs-site\/button\.svelte/);
+  r = await p.run(['Button', '--app', 'docs']);
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /Wrote docs-site\/button\.figma\.js/);
+  assert.match(p.read('docs-site/button.figma.js'), /<Button \/>/);
+  assert.equal(p.exists('src/components/Button.figma.js'), false);
 });
 
 test('a project that does not use Figma has nothing to do', async () => {

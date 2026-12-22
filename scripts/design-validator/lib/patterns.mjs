@@ -44,6 +44,15 @@ export function propertyPattern(pattern) {
   return (prop) => re.test(prop);
 }
 
+// A property list names a set (`@name`) that `propertySets` does not have. `entry` is the
+// name as written.
+export class UnknownPropertySet extends Error {
+  constructor(entry) {
+    super(`Unknown property set \`${entry}\` in the usage map.`);
+    this.entry = entry;
+  }
+}
+
 // Expand a property list that may reference `@sets`, into a matcher.
 export function propertyList(list, propertySets, seen = new Set()) {
   const matchers = [];
@@ -52,7 +61,7 @@ export function propertyList(list, propertySets, seen = new Set()) {
       const name = entry.slice(1);
       if (seen.has(name)) continue;
       const set = propertySets?.[name];
-      if (!Array.isArray(set)) throw new Error(`Unknown property set \`${entry}\` in the usage map.`);
+      if (!Array.isArray(set)) throw new UnknownPropertySet(entry);
       matchers.push(propertyList(set, propertySets, new Set([...seen, name])));
     } else matchers.push(propertyPattern(entry));
   }

@@ -12,18 +12,18 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { AnswerError, EXIT_NEEDS_ANSWER, createAsker } from '../cli/ask.mjs';
-import { AGENT_TOOLS, CONFIG_REL, CUSTOM_DIR, MODES, initialApp, initialConfig } from '../config/defaults.mjs';
+import { AGENT_TOOLS, CONFIG_REL, CUSTOM_DIR, DEFAULT_PATHS, MODES, STATE_DIR, initialApp, initialConfig } from '../config/defaults.mjs';
 import { ConfigError, findRoot, loadConfig, resolveConfig } from '../config/load.mjs';
 import { changedSince } from './customize.mjs';
 import { detect } from './detect.mjs';
-import { isRepo } from './git.mjs';
+import { isRepo, notIgnored } from './git.mjs';
 import { KIT_STEPS, firstPrototypeRun } from './prototype.mjs';
-import { addCommand, addPackages, findPackage, missingPackages, packageManager, versionNotes } from './packages.mjs';
-import { apply, describe, describeEdited, describeLeftAlone, pending, plan, planReset } from './plan.mjs';
+import { addCommand, addPackages, findPackage, missingPackages, packageManager, plugAndPlay, plugAndPlayLines, versionNotes } from './packages.mjs';
+import { apply, describe, describeEdited, describeLeftAlone, describeUnpaired, pending, plan, planReset } from './plan.mjs';
 import { LIBRARY, PKG_NAME, VERSION, posix, sentence } from './reference.mjs';
 import { ChecklistError, PROJECT_CHECKLIST, status } from './status.mjs';
-import { starterCheckLines, starterChecks, writeMissing } from './starter-checks.mjs';
-import { StarterError, applyStarter, buildStarterTheme, downloadFigma, findStarter, listStarters, stackChoices, stackPackages, starterChoices, starterLines, starterRefusal } from './starters.mjs';
+import { missingFiles, starterCheckLines, starterChecks, writeMissing } from './starter-checks.mjs';
+import { StarterError, applyStarter, buildStarterTheme, downloadFigma, figmaPath, findStarter, listStarters, stackChoices, stackPackages, starterChoices, starterLines, starterRefusal } from './starters.mjs';
 
 const HELP = `Usage: npx uxagent setup [options]
 
@@ -111,9 +111,17 @@ function parse(argv) {
       opts.answers.push(arg, v);
       return v;
     };
+    // `--reset=<file>` names the first file; without it, `--reset` would put everything back.
     const files = () => {
+      if (inline === '') throw new UsageError('`--reset=` names no file. To put one file back: `--reset <file>`. To put everything back: `--reset` alone.');
+      if (inline !== undefined) opts.targets.push(inline);
       while (argv[i + 1] !== undefined && !argv[i + 1].startsWith('--')) opts.targets.push(argv[++i]);
     };
+    // `--yes=false` is not a no: a flag that takes no value refuses one, so it is never
+    // read as the plain flag.
+    if (inline !== undefined && ['--help', '--check', '--status', '--yes'].includes(arg)) {
+      throw new UsageError(`\`${arg}\` takes no value, so \`${argv[i]}\` is not an option.`);
+    }
     if (arg === '--help' || arg === '-h') setAction('help');
     else if (arg === '--check') setAction('check');
     else if (arg === '--status') setAction('status');
@@ -240,7 +248,11 @@ async function firstRun(root, opts, asker, log, starters) {
       check: (folder) => {
         const rel = clean(folder);
         if (path.isAbsolute(folder) || rel === '.' || rel.split('/').includes('..')) return `\`--design-system\` must be a folder inside the project, relative to its root, not \`${folder}\`.`;
-        return taken(rel) ? `${rel}/ already exists and has files in it. Choose another folder with \`--design-system <folder>\`, for example ux/design-system.` : null;
+        // What the config loader refuses (see `contentFoldersProblem()`), said of the flag.
+        const within = (outer, inner) => inner === outer || inner.startsWith(`${outer}/`);
+        if (within(STATE_DIR, rel)) return `\`--design-system\` cannot be ${STATE_DIR}/ or a folder inside it, not \`${folder}\`: ${STATE_DIR}/ is uxagent's own folder, where setup writes and removes files. Choose another folder, for example docs/design-system.`;
+        if (rel === DEFAULT_PATHS.ux) return `\`--design-system\` cannot be the UX folder (${DEFAULT_PATHS.ux}/): the two are two folders. Choose another folder, for example docs/design-system.`;
+        return taken(rel) ? `${rel}/ already exists and has files in it. Choose another folder with \`--design-system <folder>\`, for example docs/design-system.` : null;
       },
     }) ?? designSystem;
     designSystem = clean(designSystem);
@@ -283,9 +295,24 @@ async function laterStarter(config, opts, starters, asker) {
 // ---------------------------------------------------------------------------------------
 // The bare run, and `--reset` with no file.
 
-async function run(opts, { cwd, log, input, output, interactive, spawn, starters: startersDir, fetch: fetchFile = globalThis.fetch, designTokens }) {
+// The command a person runs again with the answers, when setup has a question and cannot
+// ask. It is `npx uxagent setup` with the answers already given, unless setup was run by
+// another uxagent command that has to be run again in its place. That command says so in
+// UXAGENT_RERUN_AS, an internal environment variable that holds its own words, for example
+// `npx uxagent create-prototype my-idea`. The mode is then that command's own answer, so
+// `--mode` is left out. Nobody sets the variable by hand.
+function rerunCommand(opts, resetAll) {
+  const args = [...(resetAll ? ['--reset'] : []), ...opts.answers];
+  const as = (process.env.UXAGENT_RERUN_AS ?? '').trim();
+  if (!as) return { command: 'npx uxagent setup', args };
+  const mode = args.indexOf('--mode');
+  if (mode >= 0) args.splice(mode, 2);
+  return { command: as, label: as.replace(/^npx /, '').split(/\s+/).slice(0, 2).join(' '), args };
+}
+
+async function run(opts, { cwd, log, input, output, interactive, spawn, platform, starters: startersDir, fetch: fetchFile = globalThis.fetch, designTokens }) {
   const resetAll = opts.action === 'reset';
-  const asker = createAsker({ command: 'npx uxagent setup', args: [...(resetAll ? ['--reset'] : []), ...opts.answers], input, output, interactive });
+  const asker = createAsker({ ...rerunCommand(opts, resetAll), input, output, interactive });
   try {
     const found = findRoot(cwd);
     const root = found ?? path.resolve(cwd);
@@ -310,11 +337,23 @@ async function run(opts, { cwd, log, input, output, interactive, spawn, starters
     if (later) result.writes.unshift(later.configWrite);
 
     // A library file that was edited here stops the run, before any question: setup does
-    // not overwrite it, and does not leave the library half updated around it.
-    if (result.edited.length) {
+    // not overwrite it, and does not leave the library half updated around it. So does a
+    // file whose uxagent markers are not a pair: setup cannot tell which text is its own.
+    if (result.edited.length || result.unpaired.length) {
       log('uxagent setup: stopped before changing anything.');
-      for (const line of describeEdited(result)) log(`  ${line}`);
+      for (const line of [...describeEdited(result), ...describeUnpaired(result)]) log(`  ${line}`);
       log('  Then run `npx uxagent setup` again.');
+      return 1;
+    }
+
+    // The packages the scripts import, and uxagent itself. With Yarn Plug'n'Play there is
+    // no node_modules for them to be found in, now or after adding them, so there is
+    // nothing to ask: setup stops, and says what to change.
+    const missing = missingPackages(root, result.scripts);
+    const pnp = missing.length ? plugAndPlay(root) : null;
+    if (pnp) {
+      log('uxagent setup: stopped before changing anything.');
+      for (const line of plugAndPlayLines(pnp)) log(`  ${line}`);
       return 1;
     }
 
@@ -335,10 +374,9 @@ async function run(opts, { cwd, log, input, output, interactive, spawn, starters
       }
     }
 
-    // The packages the scripts import, and uxagent itself. The project owns them.
-    // A prototype workspace is uxagent's to set up, so there they are added without a
-    // question. Around a codebase, adding to its dependencies is asked.
-    const missing = missingPackages(root, result.scripts);
+    // The project owns its packages. A prototype workspace is uxagent's to set up, so
+    // there the missing ones are added without a question. Around a codebase, adding to
+    // its dependencies is asked.
     // Not in the project: this run comes from somewhere else (a bare `npx uxagent`, or a
     // global install). A project needs its own uxagent, so that its commands run the
     // version that wrote its skills and docs.
@@ -418,9 +456,15 @@ async function run(opts, { cwd, log, input, output, interactive, spawn, starters
       return 1;
     }
 
-    // Everything is answered. From here on, things change.
+    // Everything is answered. From here on, things change. What this run writes after the
+    // plan is looked at with it, so a link that leads outside the project stops the run
+    // before anything is written: the starter's Figma file, and the files of
+    // `--starter-config add` (the ones missing now; the plan itself writes some of them).
     const changes = pending(result);
-    apply(result);
+    const also = [];
+    if (applying?.starter?.figma?.file && !fs.existsSync(config.abs(figmaPath(config, applying.starter)))) also.push(figmaPath(config, applying.starter));
+    if (opts.starterConfig === 'add') also.push(...missingFiles(config, starters));
+    apply(result, { also });
 
     if (first) {
       for (const line of first.lines) log(line);
@@ -436,6 +480,17 @@ async function run(opts, { cwd, log, input, output, interactive, spawn, starters
     }
     if (!first && opts.mode !== undefined && opts.mode !== config.mode) {
       log(`  Note: this project is already set up in ${MODE_LABELS[config.mode]} mode, so \`--mode\` was not used. To change the mode, edit \`mode\` in ${CONFIG_REL} and run \`npx uxagent setup\` again.`);
+    }
+    // The other answers to questions only a first run asks. Given later, they change
+    // nothing, and saying so beats leaving somebody to think they did.
+    if (!first && opts.git !== undefined) {
+      log('  Note: this project is already set up, so `--git` was not used: setup offers to start a git repository only on its first run. To start one yourself: `git init`.');
+    }
+    if (!first && opts.designSystem !== undefined && posix(path.normalize(opts.designSystem)).replace(/\/+$/, '') !== config.paths.designSystem) {
+      log(`  Note: this project is already set up, so \`--design-system\` was not used. Its design-system folder is ${config.paths.designSystem}/. ${config.mode === 'prototype' ? 'A prototype workspace keeps it at its root, where it is easy to find.' : `To move it, move the folder, change \`paths.designSystem\` in ${CONFIG_REL} to match, and run \`npx uxagent setup\` again.`}`);
+    }
+    if (!first && opts.kit !== undefined) {
+      log('  Note: this project is already set up, so `--kit` was not used: it answers a question setup asks only on its first run, in a workspace made from the old prototyping-kit template.');
     }
     const did = describe(result, { applied: true });
     if (did.length) log(first ? '\nWhat it did:' : 'What it did:');
@@ -475,15 +530,21 @@ async function run(opts, { cwd, log, input, output, interactive, spawn, starters
     }
 
     let code = 0;
+    let addedPackages = false;
     if (packages === 'add') {
       log(`Adding ${missing.length === 1 ? 'a package' : `${missing.length} packages`}: ${addCommand(root, missing).join(' ')}`);
-      const added = addPackages(root, missing, { ...(spawn ? { run: spawn } : {}), stdio: asker.interactive ? 'inherit' : 'pipe' });
+      const added = addPackages(root, missing, { ...(spawn ? { run: spawn } : {}), ...(platform ? { platform } : {}), stdio: asker.interactive ? 'inherit' : 'pipe' });
       const still = missingPackages(root, result.scripts);
       if (added.ok && !still.length) {
         log(`  Added ${sentence(missing.map((p) => p.name))} as dev dependencies${added.createdManifest ? ', and created package.json to record them' : ''}.`);
+        addedPackages = true;
       } else {
         log(`  That did not work${still.length ? `: ${sentence(still.map((p) => p.name))} ${still.length === 1 ? 'is' : 'are'} still not installed` : ''}. Run it yourself and read what it prints:`);
         log(`    ${added.command}`);
+        if (added.said.length) {
+          log(`  The last lines ${added.command.split(' ')[0]} printed:`);
+          for (const line of added.said) log(`    ${line}`);
+        }
         code = 1;
       }
     } else if (packages === 'skip') {
@@ -497,6 +558,14 @@ async function run(opts, { cwd, log, input, output, interactive, spawn, starters
       else log('Could not start a git repository: `git init` did not work. If git is not installed, get it from https://git-scm.com/downloads, then run `git init` here.');
     } else if (startGit === 'skip') {
       log('Not a git repository. To start one later: `git init`.');
+    }
+
+    // The packages are in node_modules/ now. Setup does not add that folder to the ignore
+    // rules of a codebase, which stay the repository's own, so it says when git would
+    // take the folder for work to commit. (A prototype workspace's section ignores it.)
+    if (addedPackages && fs.existsSync(path.join(root, 'node_modules')) && notIgnored(root, 'node_modules')) {
+      log('Note: git does not ignore node_modules/ in this repository, so the packages that were just installed show up as files to commit. Add this line to .gitignore:');
+      log('    node_modules/');
     }
 
     // A prototype workspace ends its own first run: the first commit, and its next steps.
@@ -530,11 +599,11 @@ function check({ cwd, log, starters: dir }) {
   const starters = config.starter ? listStarters(dir) : [];
   const result = plan(config);
   const changes = pending(result);
-  const stopped = result.edited.length > 0;
+  const stopped = result.edited.length > 0 || result.unpaired.length > 0;
   log(stopped ? 'uxagent setup --check: `npx uxagent setup` would stop, having changed nothing.'
     : changes ? 'uxagent setup --check: out of date. `npx uxagent setup` would make these changes:'
       : `uxagent setup --check: up to date (uxagent ${VERSION}).`);
-  for (const line of describeEdited(result)) log(`  ${line}`);
+  for (const line of [...describeEdited(result), ...describeUnpaired(result)]) log(`  ${line}`);
   if (stopped && changes) log('After that, it would make these changes:');
   const would = describe(result, { applied: false });
   for (const line of would) log(line);
@@ -542,7 +611,11 @@ function check({ cwd, log, starters: dir }) {
   for (const line of describeLeftAlone(result)) log(line);
   for (const line of customizationReport(config.root, result.previousVersion, { applied: false })) log(line);
   const missing = missingPackages(config.root, result.scripts);
-  if (missing.length) log(`Not installed: ${sentence(missing.map((p) => `${p.name}@${p.version}`))}. \`npx uxagent setup --packages add\` adds them.`);
+  const pnp = missing.length ? plugAndPlay(config.root) : null;
+  if (pnp) {
+    log(`Not installed: ${sentence(missing.map((p) => `${p.name}@${p.version}`))}.`);
+    for (const line of plugAndPlayLines(pnp)) log(`  ${line}`);
+  } else if (missing.length) log(`Not installed: ${sentence(missing.map((p) => `${p.name}@${p.version}`))}. \`npx uxagent setup --packages add\` adds them.`);
   for (const note of [...result.notes, ...versionNotes(config.root, result.scripts)]) log(`Note: ${note}`);
   // The config around a starter's default stack is the project's, so a gap there is
   // reported and never fails the check: setup would not change it.

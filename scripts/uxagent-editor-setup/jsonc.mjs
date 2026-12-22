@@ -39,6 +39,14 @@ function parse(text) {
     }
     if (i >= text.length) fail('a string is never closed');
     i++;
+    // Its quotes close, but JSON also refuses a raw tab or a made-up escape (`\x`) inside
+    // them. Checked here, so that reading a key or a value later cannot fail.
+    try {
+      JSON.parse(text.slice(start, i));
+    } catch {
+      i = start;
+      fail('a string holds a character or an escape that JSON does not allow');
+    }
     return { type: 'string', start, end: i };
   };
   const value = () => {

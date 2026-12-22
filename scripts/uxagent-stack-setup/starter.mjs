@@ -26,6 +26,12 @@ export function starterStack(config) {
   return { ...JSON.parse(fs.readFileSync(path.join(dir, 'stack.json'), 'utf8')), title: starter.title, dir };
 }
 
+// Where each of the starter's components is in a React prototype: [{ name, copy }], with
+// `copy` from the prototype's folder. The registry records them (registry.mjs).
+export const componentFiles = (starter) => starter.components
+  .map((name) => ({ name, copy: `src/components/ui/${name}.tsx` }))
+  .filter((c) => fs.existsSync(path.join(starter.dir, 'files', c.copy)));
+
 // The starter's supplemental stylesheet as `from`, a folder, imports it. Null when the
 // project has none.
 export function starterSupplemental(config, from) {

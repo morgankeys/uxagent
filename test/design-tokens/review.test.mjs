@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import path from 'node:path';
 import { color, makeProject, makeZip, sampleExports, token } from './helpers.mjs';
 import { blocks, matcher } from '../../scripts/design-tokens/review.mjs';
 
@@ -353,4 +354,87 @@ test('a large run says so, and a log that is not a log stops the run', async () 
   assert.match(bad.err, /The review log .* is not valid JSON/);
   p.write(LOG, '{ "log": 9, "files": {} }');
   assert.match((await p.run(['review'])).err, /is not a version 1 log/);
+});
+
+// ---------------------------------------------------------------------------------------
+// Git as people have it set up.
+
+test('a git config that writes diffs without the a/ and b/ prefixes hides no change', async () => {
+  const p = await baseline();
+  p.git('config', 'diff.noprefix', 'true');
+  p.write('src/a.css', p.read('src/a.css').replace('gap:', 'row-gap:'));
+  assert.deepEqual(uses((await review(p)).toCheck), ['src/a.css:6 --ds-spacing-md']);
+  p.commit('gap');
+  assert.deepEqual(uses((await review(p, ['--since', 'main'])).toCheck), ['src/a.css:6 --ds-spacing-md']);
+
+  // What changed since a file's last check is read from a diff too.
+  await p.run(['review', '--full', 'src/a.css', '--mark']);
+  p.write('src/a.css', p.read('src/a.css').replace('.c {', '.c { margin: 0;'));
+  assert.deepEqual(uses((await review(p, ['--unchecked', 'src/a.css'])).toCheck), ['src/a.css:8 --ds-color-scrim']);
+});
+
+test('files, folders, and collections with names outside ASCII are read like any other', async () => {
+  const zips = { ...sampleExports(), 'Größen.zip': { 'Mode 1.tokens.json': JSON.stringify({ Abstand: token('number', 4) }) } };
+  const p = makeProject(zips, { usageMap: USAGE_MAP });
+  p.initGit();
+  assert.equal((await p.run()).code, 0);
+  p.write('src/größe.css', '.g {\n  gap: var(--ds-abstand);\n}\n.h { color: var(--ds-color-primary); }\n');
+  p.write('src/a.css', '.a { gap: var(--ds-abstand); }\n');
+  p.commit('baseline');
+
+  // Tracked and unchanged: scanned.
+  assert.deepEqual(uses((await review(p, ['--full', 'src'])).toCheck), ['src/a.css:1 --ds-abstand', 'src/größe.css:2 --ds-abstand', 'src/größe.css:4 --ds-color-primary']);
+
+  // Changed: only the block the change touched, as in any other file.
+  p.write('src/größe.css', p.read('src/größe.css').replace('.h {', '.h { margin: 0;'));
+  assert.deepEqual(uses((await review(p)).toCheck), ['src/größe.css:4 --ds-color-primary']);
+
+  // Untracked: changed in full.
+  p.write('src/新しい.css', '.n { color: var(--ds-color-scrim); }\n');
+  assert.ok(uses((await review(p)).toCheck).includes('src/新しい.css:1 --ds-color-scrim'));
+  p.commit('more');
+
+  // A token in a collection with such a name changed value: the token is changed, not new.
+  p.write('design-system/tokens/Größen.zip', makeZip({ 'Mode 1.tokens.json': JSON.stringify({ Abstand: token('number', 8) }) }));
+  assert.equal((await p.run()).code, 0);
+  const r = await review(p);
+  assert.deepEqual(r.changes['--ds-abstand'], ['value changed in Mode 1: 4px → 8px']);
+  assert.deepEqual(uses(r.changedTokenUses), ['src/a.css:1 --ds-abstand', 'src/größe.css:2 --ds-abstand']);
+});
+
+test('a project in a subfolder of its git repository: the log alone is not work in progress', async () => {
+  const p = makeProject({});
+  for (const [name, files] of Object.entries(sampleExports())) p.write(`app/design-system/tokens/${name}`, makeZip(files));
+  p.initGit();
+  const app = { cwd: path.join(p.root, 'app') };
+  const json = async (args) => {
+    const r = await p.run(['review', '--json', ...args], app);
+    assert.equal(r.code, 0, r.err);
+    return JSON.parse(r.out);
+  };
+  assert.equal((await p.run([], app)).code, 0);
+  p.write('app/src/a.css', '.a { color: var(--ds-color-primary); }\n.b { gap: var(--ds-spacing-md); }\n');
+  p.write('docs/notes.md', 'Notes.\n');
+  p.commit('baseline');
+  p.write('app/src/a.css', p.read('app/src/a.css').replace('.b {', '.b { margin: 0;'));
+  p.commit('margin');
+
+  // Paths are the project's own, and the last commit is the scope.
+  const clean = await json([]);
+  assert.equal(clean.scope.kind, 'last-commit');
+  assert.deepEqual(uses(clean.toCheck), ['src/a.css:2 --ds-spacing-md']);
+
+  // With only the log uncommitted the tree still counts as clean.
+  const m = await p.run(['review', '--full', '--mark'], app);
+  assert.equal(m.code, 0, m.err);
+  assert.ok(p.exists('app/.uxagent/token-review-log.json'));
+  assert.equal((await json([])).scope.kind, 'last-commit');
+
+  // A change inside the project is work in progress; one elsewhere in the repository is not.
+  p.write('docs/notes.md', 'More notes.\n');
+  assert.equal((await json([])).scope.kind, 'last-commit');
+  p.write('app/src/a.css', p.read('app/src/a.css').replace('.a {', '.a { margin: 0;'));
+  const dirty = await json([]);
+  assert.equal(dirty.scope.kind, 'uncommitted');
+  assert.deepEqual(uses(dirty.toCheck), ['src/a.css:1 --ds-color-primary']);
 });

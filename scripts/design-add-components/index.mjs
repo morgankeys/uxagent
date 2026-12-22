@@ -242,8 +242,11 @@ export async function cli(argv = [], io = {}) {
     if (!(err instanceof AnswerError)) throw err;
     warn(`design-add-components: ${err.message}`);
     return 2;
+  } finally {
+    // Also after a bad answer: a prompt that was answered leaves the terminal open, and
+    // the command would never end.
+    asker.close();
   }
-  asker.close();
   if (asker.pending.length) {
     asker.report(say);
     return EXIT_NEEDS_ANSWER;
@@ -266,6 +269,9 @@ export async function cli(argv = [], io = {}) {
       say('  Each row has the name and the code path. The Figma column holds the registry\'s placeholder until a node link is known.');
     }
     if (result.skipped.length) say(`Already in the registry, left as they are: ${result.skipped.map((c) => c.name).join(', ')}.`);
+    // The registry lists a component by its name, so two files with one name share a row.
+    for (const c of result.sameName) say(`More than one file is named ${c.name}. The row is for ${c.kept}; ${c.file} ${dry ? 'would get' : 'got'} no row.`);
+    if (result.sameName.length) say('  If they are one component, add the other path to the row\'s Code cell. If they are two, give one of them another name.');
   }
 
   if (entries.length) {

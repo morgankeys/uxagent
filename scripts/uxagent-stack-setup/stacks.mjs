@@ -50,6 +50,15 @@ function globalStylesheet({ tokens, ready }, componentHome) {
 
 const PAGE_RULES = ['max-width: 40rem;', 'margin: 0 auto;'];
 
+// The starter page in a workspace whose starter gives every prototype Tailwind (`tailwind`
+// below). There the design check judges every class by what Tailwind generates for it, so
+// a class of the page's own (`page`) is reported: it generates nothing. The page is styled
+// with Tailwind's classes instead, which is also how the rest of such a prototype is
+// written, and has no stylesheet of its own. The heading gets a size and a weight because
+// Tailwind's reset takes a heading's own away.
+const PAGE_CLASSES = 'mx-auto max-w-2xl';
+const TITLE_CLASSES = 'text-2xl font-semibold';
+
 export const STACKS = [
   {
     id: 'react',
@@ -63,16 +72,15 @@ export const STACKS = [
     // The scaffolder's demo page: styles that do not come from a design system, and the
     // images they use.
     remove: ['src/App.css', 'src/assets', 'public/icons.svg'],
-    files: (name, tokens) => ({
+    files: (name, tokens, { tailwind = false } = {}) => ({
       'src/index.css': globalStylesheet(tokens, 'A component\'s own styles go in a CSS module beside it\n   (Name.module.css), never here.'),
       'src/App.tsx': [
-        'import styles from \'./App.module.css\'',
-        '',
+        ...(tailwind ? [] : ['import styles from \'./App.module.css\'', '']),
         '// The starter page. Replace it with the first screen of the prototype.',
         'function App() {',
         '  return (',
-        '    <main className={styles.page}>',
-        `      <h1>${name}</h1>`,
+        tailwind ? `    <main className="${PAGE_CLASSES}">` : '    <main className={styles.page}>',
+        tailwind ? `      <h1 className="${TITLE_CLASSES}">${name}</h1>` : `      <h1>${name}</h1>`,
         `      <p>${RUNNING}</p>`,
         '    </main>',
         '  )',
@@ -81,13 +89,15 @@ export const STACKS = [
         'export default App',
         '',
       ].join('\n'),
-      'src/App.module.css': [
-        '/* Styles for App.tsx only. Each component keeps its styles in a CSS module beside it. */',
-        '.page {',
-        ...PAGE_RULES.map((rule) => `  ${rule}`),
-        '}',
-        '',
-      ].join('\n'),
+      ...(tailwind ? {} : {
+        'src/App.module.css': [
+          '/* Styles for App.tsx only. Each component keeps its styles in a CSS module beside it. */',
+          '.page {',
+          ...PAGE_RULES.map((rule) => `  ${rule}`),
+          '}',
+          '',
+        ].join('\n'),
+      }),
     }),
   },
   {
@@ -100,25 +110,27 @@ export const STACKS = [
     lessGood: 'Fewer design tools support it out of the box than React. Choose it when the team that takes the prototype over works in Vue, or you prefer one file per component.',
     globalStylesheet: 'src/style.css',
     remove: ['src/components/HelloWorld.vue', 'src/assets', 'public/icons.svg'],
-    files: (name, tokens) => ({
+    files: (name, tokens, { tailwind = false } = {}) => ({
       'src/style.css': globalStylesheet(tokens, 'A component\'s own styles go in its <style scoped> block, never\n   here.'),
       'src/App.vue': [
         '<script setup lang="ts"></script>',
         '',
         '<!-- The starter page. Replace it with the first screen of the prototype. -->',
         '<template>',
-        '  <main class="page">',
-        `    <h1>${name}</h1>`,
+        `  <main class="${tailwind ? PAGE_CLASSES : 'page'}">`,
+        tailwind ? `    <h1 class="${TITLE_CLASSES}">${name}</h1>` : `    <h1>${name}</h1>`,
         `    <p>${RUNNING}</p>`,
         '  </main>',
         '</template>',
         '',
-        '<style scoped>',
-        '.page {',
-        ...PAGE_RULES.map((rule) => `  ${rule}`),
-        '}',
-        '</style>',
-        '',
+        ...(tailwind ? [] : [
+          '<style scoped>',
+          '.page {',
+          ...PAGE_RULES.map((rule) => `  ${rule}`),
+          '}',
+          '</style>',
+          '',
+        ]),
       ].join('\n'),
     }),
   },
@@ -132,31 +144,33 @@ export const STACKS = [
     lessGood: 'There are no components, so repeated pieces of a page are written out each time, and a prototype with several screens grows hard to change. Each piece keeps its styles in a CSS @scope block.',
     globalStylesheet: 'src/style.css',
     remove: ['src/counter.ts', 'src/assets', 'public/icons.svg'],
-    files: (name, tokens) => ({
+    files: (name, tokens, { tailwind = false } = {}) => ({
       'src/style.css': globalStylesheet(tokens, 'The styles of one piece of a page go in their own file, inside\n   an @scope block (see page.css), never here.'),
       'src/main.ts': [
         'import \'./style.css\'',
-        'import \'./page.css\'',
+        ...(tailwind ? [] : ['import \'./page.css\'']),
         '',
         '// The starter page. Replace it with the first screen of the prototype.',
         'document.querySelector<HTMLDivElement>(\'#app\')!.innerHTML = `',
-        '  <main class="page">',
-        `    <h1>${name}</h1>`,
+        `  <main class="${tailwind ? PAGE_CLASSES : 'page'}">`,
+        tailwind ? `    <h1 class="${TITLE_CLASSES}">${name}</h1>` : `    <h1>${name}</h1>`,
         `    <p>${RUNNING}</p>`,
         '  </main>',
         '`',
         '',
       ].join('\n'),
-      'src/page.css': [
-        '/* Styles for the starter page only. Each piece of a page keeps its styles in a file like',
-        '   this one, inside an @scope block named after its outermost element. */',
-        '@scope (.page) {',
-        '  :scope {',
-        ...PAGE_RULES.map((rule) => `    ${rule}`),
-        '  }',
-        '}',
-        '',
-      ].join('\n'),
+      ...(tailwind ? {} : {
+        'src/page.css': [
+          '/* Styles for the starter page only. Each piece of a page keeps its styles in a file like',
+          '   this one, inside an @scope block named after its outermost element. */',
+          '@scope (.page) {',
+          '  :scope {',
+          ...PAGE_RULES.map((rule) => `    ${rule}`),
+          '  }',
+          '}',
+          '',
+        ].join('\n'),
+      }),
     }),
   },
 ];

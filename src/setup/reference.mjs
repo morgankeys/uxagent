@@ -48,6 +48,62 @@ export function withEndingsOf(like, bytes) {
   return crlf && crlf * 2 > (text.match(/\n/g) ?? []).length ? swap(toLf(bytes), /\n/g, '\r\n') : bytes;
 }
 
+// Where a path really is, once every link on the way is followed. A path that is not
+// there yet is taken as far as it exists: a link to nothing is where the link points, and a
+// file to be created is in the real place of its folder.
+export function realPath(file) {
+  try {
+    return fs.realpathSync(file);
+  } catch {
+    let target = null;
+    try {
+      target = path.resolve(path.dirname(file), fs.readlinkSync(file));
+    } catch {
+      // Not a link: a file or a folder that is not there.
+    }
+    if (target !== null) return realPath(target);
+    const dir = path.dirname(file);
+    return dir === file ? file : path.join(realPath(dir), path.basename(file));
+  }
+}
+
+// Do two paths name one file? A link and what it points at do.
+export const sameFile = (a, b) => realPath(a) === realPath(b);
+
+// The paths among `rels` (relative to the project root) that setup must not write: each is,
+// or goes through, a link that leads outside the project. A link in the project can lead out
+// of it: a file, or a folder on the way to one. Setup writes only inside the project, so it
+// looks at every place first, and stops before the first write if one is somewhere else.
+export function outsideProject(root, rels) {
+  const realRoot = fs.realpathSync(root);
+  const lands = (file) => {
+    for (let at = file; ; at = path.dirname(at)) {
+      let link = false;
+      try {
+        link = fs.lstatSync(at).isSymbolicLink();
+        const real = fs.realpathSync(at);
+        return real === realRoot || real.startsWith(realRoot + path.sep);
+      } catch {
+        if (link) return false; // A link to nothing: writing would create its target.
+      }
+    }
+  };
+  return rels.filter((rel) => !lands(path.resolve(root, rel)));
+}
+
+// What setup says when it stops on such a path. `stopped` is what did not happen.
+export const outsideMessage = (outside, stopped = 'setup stopped before changing anything') => (
+  `${stopped}, because ${outside.length === 1 ? 'this path is, or goes through, a link' : 'these paths are, or go through, links'} `
+  + `that lead outside the project:\n${outside.map((rel) => `  ${rel}`).join('\n')}\n`
+  + 'Setup writes only inside the project. Replace the link with a real file or folder, then run `npx uxagent setup` again.'
+);
+
+// Text as setup compares it. Line endings alone do not make a marked section, a stub, or
+// the lock different: a checkout with `core.autocrlf` holds the same text with CRLF.
+export const lf = (text) => text.replaceAll('\r\n', '\n');
+// `text` with the line endings of `like`, the text of the file it replaces.
+export const textWithEndingsOf = (like, text) => withEndingsOf(Buffer.from(like), Buffer.from(text)).toString();
+
 // Every file under `dir`, relative to it, with forward slashes, sorted.
 export function listFiles(dir, base = dir) {
   if (!fs.existsSync(dir)) return [];

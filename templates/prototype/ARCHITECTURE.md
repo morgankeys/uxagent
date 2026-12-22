@@ -77,10 +77,11 @@ to run from the workspace root.
 | `check` | Type or template check, if the stack has one. |
 | `stories` | Start the component workbench (Storybook by default) locally. Like `dev`, the only place it renders. |
 | `stories-build` | Build the workbench to its static folder and check every story renders. |
-| `connect` | Validate the Figma Code Connect files without publishing. `connect --publish` publishes them to Figma: local only, needs `FIGMA_ACCESS_TOKEN` in the workspace's root `.env`. |
+| `connect` | Validate the Figma Code Connect files without publishing. `npx figma connect publish` publishes them to Figma: local only, needs `FIGMA_ACCESS_TOKEN` in the workspace's root `.env`. |
 
-The last three stay off until `/design-catalog` turns them on. `connect` becomes `n/a`
-if the workspace doesn't use Figma.
+The last three stay off until they are turned on: `stories` and `stories-build` by
+`/design-catalog`, `connect` by `/figma-connect`. `connect` becomes `n/a` if the workspace
+doesn't use Figma.
 
 ## Typical loops
 

@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { color, makeProject, makeZip, sampleExports, token } from './helpers.mjs';
+import { color, makeProject, makeZip, modeFile, sampleExports, token } from './helpers.mjs';
 import { readZip, ZipError } from '../../scripts/design-tokens/zip.mjs';
-import { formatColor, kebab } from '../../scripts/design-tokens/tokens.mjs';
-import { alphaOf, checkAlpha } from '../../scripts/design-tokens/guard.mjs';
+import { collect, formatColor, kebab, modeName, modeOf } from '../../scripts/design-tokens/tokens.mjs';
+import { alphaOf, checkAlpha, readDeclarations } from '../../scripts/design-tokens/guard.mjs';
 import { UNIT_RULES, unitFor } from '../../scripts/design-tokens/units.mjs';
 
 const CSS = 'design-system/tokens/tokens.css';
@@ -298,4 +298,236 @@ test('alpha guard: checks what is in the file, and reports a token that is missi
   assert.equal(alphaOf('rgba(0, 0, 0, 0.2)'), 0.2);
   assert.equal(alphaOf('rgb(0 0 0 / 20%)'), 0.2);
   assert.equal(alphaOf('rgb(0 0 0)'), undefined);
+});
+
+test('alpha guard: braces, semicolons, and comment marks inside a string token do not shift the blocks', async () => {
+  const scrim = (alpha) => JSON.stringify({ Scrim: token('color', color(0, 0, 0, alpha)) });
+  const p = makeProject({
+    'Copy.zip': {
+      'Mode 1.tokens.json': JSON.stringify({
+        Greeting: token('string', 'Hello {name}'),
+        Close: token('string', 'a } b'),
+        List: token('string', 'a; --ds-scrim: #000; /* b'),
+        Quote: token('string', 'say "hi" } \\'),
+      }),
+    },
+    'Scheme.zip': { 'Light.tokens.json': scrim(0.32), 'Dark.tokens.json': scrim(0.5) },
+  });
+  const r = await p.run();
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /Alpha check passed: all 2 translucent colours keep their alpha\./);
+  const d = readDeclarations(p.read(CSS));
+  assert.equal(d[':root']['--ds-greeting'], '"Hello {name}"');
+  assert.equal(d[':root']['--ds-close'], '"a } b"');
+  assert.equal(d[':root']['--ds-list'], '"a; --ds-scrim: #000; /* b"');
+  assert.equal(d[':root']['--ds-scrim'], 'rgb(0 0 0 / 0.32)');
+  assert.equal(d['[data-ds-scheme="dark"]']['--ds-scrim'], 'rgb(0 0 0 / 0.5)');
+  const c = await p.run(['--check']);
+  assert.equal(c.code, 0, c.out);
+
+  // Both kinds of quote, an escaped quote, and a comment that holds a brace.
+  assert.deepEqual(readDeclarations(`:root { --a: 'x } y'; --b: "q \\" } z"; /* } */ --c: 1px; }\n.dark { --c: 2px }`), {
+    ':root': { '--a': "'x } y'", '--b': '"q \\" } z"', '--c': '1px' },
+    '.dark': { '--c': '2px' },
+  });
+});
+
+// ---- names with dots, and names CSS cannot keep ---------------------------------------
+
+test('a {group.name} alias finds a variable whose own name has a dot', async () => {
+  const p = makeProject({
+    'Sizes.zip': {
+      'Mode 1.tokens.json': JSON.stringify({
+        spacing: { '0.5': token('number', 2), 1: token('number', 4) },
+        gap: { tight: token('number', '{spacing.0.5}'), base: token('number', '{spacing.1}') },
+      }),
+    },
+  });
+  const r = await p.run();
+  assert.equal(r.code, 0, r.err);
+  const css = p.read(CSS);
+  assert.match(css, /--ds-spacing-0-5: 2px;/);
+  assert.match(css, /--ds-gap-tight: var\(--ds-spacing-0-5\);/);
+  assert.match(css, /--ds-gap-base: var\(--ds-spacing-1\);/);
+
+  // When the reference could be read two ways, the path with the most groups is the one.
+  const source = (json) => [{ collection: 'C', mode: 'M', file: 'C/M.tokens.json', json }];
+  const both = collect(source({
+    a: { b: { c: token('number', 1, { web: '--groups' }) } },
+    'a.b': { c: token('number', 2, { web: '--dotted' }) },
+    ref: token('number', '{a.b.c}'),
+  }), 'ds');
+  assert.deepEqual(both.problems, []);
+  assert.equal(both.tokens.find((t) => t.name === '--ds-ref').alias, '--ds-groups');
+
+  // A translucent colour reached through such a name keeps its alpha for the guard.
+  const alpha = collect(source({ 'layer.1': token('color', color(0, 0, 0, 0.5)), scrim: token('color', '{layer.1}') }), 'ds');
+  assert.equal(alpha.tokens.find((t) => t.name === '--ds-scrim').sourceAlpha, 0.5);
+
+  // A reference to nothing is still a problem, shown as it was written.
+  const none = collect(source({ ref: token('number', '{spacing.0.5}') }), 'ds');
+  assert.match(none.problems[0], /points to \{spacing\.0\.5\}, which is not in any exported collection/);
+});
+
+test('a variable, collection, or mode whose name leaves nothing for CSS stops the build and says what to do', async () => {
+  const red = (dark) => ({ '色': token('color', color(dark ? 0.5 : 1, 0, 0)), Primary: token('color', color(0, 0, dark ? 0.5 : 1)) });
+  const p = makeProject({ 'Farben.zip': { '明るい.tokens.json': modeFile('明るい', red(false)), '暗い.tokens.json': modeFile('暗い', red(true)) } });
+  const r = await p.run();
+  assert.equal(r.code, 1);
+  assert.match(r.err, /Farben\/色 has no letters or digits .* web name \(code syntax\) in Figma.* `exclude`/);
+  assert.match(r.err, /Farben's mode 暗い has no letters or digits .*`modes` entry/);
+  assert.doesNotMatch(r.err, /mode 明るい/, 'the default mode goes under :root and needs no name');
+  assert.equal(p.exists(CSS), false);
+
+  // The same check stops --check.
+  const c = await p.run(['--check']);
+  assert.equal(c.code, 1);
+  assert.match(c.out, /Farben\/色 has no letters or digits/);
+
+  // A collection with no usable name has no attribute for its other modes either.
+  const q = makeProject({ '色.zip': { 'Light.tokens.json': JSON.stringify({ Primary: token('color', color(1, 0, 0)) }), 'Dark.tokens.json': JSON.stringify({ Primary: token('color', color(0.5, 0, 0)) }) } });
+  const rq = await q.run();
+  assert.equal(rq.code, 1);
+  assert.match(rq.err, /The collection 色 has no letters or digits .* its mode Dark .*`modes` entry/);
+
+  // With a web name for the variable and a place for the mode, it builds.
+  const s = makeProject({
+    'Farben.zip': {
+      '明るい.tokens.json': modeFile('明るい', { '色': token('color', color(1, 0, 0), { web: 'var(--farbe)' }) }),
+      '暗い.tokens.json': modeFile('暗い', { '色': token('color', color(0.5, 0, 0), { web: 'var(--farbe)' }) }),
+    },
+  });
+  s.write('tokens.settings.json', JSON.stringify({ collections: { Farben: { modes: { '暗い': '.dark' } } } }));
+  const rs = await s.run(['--settings', 'tokens.settings.json']);
+  assert.equal(rs.code, 0, rs.err);
+  assert.match(s.read(CSS), /:root \{[^}]*--ds-farbe: #FF0000;/);
+  assert.match(s.read(CSS), /\.dark \{\n  --ds-farbe: #800000;/);
+});
+
+test('the mode name falls back to the file name, whichever way the path is written', () => {
+  assert.equal(modeName('design-system/tokens/unpacked/Color/Light.tokens.json'), 'Light');
+  assert.equal(modeName('/home/me/project/design-system/tokens/unpacked/Color/Mode 1.tokens.json'), 'Mode 1');
+  assert.equal(modeName('C:\\Users\\me\\project\\design-system\\tokens\\unpacked\\Color\\Light.tokens.json'), 'Light');
+  assert.equal(modeOf({}, 'C:\\project\\unpacked\\Color\\Dark.tokens.json'), 'Dark');
+  assert.equal(modeOf({ $extensions: { 'com.figma.modeName': 'Night' } }, 'C:\\project\\unpacked\\Color\\Dark.tokens.json'), 'Night');
+});
+
+test('a stroke or border weight is a width, and a font weight stays unitless', async () => {
+  // The stroke scope wins over the name.
+  assert.equal(unitFor({ name: 'border-weight', scopes: ['STROKE_FLOAT'], value: 1 }), 'px');
+  assert.equal(unitFor({ name: 'weight-thin', scopes: ['STROKE_FLOAT'], value: 1 }), 'px');
+  // With no scope, `stroke` or `border` in the name says it is not a font weight.
+  assert.equal(unitFor({ name: 'stroke-weight', value: 2 }), 'px');
+  assert.equal(unitFor({ name: 'button-border-weight-focus', value: 2 }), 'px');
+  // Font weights: by scope whatever the name, and by name without stroke or border.
+  assert.equal(unitFor({ name: 'border-weight', scopes: ['FONT_WEIGHT'], value: 700 }), '');
+  assert.equal(unitFor({ name: 'font-weight-bold', value: 700 }), '');
+  assert.equal(unitFor({ name: 'type-body-weight', value: 400 }), '');
+  assert.equal(unitFor({ name: 'weight', scopes: ['ALL_SCOPES'], value: 400 }), '');
+
+  const p = makeProject({
+    'Sizes.zip': {
+      'Mode 1.tokens.json': JSON.stringify({
+        Border: { Weight: token('number', 1, { scopes: ['STROKE_FLOAT'] }) },
+        Stroke: { Weight: { Thick: token('number', 2) } },
+        Font: { Weight: { Bold: token('number', 700) } },
+      }),
+    },
+  });
+  assert.equal((await p.run()).code, 0);
+  const css = p.read(CSS);
+  assert.match(css, /--ds-border-weight: 1px;/);
+  assert.match(css, /--ds-stroke-weight-thick: 2px;/);
+  assert.match(css, /--ds-font-weight-bold: 700;/);
+});
+
+// ---- what is on disk when a build stops, and folders a zip no longer feeds --------------
+
+test('a build that stops leaves unpacked/ as it was, so "nothing was written" is true', async () => {
+  const p = makeProject();
+  assert.equal((await p.run()).code, 0);
+  const tracked = ['design-system/tokens/unpacked/Palette/Baseline.tokens.json', 'design-system/tokens/unpacked/Scheme/Light.tokens.json', 'design-system/tokens/unpacked/Scheme/Dark.tokens.json', CSS, MANIFEST];
+  const before = tracked.map((f) => p.read(f));
+  const unchanged = (why) => assert.deepEqual(tracked.map((f) => p.read(f)), before, why);
+  const good = fs.readFileSync(path.join(p.root, 'design-system/tokens/Scheme.zip'));
+
+  // An export with a problem: an alias to nothing, and a mode that is gone.
+  p.write('design-system/tokens/Palette.zip', makeZip({ 'Baseline.tokens.json': JSON.stringify({ Ref: { Palette: { 'Primary 40': token('color', color(0, 0, 0)), 'Primary 100': token('color', color(1, 1, 1)) } } }) }));
+  p.write('design-system/tokens/Scheme.zip', makeZip({ 'Light.tokens.json': JSON.stringify({ Color: { Primary: token('color', '{Nowhere.Thing}') } }) }));
+  const r = await p.run();
+  assert.equal(r.code, 1);
+  assert.match(r.err, /The export has problems; nothing was written\./);
+  unchanged('a problem in the export');
+
+  // A damaged zip that sorts after good ones.
+  p.write('design-system/tokens/Scheme.zip', good);
+  p.write('design-system/tokens/Sizes.zip', makeZip({ 'Baseline.tokens.json': '{}' }, { method: 14 }));
+  assert.equal((await p.run()).code, 1);
+  unchanged('a damaged zip');
+
+  // Settings the export does not fit: exit 2.
+  p.write('design-system/tokens/Sizes.zip', makeZip(sampleExports()['Sizes.zip']));
+  p.write('tokens.settings.json', JSON.stringify({ collections: { Scheme: { defaultMode: 'Sepia' } } }));
+  assert.equal((await p.run(['--settings', 'tokens.settings.json'])).code, 2);
+  unchanged('settings that name a mode the export lacks');
+
+  // And once the export is right, the new zips are unpacked.
+  const ok = await p.run();
+  assert.equal(ok.code, 0, ok.err);
+  assert.match(p.read(tracked[0]), /"hex":"#000000"/);
+});
+
+test('a folder under unpacked/ that no zip feeds any more is still built, and the run says so', async () => {
+  const one = { 'Mode 1.tokens.json': JSON.stringify({ Primary: token('color', color(1, 0, 0)) }) };
+  const p = makeProject({ 'Color.zip': one, 'Sizes.zip': { 'Mode 1.tokens.json': JSON.stringify({ Gap: token('number', 4) }) } });
+  assert.equal((await p.run()).code, 0);
+  assert.doesNotMatch((await p.run()).out, /no zip/);
+
+  // Renamed in Figma: Color.zip is replaced by Colors.zip, and unpacked/Color/ stays behind.
+  fs.renameSync(path.join(p.root, 'design-system/tokens/Color.zip'), path.join(p.root, 'design-system/tokens/Colors.zip'));
+  const clash = await p.run();
+  assert.equal(clash.code, 1);
+  assert.match(clash.err, /--ds-primary is defined in both the Color and Colors collections/);
+  assert.match(clash.err, /design-system\/tokens\/unpacked\/Color\/ has no zip .*left over.*delete that folder/i);
+  assert.equal(clash.err.split('\n').filter((l) => /defined in both/.test(l)).length, 1, 'one line for the pair, not one per token');
+  const check = await p.run(['--check']);
+  assert.equal(check.code, 1);
+  assert.match(check.out, /design-system\/tokens\/unpacked\/Color\/ has no zip/);
+
+  // A leftover folder that clashes with nothing is built, with a note.
+  p.write('design-system/tokens/Colors.zip', makeZip({ 'Mode 1.tokens.json': JSON.stringify({ Secondary: token('color', color(0, 1, 0)) }) }));
+  const built = await p.run();
+  assert.equal(built.code, 0, built.err);
+  assert.match(built.out, /Note: design-system\/tokens\/unpacked\/Color\/ has no zip \(there is no Color\.zip\).*still built.*delete the folder/);
+  assert.match(p.read(CSS), /--ds-primary: #FF0000;/);
+
+  // Deleting the folder removes the collection; with no zips at all nothing is left over.
+  fs.rmSync(path.join(p.root, 'design-system/tokens/unpacked/Color'), { recursive: true });
+  const gone = await p.run();
+  assert.doesNotMatch(gone.out, /no zip/);
+  assert.doesNotMatch(p.read(CSS), /--ds-primary:/);
+  for (const z of ['Colors', 'Sizes']) fs.rmSync(path.join(p.root, `design-system/tokens/${z}.zip`));
+  const fromFolders = await p.run();
+  assert.equal(fromFolders.code, 0);
+  assert.doesNotMatch(fromFolders.out, /has no zip/);
+});
+
+test('a problem in a mode file names the file where it can be opened: in the zip, which was not unpacked', async () => {
+  const p = makeProject({ 'Color.zip': { 'Light.tokens.json': '{ "Primary": ' } });
+  const bad = await p.run();
+  assert.equal(bad.code, 1);
+  assert.match(bad.err, /Light\.tokens\.json in design-system\/tokens\/Color\.zip is not valid JSON/);
+  assert.equal(p.exists('design-system/tokens/unpacked'), false);
+
+  p.write('design-system/tokens/Color.zip', makeZip({ 'Light.tokens.json': JSON.stringify({ Primary: token('color', { colorSpace: 'srgb' }) }) }));
+  const unreadable = await p.run();
+  assert.equal(unreadable.code, 1);
+  assert.match(unreadable.err, /--ds-primary \(Color, Light\) has neither a hex nor readable components\. Check Light\.tokens\.json in design-system\/tokens\/Color\.zip\./);
+
+  // A collection built from its folder is named by the file in the folder.
+  p.write('design-system/tokens/Color.zip', makeZip({ 'Light.tokens.json': JSON.stringify({ Primary: token('color', color(1, 0, 0)) }) }));
+  assert.equal((await p.run()).code, 0);
+  fs.rmSync(path.join(p.root, 'design-system/tokens/Color.zip'));
+  p.write('design-system/tokens/unpacked/Color/Light.tokens.json', JSON.stringify({ Primary: token('color', { colorSpace: 'srgb' }) }));
+  assert.match((await p.run()).err, /Check design-system\/tokens\/unpacked\/Color\/Light\.tokens\.json\./);
 });

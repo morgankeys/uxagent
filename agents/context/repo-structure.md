@@ -21,7 +21,7 @@ uses the design system, and an app's `path` says where its styles and components
     edited file until the edit is kept another way or dropped (see "Changing what
     uxagent provides").
   - `customizations/`: the project's zone. Setup never writes, resets, or removes
-    anything here.
+    anything here, apart from seeding the one README in `context/` on a first run.
     - `skills/<name>/` and `scripts/<name>/`: this project's own version of a uxagent
       skill or script, made by `npx uxagent customize`. Where one exists, it is the one
       agents read and the one the command runs.

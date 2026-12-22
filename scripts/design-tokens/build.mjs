@@ -1,5 +1,6 @@
-// The pipeline: unpack the export zips, read every collection and mode, write the token
-// CSS and the token manifest, then run the alpha guard on what was written.
+// The pipeline: read the export zips, read every collection and mode, and, once the export
+// has no problems, unpack the zips, write the token CSS and the token manifest, then run
+// the alpha guard on what was written.
 import fs from 'node:fs';
 import path from 'node:path';
 import { readZip, safeEntryPath } from './zip.mjs';
@@ -34,11 +35,11 @@ const listFiles = (dir) => {
   return out;
 };
 
-// Unpack every `*.zip` directly inside `tokensDir` into `unpacked/<collection>/`. A
-// collection's old JSON files are removed first, so a mode deleted in Figma disappears.
-// Returns [{ zip, collection, folder, files, entries }]. With `write` false nothing is
-// written: the entries are only read, for `--check`.
-export function unpack(tokensDir, { write = true } = {}) {
+// Read every `*.zip` directly inside `tokensDir`, and check each one: a name that gives a
+// folder, entries that stay inside it, and at least one mode file. Nothing is written, so a
+// zip that cannot be read stops the run before any folder changes.
+// Returns [{ zip, collection, folder, files, entries }].
+export function readZips(tokensDir) {
   if (!fs.existsSync(tokensDir)) return [];
   const zips = fs.readdirSync(tokensDir).filter((f) => /\.zip$/i.test(f)).sort();
   const seen = new Map();
@@ -59,23 +60,43 @@ export function unpack(tokensDir, { write = true } = {}) {
       throw new PipelineError(`${zip} holds no .tokens.json files. Is it a Figma variables export?`);
     }
     const folder = path.join(tokensDir, 'unpacked', collection);
-    if (write) {
-      for (const f of listFiles(folder)) if (/\.json$/i.test(f)) fs.rmSync(f);
-      for (const e of entries) {
-        const dest = path.join(folder, e.rel);
-        fs.mkdirSync(path.dirname(dest), { recursive: true });
-        fs.writeFileSync(dest, e.data);
-      }
-    }
     results.push({ zip, collection, folder, files: entries.map((e) => e.rel).filter((r) => MODE_FILE.test(r)), entries });
   }
   return results;
 }
 
-// Every mode file under `unpacked/`: [{ collection, mode, file, json }]. `file` is relative
-// to `root`, for messages. `fresh` (from `unpack` with `write` false) replaces what is on
-// disk for its collections, so `--check` reads the zips as the build would unpack them.
-export function readSources(tokensDir, root, fresh = []) {
+// Unpack what `readZips` read, each zip into `unpacked/<collection>/`. A collection's old
+// JSON files are removed first, so a mode deleted in Figma disappears. `unpacked/` is
+// committed and is what a token change is read from, so the build calls this only once it
+// knows the export has no problems.
+export function writeUnpacked(unpacked) {
+  for (const u of unpacked) {
+    for (const f of listFiles(u.folder)) if (/\.json$/i.test(f)) fs.rmSync(f);
+    for (const e of u.entries) {
+      const dest = path.join(u.folder, e.rel);
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.writeFileSync(dest, e.data);
+    }
+  }
+}
+
+// True when two paths are one folder on disk. On a file system that ignores case,
+// `unpacked/color` (from color.zip) is the folder `unpacked/Color`.
+const sameFolder = (a, b) => {
+  try {
+    return fs.realpathSync.native(a) === fs.realpathSync.native(b);
+  } catch {
+    return false; // one of them does not exist
+  }
+};
+
+// Every mode file of the export: [{ collection, mode, file, json, zip }]. A collection
+// with a zip (`unpacked`, from `readZips`) is read from the zip, as it will be unpacked,
+// and has `zip` set; any other folder under `unpacked/` is read from disk. So the build
+// and `--check` read the same thing, and neither needs the zips unpacked first.
+// `file` is for messages, and says where the mode file can be opened now: its path from
+// `root`, or `<mode file> in <zip>` (a zip is not unpacked when the build stops).
+export function readSources(tokensDir, root, unpacked = []) {
   const base = path.join(tokensDir, 'unpacked');
   const sources = [];
   const parse = (text, rel) => {
@@ -86,17 +107,17 @@ export function readSources(tokensDir, root, fresh = []) {
     }
   };
   const relOf = (file) => path.relative(root, file).split(path.sep).join('/');
-  const replaced = new Set(fresh.map((u) => u.collection));
+  const hasZip = (name) => unpacked.some((u) => u.collection === name || sameFolder(u.folder, path.join(base, name)));
   const folders = fs.existsSync(base)
-    ? fs.readdirSync(base, { withFileTypes: true }).filter((e) => e.isDirectory() && !replaced.has(e.name)).map((e) => e.name)
+    ? fs.readdirSync(base, { withFileTypes: true }).filter((e) => e.isDirectory() && !hasZip(e.name)).map((e) => e.name)
     : [];
-  for (const name of [...new Set([...folders, ...replaced])].sort((a, b) => a.localeCompare(b))) {
-    const u = fresh.find((x) => x.collection === name);
+  for (const name of [...new Set([...folders, ...unpacked.map((u) => u.collection)])].sort((a, b) => a.localeCompare(b))) {
+    const u = unpacked.find((x) => x.collection === name);
     if (u) {
       for (const e of [...u.entries].sort((a, b) => a.rel.localeCompare(b.rel)).filter((x) => MODE_FILE.test(x.rel))) {
-        const file = path.join(u.folder, e.rel);
-        const json = parse(e.data.toString('utf8'), relOf(file));
-        sources.push({ collection: name, mode: modeOf(json, file), file: relOf(file), json });
+        const file = `${e.rel} in ${relOf(path.join(tokensDir, u.zip))}`;
+        const json = parse(e.data.toString('utf8'), file);
+        sources.push({ collection: name, mode: modeOf(json, e.rel), file, json, zip: u.zip });
       }
       continue;
     }
@@ -111,8 +132,9 @@ export function readSources(tokensDir, root, fresh = []) {
 
 export const modeSelector = (namespace, collection, mode) => `[data-${namespace}-${kebab(collection)}="${kebab(mode)}"]`;
 
-// Where each collection's modes go. Returns { plan, modes } where plan is
-// { collection: { default, order: [mode], targets: { mode: [{ media?, selector }] } } }.
+// Where each collection's modes go. Returns { plan, modes, problems } where plan is
+// { collection: { default, order: [mode], targets: { mode: [{ media?, selector }] } } }
+// and problems lists the modes that have nowhere to go.
 // - The default mode: `defaultModes` (from --default-mode), else the settings'
 //   defaultMode, else the first of DEFAULT_MODE_NAMES, else the first alphabetically.
 //   It always goes under :root, and also under any target the settings give it.
@@ -135,6 +157,7 @@ export function planModes(sources, { namespace, settings = {}, defaultModes = {}
   if (unknownCli.length) throw new PipelineError(`--default-mode names ${unknownCli.join(', ')}, which is not a collection in the export (${[...modes.keys()].join(', ')}).`, 2);
 
   const plan = {};
+  const problems = [];
   for (const [collection, list] of modes) {
     const cs = configured[collection] ?? { modes: {} };
     const find = (wanted, where) => {
@@ -159,11 +182,21 @@ export function planModes(sources, { namespace, settings = {}, defaultModes = {}
     const targets = {};
     for (const mode of order) {
       if (mode === def) targets[mode] = [{ selector: ':root' }, ...(mapped[mode] ?? []).filter((t) => t.media || t.selector !== ':root')];
-      else targets[mode] = mapped[mode] ?? [{ selector: modeSelector(namespace, collection, mode) }];
+      else {
+        // The attribute is made from the two names as CSS can keep them. A name with no
+        // unaccented Latin letters or digits (`暗い`) leaves nothing, and `[data-ds-scheme=""]`
+        // would match no element anyone wrote.
+        if (mapped[mode] === undefined && !kebab(collection)) {
+          problems.push(`The collection ${collection} has no letters or digits a CSS name can keep, so there is no attribute to put its mode ${mode} under. Say where that mode goes with a \`modes\` entry for it in the settings, or rename the zip.`);
+        } else if (mapped[mode] === undefined && !kebab(mode)) {
+          problems.push(`${collection}'s mode ${mode} has no letters or digits a CSS name can keep, so there is no attribute value to put it under. Say where it goes with a \`modes\` entry for it in the settings, or rename the mode in Figma.`);
+        }
+        targets[mode] = mapped[mode] ?? [{ selector: modeSelector(namespace, collection, mode) }];
+      }
     }
     plan[collection] = { default: def, order, targets };
   }
-  return { plan, modes };
+  return { plan, modes, problems };
 }
 
 // The bridge for the Tailwind engine (tailwind.mjs): for each written token in one of
@@ -200,7 +233,7 @@ function engineLiteral(t, namespace) {
 }
 
 // Build the CSS text and manifest object from collected tokens. With `engine` "tailwind",
-// also the bridge, and aliases to Tailwind's theme as Tailwind's CSS.
+// also the bridge, and aliases to Tailwind's theme as literal values.
 export function render(tokens, { plan, header, formatColorFn = formatColor, engine = null, namespace }) {
   const problems = [];
   const shown = tokens.filter((t) => plan[t.collection].targets[t.mode].length);
@@ -332,7 +365,6 @@ function assertOurs(file, kind, rel) {
 // to one, in every mode (`aliases`).
 function checkTailwind(written, root, rel, from = root) {
   const installed = readTailwindTheme(from);
-  const problems = [];
   const differ = new Map(); // Figma path → difference
   const targets = new Map(); // Figma path → target
   const aliases = [];
@@ -371,7 +403,6 @@ function checkTailwind(written, root, rel, from = root) {
     }
   }
   return {
-    problems: [...new Set(problems)],
     differ: [...differ.values()],
     changed: [...targets.values()].filter((t) => t.tailwindChanged),
     targets: [...targets.values()],
@@ -381,18 +412,19 @@ function checkTailwind(written, root, rel, from = root) {
   };
 }
 
-// Everything the build does before it writes: read the export (unpacking the zips, onto
-// disk when `write`), collect the tokens, render the CSS and manifest, and check the
-// aliases to Tailwind. Shared by `run` and `check`, so they can never disagree.
-function prepare({ root, tokens: tokensDir, styles: stylesPath, namespace, settings = {}, defaultModes = {}, formatColorFn, tailwindFrom, write }) {
+// Everything the build does before it writes: read the export (the zips, and `unpacked/`
+// for a collection without one), collect the tokens, render the CSS and manifest, and
+// check the aliases to Tailwind. It writes nothing. Shared by `run` and `check`, so they
+// can never disagree.
+function prepare({ root, tokens: tokensDir, styles: stylesPath, namespace, settings = {}, defaultModes = {}, formatColorFn, tailwindFrom }) {
   const rel = (p) => path.relative(root, p).split(path.sep).join('/') || '.';
   // Compound styles are read first: a malformed file stops the run before anything changes.
   const styles = stylesPath ? readStyles(stylesPath, rel(stylesPath)) : [];
   const shadows = stylesPath ? readShadows(stylesPath, rel(stylesPath)) : [];
 
-  const unpacked = unpack(tokensDir, { write });
+  const unpacked = readZips(tokensDir);
   const engine = settings.engine ?? null;
-  let sources = readSources(tokensDir, root, write ? [] : unpacked);
+  let sources = readSources(tokensDir, root, unpacked);
   // With the Tailwind engine, Tailwind's own collection is implicit: not read or written.
   const implicit = engine === 'tailwind' ? [...new Set(sources.filter((s) => isTailwindCollection(s.collection)).map((s) => s.collection))] : [];
   if (implicit.length) sources = sources.filter((s) => !implicit.includes(s.collection));
@@ -402,22 +434,29 @@ function prepare({ root, tokens: tokensDir, styles: stylesPath, namespace, setti
       2,
     );
   }
-  const { plan, modes } = planModes(sources, { namespace, settings, defaultModes });
-  const collected = collect(sources, namespace, settings);
+  // A folder under unpacked/ with no zip, beside collections that have one: most often
+  // what a collection renamed or removed in Figma left behind. It is still built (building
+  // from unpacked/ alone is supported, and a folder is never deleted here), and the run
+  // says so. With no zips at all, every folder is the export.
+  const leftover = unpacked.length
+    ? [...new Set(sources.filter((s) => !s.zip).map((s) => s.collection))].map((collection) => ({ collection, folder: `${rel(tokensDir)}/unpacked/${collection}` }))
+    : [];
+  const { plan, modes, problems: modeProblems } = planModes(sources, { namespace, settings, defaultModes });
+  const collected = collect(sources, namespace, settings, { leftover });
   const { tokens } = collected;
   const rendered = render(tokens, { plan, header: headerFor(`${rel(tokensDir)}/unpacked`, namespace, engine), formatColorFn, engine, namespace });
   const stylesRel = stylesPath ? rel(stylesPath) : '';
   const tailwind = engine === 'tailwind' ? checkTailwind(rendered.written, root, rel, tailwindFrom ?? root) : undefined;
   const names = new Set(Object.keys(rendered.manifest));
   const allProblems = [
-    ...collected.problems, ...rendered.problems, ...(tailwind?.problems ?? []),
+    ...collected.problems, ...modeProblems, ...rendered.problems,
     ...styleProblems(styles, namespace, names, stylesRel), ...shadowProblems(shadows, namespace, names, stylesRel),
   ];
   // Shadows join the manifest as tokens; the style classes stay out of it.
   rendered.manifest = Object.fromEntries(Object.entries({ ...rendered.manifest, ...shadowManifest(shadows, namespace, engine) }).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
   const extra = [renderShadows(shadows, namespace, stylesRel, engine), renderStyles(styles, namespace, stylesRel, engine)].filter(Boolean);
   const css = extra.length ? `${rendered.css}\n${extra.join('\n\n')}\n` : rendered.css;
-  return { rel, styles, shadows, stylesRel, unpacked, engine, implicit, plan, modes, collected, rendered, tailwind, allProblems, css };
+  return { rel, styles, shadows, stylesRel, unpacked, leftover, engine, implicit, plan, modes, collected, rendered, tailwind, allProblems, css };
 }
 
 // The read-only check behind `design-tokens --check`: build in memory from the zips (and
@@ -430,7 +469,7 @@ function prepare({ root, tokens: tokensDir, styles: stylesPath, namespace, setti
 //   aliases     every alias to Tailwind, in every mode
 //   problems    what would stop the build, the alpha guard included
 export function check({ root, out, ...opts }) {
-  const p = prepare({ root, ...opts, write: false });
+  const p = prepare({ root, ...opts });
   const tw = p.tailwind;
   const problems = [...p.allProblems];
   if (!problems.length) {
@@ -493,8 +532,8 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styl
   assertOurs(out, 'css', rel(out));
   assertOurs(manifestPath, 'manifest', rel(manifestPath));
   const previousNamespace = fs.existsSync(out) ? namespaceOf(fs.readFileSync(out, 'utf8')) : undefined;
-  const { styles, shadows, stylesRel, unpacked, engine, implicit, plan, modes, collected, rendered, tailwind, allProblems, css } = prepare({
-    root, tokens: tokensDir, styles: stylesPath, namespace, settings, defaultModes, formatColorFn, tailwindFrom, write: true,
+  const { styles, shadows, stylesRel, unpacked, leftover, engine, implicit, plan, modes, collected, rendered, tailwind, allProblems, css } = prepare({
+    root, tokens: tokensDir, styles: stylesPath, namespace, settings, defaultModes, formatColorFn, tailwindFrom,
   });
   if (allProblems.length) {
     const err = new PipelineError('The export has problems; nothing was written.');
@@ -502,6 +541,9 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styl
     throw err;
   }
 
+  // Nothing was written until here, unpacked/ included: a run that stops leaves the
+  // project as it found it.
+  writeUnpacked(unpacked);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, css);
   fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
@@ -515,6 +557,7 @@ export function run({ root, tokens: tokensDir, out, manifest: manifestPath, styl
   const count = (pred) => new Set(written.filter(pred).map((t) => t.name)).size;
   return {
     unpacked: unpacked.map((u) => ({ ...u, folder: rel(u.folder) })),
+    leftover,
     collections: [...modes].map(([collection, list]) => {
       const p = plan[collection];
       return {

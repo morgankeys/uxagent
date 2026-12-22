@@ -122,6 +122,35 @@ test('paths must stay inside the project', () => {
   assert.equal(resolve({ paths: { designSystem: 'docs/ds/' } }).paths.registry, 'docs/ds/guidelines/components.md');
 });
 
+test('the two content folders are not in .uxagent/, and are two folders', () => {
+  fails({ paths: { designSystem: '.uxagent/design-system' } }, /^`paths\.designSystem` in \.uxagent\/config\.json must not be \.uxagent\/ or a folder inside it \(it is `\.uxagent\/design-system`\)\. \.uxagent\/ is uxagent's own folder: setup writes and removes files there\. Use a folder of the project's own, for example `design-system`\.$/);
+  fails({ paths: { ux: './.uxagent/' } }, /^`paths\.ux` in \.uxagent\/config\.json must not be \.uxagent\/ or a folder inside it \(it is `\.uxagent`\)\..* for example `ux`\.$/);
+  const both = /^`paths\.designSystem` and `paths\.ux` in \.uxagent\/config\.json must be two folders, and both are `[^`]+`\. The design-system folder holds the tokens, guidelines, and the component registry; the UX folder holds the users, flows, and patterns\. For example `design-system` and `ux`\.$/;
+  fails({ paths: { designSystem: 'ux' } }, both);
+  fails({ paths: { ux: 'design-system' } }, both);
+  fails({ paths: { designSystem: 'Docs/DS', ux: './Docs/DS/' } }, /both are `Docs\/DS`\./);
+  // One inside the other is fine (setup's own example was `ux/design-system`), and so are
+  // side by side and a name that only starts the same.
+  assert.doesNotThrow(() => resolve({ paths: { designSystem: 'ux/design-system' } }));
+  assert.doesNotThrow(() => resolve({ paths: { designSystem: 'docs', ux: 'docs/ux/' } }));
+  assert.doesNotThrow(() => resolve({ paths: { designSystem: 'docs/design-system', ux: 'docs/ux' } }));
+  assert.doesNotThrow(() => resolve({ paths: { designSystem: 'ux-design-system' } }));
+  assert.doesNotThrow(() => resolve({ paths: { designSystem: '.uxagent-design' } }));
+});
+
+test('a module is turned on or off with true or false, nothing else', () => {
+  fails({ modules: { figma: 'off' } }, /^`modules\.figma` in \.uxagent\/config\.json must be true or false\.$/);
+  fails({ modules: { ci: 1 } }, /`modules\.ci` in \.uxagent\/config\.json must be true or false\./);
+  fails({ modules: { workflow: null } }, /`modules\.workflow` in \.uxagent\/config\.json must be true or false\./);
+  assert.equal(resolve({ modules: { figma: false } }).modules.figma, false);
+  assert.equal(resolve({ mode: 'production', modules: { ci: true } }).modules.ci, true);
+  // The schema says the same of both: a boolean for each module and each skill.
+  const schema = JSON.parse(fs.readFileSync(path.join(PKG, 'schema/config.schema.json'), 'utf8'));
+  for (const module of MODULES) assert.equal(schema.properties.modules.properties[module].type, 'boolean', module);
+  assert.equal(schema.properties.modules.additionalProperties, false);
+  assert.deepEqual(schema.properties.skills.additionalProperties, { type: 'boolean' });
+});
+
 test('apps are normalized: every stack fact and role present, paths tidied', () => {
   const config = resolve({
     apps: [

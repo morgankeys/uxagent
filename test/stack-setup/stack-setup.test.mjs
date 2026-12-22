@@ -10,9 +10,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { PassThrough } from 'node:stream';
 import { test } from 'node:test';
-import { cli } from '../../scripts/uxagent-stack-setup/index.mjs';
+import { cli, commandLine } from '../../scripts/uxagent-stack-setup/index.mjs';
 import { DEFAULT_STACK, SCAFFOLDER, STACKS } from '../../scripts/uxagent-stack-setup/stacks.mjs';
 import { loadConfig } from '../../src/config/load.mjs';
+import { readRegistry } from '../../src/registry/registry.mjs';
 import { makeZip, sampleExports } from '../design-tokens/helpers.mjs';
 import { BIN, exists, git, gitEnv, linkPackages, read, readJson, setConfig, setup, snapshot, tempRepo, write } from '../setup/helpers.mjs';
 
@@ -55,8 +56,10 @@ const SCAFFOLDS = {
 function scaffolder({ fail = null } = {}) {
   const calls = [];
   const run = (command, args, options) => {
+    // With a shell (npm on Windows) the command is one line and there are no arguments.
+    if (options.shell) [command, ...args] = [...command.split(' '), ...args];
     const line = [command === process.execPath ? 'uxagent' : command, ...(command === process.execPath ? args.slice(1) : args)].join(' ');
-    calls.push({ line, cwd: options.cwd });
+    calls.push({ line, cwd: options.cwd, shell: Boolean(options.shell) });
     if (line === 'npm --version') return fail === 'npm' ? { status: null, error: new Error('ENOENT') } : { status: 0, stdout: '10.9.9\n' };
     if (line.startsWith('npm exec ')) {
       if (fail === 'scaffold') return { status: 1, stdout: '', stderr: 'npm error code ENOTFOUND\nnpm error network request to https://registry.npmjs.org/create-vite failed\n' };
@@ -82,7 +85,7 @@ function scaffolder({ fail = null } = {}) {
   return { run, calls };
 }
 
-async function stackSetup(cwd, args = [], { typed = null, ...options } = {}) {
+async function stackSetup(cwd, args = [], { typed = null, platform, ...options } = {}) {
   const out = [];
   const err = [];
   const { run, calls } = scaffolder(options);
@@ -90,8 +93,8 @@ async function stackSetup(cwd, args = [], { typed = null, ...options } = {}) {
   const output = new PassThrough();
   output.on('data', (chunk) => out.push(String(chunk).replace(/\n$/, '')));
   if (typed) input.end(typed.map((line) => `${line}\n`).join(''));
-  const code = await cli(args, { cwd, out: (line = '') => out.push(line), err: (line = '') => err.push(line), run, input, output, interactive: typed !== null });
-  return { code, out: out.join('\n'), err: err.join('\n'), calls: calls.map((call) => call.line), cwds: calls.map((call) => call.cwd) };
+  const code = await cli(args, { cwd, out: (line = '') => out.push(line), err: (line = '') => err.push(line), run, input, output, interactive: typed !== null, platform });
+  return { code, out: out.join('\n'), err: err.join('\n'), calls: calls.map((call) => call.line), cwds: calls.map((call) => call.cwd), shells: calls.filter((call) => call.shell).map((call) => call.line) };
 }
 
 // A prototype workspace, as `npx uxagent create-prototype` leaves it (without git).
@@ -528,6 +531,48 @@ test('--remove says what git can and cannot bring back, and refuses what it did 
   assert.deepEqual(loadConfig({ root }).apps.map((app) => app.name), ['site']);
 });
 
+test('--remove counts the files of a prototype that was never committed, and says none of it is', async () => {
+  const root = await workspace();
+  git(root, 'init', '-q', '-b', 'main');
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'workspace');
+  await stackSetup(root, ['--name', 'shop', '--stack', 'plain']);
+  const files = git(root, 'ls-files', '--others', '--exclude-standard', '--', 'Code/shop').out.split('\n').length;
+  assert.ok(files > 5, 'the prototype is several files');
+  const asked = await stackSetup(root, ['--remove', 'shop']);
+  assert.doesNotMatch(asked.out, /It has 1 file with changes/);
+  assert.match(asked.out, new RegExp(`None of it is committed \\(${files} files\\), so it cannot be brought back\\.`));
+  assert.doesNotMatch(asked.out, /what was committed can/);
+
+  // Committed, then two new files in a new folder and one changed file: three files, not two lines.
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'shop');
+  write(root, 'Code/shop/src/parts/a.ts', 'export {};\n');
+  write(root, 'Code/shop/src/parts/b.ts', 'export {};\n');
+  write(root, 'Code/shop/src/main.ts', '// changed\n');
+  assert.match((await stackSetup(root, ['--remove', 'shop'])).out, /It has 3 files with changes that are not committed\. Those cannot be brought back; what was committed can, with git\./);
+});
+
+test('on Windows npm is started through a shell, as one quoted command line', async () => {
+  // npm there is npm.cmd, a batch file, which cannot be started without a shell.
+  assert.deepEqual(commandLine('npm', ['--version'], 'win32'), ['npm --version', [], { shell: true }]);
+  assert.deepEqual(commandLine('npm', ['install', '--prefix', 'C:\\My Work\\shop', '--tag=a"b', 'x&y'], 'win32'), ['npm install --prefix "C:\\My Work\\shop" "--tag=a""b" "x&y"', [], { shell: true }]);
+  assert.deepEqual(commandLine('npx', ['create-vite@9.4.0', '--', 'shop'], 'win32'), ['npx create-vite@9.4.0 -- shop', [], { shell: true }]);
+  // Programs that are real executables are started as they are, there and everywhere else.
+  assert.deepEqual(commandLine('git', ['status', '--', 'Code/my shop'], 'win32'), ['git', ['status', '--', 'Code/my shop'], {}]);
+  assert.deepEqual(commandLine(process.execPath, ['bin/uxagent.mjs', 'setup'], 'win32'), [process.execPath, ['bin/uxagent.mjs', 'setup'], {}]);
+  for (const platform of ['linux', 'darwin']) assert.deepEqual(commandLine('npm', ['install', 'a b'], platform), ['npm', ['install', 'a b'], {}]);
+
+  const root = await workspace();
+  const { code, out, err, calls, shells } = await stackSetup(root, ['--name', 'shop', '--stack', 'react'], { platform: 'win32' });
+  assert.equal(code, 0, out + err);
+  assert.deepEqual(shells, calls.filter((line) => line.startsWith('npm ')), 'every npm command, and only those');
+  assert.deepEqual(shells, ['npm --version', `npm exec --yes create-vite@${SCAFFOLDER.version} -- shop --template react-ts --no-interactive`, 'npm install --no-audit --no-fund']);
+  assert.ok(exists(root, 'Code/shop/src/App.tsx'));
+  // Elsewhere nothing goes through a shell.
+  assert.deepEqual((await stackSetup(root, ['--name', 'admin', '--stack', 'vue'], { platform: 'linux' })).shells, []);
+});
+
 // A workspace started from the shadcn starter, as `create-prototype --starter shadcn`
 // leaves it. This uses the package's own starter.
 async function starterWorkspace(stackChoice) {
@@ -581,6 +626,152 @@ test('in such a workspace every other stack gets Tailwind but no components, and
   const css = read(root, `${app}/src/style.css`);
   assert.match(css, /^@import "\.\.\/\.\.\/\.\.\/design-system\/tokens\/theme\.css";$[\s\S]*^@custom-variant dark/m);
   assert.match(css, /^@layer base \{$/m);
+});
+
+// Stands in for `npm install` in a starter prototype, for the validator's Tailwind checks:
+// this repo's Tailwind, and the fonts the stylesheet imports as empty files.
+function installTailwind(root, app) {
+  for (const name of ['tailwindcss', '@tailwindcss/node', 'tw-animate-css']) {
+    const to = path.join(root, app, 'node_modules', name);
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.symlinkSync(new URL(`../../node_modules/${name}`, import.meta.url), to, 'dir');
+  }
+  for (const [font, weights] of [['geist', [400, 500, 600, 700]], ['geist-mono', [400, 500]]]) {
+    write(root, `${app}/node_modules/@fontsource/${font}/package.json`, JSON.stringify({ name: `@fontsource/${font}`, version: '5.3.1' }));
+    for (const weight of weights) write(root, `${app}/node_modules/@fontsource/${font}/${weight}.css`, '');
+  }
+}
+
+test('in a starter workspace, every stack: the starter page is written in Tailwind classes, and the reference validator passes it unchanged', async () => {
+  const root = await starterWorkspace('default');
+  linkPackages(root);
+  assert.equal(loadConfig({ root }).tokens.engine, 'tailwind', 'the class checks are on');
+  for (const s of STACKS) {
+    const { code, out, err } = await stackSetup(root, ['--name', s.id, '--stack', s.id]);
+    assert.equal(code, 0, out + err);
+    installTailwind(root, `Code/${s.id}`);
+    assert.match(out, /blank starter page\. The demo is styled without the design system, so it fails the design check; the starter passes it$/m);
+  }
+  const all = uxagent(root, 'design-validator');
+  assert.equal(all.code, 0, all.out + all.err);
+  assert.doesNotMatch(all.out + all.err, /scoping error|could not|not installed/);
+  // The starter's own components have findings of their own (test/design-validator/shadcn-starter.test.mjs);
+  // nothing stack-setup wrote for the page has one.
+  const backlog = read(root, 'design-system/deviations-backlog.md');
+  assert.match(backlog, /Code\/react\/src\/components\/ui\//, 'the class checks ran');
+  const pages = { react: ['src/App.tsx', 'src/main.tsx', 'src/index.css'], vue: ['src/App.vue', 'src/main.ts', 'src/style.css'], plain: ['src/main.ts', 'src/style.css'] };
+  for (const s of STACKS) {
+    for (const rel of pages[s.id]) {
+      assert.ok(exists(root, `Code/${s.id}/${rel}`), `Code/${s.id}/${rel}`);
+      assert.ok(!backlog.includes(`Code/${s.id}/${rel}`), `Code/${s.id}/${rel} has a deviation:\n${backlog.split('\n').filter((line) => line.includes(`Code/${s.id}/src/`) && !line.includes('/components/ui/')).join('\n')}`);
+    }
+  }
+  assert.doesNotMatch(backlog, /^.*Code\/(vue|plain)\/.*$/m, 'a prototype with no components has no deviation at all');
+  // The page's styles are its classes: no custom class, and no stylesheet of its own.
+  for (const rel of ['Code/react/src/App.tsx', 'Code/vue/src/App.vue', 'Code/plain/src/main.ts']) {
+    assert.match(read(root, rel), /<main class(Name)?="[a-z0-9: -]+">\n\s+<h1 class(Name)?="[a-z0-9: -]+">/, rel);
+    assert.doesNotMatch(read(root, rel), /class(Name)?="page"|styles\.|<style|page\.css/, rel);
+  }
+  for (const rel of ['Code/react/src/App.module.css', 'Code/plain/src/page.css']) assert.ok(!exists(root, rel), rel);
+});
+
+const REGISTRY = 'design-system/guidelines/components.md';
+const codeOf = (root) => Object.fromEntries(readRegistry(path.join(root, REGISTRY)).rows.map((row) => [row.name, row.code]));
+const ui = (app, name) => `Code/${app}/src/components/ui/${name}.tsx`;
+
+test('a React prototype\'s copies of the starter\'s components are recorded in the registry, and --remove takes them out', async () => {
+  const root = await starterWorkspace('default');
+  const seeded = read(root, REGISTRY);
+  assert.match(seeded, /^\| Button \| \| \| \| \| \|$/m, 'in Prototype mode setup seeds the rows with no code');
+  const total = shadcnStack.components.length;
+
+  const first = await stackSetup(root, ['--name', 'shop', '--stack', 'react']);
+  assert.equal(first.code, 0, first.out + first.err);
+  let code = codeOf(root);
+  assert.equal(Object.keys(code).length, total);
+  assert.deepEqual(code.Button, [ui('shop', 'button')]);
+  assert.deepEqual(code.AlertDialog, [ui('shop', 'alert-dialog')]);
+  for (const paths of Object.values(code)) assert.ok(paths.length === 1 && exists(root, paths[0]), paths.join());
+  assert.match(read(root, REGISTRY), /^\| Button \| \| `Code\/shop\/src\/components\/ui\/button\.tsx` \| \| \| \|$/m);
+  assert.match(first.out, new RegExp(`^ {2}Recorded ${total} component files in the Code column of design-system/guidelines/components\\.md, so the catalog and Code Connect find them$`, 'm'));
+  assert.doesNotMatch(first.out, /Left \d+ row/);
+  // Only the Code cells changed.
+  const strip = (text) => text.replace(/`Code\/shop\/src\/components\/ui\/[a-z-]+\.tsx` /g, '');
+  assert.equal(strip(read(root, REGISTRY)), seeded);
+  assert.equal(uxagent(root, 'setup', '--check').code, 0);
+
+  // So the scripts that read the registry find the components.
+  const catalog = uxagent(root, 'design-catalog');
+  assert.match(catalog.out, new RegExp(`^Registered, no story yet \\(${total}\\):\\n {2}Accordion {2}Code/shop/src/components/ui/accordion\\.tsx$`, 'm'));
+  assert.doesNotMatch(catalog.out, /In the registry with no code path|code path does not exist/);
+  assert.equal(uxagent(root, 'design-catalog', '--check').code, 1);
+  const connect = uxagent(root, 'figma-connect');
+  assert.match(connect.out, new RegExp(`^No Figma node link in the registry \\(${total}\\):`, 'm'));
+  assert.doesNotMatch(connect.out, /No code path in the registry/);
+
+  // What the project changed since: a row pointed at its own component, a row written
+  // twice, and a row renamed in a way that still names the component.
+  write(root, REGISTRY, read(root, REGISTRY)
+    .replace(/^\| Badge \|.*$/m, '| Badge | | `Code/shop/src/widgets/Badge.tsx` | | | ours |')
+    .replace(/^\| Card \|.*$/m, (row) => `${row}\n| card | | | | | a second one |`)
+    .replace(/^\| AlertDialog \| \|/m, '| Alert dialog | |')
+    .replace(/^\| Tooltip \| \| `([^`]+)` \|/m, '| Tooltip | | [tooltip]($1) |'));
+
+  const second = await stackSetup(root, ['--name', 'admin', '--stack', 'react']);
+  assert.equal(second.code, 0, second.out + second.err);
+  code = codeOf(root);
+  assert.deepEqual(code.Button, [ui('shop', 'button'), ui('admin', 'button')], 'a cell holds a path per prototype');
+  assert.match(read(root, REGISTRY), /^\| Button \| \| `Code\/shop\/src\/components\/ui\/button\.tsx`, `Code\/admin\/src\/components\/ui\/button\.tsx` \| \| \| \|$/m);
+  assert.deepEqual(code['Alert dialog'], [ui('shop', 'alert-dialog'), ui('admin', 'alert-dialog')]);
+  assert.deepEqual(code.Tooltip, [ui('shop', 'tooltip'), ui('admin', 'tooltip')]);
+  assert.deepEqual(code.Badge, ['Code/shop/src/widgets/Badge.tsx'], 'a row the project pointed elsewhere is left');
+  assert.deepEqual([code.Card, code.card], [[ui('shop', 'card')], []], 'two rows for one component: neither is changed');
+  assert.match(second.out, new RegExp(`^ {2}Recorded ${total - 2} component files in the Code column of design-system/guidelines/components\\.md, so the catalog and Code Connect find them$`, 'm'));
+  assert.match(second.out, /^ {2}Left 3 rows of design-system\/guidelines\/components\.md as they are, because they were changed in this workspace and it is not certain they are the starter's: Badge, Card, and card\. Add the new file to the Code column of the ones it belongs in$/m);
+
+  // Running into the same rows again changes nothing more (a Vue prototype has no components).
+  const before = read(root, REGISTRY);
+  const vue = await stackSetup(root, ['--name', 'board', '--stack', 'vue']);
+  assert.equal(vue.code, 0, vue.out + vue.err);
+  assert.equal(read(root, REGISTRY), before);
+  assert.doesNotMatch(vue.out, /Code column/);
+
+  // --remove says so first, then takes out that prototype's paths and no others.
+  const asked = await stackSetup(root, ['--remove', 'shop']);
+  assert.equal(asked.code, 3);
+  assert.match(asked.out, new RegExp(`It also takes the prototype's ${total - 2} component files out of the Code column of design-system/guidelines/components\\.md\\.`));
+  assert.equal(read(root, REGISTRY), before);
+  const removed = await stackSetup(root, ['--remove', 'shop', '--yes']);
+  assert.equal(removed.code, 0, removed.out + removed.err);
+  code = codeOf(root);
+  assert.deepEqual(code.Button, [ui('admin', 'button')]);
+  assert.deepEqual(code['Alert dialog'], [ui('admin', 'alert-dialog')]);
+  assert.deepEqual(code.Card, [], 'the only path it had');
+  assert.match(read(root, REGISTRY), /^\| Card \| \| \| \| \| \|$/m);
+  assert.deepEqual(code.Badge, ['Code/shop/src/widgets/Badge.tsx'], 'a path stack-setup did not write is not its to take out');
+  assert.match(read(root, REGISTRY), /^\| Tooltip \| \| \[tooltip\]\(Code\/shop\/src\/components\/ui\/tooltip\.tsx\), `Code\/admin\/src\/components\/ui\/tooltip\.tsx` \|/m, 'a cell that is not a plain list of paths is left');
+  assert.match(removed.out, new RegExp(`^ {2}Took its ${total - 2} component files out of the Code column of design-system/guidelines/components\\.md$`, 'm'));
+  assert.match(removed.out, /^ {2}Left 1 row of design-system\/guidelines\/components\.md naming its files, because its Code cell is not a plain list of paths: Tooltip\. Take the path out by hand$/m);
+  assert.ok(!read(root, REGISTRY).includes('Code/shop/src/components/ui/button.tsx'));
+});
+
+test('a registry that is missing, or has no rows for the starter\'s components, is not an error', async () => {
+  const root = await starterWorkspace('default');
+  fs.rmSync(path.join(root, REGISTRY));
+  const gone = await stackSetup(root, ['--name', 'shop', '--stack', 'react']);
+  assert.equal(gone.code, 0, gone.out + gone.err);
+  assert.ok(!exists(root, REGISTRY), 'it is not created');
+  assert.doesNotMatch(gone.out + gone.err, /Code column/);
+
+  const mine = '# Components\n\n| Component | Figma | Code | Story | Code Connect | Notes |\n| --- | --- | --- | --- | --- | --- |\n| Hero | | `Code/shop/src/Hero.tsx` | | | |\n';
+  write(root, REGISTRY, mine);
+  const other = await stackSetup(root, ['--name', 'admin', '--stack', 'react']);
+  assert.equal(other.code, 0, other.out + other.err);
+  assert.equal(read(root, REGISTRY), mine);
+  assert.doesNotMatch(other.out + other.err, /Code column/);
+  const removed = await stackSetup(root, ['--remove', 'shop', '--yes']);
+  assert.equal(removed.code, 0, removed.out + removed.err);
+  assert.equal(read(root, REGISTRY), mine);
 });
 
 test('a workspace with the starter\'s `none` stack, or no starter, gets prototypes as before', async () => {

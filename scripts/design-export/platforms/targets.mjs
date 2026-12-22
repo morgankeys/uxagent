@@ -3,10 +3,10 @@
 import { EXPORTED_AT } from "../stamp.mjs";
 import { tarGz, zipStore } from "./archive.mjs";
 import {
-  assertPromptLimit,
   guidelineFolder,
   instructions,
   libraryFiles,
+  limitedPrompt,
 } from "./model.mjs";
 
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
@@ -16,8 +16,7 @@ function withGuidelines(prefix, guidelines) {
 }
 
 function lovable(model) {
-  const text = instructions(model);
-  assertPromptLimit("Lovable instructions.md", text);
+  const text = limitedPrompt(model, "instructions.md", "Lovable");
   const guidelines = guidelineFolder(model);
   const files = {
     "instructions.md": text,
@@ -113,8 +112,7 @@ ${model.components.length ? "Component source is under `assets/components/` beca
 }
 
 function bolt(model) {
-  const prompt = instructions(model);
-  assertPromptLimit("Bolt project-prompt.md", prompt);
+  const prompt = limitedPrompt(model, "project-prompt.md", "Bolt.new");
   const guidelines = guidelineFolder(model);
   const agent = `This is the ${model.name}. Use the custom properties in tokens.css for color, type, spacing, and radius. Read Guidelines.md first. Do not invent a different palette.\n`;
   const files = {
@@ -187,7 +185,7 @@ function figmaMake(model) {
     archives.push({ name: `${model.slug}-0.0.0.tgz`, format: "tgz", files: pkg });
   }
   const publish = model.components.length
-    ? `\`package/\` is the library plus a copy of the guidelines. Publish it (\`npm publish\`) before creating the kit, then in Make: **Settings** → **Create a kit**, add the package, and replace the file's \`guidelines\` folder with \`guidelines/\` here. \`Guidelines.md\` stays at the top.\n`
+    ? `\`package/\` is the library plus a copy of the guidelines. Make installs a package from a registry, and this one is not ready to publish: its name, version and \`private\` flag are not set by the export yet. In Make: **Settings** → **Create a kit**, and replace the file's \`guidelines\` folder with \`guidelines/\` here. \`Guidelines.md\` stays at the top.\n`
     : "No package is included. \`guidelines/\` and \`tokens.css\` are what Make can take from the design-system docs alone. A Make kit's npm package is added when the component manifest validates.\n";
   files["README.md"] = `# ${model.name} → Figma Make\n\n${model.marker}\n\n${publish}\nDo not also add the Figma library's styles. Make flattens variables to raw values, and they would compete with tokens.css.\n`;
   return { files, archives };
@@ -201,10 +199,12 @@ export const TARGETS = {
   "figma-make": { title: "Figma Make", build: figmaMake },
 };
 
+// A .tgz is always an npm package here, and npm reads a package from a top folder named
+// `package` (as `npm pack` writes it). Without that folder `npm install <the .tgz>` fails.
 export function renderArchives(archives) {
   const out = {};
   for (const archive of archives) {
-    const packed = archive.format === "tgz" ? tarGz(archive.files) : zipStore(archive.files, EXPORTED_AT);
+    const packed = archive.format === "tgz" ? tarGz(withGuidelines("package/", archive.files)) : zipStore(archive.files, EXPORTED_AT);
     out[archive.name] = packed;
   }
   return out;

@@ -42,9 +42,12 @@ const hasVar = (node) => {
 };
 
 // Visit every node a literal can hide in: top level, inside functions (calc(), gradients,
-// color-mix()), and inside var() fallbacks. The var() name itself is not visited.
+// color-mix()), and inside var() fallbacks. The var() name itself is not visited, and
+// neither is what stands in url(): that is an address, and `url(#abc)` names an element,
+// not a color.
 export function walkValue(nodes, visit) {
   for (const node of nodes) {
+    if (node.type === 'function' && node.value.toLowerCase() === 'url') continue;
     if (node.type === 'function' && node.value.toLowerCase() === 'var') {
       const comma = node.nodes.findIndex((n) => n.type === 'div' && n.value === ',');
       if (comma >= 0) walkValue(node.nodes.slice(comma + 1), visit);

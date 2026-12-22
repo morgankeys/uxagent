@@ -63,6 +63,15 @@ test('with no terminal, a question stays open and is reported with its flag', as
   ]);
 });
 
+test('a label names the command in the report\'s first line, when it is not the command to run again', async () => {
+  const asker = piped({ command: 'npx uxagent wrapper my-idea', label: 'uxagent wrapper', args: ['--packages', 'add'] });
+  await asker.ask(MODE);
+  const lines = [];
+  asker.report((line) => lines.push(line));
+  assert.equal(lines[0], 'uxagent wrapper: one answer is needed before it can go on. Nothing was changed.');
+  assert.equal(lines.at(-2), '  npx uxagent wrapper my-idea --packages add --mode <prototype|production>');
+});
+
 test('a flag answers its question, with or without a terminal, and is checked', async () => {
   for (const asker of [piped(), terminal([]).asker]) {
     assert.equal(await asker.ask({ ...MODE, answer: 'production' }), 'production');

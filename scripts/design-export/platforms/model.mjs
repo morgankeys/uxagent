@@ -129,32 +129,60 @@ export function tokenTable(model) {
   return lines.join("\n");
 }
 
-export function instructions(model) {
-  const parts = [
-    `# ${model.name}`,
-    "",
-    model.marker,
-    "",
-    "Use this design system for every screen. Take colors, type, spacing, radius, and elevation from the custom properties in tokens.css. Do not hardcode those values.",
-  ];
+// The condensed prompt in its parts, in order: the opening lines, each filled guideline, the
+// token table, and the component list. `label` is what the over-limit message calls a part.
+function promptParts(model) {
+  const parts = [{
+    label: "the opening lines",
+    text: [
+      `# ${model.name}`,
+      "",
+      model.marker,
+      "",
+      "Use this design system for every screen. Take colors, type, spacing, radius, and elevation from the custom properties in tokens.css. Do not hardcode those values.",
+    ].join("\n"),
+  }];
   for (const guide of model.guidelines) {
     const body = portable(guide.content, model.repoPaths);
-    if (body) parts.push("", `## ${guide.title}`, "", body);
+    if (body) parts.push({ label: guide.label, guideline: true, text: `## ${guide.title}\n\n${body}` });
   }
-  if (model.tokens.length) parts.push("", "## Tokens", "", tokenTable(model));
+  if (model.tokens.length) {
+    parts.push({ label: `the token table (${model.tokens.length} token${model.tokens.length === 1 ? "" : "s"})`, text: `## Tokens\n\n${tokenTable(model)}` });
+  }
   if (model.components.length) {
-    parts.push("", "## Components", "");
-    for (const component of model.components) {
-      parts.push(`- ${component.name}${component.summary ? `: ${component.summary}` : ""}`);
-    }
+    const list = model.components.map((component) => `- ${component.name}${component.summary ? `: ${component.summary}` : ""}`);
+    parts.push({ label: "the component list", text: ["## Components", "", ...list].join("\n") });
   }
-  return `${parts.join("\n").trim()}\n`;
+  return parts;
 }
 
-export function assertPromptLimit(label, text) {
-  if (text.length > PROMPT_LIMIT) {
-    throw new Error(`${label} is ${text.length} characters. The platform limit is 10,000. Shorten the guidelines and re-run.`);
-  }
+const joinParts = (parts) => `${parts.map((part) => part.text).join("\n\n").trim()}\n`;
+
+export function instructions(model) {
+  return joinParts(promptParts(model));
+}
+
+const count = (n) => n.toLocaleString("en-US");
+
+// The condensed prompt for a platform that takes PROMPT_LIMIT characters at most (Lovable's
+// Instructions field, Bolt's project prompt). Over the limit it throws, and that package is
+// not written: a prompt cut short would hand the platform half a design system. The message
+// lists each part with its size, largest first, because only the guidelines can be shortened
+// by hand: the token table has one row per token. `file` is the file the prompt goes in and
+// `platform` the platform's name.
+export function limitedPrompt(model, file, platform) {
+  const parts = promptParts(model);
+  const text = joinParts(parts);
+  if (text.length <= PROMPT_LIMIT) return text;
+  // A part's size includes the blank line after it, so the sizes add up to the file's.
+  const sized = parts.map((part, i) => ({ ...part, size: part.text.length + (i < parts.length - 1 ? 2 : 1) }));
+  const width = count(Math.max(...sized.map((part) => part.size))).length;
+  const rows = [...sized].sort((a, b) => b.size - a.size).map((part) => `    ${count(part.size).padStart(width)}  ${part.label}`);
+  const fixed = sized.filter((part) => !part.guideline).reduce((sum, part) => sum + part.size, 0);
+  const advice = fixed > PROMPT_LIMIT
+    ? `Even with no guidelines it would be ${count(fixed)} characters, so shortening them cannot make it fit. The token table has one row for each token.`
+    : `Shorten the guidelines by ${count(text.length - PROMPT_LIMIT)} characters between them, then run this again.`;
+  throw new Error(`${file} is ${count(text.length)} characters. ${platform} takes ${count(PROMPT_LIMIT)} at most. What it holds, largest first:\n${rows.join("\n")}\n${advice}`);
 }
 
 export function libraryFiles(model) {

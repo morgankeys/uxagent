@@ -84,6 +84,29 @@ test('unknown-class: classes that generate nothing, except markers and known cla
   assert.ok(r.deviations.filter((d) => d.rule === 'unknown-class').every((d) => d.line === 2));
 });
 
+test('unknown-class: a class the file\'s own <style> block defines is known, in that file only', async () => {
+  const r = await tailwindProject({
+    'src/A.vue': '<template>\n  <div class="card p-4"><span :class="{ title: true, stray: on }">x</span></div>\n</template>\n<style scoped>\n.card { margin: 0 }\n.card .title { margin: 0 }\n</style>\n',
+    'src/B.svelte': '<div class="card {on ? \'open\' : \'shut\'}" class:active={on}>x</div>\n<style>\n  .open, .active { margin: 0 }\n</style>\n',
+    'src/C.astro': '---\n---\n<div class="hero nope">x</div>\n<style>\n  .hero { margin: 0 }\n</style>\n',
+  }).run();
+  assert.deepEqual(r.deviations.filter((d) => d.rule === 'unknown-class').map((d) => `${d.file}:${d.line} ${d.detail}`).sort(), [
+    'src/A.vue:2 `stray` generates no CSS.',
+    'src/B.svelte:1 `card` generates no CSS.',
+    'src/B.svelte:1 `shut` generates no CSS.',
+    'src/C.astro:3 `nope` generates no CSS.',
+  ]);
+});
+
+test('the shadcn `cn` helper adds nothing to the class lists that were not checked', async () => {
+  const r = await tailwindProject({
+    'src/lib/utils.ts': 'import { clsx, type ClassValue } from "clsx"\nimport { twMerge } from "tailwind-merge"\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n',
+    'src/A.tsx': tsx('p-4'),
+  }).run();
+  assert.deepEqual(r.classesUnchecked, []);
+  assert.doesNotMatch(r.output, /not checked, because/);
+});
+
 test('an exemption with `classes` covers those classes, as written or by their utility', async () => {
   const files = { 'src/ui/A.tsx': tsx('p-13 hover:p-13 p-15 dark:bg-primary') };
   const exemptions = [

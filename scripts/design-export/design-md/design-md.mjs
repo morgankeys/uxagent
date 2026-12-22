@@ -196,14 +196,20 @@ export function writeDesignMd(path, text) {
 
 // --- Lint ---------------------------------------------------------------------------------
 
+// How the linter is started: the arguments for `npx`, and whether it goes through a shell.
+// On Windows npx is a .cmd file, which only a shell can start, and a shell splits an
+// unquoted argument at a space, so the path of the file is quoted there. A Windows path
+// cannot hold a double quote, so the quotes are all it needs.
+export function lintCommand(path, platform = process.platform) {
+  const shell = platform === "win32";
+  return { args: ["--yes", LINTER, "lint", "--format", "json", shell ? `"${path}"` : path], shell };
+}
+
 // Runs the pinned linter. { ran: true, findings, summary } when it ran, or { ran: false, reason }
 // when it could not (no network, no npx, a timeout). Then the checks the linter does not make.
 export function lintDesignMd(config, path) {
-  const result = spawnSync("npx", ["--yes", LINTER, "lint", "--format", "json", path], {
-    encoding: "utf8",
-    timeout: 120_000,
-    shell: process.platform === "win32",
-  });
+  const { args, shell } = lintCommand(path);
+  const result = spawnSync("npx", args, { encoding: "utf8", timeout: 120_000, shell });
   let report = null;
   try {
     report = JSON.parse(result.stdout);

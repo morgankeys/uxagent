@@ -12,7 +12,9 @@
 // theme's own checks (stray variables, drift from the tokens) are the validator's.
 import fs from 'node:fs';
 import path from 'node:path';
+import { ConfigError } from '../config/load.mjs';
 import { packageManager } from './packages.mjs';
+import { outsideMessage, outsideProject } from './reference.mjs';
 import { reactStack, renderTemplate, supplementalSheet } from './starters.mjs';
 
 // The mark design-tokens writes at the top of every file it generates
@@ -224,12 +226,21 @@ export function starterCheckLines(config, starters) {
   return lines;
 }
 
+// The files `--starter-config add` would write now: the missing ones it has a starter file
+// or template for.
+const writable = (config, starters) => starterChecks(config, starters).gaps.filter((g) => g.write !== undefined && !fs.existsSync(config.abs(g.file)));
+export const missingFiles = (config, starters) => writable(config, starters).map((g) => g.file);
+
 // Writes the files `--starter-config add` writes: the missing ones, from the starter. Never
-// a file that exists. Returns the paths it wrote.
+// a file that exists, and never through a link that leads outside the project (a link to
+// nothing counts as missing, and writing to it would create its target): then it writes
+// none of them, and says which path it is. Returns the paths it wrote.
 export function writeMissing(config, starters) {
+  const gaps = writable(config, starters);
+  const outside = outsideProject(config.root, gaps.map((g) => g.file));
+  if (outside.length) throw new ConfigError(outsideMessage(outside, '`--starter-config add` wrote none of the missing files').replace('`npx uxagent setup` again', '`npx uxagent setup --starter-config add` again'));
   const written = [];
-  for (const g of starterChecks(config, starters).gaps) {
-    if (g.write === undefined || fs.existsSync(config.abs(g.file))) continue;
+  for (const g of gaps) {
     fs.mkdirSync(path.dirname(config.abs(g.file)), { recursive: true });
     fs.writeFileSync(config.abs(g.file), g.write);
     written.push(g.file);

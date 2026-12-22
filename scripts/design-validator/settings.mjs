@@ -1,11 +1,11 @@
 // Builds the validator's settings from the project's `.uxagent/config.json` (through
 // `loadConfig()`) and the files it points to: the token prefix (`tokens.namespace`), the
 // apps' folders, and the `validate` key. Cached per project root, so every rule in a run
-// shares one copy.
+// shares one copy, until one of the files it was read from changes.
 import fs from 'node:fs';
 import path from 'node:path';
 import { ConfigError, loadConfig } from 'uxagent/config';
-import { propertyList, tokenPattern } from './lib/patterns.mjs';
+import { UnknownPropertySet, propertyList, tokenPattern } from './lib/patterns.mjs';
 
 export { ConfigError };
 
@@ -111,19 +111,47 @@ export function resolveComponentExtensions(validate = {}) {
   return out;
 }
 
-// The CSS variables the stylesheets under `dir` define, by declaration or `@property`.
-function supplementalVariables(dir) {
+// The stylesheets under `dir`, and the folders that hold them (a file added to a folder
+// changes the folder, which is how a new stylesheet is noticed).
+function supplementalFiles(dir) {
+  if (!fs.existsSync(dir)) return { sheets: [], folders: [dir] };
+  const entries = fs.readdirSync(dir, { withFileTypes: true, recursive: true });
+  return {
+    sheets: entries.filter((e) => e.isFile() && e.name.endsWith('.css')).map((e) => path.join(e.parentPath, e.name)),
+    folders: [dir, ...entries.filter((e) => e.isDirectory()).map((e) => path.join(e.parentPath, e.name))],
+  };
+}
+
+// The CSS variables those stylesheets define, by declaration or `@property`.
+function supplementalVariables(sheets) {
   const names = new Set();
-  if (!fs.existsSync(dir)) return names;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true, recursive: true })) {
-    if (!entry.isFile() || !entry.name.endsWith('.css')) continue;
-    const css = fs.readFileSync(path.join(entry.parentPath, entry.name), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const sheet of sheets) {
+    const css = fs.readFileSync(sheet, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     for (const [, name] of css.matchAll(/(?:^|[{};])\s*(?:@property\s+)?(--[\w-]+)\s*[:{]/g)) names.add(name);
   }
   return names;
 }
 
+// Project root -> { settings, files, stamp }. `files` are the files the settings were read
+// from, and `stamp` what they looked like then (see `stampOf`).
 const cache = new Map();
+
+// The modification time and size of each file, or that it is missing. A long-lived process
+// (an editor's Stylelint) reads the settings again when any of them changes.
+function stampOf(files) {
+  return files
+    .map((file) => {
+      try {
+        const stat = fs.statSync(file);
+        return `${stat.mtimeMs}:${stat.size}`;
+      } catch {
+        return 'missing';
+      }
+    })
+    .join('|');
+}
+
+const CONFIG = '.uxagent/config.json';
 
 const readJson = (file, what) => {
   try {
@@ -136,47 +164,86 @@ const readJson = (file, what) => {
 
 const asList = (v) => (v === undefined || v === null ? [] : Array.isArray(v) ? v : [v]);
 
+// A list of strings from the config (one string is a list of one), or a ConfigError that
+// names the key.
+function stringList(value, key) {
+  const list = asList(value);
+  for (const v of list) {
+    if (typeof v !== 'string' || !v) throw new ConfigError(`\`${key}\` in ${CONFIG} must be a list of strings; it has ${JSON.stringify(v)}.`);
+  }
+  return list;
+}
+
+// A glob or path as the validator matches it: from the project root, with forward slashes
+// and no leading `./`. A backslash before a glob character is an escape and stays.
+export function normalizeGlob(glob) {
+  return glob.replace(/\\(?![*?[\]{}()!+@\\])/g, '/').replace(/^(?:\.\/+)+/, '');
+}
+const globList = (value, key) => stringList(value, key).map(normalizeGlob);
+
 export function loadSettings(root) {
   const abs = path.resolve(root);
-  if (cache.has(abs)) return cache.get(abs);
+  const cached = cache.get(abs);
+  if (cached && cached.stamp === stampOf(cached.files)) return cached.settings;
+  cache.delete(abs);
 
   const config = loadConfig({ root: abs });
   const raw = config.validate;
 
   const usageMapPath = config.abs(config.paths.usageMap);
+  const stylesPath = config.abs(config.paths.styles);
+  const manifestPath = config.abs(raw.manifest);
+  const supplemental = supplementalFiles(config.abs(config.paths.supplemental));
+  const files = [config.configPath, usageMapPath, manifestPath, stylesPath, ...supplemental.folders, ...supplemental.sheets];
+  const stamp = stampOf(files);
+
   const usageMap = readJson(usageMapPath, 'the token usage map');
-  if (!usageMap) throw new ConfigError(`No token usage map at ${usageMapPath}.`);
+  if (usageMap === undefined) throw new ConfigError(`No token usage map at ${usageMapPath}.`);
 
   // The one source of the token prefix is `tokens.namespace` in the config.
   const { namespace } = config.tokens;
 
-  const manifestPath = config.abs(raw.manifest);
   const manifest = readJson(manifestPath, 'the token manifest');
 
-  const exemptions = asList(raw.exemptions).map((e) => {
-    const rules = asList(e.rules);
+  const exemptions = asList(raw.exemptions).map((e, i) => {
+    if (!e || typeof e !== 'object' || Array.isArray(e)) {
+      throw new ConfigError(`\`validate.exemptions[${i}]\` in ${CONFIG} must be an object with \`files\`, \`rules\`, and \`why\`.`);
+    }
+    const files = globList(e.files, `validate.exemptions[${i}].files`);
+    const rules = stringList(e.rules, `validate.exemptions[${i}].rules`);
     const gate = rules.filter((r) => GATE_RULES.includes(r));
     if (gate.length) {
       throw new ConfigError(
         `Exemption for ${e.files} lists ${gate.join(', ')}. Scoping errors can't be exempted; move the style to its home instead.`,
       );
     }
+    // A rule id that matches nothing would exempt nothing, and say nothing.
+    const unknown = rules.find((r) => !DEVIATION_RULES.includes(r));
+    if (unknown !== undefined) {
+      const bare = unknown.replace(/^ds\//, '');
+      throw new ConfigError(
+        `Exemption for ${e.files} lists \`${unknown}\`, which is not a rule. ${
+          bare !== unknown && DEVIATION_RULES.includes(bare) ? `Write it without \`ds/\`: \`${bare}\`.` : `The rules an exemption can name: ${DEVIATION_RULES.join(', ')}.`
+        }`,
+      );
+    }
     if (!e.why) throw new ConfigError(`Exemption for ${e.files} has no \`why\`.`);
     if (e.classes !== undefined && (!Array.isArray(e.classes) || !e.classes.every((c) => typeof c === 'string' && c))) {
       throw new ConfigError(`Exemption for ${e.files} has \`classes\` that is not a list of classes.`);
     }
-    return { files: asList(e.files), rules, classes: e.classes ? new Set(e.classes) : undefined };
+    return { files, rules, classes: e.classes ? new Set(e.classes) : undefined };
   });
 
   const allowedGlobalClasses = asList(raw.allowedGlobalClasses).map((c) => {
-    if (typeof c !== 'object' || !c.class || !c.for) {
+    if (!c || typeof c !== 'object' || typeof c.class !== 'string' || !c.class || !c.for) {
       throw new ConfigError('Each allowed global class needs `class` (without the dot) and `for`.');
     }
     return c.class.replace(/^\./, '');
   });
 
-  // With `tokens.engine` "tailwind", the token build maps Tailwind's and shadcn's names onto
-  // the tokens (the bridge), and the manifest records them on each token as `bridge`.
+  // With `tokens.engine` "tailwind", the token build gives a token in one of Tailwind's theme
+  // namespaces Tailwind's name as well (the bridge: `--color-primary: var(--ds-color-primary)`
+  // in `@theme inline`), and the manifest records that name on the token as `bridge`.
   const engine = config.modules.tokens === false ? null : config.tokens.engine;
   const bridge = new Map();
   let bridgeKnown = false;
@@ -207,23 +274,23 @@ export function loadSettings(root) {
     tokensCss: config.tokens.css,
     tokensDir: config.paths.tokens,
     apps: config.apps,
-    include: raw.include ? asList(raw.include) : config.sourceGlobs(STYLE_FILES),
-    ignore: asList(raw.ignore),
+    include: raw.include ? globList(raw.include, 'validate.include') : config.sourceGlobs(STYLE_FILES),
+    ignore: globList(raw.ignore, 'validate.ignore'),
     // The supplemental folder is a source of the design system, as the token CSS is, so
     // nothing in it is a deviation, and code may use the variables its CSS defines.
-    tokenFiles: [...asList(raw.tokenFiles), `${config.paths.supplemental}/**`],
-    supplementalVariables: supplementalVariables(config.abs(config.paths.supplemental)),
-    globalStylesheets: asList(raw.globalStylesheets),
+    tokenFiles: [...new Set([...globList(raw.tokenFiles, 'validate.tokenFiles'), `${config.paths.supplemental}/**`])],
+    supplementalVariables: supplementalVariables(supplemental.sheets),
+    globalStylesheets: globList(raw.globalStylesheets, 'validate.globalStylesheets'),
     componentExtensions: resolveComponentExtensions(raw),
     allowedGlobalClasses: new Set(allowedGlobalClasses),
-    allowedValues: new Set([...DEFAULT_ALLOWED_VALUES, ...asList(raw.allowedValues)].map((v) => v.toLowerCase())),
-    allowedVariables: asList(raw.allowedVariables).map((p) => tokenPattern(p.replace(/^--/, ''))),
+    allowedValues: new Set([...DEFAULT_ALLOWED_VALUES, ...stringList(raw.allowedValues, 'validate.allowedValues')].map((v) => v.toLowerCase())),
+    allowedVariables: stringList(raw.allowedVariables, 'validate.allowedVariables').map((p) => tokenPattern(p.replace(/^--/, ''))),
     exemptions,
     backlogPath: config.abs(config.paths.backlog),
     manifestPath,
     manifest,
-    usage: compileUsageMap(usageMap),
-    styles: compileStyles(readJson(config.abs(config.paths.styles), 'the compound styles'), namespace, config.paths.styles),
+    usage: compileUsageMap(usageMap, config.paths.usageMap),
+    styles: compileStyles(readJson(stylesPath, 'the compound styles'), namespace, config.paths.styles),
     ...componentSettings(config, raw),
     // Narrows the run to one app (`--app <name>`). Throws a ConfigError that lists the
     // apps when there is none of that name.
@@ -237,7 +304,7 @@ export function loadSettings(root) {
       };
     },
   };
-  cache.set(abs, settings);
+  cache.set(abs, { settings, files, stamp });
   return settings;
 }
 
@@ -269,21 +336,56 @@ export function componentSettings(config, raw = {}) {
   };
 }
 
-function compileUsageMap(map) {
+// Checks the usage map as it compiles it: what it cannot use is a ConfigError that names
+// the file (`rel`) and the key, since the map is a file the project writes by hand.
+function compileUsageMap(map, rel = 'the usage map') {
+  const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+  const isStrings = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string' && x);
+  const bad = (what) => new ConfigError(`${rel}: ${what}`);
+  if (!isObject(map)) throw new ConfigError(`${rel} must be an object with \`groups\`.`);
+
   const sets = map.propertySets ?? {};
-  const scopes = {};
-  for (const [scope, list] of Object.entries(map.figmaScopes ?? {})) {
-    if (!scope.startsWith('$')) scopes[scope] = propertyList(list, sets);
+  if (!isObject(sets)) throw bad('`propertySets` must be an object that maps a name to a list of property patterns.');
+  // A list of property patterns as a matcher. `key` is where the list is, for the message.
+  const properties = (list, key) => {
+    if (!isStrings(list)) throw bad(`${key} must be a list of property patterns.`);
+    try {
+      return propertyList(list, sets);
+    } catch (err) {
+      if (!(err instanceof UnknownPropertySet)) throw err;
+      throw bad(`${key} names the property set \`${err.entry}\`, which \`propertySets\` does not define.`);
+    }
+  };
+  for (const [name, list] of Object.entries(sets)) {
+    if (!name.startsWith('$')) properties(list, `\`propertySets.${name}\``);
   }
-  const groups = (map.groups ?? []).map((g) => ({
-    id: g.id,
-    collection: g.collection,
-    match: tokenPattern(g.match),
-    properties: g.properties ? propertyList(g.properties, sets) : undefined,
-    direct: g.direct !== false,
-    selectors: g.selectors,
-    pairs: (g.pairs ?? []).map((p) => ({ properties: propertyList(p.properties, sets), tokens: p.tokens })),
-  }));
+
+  const scopes = {};
+  if (!isObject(map.figmaScopes ?? {})) throw bad('`figmaScopes` must be an object that maps a Figma scope to a list of property patterns.');
+  for (const [scope, list] of Object.entries(map.figmaScopes ?? {})) {
+    if (!scope.startsWith('$')) scopes[scope] = properties(list, `\`figmaScopes.${scope}\``);
+  }
+
+  if (!Array.isArray(map.groups ?? [])) throw bad('`groups` must be a list of groups.');
+  const groups = (map.groups ?? []).map((g, i) => {
+    if (!isObject(g)) throw bad(`\`groups[${i}]\` must be an object with \`id\` and \`match\`.`);
+    const at = (key) => `\`groups[${i}]${key}\`${typeof g.id === 'string' ? ` (\`${g.id}\`)` : ''}`;
+    if (typeof g.match !== 'string' || !g.match) throw bad(`${at('')} needs \`match\`, the pattern of the token names it covers, such as "color-*".`);
+    if (g.selectors !== undefined && !isStrings(g.selectors)) throw bad(`${at('.selectors')} must be a list of strings.`);
+    if (g.pairs !== undefined && !Array.isArray(g.pairs)) throw bad(`${at('.pairs')} must be a list.`);
+    return {
+      id: g.id,
+      collection: g.collection,
+      match: tokenPattern(g.match),
+      properties: g.properties ? properties(g.properties, at('.properties')) : undefined,
+      direct: g.direct !== false,
+      selectors: g.selectors,
+      pairs: (g.pairs ?? []).map((p, k) => {
+        if (!isObject(p) || !Array.isArray(p.properties) || !isStrings(p.tokens)) throw bad(`${at(`.pairs[${k}]`)} needs \`properties\` and \`tokens\`, each a list.`);
+        return { properties: properties(p.properties, at(`.pairs[${k}].properties`)), tokens: p.tokens };
+      }),
+    };
+  });
   return { scopes, groups };
 }
 
@@ -359,7 +461,7 @@ export function utilityOf(cls) {
 }
 
 // The token a variable name stands for: itself when it has the prefix, the token a bridge
-// name maps to with the engine (`--primary` → `--ds-color-primary`), else undefined.
+// name maps to with the engine (`--color-primary` → `--ds-color-primary`), else undefined.
 export function tokenOf(settings, name) {
   if (name.startsWith(settings.prefix)) return name;
   return settings.bridge?.get(name);

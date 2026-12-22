@@ -69,3 +69,79 @@ test('@apply in a component\'s <style> block, and concatenation with a value bui
   assert.equal(plus.unchecked, 1);
   assert.deepEqual(findClasses('const a = cn("p-4 " + "m-2");\n', '.ts').classes.map((c) => c.cls), ['p-4', 'm-2']);
 });
+
+test('Svelte: `{…}` in a quoted class value is an expression, never a class', () => {
+  const r = findClasses(
+    [
+      '<script>let active = true;</script>',
+      '<button class="p-4 {active ? \'bg-primary\' : \'bg-surface\'} rounded-md">x</button>',
+      '<div class="p-2 {cls}">y</div>',
+      '<p class="m-1 bg-{tone}-500 {size}-lg m-2">z</p>',
+      '<i class="p-3 {open ? "is-open" : \'\'} p-5"></i>',
+      "<b class='m-3 {cn(\"m-4\", extra)}'></b>",
+      '',
+    ].join('\n'),
+    '.svelte',
+  );
+  assert.deepEqual(r.classes.map((c) => `${c.cls}:${c.line}`), [
+    'p-4:2', 'rounded-md:2', 'bg-primary:2', 'bg-surface:2',
+    'p-2:3',
+    'm-1:4', 'm-2:4',
+    'p-3:5', 'p-5:5', 'is-open:5',
+    'm-3:6', 'm-4:6',
+  ]);
+  // `{cls}`, `bg-{tone}-500`, `{size}-lg`, and `extra` are built at run time.
+  assert.equal(r.unchecked, 4);
+});
+
+test('other templating in a class value is counted, and a brace that never closes is read as before', () => {
+  const html = findClasses('<p class="btn {{ extra }} p-2">x</p>\n<p class="a {% if on %}b{% endif %} c">y</p>\n', '.html');
+  assert.deepEqual(html.classes.map((c) => c.cls), ['btn', 'p-2', 'a', 'c']);
+  assert.equal(html.unchecked, 3);
+  const open = findClasses('<p class="a {b">x</p>\n<p class="c">y</p>\n', '.html');
+  assert.deepEqual(open.classes.map((c) => c.cls), ['a', '{b', 'c']);
+  // In JSX a quoted className is a plain string.
+  assert.deepEqual(list('const a = <div className="p-2 m-1" />;'), ['p-2', 'm-1']);
+});
+
+test('the definition of a class function is not a class list built at run time', () => {
+  const shadcn = 'import { clsx, type ClassValue } from "clsx"\nimport { twMerge } from "tailwind-merge"\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n';
+  assert.deepEqual(findClasses(shadcn, '.ts'), { classes: [], unchecked: 0, defined: new Set() });
+  for (const text of [
+    'export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));\n',
+    'export const cn = (...inputs: ClassValue[]) =>\n  twMerge(clsx(inputs));\n',
+    'const cn = (...inputs) => {\n  return twMerge(clsx(inputs));\n};\n',
+    'export const cn = function (...inputs) { return twMerge(clsx(inputs)); };\n',
+    'export default function cx(...args) { return classnames(args); }\n',
+    'function cn<T extends ClassValue>(...inputs: T[]): string {\n  return twMerge(clsx(inputs));\n}\n',
+    'const cx = (a, b) => clsx(a, b)\n',
+  ]) {
+    assert.equal(findClasses(text, '.ts').unchecked, 0, text);
+  }
+  // A literal in the helper is still read, and code after the definition is read as ever.
+  const after = findClasses("function cn(...inputs) {\n  return twMerge('antialiased', clsx(inputs));\n}\nexport const a = cn('p-2', props.size);\nexport const b = cn(make());\n", '.ts');
+  assert.deepEqual(after.classes.map((c) => `${c.cls}:${c.line}`), ['antialiased:2', 'p-2:4']);
+  assert.equal(after.unchecked, 2);
+  // A project's own class function, too.
+  assert.equal(findClasses('export function classes(...parts) { return clsx(parts); }\n', '.ts', { functions: ['classes'] }).unchecked, 0);
+});
+
+test('the classes a component file\'s own <style> blocks define', () => {
+  const vue = '<template><div class="card p-4"></div></template>\n<style scoped>\n.card { margin: 0 }\n.card > .title:hover, .a.b::before { margin: .5rem }\n/* .not-this { } */\n@media (min-width: 10.5px) { .wide { margin: 0 } }\n.sm\\:stack { background: url(img.png) }\n:global(.outer) .inner { margin: 0 }\n</style>\n<style>\n.second { .nested { margin: 0 } }\n</style>\n';
+  assert.deepEqual([...findClasses(vue, '.vue').defined].sort(), ['a', 'b', 'card', 'inner', 'nested', 'outer', 'second', 'sm:stack', 'title', 'wide']);
+  assert.deepEqual([...findClasses('<div class="x"></div>\n<style>\n  .x { color: red; }\n</style>\n', '.svelte').defined], ['x']);
+  assert.deepEqual([...findClasses('---\n---\n<div class="x"></div>\n<style>\n  .x, .y { color: red; }\n</style>\n', '.astro').defined], ['x', 'y']);
+  assert.deepEqual([...findClasses('.x { color: red }', '.css').defined], []);
+  assert.deepEqual([...findClasses('const css = ".x { color: red }";', '.tsx').defined], []);
+});
+
+test('a class read from a CSS module is not a class list built at run time', () => {
+  const r = findClasses(
+    "import s from './A.module.css';\nimport * as t from './B.module.scss';\nimport other from './other';\nexport const A = () => <div className={s.card}><p className={`${s.title} p-4`}>x</p><i className={cn(t['my-icon'], 'p-2', other.x)} /><b className={`${s.a}-${n} m-1`} /></div>;\n",
+    '.tsx',
+  );
+  assert.deepEqual(r.classes.map((c) => c.cls), ['p-4', 'p-2', 'm-1']);
+  // `other.x` and `${s.a}-${n}` are counted (the second once per `${…}` that is not a module read).
+  assert.equal(r.unchecked, 2);
+  assert.equal(findClasses('<template><div :class="[$style.card, \'p-2\']"></div></template>\n<style module>\n.card { margin: 0 }\n</style>\n', '.vue').unchecked, 0);
+});

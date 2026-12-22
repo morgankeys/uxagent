@@ -209,8 +209,53 @@ test('it installs the exact version npm tags `latest`, and a pre-release follows
 
   laterRelease(root, '9.1.0-alpha.1');
   const alpha = await update(root, ['--yes'], { install: () => 1, tags: { latest: '0.0.0', next: '9.1.0-alpha.2' } });
-  assert.deepEqual(alpha.looked, ['uxagent@next'], 'an alpha is not replaced by `latest`');
-  assert.deepEqual(alpha.spawned, ['npm install -D -E uxagent@9.1.0-alpha.2']);
+  assert.deepEqual(alpha.looked, ['uxagent@next', 'uxagent@latest']);
+  assert.deepEqual(alpha.spawned, ['npm install -D -E uxagent@9.1.0-alpha.2'], 'an alpha is not replaced by an older `latest`');
+});
+
+test('a pre-release reaches the release when it comes out: the higher of `next` and `latest`', async () => {
+  const root = await installed();
+  laterRelease(root, '9.1.0-alpha.9');
+  // The release is out, and `next` still points at the last alpha.
+  const released = await update(root, ['--yes'], { install: () => 1, tags: { next: '9.1.0-alpha.9', latest: '9.1.0' } });
+  assert.deepEqual(released.spawned, ['npm install -D -E uxagent@9.1.0']);
+  // `next` has moved on to the alphas of the release after.
+  const ahead = await update(root, ['--yes'], { install: () => 1, tags: { next: '9.2.0-alpha.1', latest: '9.1.0' } });
+  assert.deepEqual(ahead.spawned, ['npm install -D -E uxagent@9.2.0-alpha.1']);
+  // npm has no `next` tag (any more): `latest` alone decides.
+  const only = await update(root, ['--yes'], { install: () => 1, tags: { latest: '9.1.0' } });
+  assert.deepEqual(only.spawned, ['npm install -D -E uxagent@9.1.0']);
+  // Both are behind what is installed: nothing is installed, and the nearer one is named.
+  const before = snapshot(root);
+  const behind = await update(root, ['--yes'], { tags: { next: '9.1.0-alpha.8', latest: '9.0.0' } });
+  assert.equal(behind.code, 1);
+  assert.deepEqual(behind.spawned, []);
+  assert.match(behind.out, /npm's `next` tag is uxagent 9\.1\.0-alpha\.8, which is older than the 9\.1\.0-alpha\.9 installed here, so nothing was installed\./);
+  assert.deepEqual(snapshot(root), before);
+  assert.match((await update(root, ['--help'])).out, /pre-release \(such as 0\.2\.0-alpha\.1\) follows whichever of \`next\` and\s+\`latest\` is the higher/);
+});
+
+test('on Windows the install is run through the shell, and a failed one shows what the package manager said', async () => {
+  const root = await installed();
+  const out = [];
+  const calls = [];
+  const code = await cli(['--yes'], {
+    cwd: root,
+    log: (line = '') => out.push(line),
+    error: (line = '') => out.push(line),
+    input: new PassThrough(),
+    output: new PassThrough(),
+    interactive: false,
+    platform: 'win32',
+    lookup: () => '9.0.0',
+    spawn: (command, args, options) => {
+      calls.push({ command, args, shell: options.shell });
+      return { status: 1, stderr: 'npm error code ETARGET\nnpm error notarget No matching version found for uxagent@9.0.0.\n' };
+    },
+  });
+  assert.equal(code, 1);
+  assert.deepEqual(calls, [{ command: 'npm install -D -E uxagent@9.0.0', args: [], shell: true }]);
+  assert.match(out.join('\n'), /That did not work\. Run it yourself and read what it prints:\n {4}npm install -D -E uxagent@9\.0\.0\n {2}The last lines npm printed:\n {4}npm error code ETARGET\n {4}npm error notarget No matching version found for uxagent@9\.0\.0\.\n {2}Then run `npx uxagent setup` to finish the update\. Nothing in the project was changed\./);
 });
 
 test('it never installs a version older than the one installed', async () => {

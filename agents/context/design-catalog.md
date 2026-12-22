@@ -63,7 +63,8 @@ from.
 - **One change, one component, everything with it.** A component added to the project's code gets, in
   the same change: its registry row, a story, and a Code Connect file if its Figma column
   has a node link.
-- **Stories sit next to their component** (`<Component>.stories.*`) and render it through
+- **Stories sit next to their component** (`<Component>.stories.*`, or named after the
+  component's file: `button.stories.tsx` beside `button.tsx`) and render it through
   its props and `data-*` attributes, one control per variant axis in the property
   mapping. They add no styles of their own; any wrapper styling follows the same token
   rules as components.
@@ -74,13 +75,14 @@ from.
 - **The workbench never ships with the project.** Its static build is never deployed with
   `build`. A hosted workbench is public, so host one only when
   the owner asks.
-- **Code Connect files sit next to their component** (`<Component>.figma.ts`, or
-  `.figma.js`, as template files) and map Figma properties exactly as the registry's
+- **Code Connect files sit next to their component**, named after its file
+  (`Button.figma.ts` beside `Button.tsx`, or `.figma.js`, as template files) and map Figma
+  properties exactly as the registry's
   property mapping says. `npx uxagent figma-connect <Component>` starts one from the
   registry row.
-- **Publishing is manual and local.** `connect` validates in CI; `connect --publish`
-  runs only on the owner's machine, with `FIGMA_ACCESS_TOKEN` in the project's `.env`. Agents and
-  CI never publish. Plan requirements are in [`tooling.md`](../reference/tooling.md#figma-code-connect).
+- **Publishing is manual and local.** `connect` validates in CI;
+  `npx figma connect publish` runs only on the owner's machine, with `FIGMA_ACCESS_TOKEN`
+  in the project's `.env`. Agents and CI never publish. Plan requirements are in [`tooling.md`](../reference/tooling.md#figma-code-connect).
 
 ## Without Storybook
 

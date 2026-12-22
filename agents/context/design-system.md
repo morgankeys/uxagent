@@ -64,6 +64,15 @@ When it is unclear whether a style should apply everywhere, ask the user. The ru
 the allowed global classes list for the few true utilities:
 ["Scoping: global or component"](../reference/design-in-code.md#scoping-global-or-component).
 
+**In a Tailwind project** (`tokens.engine` is `"tailwind"` in `.uxagent/config.json`, as
+with the shadcn starter), components are styled with utility classes in the markup, and
+the two rules above read differently: a class takes the place of a scoped style, and it
+must be one the design system's theme defines (`bg-primary`, `rounded-md`, a spacing step
+on the scale), never one of Tailwind's own defaults (`bg-blue-600`), a raw value in square
+brackets (`p-[13px]`), or a `dark:` colour (the theme's Dark mode holds those). CSS that
+is written by hand still follows every rule here. The class rules:
+["Tailwind projects"](../reference/design-in-code.md#tailwind-projects).
+
 **Token variables only.** Every themed property uses a CSS custom property from the
 generated token files, under the project's prefix, written `--<prefix>-*` here. The prefix
 is `tokens.namespace` in `.uxagent/config.json` (`ds` unless the project chose another), and

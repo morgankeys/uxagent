@@ -36,7 +36,7 @@ proposals and stops with exit code 3, having written nothing.
 
 If it says there is nothing to add, tell the user so and stop. If it can't run, the cause
 is in its message (usually that setup has not run, or the validator's packages are
-missing: `npx uxagent setup` adds them).
+missing: `npx uxagent setup --packages add` adds them).
 
 ### 2. Judge the components
 
@@ -51,7 +51,9 @@ Open the files it lists and decide, one by one, with the user where it is not ob
   the name they use. If the file name is not it, say so to the user and rename the
   row afterwards, in the registry.
 - **Several files with one name.** Pick the one that is the real component; the other is
-  a copy or a wrapper. Name the file with the flag, not the name.
+  a copy or a wrapper. Name the file with the flag, not the name. When both are written
+  anyway, one row is added and the command says which file got it: ask the user whether
+  they are one component (add the other path to the row's Code cell) or two (rename one).
 
 Prefer to register a component the user will build from or point a designer at. A short,
 accurate registry is more useful than a complete one.

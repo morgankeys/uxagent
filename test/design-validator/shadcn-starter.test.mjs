@@ -28,6 +28,7 @@ test('the shadcn starter\'s components take every value from its theme', async (
   const r = await starterProject(starterFiles(), { tailwind: { classes: true } }).run();
   const by = (rule) => r.deviations.filter((d) => d.rule === rule);
   assert.ok(by('dark-variant-on-semantic').length > 0, 'the class checks ran');
+  assert.deepEqual(r.scopingErrors, [], 'no style of the starter is in the wrong place');
   assert.deepEqual(by('arbitrary-value').map((d) => `${d.file}: ${d.detail}`), []);
   // Every class exists, but for a slip of shadcn's own (`origin-top-center`) and the class
   // Sonner reads. Any other is a stylesheet the starter doesn't import.

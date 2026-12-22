@@ -6,6 +6,11 @@ project: setup never rewrites it. Edit it by hand or let `/uxagent-setup` fill i
 run `npx uxagent setup` again so the skill stubs, rules, and the block in `AGENTS.md`
 follow the change.
 
+Two commands change it when a person asks for what they do, and each says what it
+changed: `npx uxagent setup --starter <name>`, which adds a starter's settings to a
+project that has no design system yet, and `npx uxagent stack-setup`, which records a
+prototype under `apps` (and takes it out again with `--remove`).
+
 This page lists every option. The file's schema, `schema/config.schema.json` in the
 package, describes the same options, and the `$schema` line at the top of the file lets
 an editor check it as you type.
@@ -98,7 +103,8 @@ the Figma setup items are `n/a` and `figma-connect` has nothing to do.
 ## `modules`
 
 Turns a part of uxagent on or off. A module that is off installs none of its skills,
-scripts, stubs, routing rows, or Cursor rules, and its setup items are `n/a`. The docs in
+stubs, routing rows, or Cursor rules, and its setup items are `n/a`. Its commands still
+run when someone types them, because scripts run from the installed package. The docs in
 `.uxagent/.library/context/`, `reference/`, and `prompts/` are written whatever the modules.
 `core` (setup, design-system conventions, guiding users, troubleshooting, the prototype
 commands, and editor setup) is always on and is not listed.
@@ -124,8 +130,8 @@ a yes.
 ## `skills`
 
 Leaves out one skill. Set the skill's name to `false`, for example
-`{ "uxagent-pr": false }`, and run `npx uxagent setup`: its copy, its script, its stubs,
-and its routing row are removed. `true` or a missing key keeps the skill while its module
+`{ "uxagent-pr": false }`, and run `npx uxagent setup`: its copy, its stubs, and its
+routing row are removed. Its command, if it has one, still runs from the package. `true` or a missing key keeps the skill while its module
 is on. A name that is not a skill stops setup with the list of skills, so a typo is not an
 opt-out that does nothing.
 
@@ -186,8 +192,9 @@ prefix is closed. A design system with its own name sets its own (`"dune"` gives
 then holds:
 
 - the design system's own variables, namespaced, per mode: `--ds-color-primary`
-  under `:root` and `.dark`. Every value is a literal, so updating Tailwind never changes
-  the theme. One of shadcn's variables that still has shadcn's value is written as shadcn
+  under `:root` and `.dark`. Every value that comes from Tailwind or shadcn is a literal,
+  so updating Tailwind never changes the theme (an alias to another of the design
+  system's own variables is still a `var()`). One of shadcn's variables that still has shadcn's value is written as shadcn
   writes it (`oklch(0.205 0 0)`); any other that aliases Tailwind's palette in Figma gets
   Tailwind's value from uxagent's mapping (`Tailwind/color/blue/600` is
   `oklch(54.6% 0.245 262.881)`); the rest are the export's values. A custom palette
@@ -233,15 +240,15 @@ to the project root.
 | Option | Type | Default | What it does | Read by |
 | --- | --- | --- | --- | --- |
 | `validate` | object | see each option | The validator's settings. | `design-validator` |
-| `validate.include` | list of globs, or `null` | `null`: `**/*.{css,svelte,vue,astro}` under each app's `path` | The style and component files the style rules check. Set it only when the default misses files. With `--app`, the findings are narrowed to that app's folder. Inline styles in `.jsx` and `.tsx` files are read from every app's folder whatever this says. | `design-validator` |
-| `validate.ignore` | list of globs | `["**/node_modules/**"]` | Files never checked. Setting it replaces the default, so keep `**/node_modules/**` in the list. `stack-setup` adds each prototype's build output. | `design-validator`, `design-catalog`, the component checks |
+| `validate.include` | list of globs, or `null` | `null`: `**/*.{css,svelte,vue,astro}` under each app's `path` | The style and component files the style rules check. Set it only when the default misses files. A leading `./` is accepted, here and in the other paths and globs under `validate`. With `--app`, the findings are narrowed to that app's folder. Inline styles in `.jsx` and `.tsx` files are read from every app's folder whatever this says. | `design-validator` |
+| `validate.ignore` | list of globs | `["**/node_modules/**"]` | Files never checked. Setting it replaces the default, so keep `**/node_modules/**` in the list. `stack-setup` adds each prototype's build output. | `design-validator`, `design-catalog` (for files not in the registry), the component checks |
 | `validate.tokenFiles` | list of paths | `[]` | Generated token CSS besides `tokens.css`, which is always one. Never checked, and neither is the `supplemental` folder. | `design-validator` |
 | `validate.globalStylesheets` | list of paths | `[]` | The global stylesheet: element defaults, type settings, resets, `:root`. Usually one file. Styles outside a scope are allowed only here. `stack-setup` records each prototype's. | `design-validator`, `stack-setup` |
 | `validate.manifest` | path or `null` | `manifest.json` in `design-system/tokens/` | The token manifest the token script writes and the validator reads for its Figma scope checks. While the file does not exist, scope checks are off and the validator says so. | `design-tokens`, `design-validator` |
 | `validate.allowedGlobalClasses` | list of `{ "class", "for" }` | `[]` | Utility classes that are meant for use anywhere. `class` is the name without the dot; `for` says what it is for. Adding one is the design-system owner's decision; never add one to clear a scoping error. | `design-validator` |
 | `validate.allowedValues` | list of text | `[]` | Literal values the value rules ignore, on top of `0`, `auto`, `inherit`, `initial`, `unset`, `revert`, `revert-layer`, `transparent`, `currentcolor`, and `none`. | `design-validator` |
 | `validate.allowedVariables` | list of patterns | `[]` | CSS variables that are not tokens but are set by a framework or tool, for example `"--tw-*"`. Those that a stylesheet in the `supplemental` folder defines need no entry. `*` matches any run of characters. | `design-validator` |
-| `validate.exemptions` | list of `{ "files", "rules", "why", "classes" }` | `[]` | Files allowed to break specific deviation rules. `files` is a glob or a list of them, `rules` a rule id or a list of them (without `ds/`), and `why` is required. `classes` is optional: it narrows the exemption to those classes, for the class rules. Scoping errors cannot be exempted. | `design-validator` |
+| `validate.exemptions` | list of `{ "files", "rules", "why", "classes" }` | `[]` | Files allowed to break specific deviation rules. `files` is a glob or a list of them, `rules` a rule id or a list of them (without `ds/`), and `why` is required. A name in `rules` that is not a deviation rule stops the validator. `classes` is optional: it narrows the exemption to those classes, for the class rules. Scoping errors cannot be exempted. | `design-validator` |
 | `validate.componentExtensions` | object of extension to `"svelte"`, `"vue"`, or `"astro"` | none | Extra component file types, each mapped to the framework whose style-block rules it follows, for example `{ ".mdx": "astro" }`. `.svelte`, `.vue`, and `.astro` are known already. | `design-validator`, `design-catalog` |
 | `validate.components` | object | `{ "allow": [] }` | Settings for the component checks, which read the imports in every app's folder. | `design-validator`, `design-add-components` |
 | `validate.components.allow` | list of package names | `[]` | Packages whose components are part of the design system, so rendering them is not a `third-party-component` deviation. A name covers the package and its subpaths; a name ending in `/*` covers a family, for example `"@radix-ui/*"`. Adding one is the design-system owner's decision. `design-add-components` adds the ones you accept. | `design-validator`, `design-add-components` |

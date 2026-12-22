@@ -2,55 +2,45 @@
 // This module only decides whether a port may be packaged.
 import { existsSync, readFileSync } from "node:fs";
 import { basename, join, resolve, sep } from "node:path";
+import { readRegistry } from "uxagent/registry";
+import { classLists } from "./class-lists.mjs";
 
-const PLACEHOLDER = /<[^>\n]+>/;
-
-// Component paths in the registry's Code column are relative to the project root.
-export function readInventory(config) {
-  const file = config.abs(config.paths.registry);
-  if (!existsSync(file)) return [];
-  const lines = readFileSync(file, "utf8").split("\n");
-  const rows = [];
-  let inInventory = false;
-  let inTable = false;
-  for (const line of lines) {
-    if (/^##\s+/.test(line)) {
-      inInventory = /^##\s+Inventory\b/.test(line);
-      inTable = false;
-      continue;
-    }
-    if (!inInventory || !line.trim().startsWith("|")) continue;
-    const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
-    if (!inTable) {
-      inTable = true;
-      continue;
-    }
-    if (cells.every((cell) => /^:?-+:?$/.test(cell))) continue;
-    const [name, , code] = cells;
-    if (!name || PLACEHOLDER.test(name) || PLACEHOLDER.test(code ?? "")) continue;
-    rows.push({ name, code: code || "" });
-  }
-  return rows;
+// The registry's component rows, in registry order: { name, code }, where `code` is the list
+// of paths in the row's Code cell, relative to the project root. `uxagent/registry` is the
+// only parser of the registry, so a cell reads here as it reads in every other script:
+// backticks dropped, several paths split, the template's placeholder row left out.
+function inventory(config) {
+  return (readRegistry(config.abs(config.paths.registry))?.rows ?? []).map(({ name, code }) => ({ name, code }));
 }
 
-// Where each registry row stands: "ported" (a port passed the checks), "ready" (the code path
-// exists, so an agent can port it), "missing" (the code path is gone), or "no code path".
-// Rows come in registry order.
+// Where each registry row stands: "ported" (a port passed the checks), "ready" (its code
+// exists, so an agent can port it), "missing" (none of its code paths exists), or "no code
+// path". `code` is the paths to show: the ones that exist when the row is ready, all of them
+// otherwise. Rows come in registry order.
 export function componentStatus(config, ported) {
   const done = new Set(ported.map((component) => component.name));
-  return readInventory(config).map(({ name, code }) => ({
-    name,
-    code,
-    state: done.has(name) ? "ported" : !code ? "no code path" : existsSync(config.abs(code)) ? "ready" : "missing",
-  }));
+  return inventory(config).map(({ name, code }) => {
+    const found = code.filter((path) => existsSync(config.abs(path)));
+    return {
+      name,
+      code: (found.length ? found : code).join(", "),
+      state: done.has(name) ? "ported" : !code.length ? "no code path" : found.length ? "ready" : "missing",
+    };
+  });
 }
 
+// What a port has to keep from its source: the class names and the data attributes. Class
+// names come from `class` and `className` attributes written as a string, and from the class
+// lists handed to cn, cva, and the like (class-lists.mjs). A name with a `{…}` in it is built
+// when the code runs, and is left out.
 export function extractContract(text) {
   const classes = new Set();
   const dataAttrs = new Set();
-  const classPattern = /(?:class|className)\s*=\s*(?:\{?\s*)["'`]([^"'`]*)["'`]/g;
-  for (const match of text.matchAll(classPattern)) {
-    for (const token of match[1].split(/\s+/)) if (token && !token.includes("{") && !token.includes("}")) classes.add(token);
+  // The string runs to the quote that opened it, so `[&_svg:not([class*='size-'])]:size-4` is whole.
+  const classPattern = /(?:class|className)\s*=\s*\{?\s*(["'`])((?:(?!\1).)*)\1/gs;
+  const lists = [...[...text.matchAll(classPattern)].map((match) => match[2]), ...classLists(text)];
+  for (const list of lists) {
+    for (const token of list.split(/\s+/)) if (token && !token.includes("{") && !token.includes("}")) classes.add(token);
   }
   for (const match of text.matchAll(/\b(data-[a-zA-Z0-9-]+)/g)) dataAttrs.add(match[1]);
   return {
@@ -80,8 +70,7 @@ export function loadComponents(config, componentsDir) {
   } catch (err) {
     return { components: [], skipped: [`manifest.json: ${err.message}`] };
   }
-  const inventory = readInventory(config);
-  const byName = new Map(inventory.map((row) => [row.name, row]));
+  const byName = new Map(inventory(config).map((row) => [row.name, row]));
   const components = [];
   const skipped = [];
   for (const entry of manifest.components ?? []) {
@@ -98,7 +87,11 @@ function reject(repoRoot, componentsDir, entry, byName) {
   if (!row) return "not in the component inventory";
   const sourceAbs = relTo(repoRoot, entry.source);
   if (!sourceAbs || !existsSync(sourceAbs)) return `source not found: ${entry.source}`;
-  if (row.code && row.code !== entry.source) return `inventory Code path is ${row.code}, manifest says ${entry.source}`;
+  if (row.code.length && !row.code.includes(entry.source)) {
+    return row.code.length === 1
+      ? `the registry's Code path is ${row.code[0]}; the manifest says ${entry.source}`
+      : `the registry's Code paths are ${row.code.join(", ")}; the manifest says ${entry.source}`;
+  }
   const portAbs = relTo(componentsDir, entry.file);
   if (!portAbs || !existsSync(portAbs)) return `port not found: ${entry.file}`;
   if (!entry.file.endsWith(".tsx")) return "port must be a .tsx file";

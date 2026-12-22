@@ -18,7 +18,10 @@ This file holds the steps only. Read these first and follow them throughout:
 The script, `npx uxagent design-catalog`, does the part that needs no judgment: the
 inventory. It reads the registry and the app's folder and lists which components are
 registered, which have a story, which do not, and which are not registered at all, and
-whether the workbench commands are wired. It changes nothing. Its `--help` lists the
+whether the workbench commands are wired. A registered component is any registry row whose
+code path exists, whatever its file is called (`button.tsx`); only files that are not in
+the registry need a PascalCase name to be taken for components. It changes nothing. Its
+`--help` lists the
 options.
 
 Safe to rerun. Each run only fills gaps: a workbench that is already set up is left alone,
@@ -39,7 +42,8 @@ on before changing anything:
 - **Stack:** the app has a package manifest (or equivalent), its `stack` is recorded, and
   its `commands` has real commands for `dev` and `build`. Without those, stop: there is
   nothing to turn on yet.
-- **Components:** the inventory lists at least one component file. Without one, stop.
+- **Components:** the inventory lists at least one component, registered or not. Without
+  one, stop.
 
 Work on a `chore/design-catalog` branch per
 [`git-workflow.md`](../../context/git-workflow.md) if the project uses uxagent's git

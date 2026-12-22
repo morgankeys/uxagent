@@ -34,8 +34,8 @@ where the workspace's own files go. If something is, it lists every such path an
 nothing: it never overwrites, and never mixes a workspace into what is there.
 
   --starter <name|none>   Start the design system from a starter, or \`none\` to bring
-                          your own. Setup asks when this is not given; \`npx uxagent
-                          setup --help\` lists the starters.
+                          your own. Setup asks when this is not given, and its
+                          question lists the starters.
   --starter-stack <default|none>
                           How the starter's components get into code: its own stack
                           (each prototype gets it from \`stack-setup\`), or a
@@ -132,7 +132,14 @@ export async function cli(argv = [], io = {}) {
   if (name !== undefined) fs.mkdirSync(target);
   // A local path in UXAGENT_PACKAGE is relative to here, and setup runs in the new folder.
   const from = process.env.UXAGENT_PACKAGE;
-  const env = from && fs.existsSync(path.resolve(cwd, from)) ? { ...process.env, UXAGENT_PACKAGE: path.resolve(cwd, from) } : process.env;
+  const env = { ...process.env, ...(from && fs.existsSync(path.resolve(cwd, from)) ? { UXAGENT_PACKAGE: path.resolve(cwd, from) } : {}) };
+  // When setup has a question and cannot ask, it prints the command to run again with the
+  // answers. For a new folder that is this command, not `npx uxagent setup`: the folder is
+  // taken away again below, so setup would have nowhere to run. UXAGENT_RERUN_AS is an
+  // internal variable that tells setup so (see `rerunCommand()` in src/setup/index.mjs).
+  // With no name the folder stays, and setup's own command is the one to run in it.
+  if (name !== undefined) env.UXAGENT_RERUN_AS = `npx uxagent create-prototype ${name}`;
+  else delete env.UXAGENT_RERUN_AS;
   // Setup checks the starter's name, and asks when it is not given.
   const starter = args.values.starter;
   const starterStack = args.values['starter-stack'];

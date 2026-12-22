@@ -88,6 +88,24 @@ export function resolvePaths(rawPaths = {}) {
   };
 }
 
+// Why the two content folders cannot be where the config puts them, or null. `.uxagent/` is
+// uxagent's own: setup writes, removes, and resets files there, so a project's design system
+// in it would be in the way of all three. And the two are two folders: with one path for
+// both, setup would seed the UX files into the design system. One inside the other is
+// fine (`ux/design-system` was setup's own example for a long time).
+export function contentFoldersProblem(paths) {
+  const within = (folder, rel) => rel === folder || rel.startsWith(`${folder}/`);
+  for (const key of Object.keys(DEFAULT_PATHS)) {
+    if (within(STATE_DIR, paths[key])) {
+      return `\`paths.${key}\` in ${CONFIG_REL} must not be ${STATE_DIR}/ or a folder inside it (it is \`${paths[key]}\`). ${STATE_DIR}/ is uxagent's own folder: setup writes and removes files there. Use a folder of the project's own, for example \`${DEFAULT_PATHS[key]}\`.`;
+    }
+  }
+  if (paths.ux === paths.designSystem) {
+    return `\`paths.designSystem\` and \`paths.ux\` in ${CONFIG_REL} must be two folders, and both are \`${paths.ux}\`. The design-system folder holds the tokens, guidelines, and the component registry; the UX folder holds the users, flows, and patterns. For example \`${DEFAULT_PATHS.designSystem}\` and \`${DEFAULT_PATHS.ux}\`.`;
+  }
+  return null;
+}
+
 // Maps a path written with the default layout (`design-system/…`, `ux/…`), as packaged
 // docs, the manifest, and the checklist write them, to its place in this project.
 export function projectPath(paths, rel) {
@@ -246,8 +264,10 @@ export function resolveConfig(raw, root) {
     if (!AGENT_TOOLS.includes(a)) throw new ConfigError(`Unknown agent tool \`${a}\` in ${CONFIG_REL}. Use any of: ${list(AGENT_TOOLS)}.`);
   }
   if (raw.modules !== undefined && !isObject(raw.modules)) throw new ConfigError(`\`modules\` in ${CONFIG_REL} must be an object, for example { "ci": true }.`);
-  for (const name of Object.keys(raw.modules ?? {})) {
+  for (const [name, on] of Object.entries(raw.modules ?? {})) {
     if (!MODULES.includes(name)) throw new ConfigError(`Unknown module \`${name}\` in ${CONFIG_REL}. Modules: ${list(MODULES)}.`);
+    // "off" or 0 would otherwise count as a yes or a no by accident.
+    if (typeof on !== 'boolean') throw new ConfigError(`\`modules.${name}\` in ${CONFIG_REL} must be true or false.`);
   }
   if (raw.paths !== undefined && !isObject(raw.paths)) throw new ConfigError(`\`paths\` in ${CONFIG_REL} must be an object, for example { "designSystem": "design-system" }.`);
   checkKeys(raw.paths ?? {}, Object.keys(DEFAULT_PATHS), '`paths`');
@@ -257,6 +277,8 @@ export function resolveConfig(raw, root) {
       throw new ConfigError(`\`paths.${key}\` in ${CONFIG_REL} must be a folder inside the project, relative to its root.`);
     }
   }
+  const misplaced = contentFoldersProblem(paths);
+  if (misplaced) throw new ConfigError(misplaced);
   const apps = resolveApps(raw.apps);
   if (raw.figma !== undefined && raw.figma !== false && !isObject(raw.figma)) {
     throw new ConfigError(`\`figma\` in ${CONFIG_REL} must be false, or an object with \`site\` and \`library\`.`);

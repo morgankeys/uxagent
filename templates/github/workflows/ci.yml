@@ -7,7 +7,8 @@ name: CI
 
 on:
   pull_request:
-    # Feature pull requests target staging. Promotions target main.
+    # Pull requests target main, or staging where the project uses one (promotions then
+    # target main). Take `staging` out of both lists if the project has no such branch.
     branches: [staging, main]
   push:
     branches: [staging, main]
@@ -41,8 +42,10 @@ jobs:
       - name: check
         run: echo "TODO - <check>"
 
-      # `build` regenerates tokens first, so this also catches a token pipeline that no
-      # longer builds, and a token that lost its alpha.
+      # `build` reads the committed token CSS; it does not rebuild it. Once the project
+      # has a token export, add a step before this one that runs
+      # `npx uxagent design-tokens`: it fails on a token pipeline that no longer builds
+      # and on a token that lost its alpha, and the last step catches a stale copy.
       - name: build
         run: echo "TODO - <build>"
 
@@ -61,7 +64,8 @@ jobs:
       - name: connect
         run: echo "TODO - <connect>"
 
-      # Build and validation regenerate tracked files (the unpacked Figma token JSON and
-      # the deviations backlog). A stale committed copy is what fails the job.
+      # The validator rewrites the deviations backlog, and a `design-tokens` step the
+      # token CSS, the manifest, and the unpacked Figma token JSON. All are tracked, so
+      # a stale committed copy is what fails the job.
       - name: tracked files are up to date
         run: git diff --exit-code

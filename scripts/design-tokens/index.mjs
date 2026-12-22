@@ -18,6 +18,7 @@ import { PipelineError } from './errors.mjs';
 import { LARGE, mark, readLog, review, serializeLog } from './review.mjs';
 import { renameNamespace } from './rename.mjs';
 import { checkNamespace, normalizeSettings, readSettings } from './settings.mjs';
+import { readStyles } from './styles.mjs';
 import { DEFAULT_NAMESPACE } from './tokens.mjs';
 import { ZipError } from './zip.mjs';
 
@@ -55,15 +56,16 @@ token manifest.
   5. Checks that every translucent colour kept its alpha, and fails if one did not.
 
 With \`tokens.engine\` "tailwind" (the shadcn starter), the file is theme.css, and:
-  - The collection named Tailwind is Tailwind's own theme. It is not written, and a
-    variable that aliases it is written as Tailwind's CSS: Tailwind/color/neutral/900 is
-    var(--color-neutral-900), spacing/4 is calc(var(--spacing) * 4). Each one is checked
-    against the installed tailwindcss: a variable it lacks stops the build, and a value
-    that differs from Figma's is reported.
-  - A bridge maps the names Tailwind and shadcn read onto the namespaced tokens:
-    --color-primary: var(--<namespace>-color-primary) in @theme inline, and
-    --primary: var(--<namespace>-color-primary) under :root and each mode's selector,
-    for the variables in shadcn's theme only.
+  - The collection named Tailwind mirrors Tailwind's own theme. It is not written, and a
+    variable that aliases it is written as a literal value, so updating Tailwind never
+    changes the theme: shadcn's own value where the variable still has it, otherwise
+    Tailwind's from the mapping that ships with uxagent (Tailwind/color/blue/600 is
+    oklch(54.6% 0.245 262.881), spacing/4 is 1rem). A value that differs in Figma from
+    the mapping's is reported; an installed tailwindcss that differs is only noted.
+  - Every variable is written under the namespace, and a bridge in @theme inline gives
+    Tailwind's names to the ones in its theme, for utilities:
+    --color-primary: var(--<namespace>-color-primary). Nothing gets a bare name:
+    shadcn's own (--primary, --radius) are not written.
   - Compound styles become Tailwind utilities (@utility).
 
 Options:
@@ -89,8 +91,10 @@ is used without a config.
   --check               Build in memory and write nothing: say whether the CSS file is
                         what the export makes, and, with the Tailwind engine, whether
                         each Tailwind variable the design system points to has the same
-                        value in Figma as in the installed tailwindcss. Exits 1 when
-                        not. The design validator runs it.
+                        value in Figma as in uxagent's mapping of Tailwind. Exits 1
+                        when not. An installed tailwindcss whose values differ from
+                        the mapping's is noted, and passes. The design validator
+                        runs it.
   --json                With --check: print the result as JSON.
   --tailwind-dir <dir> Look for tailwindcss from this folder instead of the project
                         root, e.g. an app's folder in a monorepo.
@@ -122,7 +126,9 @@ given, for use after changing the namespace. With no folders it covers each app'
 and the design-system and UX folders, so guidelines, the deviations backlog, and review
 findings follow the code. Only whole custom-property names with exactly that prefix
 change. The token folder and the export folder are skipped: rebuild the tokens and
-export again for those.
+export again for those. The rebuild also renames the mode attributes
+(data-<old>-<collection>) and the style classes (<old>-<style>); uses of those are
+listed, not rewritten, for you to change by hand.
   --from <old>  --to <new>
   --dry-run             List what would change, and change nothing.
 `;
@@ -284,6 +290,7 @@ function printCheck(r, { say, json }) {
 function printBuild(r, { say, warn, config }) {
   for (const u of r.unpacked) say(`Unpacked ${u.zip} into ${u.folder}/ (${plural(u.files.length, 'mode file')}).`);
   if (!r.unpacked.length) say(`No zips in ${r.tokensDir}/; building from ${r.tokensDir}/unpacked/ as it is.`);
+  for (const l of r.leftover) say(`Note: ${l.folder}/ has no zip (there is no ${l.collection}.zip), so it was not unpacked again, and it is still built as the collection ${l.collection}. If that collection was renamed or removed in Figma, delete the folder to remove it.`);
   for (const c of r.collections) {
     const also = c.alsoDefault.length ? ` and ${c.alsoDefault.join(', ')}` : '';
     const others = c.others.map((o) => (o.where.length ? `${o.mode} under ${o.where.join(', ')}` : `${o.mode} not written`)).join('; ');
@@ -379,19 +386,38 @@ function doRename(opts, v, named, { say, abs, config }) {
   // Never rewritten: the token folder (the export is Figma's, and the CSS and manifest are
   // rebuilt) and the export folder (DESIGN.md and the platform packages are regenerated).
   const generated = config ? [config.paths.export].map((f) => config.abs(f)) : [];
-  const r = renameNamespace({ root: opts.root, from, to, folders, skip: [opts.tokens, opts.out, opts.manifest, ...generated], dryRun: Boolean(v['dry-run']) });
+  // The style classes the build makes are named in the styles file. One the build would
+  // refuse names none here: the build says what is wrong with it.
+  let styles = [];
+  try {
+    styles = readStyles(opts.styles, '').map((s) => s.name);
+  } catch (err) {
+    if (!(err instanceof PipelineError)) throw err;
+  }
+  const r = renameNamespace({ root: opts.root, from, to, folders, skip: [opts.tokens, opts.out, opts.manifest, ...generated], styles, dryRun: Boolean(v['dry-run']) });
   const verb = v['dry-run'] ? 'Would change' : 'Changed';
   for (const c of r.changed) say(`  ${c.file}: ${c.count}`);
   say(`${verb} ${plural(r.total, 'name')} from --${from}- to --${to}- in ${plural(r.changed.length, 'file')} (${r.scanned} scanned).`);
-  if (v['dry-run']) say('Nothing was written. Run again without --dry-run to make these changes.');
-  else if (r.total) {
+  if (r.byHand.length) {
+    const uses = r.byHand.reduce((n, h) => n + h.attributes + h.classes, 0);
+    say('');
+    say(`Not rewritten: ${plural(uses, 'use')} of the old prefix that ${uses === 1 ? 'is not a variable name' : 'are not variable names'}, in ${plural(r.byHand.length, 'file')}. The rebuild renames the attribute a mode goes under (data-${from}-<collection> becomes data-${to}-<collection>) and each style's class (${from}-<style> becomes ${to}-<style>), so these stop matching until they are changed by hand:`);
+    for (const h of r.byHand) say(`  ${h.file}: ${[h.attributes && count(h.attributes, 'mode attribute'), h.classes && count(h.classes, 'style class', 'style classes')].filter(Boolean).join(', ')}`);
+  }
+  if (v['dry-run']) say(`${r.byHand.length ? '\n' : ''}Nothing was written. Run again without --dry-run to make these changes.`);
+  else if (r.total || r.byHand.length) {
+    const steps = [
+      config && config.tokens.namespace === to
+        ? `\`tokens.namespace\` in .uxagent/config.json is already ${to}.`
+        : `Set \`tokens.namespace\` in .uxagent/config.json to ${to}${config ? '' : ' (this folder has no config yet: run `npx uxagent setup`)'}.`,
+      ...(r.byHand.length ? [`Change the mode attributes and style classes listed above by hand: data-${from}- to data-${to}-, and ${from}-<style> to ${to}-<style>.`] : []),
+      `Rebuild the tokens: npx uxagent design-tokens${config ? '' : ` --namespace ${to}`}`,
+      'Run npx uxagent design-validator, review the diff, and commit it with the regeneration.',
+      'If the design system was exported, export it again: npx uxagent design-export',
+    ];
     say('');
     say('Next:');
-    if (config && config.tokens.namespace === to) say(`  1. \`tokens.namespace\` in .uxagent/config.json is already ${to}.`);
-    else say(`  1. Set \`tokens.namespace\` in .uxagent/config.json to ${to}${config ? '' : ' (this folder has no config yet: run `npx uxagent setup`)'}.`);
-    say(`  2. Rebuild the tokens: npx uxagent design-tokens${config ? '' : ` --namespace ${to}`}`);
-    say('  3. Run npx uxagent design-validator, review the diff, and commit it with the regeneration.');
-    say('  4. If the design system was exported, export it again: npx uxagent design-export');
+    steps.forEach((step, i) => say(`  ${i + 1}. ${step}`));
   }
   return 0;
 }

@@ -23,6 +23,8 @@
 //   choices: [{ value, label }]   one of a few named answers        --flag <a|b>
 //   confirm: true                 yes or no; returns true or false   --flag
 //   neither                       free text, checked by `check`      --flag <placeholder>
+// `label` is optional: how the report's first line names the command, when that is not
+// `command` without its `npx` (a command that is run again with more words than its name).
 // Node built-ins only.
 import readline from 'node:readline';
 
@@ -37,7 +39,7 @@ const usage = (q) => {
   return `${q.flag} ${q.placeholder}`;
 };
 
-export function createAsker({ command, args = [], input = process.stdin, output = process.stdout, interactive } = {}) {
+export function createAsker({ command, label = null, args = [], input = process.stdin, output = process.stdout, interactive } = {}) {
   const live = interactive ?? Boolean(input.isTTY && output.isTTY);
   const pending = [];
   let rl = null;
@@ -119,7 +121,7 @@ export function createAsker({ command, args = [], input = process.stdin, output 
   // command to run again. A skill reads the `Question:` and `Answer with:` lines.
   function report(log = console.log) {
     const n = pending.length;
-    log(`${command.replace(/^npx /, '')}: ${n === 1 ? 'one answer is' : `${n} answers are`} needed before it can go on. Nothing was changed.`);
+    log(`${label ?? command.replace(/^npx /, '')}: ${n === 1 ? 'one answer is' : `${n} answers are`} needed before it can go on. Nothing was changed.`);
     for (const q of pending) {
       log('');
       log(`Question: ${q.question}`);

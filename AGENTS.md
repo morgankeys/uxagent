@@ -28,7 +28,7 @@ script contract, and the rules for writing the docs that ship. The config's opti
 | `templates/` | What setup seeds into a project, including the Prototype mode workspace, and the templates it renders. |
 | `starters/` | Starter design systems (shadcn first). Each has a `starter.json`. Its Figma file in `figma/` is kept in the repo but left out of the npm package. |
 | `schema/` | The JSON schema for `.uxagent/config.json`. |
-| `tools/` | Scripts for releasing the package. Not shipped. |
+| `tools/` | Scripts for releasing the package and for refreshing the shadcn starter (its pinned components, the Tailwind-to-Figma mapping). Not shipped. |
 | `test/` | `node --test` suites, and the doc checks in `test/docs/`. |
 | `docs/` | For people working on the package. Not shipped. |
 
@@ -55,7 +55,9 @@ script contract, and the rules for writing the docs that ship. The config's opti
 8. **Setup is the only installer, and projects trust it with their repo.** Never make it
    write outside the project, overwrite a file it did not write, overwrite a library file
    that was edited (it stops and says how to keep or drop the edit), write anything in
-   `.uxagent/customizations/`, or rewrite a seeded file.
+   `.uxagent/customizations/`, or rewrite a seeded file. (One exception, asked for by
+   name: `setup --starter <name>` adds a starter's settings to the config of a project
+   that has no design system yet.)
 9. **A change to a skill or a script means a new change-log entry.** Run
    `npm run changes` after the last such change and commit `changes/<version>.json`;
    `npm test` fails while it is out of date. Nothing is ever merged into a project's

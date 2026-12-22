@@ -2,7 +2,7 @@
 // (see editor-config.mjs). `lint`'s own config never
 // loads it.
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findRoot, loadConfig, ConfigError } from 'uxagent/config';
 import { GATE_RULES, INLINE_RULES, STYLE_RULES, resolveComponentExtensions } from './settings.mjs';
 
@@ -48,4 +48,39 @@ export function inlineStyleConfig({ root }) {
   const rules = {};
   for (const id of INLINE_RULES) rules[`ds/${id}`] = [true, { root: path.resolve(root), inline: true, severity: 'warning' }];
   return { plugins: [pluginPath], rules };
+}
+
+// The language of a <style> block, the way postcss-html reads it: from `type="text/x-scss"`
+// or `lang="scss"`, else CSS.
+function blockLanguage(attrs) {
+  const value = (name) => new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, 'i').exec(attrs)?.slice(1).find((v) => v !== undefined);
+  const lang = /^\w+\/(?:x-)?(\w+)$/.exec(value('type') ?? '')?.[1] ?? /^(\w+)(?:\?.+)?$/.exec(value('lang') ?? '')?.[1] ?? 'css';
+  const name = lang.toLowerCase();
+  if (name === 'postcss') return 'css';
+  if (name === 'styl') return 'stylus';
+  return name === 'sss' ? 'sugarss' : name;
+}
+
+// The <style> blocks of a component file that Stylelint never sees: postcss-html leaves out
+// a block written in a language it has no parser for (`lang="scss"`, `less`, `sass`,
+// `stylus`), so no rule runs on it. Returns the language of each such block, in file order.
+// `text` is the file's content. A block that is empty is not one.
+export async function unreadStyleBlocks(file, text) {
+  const blocks = [];
+  const markup = text.replace(/<!--[\s\S]*?-->/g, (m) => ' '.repeat(m.length));
+  for (const m of markup.matchAll(/<style\b([^>]*)>([\s\S]*?)<\/style\s*>/gi)) {
+    const language = blockLanguage(m[1]);
+    const start = m.index + m[0].indexOf('>') + 1;
+    if (language !== 'css' && m[2].trim()) blocks.push({ language, start, end: start + m[2].length });
+  }
+  if (!blocks.length) return [];
+  // What postcss-html did read, when a project has the parser for a language installed.
+  let read = [];
+  try {
+    const syntax = (await import(pathToFileURL(postcssHtml()).href)).default;
+    read = syntax.parse(text, { from: file }).nodes.filter((root) => !root.source?.inline).map((root) => root.source?.start?.offset ?? -1);
+  } catch {
+    // It could not be asked: the languages above are the ones it needs a parser for.
+  }
+  return blocks.filter((b) => !read.some((offset) => offset >= b.start && offset <= b.end)).map((b) => b.language);
 }

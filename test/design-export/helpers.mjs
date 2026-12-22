@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import zlib from 'node:zlib';
 
 const BIN = fileURLToPath(new URL('../../bin/uxagent.mjs', import.meta.url));
 
@@ -55,3 +56,18 @@ export function noNpx(t) {
 }
 
 export const lintReport = (findings = [], summary = { errors: 0, warnings: 0, infos: 0 }) => JSON.stringify({ findings, summary });
+
+// The entries of a .tgz, as { name: text }. Names include the ustar prefix field, as tar
+// and npm read them.
+export function untar(tgz) {
+  const tar = zlib.gunzipSync(tgz);
+  const field = (from, to) => tar.subarray(from, to).toString().replace(/\0.*$/s, '');
+  const entries = {};
+  for (let at = 0; at + 512 <= tar.length && tar[at] !== 0;) {
+    const prefix = field(at + 345, at + 500);
+    const size = parseInt(field(at + 124, at + 136), 8);
+    entries[`${prefix ? `${prefix}/` : ''}${field(at, at + 100)}`] = tar.subarray(at + 512, at + 512 + size).toString();
+    at += 512 + Math.ceil(size / 512) * 512;
+  }
+  return entries;
+}

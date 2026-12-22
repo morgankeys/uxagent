@@ -37,7 +37,7 @@ How each platform takes in a design system, and what the export hands it:
 [`design-system-platforms.md`](../../context/design-system-platforms.md) and
 [`design-system-platform-packages.md`](../../context/design-system-platform-packages.md).
 
-Commands below run from the project root (Node 22 or newer).
+Commands below run from the project root (Node 22.22 or later).
 
 ## Steps
 
@@ -59,8 +59,12 @@ Read what it prints, and act on it:
 
 - **Exit 2, nothing to export.** Every guideline is a stub and there are no tokens. Stop and
   name the files to fill in. Do not invent a sample system.
-- **Platform warnings.** A port that failed its checks is named; step 3 covers fixing it. A
-  prompt over its length limit fails the run: shorten the guideline it names, then run again.
+- **Platform warnings.** A port that failed its checks is named; step 3 covers fixing it.
+- **Exit 1, a package not written.** Lovable's instructions and Bolt's project prompt take
+  10,000 characters at most. Over that, that package is not written and the others still
+  are; a folder for it from an earlier export is left as it was. The run lists what the
+  prompt holds, largest first: shorten the guidelines it names, then run again. If it says
+  shortening them cannot make it fit, tell the user; do not remove tokens to force it.
 
 The platform packages are generated and git-ignored. Do not hand-edit them.
 
@@ -79,6 +83,10 @@ For each ready row:
    ```bash
    npx uxagent design-export port-report path/from/the/registry
    ```
+
+   It lists the classes written in `class` attributes and the ones handed to `cn`, `clsx`,
+   `cva`, `tv` and the like. A class built when the code runs is not listed and not
+   checked.
 
 2. Write a React port at `design-system/platform-components/<Name>.tsx`.
    Match the source class names and `data-*` attributes exactly. Use a default export.
@@ -102,7 +110,8 @@ For each ready row:
    }
    ```
 
-   `source` must match the registry's code path, relative to the project root. `css` is
+   `source` must be a path from the row's Code cell, relative to the project root: the
+   file the port was written from, when the cell lists several. `css` is
    optional.
 
 4. Run the script again for the platform targets. It checks each port: the name is in the

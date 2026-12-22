@@ -6,8 +6,10 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { ConfigError, loadConfig } from '../../src/config/load.mjs';
 import { plan } from '../../src/setup/plan.mjs';
+import { writeMissing } from '../../src/setup/starter-checks.mjs';
+import { downloadFigma, listStarters } from '../../src/setup/starters.mjs';
 import { blobHash } from '../../src/setup/reference.mjs';
-import { PKG, exists, installed, read, readJson, remove, setConfig, setLock, setup, snapshot, write } from './helpers.mjs';
+import { PKG, exists, installed, read, readJson, remove, setConfig, setLock, setup, snapshot, tempRepo, write } from './helpers.mjs';
 
 const SKILL = '.uxagent/.library/skills/design-tokens/SKILL.md';
 const DOC = '.uxagent/.library/context/design-system.md';
@@ -150,6 +152,36 @@ test('an edited stub is left alone and reported, and does not stop the run', asy
   const check = await setup(root, ['--check']);
   assert.equal(check.code, 0);
   assert.match(check.out, /\.claude\/skills\/design-tokens\/SKILL\.md/);
+});
+
+test('--reset=<file> resets that file, not everything; a flag that takes no value refuses one', async () => {
+  const root = await installed();
+  write(root, SKILL, 'Mine.\n');
+  write(root, DOC, '# mine\n');
+  const { code, out } = await setup(root, [`--reset=${SKILL}`]);
+  assert.equal(code, 0, out);
+  assert.match(out, /Restored \.uxagent\/\.library\/skills\/design-tokens\/SKILL\.md/);
+  assert.equal(read(root, SKILL), reference('agents/skills/design-tokens/SKILL.md'));
+  assert.equal(read(root, DOC), '# mine\n', 'the other edited file is not put back');
+  // More files can follow the one after the `=`.
+  write(root, SKILL, 'Mine.\n');
+  assert.equal((await setup(root, [`--reset=${SKILL}`, DOC])).code, 0);
+  assert.equal(read(root, DOC), reference('agents/context/design-system.md'));
+  assert.equal(read(root, SKILL), reference('agents/skills/design-tokens/SKILL.md'));
+
+  write(root, DOC, '# mine\n');
+  const before = snapshot(root);
+  const empty = await setup(root, ['--reset=', '--yes']);
+  assert.equal(empty.code, 2);
+  assert.equal(empty.err, 'uxagent setup: `--reset=` names no file. To put one file back: `--reset <file>`. To put everything back: `--reset` alone. See `npx uxagent setup --help`.');
+  for (const [arg, flag] of [['--yes=false', '--yes'], ['--check=x', '--check'], ['--status=1', '--status'], ['--help=me', '--help'], ['--yes=', '--yes']]) {
+    const bad = await setup(root, arg === '--yes=false' ? ['--reset', arg] : [arg]);
+    assert.equal(bad.code, 2, arg);
+    assert.equal(bad.err, `uxagent setup: \`${flag}\` takes no value, so \`${arg}\` is not an option. See \`npx uxagent setup --help\`.`);
+  }
+  assert.deepEqual(snapshot(root), before, 'and nothing was reset on the way');
+  // A flag that takes a value still takes it either way.
+  assert.equal((await setup(root, ['--packages=skip'])).code, 1, 'the edited doc stops setup, as before');
 });
 
 test('--reset <file> restores one file and nothing else', async () => {
@@ -521,6 +553,181 @@ test('a link that stays inside the project is written through as before', async 
   const result = await setup(root);
   assert.equal(result.code, 0);
   assert.ok(exists(root, path.join('shared-skills', path.relative(stubs, STUB))));
+});
+
+test('two skills folders that are one folder (a link) are written and cleared once, and the link stays', async () => {
+  const root = await installed();
+  fs.rmSync(path.join(root, '.claude/skills'), { recursive: true });
+  fs.symlinkSync('../.agents/skills', path.join(root, '.claude/skills'));
+  assert.equal((await setup(root, ['--check'])).code, 0, 'the stubs are all there, under both names');
+
+  // A skill that is turned off loses its stub under both names, which is one file.
+  setConfig(root, (config) => { config.skills = { 'design-export': false }; });
+  const off = await setup(root);
+  assert.equal(off.code, 0, off.out);
+  assert.ok(!exists(root, '.agents/skills/design-export') && !exists(root, '.claude/skills/design-export'));
+  assert.ok(exists(root, '.claude/skills/design-tokens/SKILL.md'));
+  assert.equal((await setup(root, ['--check'])).code, 0);
+
+  // A stub that is put back is written once, and found under both names.
+  remove(root, '.agents/skills/design-tokens/SKILL.md');
+  assert.equal((await setup(root)).code, 0);
+  assert.equal(read(root, '.claude/skills/design-tokens/SKILL.md'), read(root, '.agents/skills/design-tokens/SKILL.md'));
+
+  // A tool that is turned off does not take the other tools' stubs with it: they are the
+  // same files, and still wanted.
+  setConfig(root, (config) => { config.agents = ['cursor']; });
+  const dropped = await setup(root);
+  assert.equal(dropped.code, 0, dropped.out);
+  assert.ok(exists(root, '.agents/skills/design-tokens/SKILL.md'));
+  assert.ok(fs.lstatSync(path.join(root, '.claude/skills')).isSymbolicLink(), 'the link is the project\'s, and stays');
+  assert.equal((await setup(root, ['--check'])).code, 0);
+
+  // Every stub turned off: the folder empties, and the link to it is still not removed.
+  setConfig(root, (config) => { config.agents = ['claude']; });
+  assert.equal((await setup(root)).code, 0);
+  setConfig(root, (config) => { config.agents = []; });
+  const none = await setup(root);
+  assert.equal(none.code, 0, none.out);
+  assert.ok(fs.lstatSync(path.join(root, '.claude/skills')).isSymbolicLink());
+  assert.equal((await setup(root, ['--check'])).code, 0);
+
+  // A first run in a folder that already shares them.
+  const fresh = tempRepo();
+  fs.mkdirSync(path.join(fresh, '.agents/skills'), { recursive: true });
+  fs.mkdirSync(path.join(fresh, '.claude'));
+  fs.symlinkSync('../.agents/skills', path.join(fresh, '.claude/skills'));
+  assert.equal((await setup(fresh, ['--mode', 'production'])).code, 0);
+  assert.equal((await setup(fresh, ['--check'])).code, 0);
+});
+
+test('a uxagent marker that lost its partner stops setup: it cannot tell its section from the project\'s text', async () => {
+  const START = '<!-- uxagent:start -->';
+  const END = '<!-- uxagent:end -->';
+  const root = await installed({ 'AGENTS.md': '# Ours\n\nHouse rules.\n' });
+  const whole = read(root, 'AGENTS.md');
+  remove(root, STUB); // Something a run would otherwise put back.
+  const cases = [
+    [whole.replace(`${END}\n`, ''), `AGENTS.md has a \`${START}\` line with no \`${END}\` line after it.`],
+    [whole.replace(`${START}\n`, ''), `AGENTS.md has a \`${END}\` line with no \`${START}\` line before it.`],
+    [`${END}\n\nHouse rules.\n\n${START}\n`, `AGENTS.md has a \`${END}\` line with no \`${START}\` line before it.`],
+    [`${START}\nOurs, by mistake.\n${whole.slice(whole.indexOf(START))}`, `AGENTS.md has two \`${START}\` lines with no \`${END}\` line between them.`],
+  ];
+  for (const [text, says] of cases) {
+    write(root, 'AGENTS.md', text);
+    const before = snapshot(root);
+    const { code, out } = await setup(root);
+    assert.equal(code, 1, out);
+    assert.ok(out.startsWith('uxagent setup: stopped before changing anything.\n'), out);
+    assert.ok(out.includes(`  ${says} Setup rewrites what is between the two markers`), out);
+    assert.match(out, /Remove the stray marker line, or put the missing one back so the pair is around setup's section again\./);
+    assert.match(out, / {2}Then run `npx uxagent setup` again\.$/);
+    assert.deepEqual(snapshot(root), before, 'nothing was changed, the missing stub included');
+
+    const check = await setup(root, ['--check']);
+    assert.equal(check.code, 1);
+    assert.match(check.out, /^uxagent setup --check: `npx uxagent setup` would stop, having changed nothing\./);
+    assert.ok(check.out.includes(says));
+  }
+
+  // The same for the section in .gitignore, and for one setup would take out.
+  write(root, 'AGENTS.md', whole);
+  write(root, '.gitignore', 'dist/\n# uxagent:start\ndesign-system/export/*\n');
+  const ignore = await setup(root);
+  assert.equal(ignore.code, 1);
+  assert.match(ignore.out, /\.gitignore has a `# uxagent:start` line with no `# uxagent:end` line after it\./);
+  assert.equal(read(root, '.gitignore'), 'dist/\n# uxagent:start\ndesign-system/export/*\n');
+
+  // With the pair back, setup runs again.
+  remove(root, '.gitignore');
+  const again = await setup(root);
+  assert.equal(again.code, 0, again.out);
+  assert.ok(exists(root, STUB));
+});
+
+test('a checkout with CRLF line endings is up to date, and a rewritten section keeps the file\'s endings', async () => {
+  const root = await installed({ ...{ 'AGENTS.md': '# Ours\n\nHouse rules.\n', 'CLAUDE.md': '# Claude\n\nUse pnpm.\n', '.gitignore': 'dist/\n' } });
+  const crlf = (rel) => write(root, rel, read(root, rel).replaceAll('\n', '\r\n'));
+  const TEXT = ['AGENTS.md', 'CLAUDE.md', '.gitignore', '.uxagent/lock.json', '.uxagent/setup-status.md', STUB, SKILL];
+  for (const rel of TEXT) crlf(rel);
+  const before = snapshot(root);
+  const check = await setup(root, ['--check']);
+  assert.equal(check.code, 0, check.out);
+  assert.match((await setup(root)).out, /up to date/);
+  assert.deepEqual(snapshot(root), before, 'nothing is rewritten for its line endings');
+
+  // A change to the section is written with the endings the file has.
+  setConfig(root, (config) => { config.modules = { export: false }; });
+  const { code, out } = await setup(root);
+  assert.equal(code, 0, out);
+  assert.match(out, /Updated the uxagent section in AGENTS\.md/);
+  for (const rel of ['AGENTS.md', '.uxagent/lock.json']) {
+    assert.notEqual(read(root, rel), before[rel], `${rel} changed`);
+    assert.doesNotMatch(read(root, rel), /[^\r]\n/, `${rel} has CRLF on every line`);
+  }
+  assert.ok(read(root, 'AGENTS.md').startsWith('# Ours\r\n\r\nHouse rules.\r\n'));
+  assert.equal((await setup(root, ['--check'])).code, 0);
+
+  // A section that is taken out again leaves the rest as it was.
+  setConfig(root, (config) => { config.agents = ['cursor']; });
+  assert.equal((await setup(root)).code, 0);
+  assert.ok(read(root, 'CLAUDE.md').startsWith('# Claude\r\n\r\nUse pnpm.\r\n'));
+  assert.doesNotMatch(read(root, 'CLAUDE.md'), /uxagent:start|[^\r]\n/);
+});
+
+test('the lock, a starter\'s Figma file, and --starter-config add are never written through a link that leaves the project', async () => {
+  const elsewhere = () => fs.mkdtempSync(path.join(path.dirname(tempRepo()), 'elsewhere-'));
+  const refused = (rel) => (err) => {
+    assert.ok(err instanceof ConfigError);
+    assert.match(err.message, /a link\s+that lead outside the project/);
+    assert.ok(err.message.includes(`\n  ${rel}\n`), err.message);
+    return true;
+  };
+
+  // The lock.
+  const root = await installed();
+  const out = elsewhere();
+  fs.renameSync(path.join(root, '.uxagent/lock.json'), path.join(out, 'lock.json'));
+  fs.symlinkSync(path.join(out, 'lock.json'), path.join(root, '.uxagent/lock.json'));
+  const lock = fs.readFileSync(path.join(out, 'lock.json'), 'utf8');
+  setConfig(root, (config) => { config.skills = { 'design-export': false }; });
+  const before = snapshot(root);
+  await assert.rejects(setup(root), (err) => refused('.uxagent/lock.json')(err) && /setup stopped before changing anything/.test(err.message));
+  assert.deepEqual(snapshot(root), before);
+  assert.equal(fs.readFileSync(path.join(out, 'lock.json'), 'utf8'), lock, 'the file outside is as it was');
+
+  // The Figma file of a starter: its folder is a link to somewhere else.
+  const shadcn = listStarters().find((s) => s.name === 'shadcn');
+  const fig = fs.readFileSync(path.join(shadcn.dir, shadcn.figma.file));
+  const fetch = async () => ({ ok: true, status: 200, arrayBuffer: async () => fig.buffer.slice(fig.byteOffset, fig.byteOffset + fig.byteLength) });
+  const second = await installed();
+  const away = elsewhere();
+  fs.symlinkSync(away, path.join(second, 'design-system/figma'));
+  const untouched = snapshot(second);
+  const name = `design-system/figma/${path.basename(shadcn.figma.file)}`;
+  await assert.rejects(setup(second, ['--starter', 'shadcn', '--starter-stack', 'none'], { fetch }), refused(name));
+  assert.deepEqual(snapshot(second), untouched, 'the starter was not applied either');
+  assert.deepEqual(fs.readdirSync(away), []);
+  // Called on its own, the download says why it wrote nothing.
+  const lines = await downloadFigma(loadConfig({ root: second }), shadcn, { fetch });
+  assert.match(lines.join('\n'), /^Did not download the shadcn\/ui starter's Figma file: design-system\/figma\/.* is, or goes through, a link that leads outside the project/);
+  assert.deepEqual(fs.readdirSync(away), []);
+
+  // `--starter-config add`: a link to nothing counts as a missing file, and writing to it
+  // would create its target.
+  const third = tempRepo();
+  assert.equal((await setup(third, ['--mode', 'production', '--starter', 'shadcn', '--starter-stack', 'default'])).code, 0);
+  write(third, 'package.json', '{ "name": "app" }');
+  const far = elsewhere();
+  fs.symlinkSync(path.join(far, 'vite.config.ts'), path.join(third, 'vite.config.ts'));
+  await assert.rejects(setup(third, ['--starter-config', 'add']), refused('vite.config.ts'));
+  assert.deepEqual(fs.readdirSync(far), []);
+  assert.ok(!exists(third, 'tsconfig.json'), 'none of the missing files was written');
+  await assert.rejects(async () => writeMissing(loadConfig({ root: third }), listStarters()), /`--starter-config add` wrote none of the missing files/);
+  fs.rmSync(path.join(third, 'vite.config.ts'));
+  const added = await setup(third, ['--starter-config', 'add']);
+  assert.equal(added.code, 0, added.out);
+  assert.ok(exists(third, 'tsconfig.json') && exists(third, 'vite.config.ts'));
 });
 
 test('a name under `skills` that is no skill stops setup, with the names that exist', async () => {

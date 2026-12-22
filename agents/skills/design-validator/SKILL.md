@@ -29,7 +29,10 @@ are meant to be global, and any exemption. Ask them in design terms.
 - **The token manifest** that `npx uxagent design-tokens` writes: `manifest.json` in
   `design-system/tokens/`, or the file `validate.manifest` names. Optional.
 - **Imports in each app's folder**, for the component checks, and the component registry
-  `design-system/guidelines/components.md`.
+  `design-system/guidelines/components.md`. To tell this codebase from a package, it reads
+  each app's path aliases and local packages: the `tsconfig*.json`, `jsconfig*.json`, and
+  `package.json` files in the app's folder and every folder above it, up to the project
+  root.
 - **Inline styles in each app's `.jsx` and `.tsx` files**, written as `style={{ … }}`.
 - **Writes:** `design-system/deviations-backlog.md`.
 
@@ -67,7 +70,7 @@ Edit the `validate` key in `.uxagent/config.json`:
 
 | Key | Set it to |
 | --- | --- |
-| `include` | Where styles live: component files and stylesheets. Leave it out to check the `.css`, `.svelte`, `.vue`, and `.astro` files in every app's folder. Inline styles in `.jsx` and `.tsx` files are read from every app's folder whatever this says. |
+| `include` | Where styles live: component files and stylesheets. Leave it out to check the `.css`, `.svelte`, `.vue`, and `.astro` files in every app's folder. Inline styles in `.jsx` and `.tsx` files are read from every app's folder whatever this says. In this and every other path or glob here, a leading `./` is accepted. |
 | `ignore` | Build output and anything generated besides tokens. Defaults to `**/node_modules/**`. |
 | `tokenFiles` | Generated token CSS other than the stylesheet `tokens.css` names, which is never scanned anyway. Neither is `design-system/supplemental/`. Usually left out. |
 | `manifest` | The token manifest, when it is not `manifest.json` in `design-system/tokens/`. |
@@ -97,7 +100,8 @@ Run `npx uxagent design-validator`.
   line.
 - **Exemptions** are for files that must break a deviation rule on purpose, such as one
   that defines primitives the export lacks. Each needs `why`, and the owner agrees first.
-  Scoping errors can't be exempted.
+  `rules` holds rule ids as the backlog writes them (`raw-spacing`); one that is not a
+  rule stops the run. Scoping errors can't be exempted.
 - **A warning about a usage-map group** that matches no token means the map is out of
   date; tell the owner, don't edit the map to silence it.
 - **`third-party-component` deviations** need a judgment the script can't make. Work them
@@ -111,6 +115,8 @@ Run `npx uxagent design-validator`.
   entries are computed in JavaScript, so no rule could read them. It is not a finding and
   does not fail the run. When you work in such a file, check those values by hand: a color
   or a size held in a variable is still hardcoded.
+- **A line that says a file's `<style>` block was not checked** means the block is written
+  in SCSS, Less, Sass, or Stylus. It is not a finding either; see [Limits](#limits).
 
 ### 4. Put it where people will run it
 
@@ -227,6 +233,11 @@ appear when the validator runs.
   only if its `<style>` blocks follow one of those three frameworks' scoping rules; map it
   with `componentExtensions`. A framework with different rules is not supported yet; open
   an issue on uxagent and note it in `design-system/README.md`.
+- **Style blocks in another language.** The rules read CSS only. A `<style lang="scss">`
+  block (or `less`, `sass`, `stylus`) in a component file is not checked, and the run
+  names each such file in one line. Check those blocks by hand, and say so in
+  `design-system/README.md`. The details are in
+  [the contract](../../reference/design-in-code.md#validator-contract).
 - **CSS-in-JS.** The validator checks one kind: inline styles written as `style={{ … }}`
   in `.jsx` and `.tsx` files, and in them only the values written out as strings or
   numbers. Computed values and spreads are counted and not checked. styled-components,
@@ -234,8 +245,10 @@ appear when the validator runs.
   full list is in
   [the contract](../../reference/design-in-code.md#what-is-not-checked); record what
   matters for this stack in `design-system/README.md`.
-- **Utility classes written in markup** (Tailwind and the like) are not CSS the validator
-  sees. Say so in `design-system/README.md` rather than implying they are checked.
+- **Utility classes written in markup** are checked only in an app that uses Tailwind 4,
+  with the class checks on (see [Tailwind](#tailwind)). Classes from another utility
+  library, and Tailwind classes while the checks are off, are not CSS the validator sees.
+  Say so in `design-system/README.md` rather than implying they are checked.
 - **The component checks** read static imports only. What they miss is listed in
   [the contract](../../reference/design-in-code.md#what-the-component-checks-cannot-see);
   record any that matter for this stack in `design-system/README.md`.
