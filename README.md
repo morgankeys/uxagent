@@ -68,6 +68,11 @@ npx uxagent@next create-prototype my-idea --starter shadcn --starter-stack defau
 
 `--starter none` brings your own design system instead, and `--starter-stack none` gives you a written description of each component to build in any stack. A starter is copied once: after that every file is yours, and updates never touch it. An existing codebase is never asked, but `npx uxagent setup --starter shadcn` works there too, and never writes over a file.
 
+Once setup is done:
+
+1. **Put the Figma file to work.** Import the `.fig` file from `design-system/figma/` into Figma, then have your agent run `/uxagent-setup` and give it the new file's link. `design-system/starter.md` has the details.
+2. **Get the components into code**, if you chose the `default` stack. In a prototype workspace, `/uxagent-stack-setup` adds them to each React prototype; Vue and plain HTML prototypes get the theme and fonts only. In Production mode, setup copies them into your app and prints the command that installs the packages they need.
+
 ## Updating
 ```
 npx uxagent update
@@ -79,6 +84,7 @@ This installs the newest version and runs setup. While you are on an alpha, that
 
 | Feature                              | Description                                                                                                                                                                                                                                      |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Starter design system | Start from shadcn/ui instead of a blank page: design tokens, a matching Figma file, guidelines, and 61 components, all yours to change. |
 | Design-token pipeline                | Convert tokens to CSS variables readable in your codebase. Accepts variable collections exported from Figma.                                                                                                                                         |
 | Export to prototyping tools          | Export your design system to a package compatible with popular prototyping tools. Currently supported: Lovable, Replit, Bolt, v0, Figma Make, and the DESIGN.md standard (AI Studio, Stitch, and others).                                        |
 | Validator                            | Review your UI for design system compliance using linting and checks. Flags raw values, incorrect scoping, tokens used for the wrong purpose, and third-party components, and tracks them all in a backlog. When it flags a third-party component, agents check whether one of your existing components could be used instead. |
@@ -129,6 +135,8 @@ The following are key inputs that you will need to make the most of UX Agent.
 
 ## A Design System
 UX Agent works by translating Design and UX standards to something that codebases can consume—but the value of that relies on having a consistent and well defined system. 
+
+Don't have one yet? [Start from the shadcn/ui starter](#starting-from-a-starter-design-system), and change it as you go.
 
 **These values often already live in Figma files (or other design tools). UX Agent is ready-made to take variables exported from Figma and convert them to code-readable variables.**
 
