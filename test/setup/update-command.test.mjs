@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { PassThrough } from 'node:stream';
 import { test } from 'node:test';
-import { cli, followedTag } from '../../src/setup/update.mjs';
+import { cli, followedTag, versionFrom } from '../../src/setup/update.mjs';
 import { cli as customizeCli } from '../../src/setup/customize.mjs';
 import { PKG, exists, installed, laterRelease, read, readJson, remove, setup, snapshot, tempRepo, write } from './helpers.mjs';
 
@@ -286,6 +286,12 @@ test('when npm cannot say what a tag is, nothing is installed', async () => {
   assert.deepEqual(spawned, []);
   assert.match(out, new RegExp(`^uxagent update: npm did not say which version \`uxagent@${TAG}\` is, so nothing was installed\\. Check the network, or run \`npm view uxagent@${TAG} version\` to see what npm says\\. Nothing in the project was changed\\.$`, 'm'));
   assert.deepEqual(snapshot(root), before);
+});
+
+test('it reads the version from what npm 11 prints and from what npm 12 prints', () => {
+  assert.equal(versionFrom('"0.1.0-alpha.1"\n'), '0.1.0-alpha.1');
+  assert.equal(versionFrom('[\n  "0.1.0-alpha.1"\n]\n'), '0.1.0-alpha.1');
+  for (const stdout of ['', 'not json', '[]', '["1.0.0", "2.0.0"]', '{ "error": { "code": "E404" } }']) assert.equal(versionFrom(stdout), null, stdout);
 });
 
 test('where there is nothing to update, it says what to run instead', async () => {

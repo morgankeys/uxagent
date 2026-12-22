@@ -64,16 +64,21 @@ function newestFor(version, lookup) {
   return found.reduce((best, t) => (best && compareVersions(best.version, t.version) >= 0 ? best : t), null);
 }
 
-// The version an npm tag points to, or null when npm cannot say (no network, no such tag).
-function lookupTag(name, tag, cwd) {
-  const result = runCommand('npm', ['view', `${name}@${tag}`, 'version', '--json'], { cwd, encoding: 'utf8' });
-  if (result.status !== 0) return null;
+// The version in what `npm view <name>@<tag> version --json` prints, or null when there is
+// none. npm 11 and earlier print a string; npm 12 prints a list, with one version for a tag.
+export function versionFrom(stdout) {
   try {
-    const value = JSON.parse(result.stdout);
-    return typeof value === 'string' ? value : null;
+    const value = [JSON.parse(stdout)].flat();
+    return value.length === 1 && typeof value[0] === 'string' ? value[0] : null;
   } catch {
     return null;
   }
+}
+
+// The version an npm tag points to, or null when npm cannot say (no network, no such tag).
+function lookupTag(name, tag, cwd) {
+  const result = runCommand('npm', ['view', `${name}@${tag}`, 'version', '--json'], { cwd, encoding: 'utf8' });
+  return result.status === 0 ? versionFrom(result.stdout) : null;
 }
 
 const installedVersion = (dir) => {

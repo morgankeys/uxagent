@@ -118,10 +118,12 @@ Fixed, from a review of the whole package before this release:
   including a starter's built theme and its Figma file. With no terminal,
   `create-prototype <name>` says to run `create-prototype` again with the answer, not
   `setup`. `npx uxagent update` on an alpha takes the higher of npm's `next` and `latest`,
-  so it reaches the release when that is out. A checkout with CRLF line endings is up to
-  date. On Windows the package manager is run through the shell (not yet tried on
-  Windows). At the root of a pnpm or Yarn 1 workspace packages are added with `-w` or
-  `-W`, and a failed install shows the package manager's last lines.
+  so it reaches the release when that is out. `update` also works with npm 12, which
+  prints versions in a new form; before, it said npm did not name a version and installed
+  nothing. A checkout with CRLF line endings is up to date. On Windows the package manager
+  is run through the shell (not yet tried on Windows). At the root of a pnpm or Yarn 1
+  workspace packages are added with `-w` or `-W`, and a failed install shows the package
+  manager's last lines.
 - **Setup stops, and says what to do, where it used to go wrong:** a `uxagent:start` or
   `uxagent:end` marker that lost its partner (it used to delete or repeat text); Yarn
   Plug'n'Play (it used to add the packages again on every run); `--starter-stack default`

@@ -40,11 +40,14 @@ export function setLock(root, mutate) {
   write(root, '.uxagent/lock.json', JSON.stringify(lock));
 }
 
-// Every file in the repo with its content, for comparing two states.
-export function snapshot(root) {
+// Every file in the repo with its content, for comparing two states. `skip` names folders
+// at the top to leave unread: `.git` after a commit, because git's own maintenance then
+// runs in the background, and its files can go while they are being read.
+export function snapshot(root, { skip = [] } = {}) {
   const out = {};
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (dir === root && skip.includes(entry.name)) continue;
       const full = path.join(dir, entry.name);
       if (entry.isSymbolicLink()) out[path.relative(root, full)] = '-> link';
       else if (entry.isDirectory()) walk(full);
@@ -148,15 +151,18 @@ export function laterRelease(root, version, changed = {}, edit = () => {}) {
 
 // The environment for running git as a person with a name and email set, or (`identity:
 // false`) as one who has never told git who they are. Neither reads this machine's own
-// git settings.
+// git settings, and neither starts git's maintenance after a commit: it runs in the
+// background, and its files come and go in `.git` while a test looks at the folder.
 export function gitEnv({ identity = true } = {}) {
   const empty = path.join(os.tmpdir(), 'uxagent-test-empty-gitconfig');
   if (!fs.existsSync(empty)) fs.writeFileSync(empty, '');
+  const settings = [['maintenance.auto', 'false'], ...(identity ? [] : [['user.useConfigOnly', 'true']])];
+  const config = Object.fromEntries(settings.flatMap(([key, value], i) => [[`GIT_CONFIG_KEY_${i}`, key], [`GIT_CONFIG_VALUE_${i}`, value]]));
   const who = identity
     ? { GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.com', GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.com' }
-    : { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'user.useConfigOnly', GIT_CONFIG_VALUE_0: 'true' };
+    : {};
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
-  return { ...env, GIT_CONFIG_GLOBAL: empty, GIT_CONFIG_NOSYSTEM: '1', ...who };
+  return { ...env, GIT_CONFIG_GLOBAL: empty, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_COUNT: String(settings.length), ...config, ...who };
 }
 
 // A `spawn` for setup that runs git for real and nothing else (no package is installed).
