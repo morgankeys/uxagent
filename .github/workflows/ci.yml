@@ -28,6 +28,11 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
 
+      # The Release workflow's npm, so a change in npm fails here and not on the tag. Keep the
+      # version the same as in release.yml.
+      - if: ${{ matrix.node == '24' }}
+        run: npm install -g npm@12.2.3
+
       - run: npm ci
 
       # Each check runs even if an earlier one failed, so one run shows every problem.

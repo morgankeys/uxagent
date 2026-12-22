@@ -31,7 +31,8 @@ test("each starter's Figma file matches the checksum in its starter.json", () =>
 });
 
 test('the package ships starters/ but no Figma file', () => {
-  const [pack] = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: PKG, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], shell: process.platform === 'win32' }));
+  // npm 11 and earlier print a list of packages; npm 12 prints an object keyed by name.
+  const [pack] = Object.values(JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: PKG, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], shell: process.platform === 'win32' })));
   const files = pack.files.map((file) => file.path.replaceAll('\\', '/'));
   assert.deepEqual(files.filter((file) => file.endsWith('.fig') || /^starters\/[^/]+\/figma\//.test(file)), []);
   for (const name of starters) assert.ok(files.includes(`starters/${name}/starter.json`), `starters/${name}/starter.json is in the package`);
