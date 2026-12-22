@@ -55,7 +55,7 @@ function workdir(files = {}) {
 }
 
 // Everything in a workspace but git's own folder, which differs from run to run.
-const files = (root) => Object.fromEntries(Object.entries(snapshot(root)).filter(([rel]) => !rel.startsWith('.git/')));
+const files = (root) => snapshot(root, { skip: ['.git'] });
 const SKIP = ['--starter', 'none', '--packages', 'skip'];
 
 test('create-prototype <name> makes the folder and sets it up as a prototype workspace', async () => {
