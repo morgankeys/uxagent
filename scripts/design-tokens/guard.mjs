@@ -7,31 +7,52 @@ import { isTranslucent } from './tokens.mjs';
 
 // { key: { '--name': 'value' } } from generated CSS, where key is the selector, or
 // `@media <query> | <selector>` for a block inside a media query (settings.mjs targetKey).
-// Comments are dropped first. Blocks with the same key are merged.
+// Blocks with the same key are merged. Comments are dropped, and a quoted string is read
+// whole: a string token can hold a brace, a semicolon, or `/*` (`"Hello {name}"`), and
+// none of those may end a block or a declaration.
 export function readDeclarations(css) {
   const out = {};
-  const text = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  const stack = []; // enclosing headers
-  let start = 0;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (c === '{') {
-      stack.push(text.slice(start, i).trim());
-      start = i + 1;
-    } else if (c === '}') {
-      const header = stack.pop();
-      // Tailwind's `@theme` and `@theme inline` blocks are read as one block, `@theme`.
-      const theme = header !== undefined && /^@theme\b/.test(header);
-      if (header !== undefined && (theme || !header.startsWith('@'))) {
-        const media = stack.map((h) => h.match(/^@media\s+(.+)$/i)?.[1].trim()).filter(Boolean);
-        const key = theme ? '@theme' : media.length ? `@media ${media.join(' and ')} | ${header}` : header;
-        const decls = (out[key] ??= {});
-        for (const d of text.slice(start, i).matchAll(/(--[A-Za-z0-9_-]+)\s*:\s*([^;]+);/g)) decls[d[1]] = d[2].trim();
-      }
-      start = i + 1;
-    } else if (c === ';' && !stack.length) {
-      start = i + 1;
+  const stack = []; // enclosing blocks: { header, parts: [text between semicolons] }
+  let buf = ''; // the text since the last brace or semicolon, without comments
+  const close = (block) => {
+    // Tailwind's `@theme` and `@theme inline` blocks are read as one block, `@theme`.
+    const theme = /^@theme\b/.test(block.header);
+    if (!theme && block.header.startsWith('@')) return;
+    const media = stack.map((b) => b.header.match(/^@media\s+(.+)$/i)?.[1].trim()).filter(Boolean);
+    const key = theme ? '@theme' : media.length ? `@media ${media.join(' and ')} | ${block.header}` : block.header;
+    const decls = (out[key] ??= {});
+    for (const part of block.parts) {
+      const d = part.match(/^\s*(--[A-Za-z0-9_-]+)\s*:\s*([\s\S]+)$/);
+      if (d && d[2].trim()) decls[d[1]] = d[2].trim();
     }
+  };
+  for (let i = 0; i < css.length; i++) {
+    const c = css[i];
+    if (c === '/' && css[i + 1] === '*') {
+      const end = css.indexOf('*/', i + 2);
+      i = end < 0 ? css.length : end + 1;
+    } else if (c === '"' || c === "'") {
+      // To the closing quote, past escaped characters. A string CSS would not accept
+      // (one a line break cuts short) ends at the line break.
+      let j = i + 1;
+      while (j < css.length && css[j] !== c && css[j] !== '\n') j += css[j] === '\\' ? 2 : 1;
+      buf += css.slice(i, j + 1);
+      i = j;
+    } else if (c === '{') {
+      stack.push({ header: buf.trim(), parts: [] });
+      buf = '';
+    } else if (c === '}') {
+      const block = stack.pop();
+      if (block) {
+        // The last declaration of a block needs no semicolon.
+        block.parts.push(buf);
+        close(block);
+      }
+      buf = '';
+    } else if (c === ';') {
+      if (stack.length) stack.at(-1).parts.push(buf);
+      buf = '';
+    } else buf += c;
   }
   return out;
 }

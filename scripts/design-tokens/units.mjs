@@ -2,7 +2,11 @@
 // which unit a `number` gets, and which `string` values a browser needs as numbers. This
 // file is the only place those decisions are made: change a row here to change it for
 // the whole build.
-//
+
+// Names that say "weight", and names that say the weight is a stroke's or a border's.
+const WEIGHT = /(^|-)(font-)?weight(-|$)/;
+const STROKE = /(^|-)(stroke|border)(-|$)/;
+
 // ---- numbers --------------------------------------------------------------------------
 //
 // Figma exports every dimension as a unitless number, so this table decides. Rules are
@@ -13,12 +17,17 @@
 //           (`Body/Large/Line Height (percent)` → `body-large-line-height-percent`).
 //           It is the path in Figma, not the CSS name, so prefixes and web names in the
 //           settings do not change which rule applies.
+//   not     the same name does not match this pattern
 //   test    a function of the number, for rules that depend on the value
 // `unit` is what is appended: 'px', '%', 'rem', or '' for unitless. `factor`, when set,
 // multiplies the number first (0.01 turns 145 into 1.45; 1/16 turns px into rem).
 export const UNIT_RULES = [
   { scopes: ['FONT_WEIGHT'], unit: '', why: 'font weights are unitless' },
-  { name: /(^|-)(font-)?weight(-|$)/, unit: '', why: 'font weights are unitless' },
+  // Figma calls a stroke's width its weight. A variable scoped to strokes is a width
+  // whatever it is called, and with no scope to go by, `stroke` or `border` in the name
+  // (`border-weight`) says it is not a font weight: it falls through to the sizes.
+  { scopes: ['STROKE_FLOAT'], name: WEIGHT, unit: 'px', why: 'a stroke weight is a width' },
+  { name: WEIGHT, not: STROKE, unit: '', why: 'font weights are unitless' },
   { scopes: ['OPACITY'], unit: '', why: 'opacity is a ratio' },
   { name: /(^|-)(opacity|alpha)(-|$)/, unit: '', why: 'opacity is a ratio' },
   { name: /(^|-)(ratio|multiplier|z-index|count|opsz)(-|$)/, unit: '', why: 'ratios, counts, and optical sizes are unitless' },
@@ -41,6 +50,7 @@ export function unitRule({ name, scopes = [], value }, rules = UNIT_RULES) {
   for (const rule of rules) {
     if (rule.scopes && !rule.scopes.some((s) => scopes.includes(s))) continue;
     if (rule.name && !rule.name.test(name)) continue;
+    if (rule.not && rule.not.test(name)) continue;
     if (rule.test && !rule.test(value)) continue;
     return rule;
   }
@@ -56,7 +66,7 @@ export const unitFor = (token, rules = UNIT_RULES) => unitRule(token, rules).uni
 // number. A string token is a weight when one of WEIGHT_TOKEN's conditions holds; its
 // value is then looked up in FONT_WEIGHTS (case, spaces, and dashes ignored). A value not
 // in the table, such as `Italic`, stays a quoted string.
-export const WEIGHT_TOKEN = { scopes: ['FONT_WEIGHT', 'FONT_STYLE'], name: /(^|-)(font-)?weight(-|$)/ };
+export const WEIGHT_TOKEN = { scopes: ['FONT_WEIGHT', 'FONT_STYLE'], name: WEIGHT };
 
 export const FONT_WEIGHTS = {
   thin: 100,

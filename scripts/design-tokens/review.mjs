@@ -42,6 +42,16 @@ function git(root, args, { allowFail = false } = {}) {
 
 const toPosix = (p) => p.split(path.sep).join('/');
 
+// Git is asked for names and diffs in one shape, whatever the person's git config says.
+// A list of names comes with `-z`: one name after another with a NUL between, as they are.
+// Without it git writes a name outside ASCII in quotes with octal escapes
+// (`"src/gr\303\266\303\237e.css"`), which is no file on disk.
+const names = (output) => (output ?? '').split('\0').filter(Boolean);
+// A diff comes with `a/` and `b/` before the names (`diff.noprefix` and
+// `diff.mnemonicPrefix` change them, and hunkLines counts on them) and with names outside
+// ASCII as they are (`core.quotepath`).
+const DIFF = ['-c', 'core.quotepath=false', 'diff', '-U0', '--no-color', '--no-ext-diff', '--src-prefix=a/', '--dst-prefix=b/'];
+
 // The tokens of one snapshot, as { name: { collection, modes: { mode: value }, scopes, description, alias } }.
 function snapshot(sources, namespace, settings) {
   const { tokens } = collect(sources, namespace, settings);
@@ -63,9 +73,9 @@ function snapshot(sources, namespace, settings) {
 }
 
 function sourcesAt(root, base, unpackedRel) {
-  const listing = git(root, ['ls-tree', '-r', '--name-only', base, '--', unpackedRel], { allowFail: true }) ?? '';
+  const listing = names(git(root, ['ls-tree', '-r', '-z', '--name-only', base, '--', unpackedRel], { allowFail: true }));
   const sources = [];
-  for (const file of listing.split('\n').filter((f) => MODE_FILE.test(f))) {
+  for (const file of listing.filter((f) => MODE_FILE.test(f))) {
     const rest = path.posix.relative(unpackedRel, file);
     const collection = rest.split('/')[0];
     const text = git(root, ['show', `${base}:./${file}`], { allowFail: true });
@@ -151,7 +161,8 @@ const readJsonText = (text) => {
   }
 };
 
-// The changed line numbers in a zero-context diff, per file: { rel: Set<line> }.
+// The changed line numbers in a zero-context diff (asked for with DIFF), per file:
+// { rel: Set<line> }.
 function hunkLines(diff) {
   const out = {};
   let file = null;
@@ -174,8 +185,8 @@ function hunkLines(diff) {
 
 // Changed line numbers per file since `base`, working tree included: { rel: Set<line> | 'all' }.
 function changedLines(root, base) {
-  const out = hunkLines(git(root, ['diff', '-U0', '--no-color', '--no-ext-diff', '--relative', base, '--']));
-  for (const f of git(root, ['ls-files', '-o', '--exclude-standard']).split('\n').filter(Boolean)) out[f] = 'all';
+  const out = hunkLines(git(root, [...DIFF, '--relative', base, '--']));
+  for (const f of names(git(root, ['ls-files', '-o', '--exclude-standard', '-z']))) out[f] = 'all';
   return out;
 }
 
@@ -296,10 +307,15 @@ export function review({ root, tokens: tokensDir, namespace, settings = {}, sinc
     const base = ((head && git(root, ['merge-base', since, 'HEAD'], { allowFail: true })) ?? git(root, ['rev-parse', `${since}^{commit}`])).trim();
     scope = { kind: 'since', since, base };
   } else {
-    // The log itself changes with every recorded check, so it does not count as work in progress.
-    const dirty = git(root, ['status', '--porcelain', '--untracked-files=all'])
-      .split('\n')
-      .some((line) => line && line.slice(3).replace(/^"|"$/g, '') !== logRel);
+    // Work in progress is an uncommitted change in the project. The log itself changes
+    // with every recorded check, so it does not count. Git names what changed from the top
+    // of the repository, which is above the project when the project is a folder in a
+    // larger repository, so the log's name is made to match.
+    const logInRepo = logRel === null ? null : `${git(root, ['rev-parse', '--show-prefix']).trim()}${logRel}`;
+    // (A rename is two entries, the second the old name alone. That one need not be told
+    // apart: the entry before it already counts.)
+    const dirty = names(git(root, ['status', '--porcelain', '-z', '--untracked-files=all', '--', '.']))
+      .some((entry) => entry.slice(3) !== logInRepo);
     if (dirty) scope = { kind: 'uncommitted', base: head ?? EMPTY_TREE };
     else {
       const parent = head && git(root, ['rev-parse', '--verify', '--quiet', 'HEAD~1^{commit}'], { allowFail: true })?.trim();
@@ -364,9 +380,8 @@ export function review({ root, tokens: tokensDir, namespace, settings = {}, sinc
   const isSkipped = (f) => skip.some((s) => f === s || f.startsWith(`${s}/`));
   const wanted = only.map((p) => rel(path.resolve(root, p)));
   const isWanted = (f) => !wanted.length || wanted.some((w) => w === '' || f === w || f.startsWith(`${w}/`));
-  const sourceFiles = git(root, ['ls-files', '-co', '--exclude-standard'])
-    .split('\n')
-    .filter((f) => f && !isSkipped(f))
+  const sourceFiles = names(git(root, ['ls-files', '-co', '--exclude-standard', '-z']))
+    .filter((f) => !isSkipped(f))
     .filter((f) => STYLE_EXT.has(path.extname(f).toLowerCase()) || MARKUP_EXT.has(path.extname(f).toLowerCase()));
 
   const toCheck = [];
@@ -396,7 +411,7 @@ export function review({ root, tokens: tokensDir, namespace, settings = {}, sinc
       let inBlocks = () => false;
       if (entry.ref !== id) {
         const known = git(root, ['cat-file', '-e', `${entry.ref}^{blob}`], { allowFail: true }) !== null;
-        const diff = known ? git(root, ['diff', '-U0', '--no-color', '--no-ext-diff', entry.ref, f], { allowFail: true }) : null;
+        const diff = known ? git(root, [...DIFF, entry.ref, f], { allowFail: true }) : null;
         // Without the version that was checked, the whole file is the change.
         inBlocks = diff === null ? () => true : scopeOf(text, ext, Object.values(hunkLines(diff))[0] ?? new Set());
       }

@@ -76,7 +76,8 @@ means the command could not run: a bad option or setting, or no export to read.
 
 ### 4. When the build stops on names
 
-The build lists the problems and writes nothing. Two variables ending in the same name is
+The build lists the problems and writes nothing: the stylesheet, the manifest, and
+`unpacked/` stay as they were. Two variables ending in the same name is
 the usual one. Fix it with settings, in this order, under `tokens` in
 `.uxagent/config.json`:
 
@@ -102,6 +103,16 @@ A collection is named by its zip, without `.zip`. Rerun after each change. An un
 setting, collection, or mode stops the run with exit code 2 and names what it did not
 find. Naming a variable in Figma is the cleaner fix when the designer can make it; ask
 before working around a name that looks wrong.
+
+**A folder left behind.** When a collection is renamed or removed in Figma, its old folder
+under `unpacked/` stays, and is still built. The build notes every folder that has no
+zip, and when one clashes with a collection that has a zip, the problem names the folder.
+Delete the folder to remove the collection; the build never deletes one.
+
+**A name with no Latin letters or digits.** A CSS name keeps only unaccented Latin letters
+and digits, so a variable, mode, or collection named without any (`色`) has no name to
+write, and the build stops. Give the variable a web name (code syntax) in Figma or
+`exclude` it; give the mode a `modes` entry, or rename it.
 
 If a project does not want the names Figma declares for code, `webNames: false` ignores
 them. `webNamePrefix` says which prefix those names carry when the script guesses wrong.
@@ -172,7 +183,8 @@ a collection:
    behind the tokens: propose the update to the design-system owner rather than guessing
    intent. The backlog contract is in
    [`design-in-code.md`](../../reference/design-in-code.md).
-4. Commit the regeneration on a `tokens/<slug>` branch, separately from component fixes.
+4. Commit the regeneration on a `tokens/<slug>` branch (or as the project's own branch
+   rules say, where the `workflow` module is off), separately from component fixes.
 5. When the diff changed what tokens mean (values, scopes, descriptions, aliases),
    [review token use](#review-token-use) for those tokens next.
 
@@ -200,8 +212,9 @@ When `tokens.engine` is `"tailwind"` in `.uxagent/config.json` (the shadcn start
 build writes `theme.css` instead of `tokens.css`:
 
 - The collection named `Tailwind` mirrors Tailwind's default theme, as a picker for
-  designers. It is not written, and every value in `theme.css` is a literal, so updating
-  Tailwind never changes the theme. A variable that is one of shadcn's and still has
+  designers. It is not written, and every value that comes from it is written out as a
+  literal, so updating Tailwind never changes the theme. (A variable that aliases another
+  of the design system's own is still written as `var(--ds-…)`.) A variable that is one of shadcn's and still has
   shadcn's value is written as shadcn writes it (`--ds-color-primary: oklch(0.205 0 0)`,
   from `shadcn-theme.json` in the script's folder). Any other variable that aliases
   `Tailwind` gets Tailwind's value from uxagent's mapping (`tailwind-figma.json`, for one
@@ -243,10 +256,14 @@ change it, rewrite the code first, so nothing is left pointing at the old name:
    `design-system/` and `ux/` folders, so the guidelines, the deviations backlog, and the
    review findings follow the code. Name folders to keep it to those.
 2. Run it again without `--dry-run`.
-3. Set `tokens.namespace` to the new prefix.
-4. Run `npx uxagent design-tokens` to rebuild with it, then the validator.
+3. Change the mode attributes and style classes the command listed, by hand.
+4. Set `tokens.namespace` to the new prefix.
+5. Run `npx uxagent design-tokens` to rebuild with it, then the validator.
 
-It rewrites whole `--<old>-` names only. It skips the token folder (rebuild it) and the
+It rewrites whole `--<old>-` names only. The rebuild also renames the attribute a mode
+goes under (`data-<old>-<collection>`) and each style's class (`<old>-<style>`). The
+command does not rewrite those: it lists the files that use them, and they are changed by
+hand before the rebuild. It skips the token folder (rebuild it) and the
 export folder (export again), `node_modules`, and folders that start with a dot. The rebuild after a prefix change prints this same
 command and tells you to run it.
 
@@ -267,7 +284,8 @@ in `.uxagent/customizations/scripts/design-tokens/`:
 **The unit table** is `UNIT_RULES` in `units.mjs`, in the script's folder. Figma
 exports every size as a plain number, and the table says what each becomes. The first row
 that matches wins. A row matches on the variable's Figma scopes, its Figma path (not its
-CSS name, so settings never change a unit), or its value, and gives a `unit` and, when
+CSS name, so settings never change a unit; `not` is a pattern the path must not match),
+or its value, and gives a `unit` and, when
 wanted, a `factor` that multiplies the number first. For `rem`, change the last row to
 `{ unit: 'rem', factor: 1 / 16 }`. The file also maps font-weight names such as
 `SemiBold` to numbers.
@@ -323,7 +341,7 @@ restore it in `formatColor`. Do not commit the CSS it refused.
 
 - **Only `color`, `number`, and `string` `$type`s come out of Figma.** Sizes arrive as
   unitless numbers; the unit table decides which become `px` and which stay unitless
-  (weights, ratios, opacity).
+  (font weights, ratios, opacity). A stroke or border weight is a width, so it gets `px`.
 - **Names come from Figma first.** A variable's code syntax name for the web is its CSS
   name, with the export's own prefix swapped for `tokens.namespace`. Other names are made
   from the variable's path, kebab-cased: `On Primary` becomes `--<namespace>-color-on-primary`.
@@ -345,8 +363,9 @@ restore it in `formatColor`. Do not commit the CSS it refused.
   for the removed or renamed names; update components to the new tokens and validate again.
 - **Is the theme up to date?** `npx uxagent design-tokens --check` builds in memory, writes
   nothing, and says whether the CSS file is what the export makes and, with the Tailwind
-  engine, whether each Tailwind value the design system uses is the same in Figma as in the
-  installed `tailwindcss`. It exits 1 when not. `--json` gives the details; the design
+  engine, whether each Tailwind value the design system uses is the same in Figma as in
+  uxagent's mapping of Tailwind. It exits 1 when not. An installed `tailwindcss` whose
+  values differ from the mapping's is noted, and passes. `--json` gives the details; the design
   validator reads them.
 - **The validator does not see the tokens.** It reads `tokens.namespace` and
   `validate.manifest` from the config; a build run with `--namespace` or `--manifest` by

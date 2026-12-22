@@ -12,7 +12,8 @@
 //   [r, g, b] (what Figma writes) or an object { red, green, blue }, each 0 to 1. `hex` is
 //   six digits and never carries the alpha.
 // - Aliases come in two forms:
-//     a `$value` string `{Group.Token}`, naming a token in the same file by its path; and
+//     a `$value` string `{Group.Token}`, naming a token in the same file by its path
+//     (a name can hold a dot itself, so `{spacing.0.5}` is `spacing/0.5`); and
 //     `$extensions["com.figma.aliasData"]` with `targetVariableSetName` (the collection)
 //     and `targetVariableName` (the path, `/`-separated), on a token whose `$value` is
 //     already resolved. The ids in aliasData point into the library and do not match the
@@ -25,6 +26,7 @@
 //   and is marked `hidden` in the manifest.
 // - `$description` and `$extensions["com.figma.scopes"]` come along. Scopes are also
 //   read from `$extensions["com.figma"].scopes`, a shape some exports use.
+import { win32 } from 'node:path';
 import { unitRule, weightFor } from './units.mjs';
 import { isTailwindCollection, SHADCN_NAMES, tailwindTarget, TAILWIND_NAMESPACES } from './tailwind.mjs';
 
@@ -45,7 +47,10 @@ export function kebab(text) {
 
 const joinKebab = (parts) => parts.map(kebab).filter(Boolean).join('-');
 
-export const modeName = (file) => file.split('/').pop().replace(MODE_FILE, '');
+// A mode file's name without its folders and `.tokens.json`. The build passes the path as
+// the operating system writes it and the review as git does, so either slash ends a
+// folder: `win32.basename` splits at both, on every system.
+export const modeName = (file) => win32.basename(file).replace(MODE_FILE, '');
 
 // The mode a file holds: the name it declares, else its file name.
 export function modeOf(json, file) {
@@ -152,7 +157,9 @@ const colSettings = (settings, collection) => settings?.collections?.[collection
 //   webPrefix: { prefix, how }, literalAliases: [{ name, collection, target }] }
 // `alias` is the CSS name of the target when the value is an alias (`aliasKind` says
 // which form); `named` is 'web' or 'derived'.
-export function collect(sources, namespace, settings = {}) {
+// `leftover` ([{ collection, folder }], from the build) lists the collections read from a
+// folder under `unpacked/` that no zip feeds any more, so a clash with one can say so.
+export function collect(sources, namespace, settings = {}, { leftover = [] } = {}) {
   const raw = [];
   const skipped = [];
   const excluded = [];
@@ -202,6 +209,7 @@ export function collect(sources, namespace, settings = {}) {
     claims.get(t.web).add(`${t.collection}/${t.path.join('/')}`);
   }
   const shared = new Map(); // the CSS name nobody got → the variables that declared it
+  const nameless = new Set(); // variables whose path leaves no CSS name
   for (const t of raw) {
     let rest;
     if (t.web) {
@@ -217,10 +225,17 @@ export function collect(sources, namespace, settings = {}) {
       t.named = 'web';
     } else {
       const cs = colSettings(settings, t.collection);
-      t.name = `--${namespace}-${[cs.prefix, joinKebab(dropLeading(t.path, cs.dropGroups))].filter(Boolean).join('-')}`;
+      const own = joinKebab(dropLeading(t.path, cs.dropGroups));
+      // A CSS name keeps only unaccented Latin letters and digits, so a name written
+      // without any (`色`) leaves nothing, and `--<namespace>-` alone names no token.
+      if (!own) nameless.add(`${t.collection}/${t.path.join('/')}`);
+      t.name = `--${namespace}-${[cs.prefix, own].filter(Boolean).join('-')}`;
       t.named = 'derived';
     }
     t.unitName = joinKebab(t.path);
+  }
+  for (const label of nameless) {
+    problems.push(`${label} has no letters or digits a CSS name can keep, so it has no name of its own. Give it a web name (code syntax) in Figma, or leave it out with \`exclude\` in the settings.`);
   }
 
   if (shared.size) {
@@ -232,11 +247,22 @@ export function collect(sources, namespace, settings = {}) {
   // Clashes: one name from two collections, or from two variables in one mode.
   const owner = new Map(); // name → collection
   const perMode = new Map(); // collection|mode|name → path label
+  const stale = new Map(); // a clash with a leftover folder: `first|second` → { first, second, old, names }
   const tokens = [];
   for (const t of raw) {
     const label = t.path.join('/');
+    if (nameless.has(`${t.collection}/${label}`)) continue;
     const prev = owner.get(t.name);
     if (prev && prev !== t.collection) {
+      // A collection renamed in Figma leaves its old folder behind, holding every name the
+      // new one has. That is one thing to fix, so it is one problem, not one per token.
+      const old = leftover.find((l) => l.collection === prev) ?? leftover.find((l) => l.collection === t.collection);
+      if (old) {
+        const key = `${prev}|${t.collection}`;
+        if (!stale.has(key)) stale.set(key, { first: prev, second: t.collection, old, names: new Set() });
+        stale.get(key).names.add(t.name);
+        continue;
+      }
       problems.push(`${t.name} is defined in both the ${prev} and ${t.collection} collections. Rename one in Figma, or give the collections a prefix in the settings, so each token has its own name.`);
       continue;
     }
@@ -250,19 +276,42 @@ export function collect(sources, namespace, settings = {}) {
     perMode.set(key, label);
     tokens.push(t);
   }
+  for (const { first, second, old, names } of stale.values()) {
+    const [name] = names;
+    const more = names.size > 1 ? `, and so ${names.size === 2 ? 'is 1 more name' : `are ${names.size - 1} more names`}` : '';
+    problems.push(`${name} is defined in both the ${first} and ${second} collections${more}. ${old.folder}/ has no zip (there is no ${old.collection}.zip), so it is probably left over from a collection that was renamed or removed in Figma: delete that folder and run this again. If both collections are meant to be there, rename one in Figma, or give the collections a prefix in the settings, so each token has its own name.`);
+  }
 
   // Lookups for aliases, by collection and `/`-joined path.
   const byCollection = new Map(); // collection → path → name
   const byMode = new Map(); // collection|mode|path → token
   const anywhere = new Map(); // path → name
   const collections = new Map(); // lower-case name → name
+  // A `{Group.Name}` reference joins a path with dots, and a variable's own name can hold
+  // one (`0.5`), so the text alone does not say where the groups end: `{spacing.0.5}` is
+  // `spacing/0.5`, or `spacing/0/5`. These find the variables a reference can mean.
+  const byReference = new Map(); // collection → reference text → [path]
+  const anyReference = new Map(); // reference text → [path]
   for (const t of tokens) {
     const key = t.path.join('/');
     if (!byCollection.has(t.collection)) byCollection.set(t.collection, new Map());
+    if (!byCollection.get(t.collection).has(key)) {
+      const ref = t.path.join('.');
+      if (!byReference.has(t.collection)) byReference.set(t.collection, new Map());
+      for (const refs of [byReference.get(t.collection), anyReference]) refs.set(ref, [...(refs.get(ref) ?? []), t.path]);
+    }
     byCollection.get(t.collection).set(key, t.name);
     byMode.set(`${t.collection}|${t.mode}|${key}`, t);
     if (!anywhere.has(key)) anywhere.set(key, t.name);
     collections.set(t.collection.toLowerCase(), t.collection);
+  }
+  // The variable a reference means: one in the same collection before one in another, and
+  // of several, the path with the most groups (every dot a group, when that exists).
+  const most = (paths) => paths && [...paths].sort((a, b) => b.length - a.length)[0];
+  for (const t of tokens) {
+    if (!t.aliasPath) continue;
+    const ref = t.aliasPath.join('.');
+    t.aliasPath = most(byReference.get(t.collection)?.get(ref)) ?? most(anyReference.get(ref)) ?? t.aliasPath;
   }
   const excludedKeys = new Set(excluded.map((e) => `${e.collection}|${e.name}`));
 
@@ -285,8 +334,8 @@ export function collect(sources, namespace, settings = {}) {
       // the resolved value is written instead.
       const target = collections.get(t.aliasData.collection.toLowerCase());
       const want = t.aliasData.path.join('/');
-      // With the Tailwind engine, the Tailwind collection is Tailwind's own theme: an
-      // alias to it is written as Tailwind's CSS (tailwind.mjs).
+      // With the Tailwind engine, the Tailwind collection mirrors Tailwind's own theme: an
+      // alias to it is written as a literal value (tailwind.mjs).
       if (!target && settings.engine === 'tailwind' && isTailwindCollection(t.aliasData.collection)) {
         const tw = tailwindTarget(t.aliasData.path);
         if (tw) {
