@@ -201,6 +201,17 @@ export function reactStack(starter) {
   return { ...JSON.parse(fs.readFileSync(path.join(dir, 'stack.json'), 'utf8')), dir };
 }
 
+// Where the default stack's supplemental stylesheet goes in the project: the CSS its
+// components need that doesn't come from Figma. `rel` is its path in the project, `source` the
+// starter's copy. Null when the starter has none.
+export function supplementalSheet(starter, paths) {
+  const seeds = starter.stacks?.default?.seeds;
+  if (!seeds) return null;
+  const rel = `design-system/supplemental/${starter.name}.css`;
+  const source = path.resolve(starter.dir, seeds, rel);
+  return fs.existsSync(source) ? { rel: projectPath(paths, rel), source } : null;
+}
+
 const posixRel = (from, to) => path.posix.relative(from, to) || '.';
 const pascal = (name) => name.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('');
 
@@ -248,10 +259,12 @@ export function stackSeeds(starter, stack, config) {
   const place = (rel) => (rel.startsWith('src/') ? `${app}/${rel.slice(4)}` : path.posix.join(appRoot, rel));
   for (const rel of listFiles(path.join(react.dir, 'files'))) seeds.set(place(rel), path.join(react.dir, 'files', rel));
   const css = `${app}/index.css`;
-  const vars = { css: posixRel(appRoot, css), theme: posixRel(path.posix.dirname(css), config.tokens.css) };
+  const supplemental = supplementalSheet(starter, paths);
+  const fromCss = (rel) => posixRel(path.posix.dirname(css), rel);
+  const vars = { css: posixRel(appRoot, css), theme: fromCss(config.tokens.css), supplemental: supplemental ? fromCss(supplemental.rel) : '' };
   // The theme is imported once it exists, or when the starter ships the tokens it is built
   // from: setup builds it on the same run (buildStarterTheme).
-  const flags = { theme: fs.existsSync(config.abs(config.tokens.css)) || starterTokens(starter).length > 0 };
+  const flags = { theme: fs.existsSync(config.abs(config.tokens.css)) || starterTokens(starter).length > 0, supplemental: Boolean(supplemental) };
   const render = (name) => ({ bytes: Buffer.from(renderTemplate(fs.readFileSync(path.join(react.dir, 'templates', name), 'utf8'), vars, flags)) });
   seeds.set(path.posix.join(appRoot, 'components.json'), render('components.json'));
   seeds.set(css, render('index.css'));

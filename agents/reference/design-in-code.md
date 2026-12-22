@@ -74,7 +74,7 @@ them stable once chosen, because rationale is matched on them.
 | `non-token-font-family` | A `font-family` that does not resolve through a token. |
 | `raw-font-size` | A raw length in `font-size`. |
 | `raw-typography` | A literal `font-weight`, `line-height`, or `letter-spacing`. |
-| `non-token-variable` | A CSS variable outside the project's token namespace (`--<prefix>-*`). |
+| `non-token-variable` | A CSS variable outside the project's token namespace (`--<prefix>-*`) that no stylesheet in `design-system/supplemental/` defines. |
 | `local-token-override` | A component redefining a namespace token with a literal value. |
 | `unscoped-style` | **Scoping error.** A style block in a component file that is not scoped, or an escape to global scope (`:global()` and the like) that is not nested under one of the component's own selectors. |
 | `global-component-leak` | **Scoping error.** A rule in the global stylesheet whose selector targets a component: a class, an id, or a `data-component` or variant attribute, unless the class is on the allowed global classes list. |
@@ -259,6 +259,19 @@ with the CSS properties it sets and the token each one takes, written after the 
 The [`figma-styles`](../skills/figma-styles/SKILL.md) skill writes it from the Figma file,
 and people correct it by hand. It is the one home for compound styles; values that are not
 variables at all go in `design-system/supplemental/`.
+
+### Supplemental styles
+
+Some styles don't come through from Figma: an animation, a mask, a scroll effect. They are still
+part of the design system, so they go in a CSS file in `design-system/supplemental/`,
+which the app's global stylesheet imports. The validator treats that folder as a source,
+like the token CSS: nothing in it is a deviation, and code may use the CSS variables its
+stylesheets define. That is not an exemption. An exemption lets one file break a rule;
+a supplemental style is one the design system has approved.
+
+Keep the folder for what doesn't come from Figma. A colour, size, or radius that could be a Figma
+variable becomes a token, and one component's own styles stay with the component. Adding a
+supplemental style is a decision for the design system's owner.
 
 `npx uxagent design-tokens` writes a utility class per style into the token CSS,
 `.<prefix>-<style>` (`.ds-body-md`), that sets every property of the style through

@@ -46,7 +46,8 @@
   "stacks": {
     "default": {
       "summary": "shadcn's own stack: React, TypeScript, Tailwind v4, and every shadcn component, wired to the starter's tokens.",
-      "react": "stacks/react/"
+      "react": "stacks/react/",
+      "seeds": "stacks/react/seeds/"
     },
     "none": {
       "summary": "No code yet. You get a description of each component (its parts, variants, states and the tokens each part uses), to build in any stack later.",

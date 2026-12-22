@@ -38,13 +38,17 @@ customized.
 - A starter can offer a choice of how its components get into code:
   `--starter-stack <default|none>`. For shadcn/ui, `default` is shadcn's own stack: every
   shadcn component (pinned copies of its new-york-v4 registry), React, TypeScript,
-  Tailwind v4, the Geist fonts, and the `shadcn` package, whose stylesheet has the shimmer
-  and scroll-fade classes some components use. In Production mode setup copies them into the app; in
+  Tailwind v4 and the Geist fonts. In Production mode setup copies them into the app; in
   a prototype workspace `npx uxagent stack-setup` gives every prototype Tailwind and the
   fonts, and a React one the components. `none` writes a description of each component
   in `design-system/components/` instead, to build in any stack. Either way, each
   component gets a row in the registry, and the design system's README and its colour,
   type, shape and layout guidelines are shadcn/ui's own, written for its tokens.
+- Styles that don't come through from Figma, such as an animation or a mask, can live in
+  `design-system/supplemental/` as CSS files. They are part of the design system: the
+  validator doesn't check them, and code may use the CSS variables they define. The
+  shadcn/ui starter's default stack puts shadcn's shimmer and scroll-fade styles there,
+  and the app's global stylesheet imports them.
 - With a starter's default stack, `npx uxagent setup --check` also checks the config
   around the components: `components.json`, the global stylesheet, the theme, the `cn`
   helper, the `@` alias in the tsconfig and Vite's config, Tailwind's Vite plugin, and the
