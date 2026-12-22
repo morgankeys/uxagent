@@ -1,7 +1,7 @@
 # Supplemental
 
 The parts of the design system that Figma variables can't hold. The variables are in
-[`../tokens/`](../tokens/), and styles that combine them (a type style, a shadow) are in
+`../tokens/`, and styles that combine them (a type style, a shadow) are in
 `../tokens/styles.json`. What goes here comes from production code, is maintained by hand,
 or comes from anywhere else.
 
