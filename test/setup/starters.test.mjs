@@ -190,6 +190,7 @@ const STACKED = startersDir({
     title: 'Kit',
     summary: 'A starter with stacks.',
     config: { tokens: { engine: 'tailwind', namespace: 'kit' } },
+    files: { 'design-system/starter.md': '# Kit\n<!-- if:components -->\nCopied.\n<!-- else -->\nDescribed.\n<!-- endif -->\n<!-- if:components -->\nOnly with code.\n<!-- endif -->\nEnd.\n' },
     stacks: {
       default: { summary: 'Its own stack.', react: 'stacks/react/' },
       none: { summary: 'A description of each component.', seeds: 'stacks/generic/', config: { tokens: { engine: null } } },
@@ -243,6 +244,7 @@ test('the default stack in Production mode copies the components into the app, a
   assert.doesNotMatch(registry, /<Name> \|/);
   assert.match(out, /^ {4}npm install -E cn@0\.5\.2 tailwindcss@4\.3\.5$/m);
   assert.ok(!exists(root, 'design-system/components'), 'the descriptions are for `none`');
+  assert.equal(read(root, 'design-system/starter.md'), '# Kit\nCopied.\nOnly with code.\nEnd.\n');
 });
 
 test('the default stack on a later run needs an app to put the components in', async () => {
@@ -294,4 +296,5 @@ test('the none stack describes each component, registers it without code, and le
   assert.equal(read(root, 'design-system/components/button.md'), '# Button\n');
   assert.match(read(root, 'design-system/guidelines/components.md'), /^\| Button \| \| \| \| \| Described in `design-system\/components\/button\.md` \|$/m);
   assert.ok(!exists(root, 'src/components'));
+  assert.equal(read(root, 'design-system/starter.md'), '# Kit\nDescribed.\nEnd.\n');
 });

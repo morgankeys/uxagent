@@ -25,7 +25,9 @@ Open this folder in an editor that has an AI agent, such as Claude Code or Curso
    run `npx uxagent stack-setup` in a terminal in this folder and answer its two questions.
 2. **Bring in your design system.** Ask your agent to run `/uxagent-setup`. It walks you
    through the rest one step at a time, starting with the colors, type, and spacing from
-   your Figma file. `npx uxagent setup --status` shows what is left.
+   your Figma file. `npx uxagent setup --status` shows what is left. If you chose a
+   starter, your design system is already here; `design-system/starter.md` covers its Figma
+   file.
 3. **Build.** Describe a screen to your agent. It builds the screen in the prototype with
    your design system, and checks its own work against it.
 

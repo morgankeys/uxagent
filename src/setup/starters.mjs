@@ -14,7 +14,8 @@
 //   config    settings it fills in under the config's own keys (`tokens`, `validate`, …)
 //   seeds     a folder of files that mirrors project paths, written with the default
 //             layout (`seeds/design-system/starter.md`); seeded like setup's own seeds,
-//             and in place of setup's own seed at the same path
+//             and in place of setup's own seed at the same path. A doc can say something
+//             else for each stack (see renderDoc)
 //   figma     its Figma file and that file's sha256 (setup downloads it: UXA-23)
 //   stacks    how its components get into code, when it has a choice (`--starter-stack`):
 //             `default` and `none`, each with a `summary`, and optionally `config`
@@ -107,12 +108,25 @@ export const starterChoices = (starters) => [
   { value: NO_STARTER, label: 'No starter. Use your own design system, or start one later.' },
 ];
 
-// The starter's files, as project path -> absolute source.
-export function starterSeeds(starter, paths) {
+// A starter's doc, for the stack chosen. Lines between `<!-- if:components -->` and
+// `<!-- endif -->` are for a project that gets the component code, and those after
+// `<!-- else -->` for one that chose `none` and gets descriptions.
+export function renderDoc(text, flags) {
+  return text.replace(/^<!-- if:(\w+) -->\r?\n([\s\S]*?)(?:^<!-- else -->\r?\n([\s\S]*?))?^<!-- endif -->\r?\n/gm, (_, flag, yes, no = '') => (flags[flag] ? yes : no));
+}
+
+// The starter's files, as project path -> absolute source, or { bytes } for a doc that
+// says something else for each stack.
+export function starterSeeds(starter, paths, stack = null) {
   const seeds = new Map();
   if (!starter?.seeds) return seeds;
   const from = path.resolve(starter.dir, starter.seeds);
-  for (const rel of listFiles(from)) seeds.set(projectPath(paths, rel), path.join(from, rel));
+  for (const rel of listFiles(from)) {
+    const source = path.join(from, rel);
+    const text = rel.endsWith('.md') ? fs.readFileSync(source, 'utf8') : '';
+    const doc = renderDoc(text, { components: stack !== 'none' });
+    seeds.set(projectPath(paths, rel), doc === text ? source : { bytes: Buffer.from(doc) });
+  }
   return seeds;
 }
 

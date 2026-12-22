@@ -402,7 +402,9 @@ and `src/setup/starter-checks.mjs`.
   starter's file takes the place of setup's own seed at the same path
   (`design-system/README.md`). A file that is already there is left alone and reported:
   the project's version wins, and `/uxagent-setup` offers to reconcile the two. A config
-  value the project had set is kept, and reported; a list is added to.
+  value the project had set is kept, and reported; a list is added to. A doc among the
+  seeds can differ by stack: lines between `<!-- if:components -->` and `<!-- endif -->`
+  are written unless the stack is `none`, which gets those after `<!-- else -->`.
 - **Its tokens and Figma file**, on the same run. Token exports among the seeds
   (`design-system/tokens/*.zip`) are built into the token stylesheet with the package's
   own `design-tokens` script, when this run seeded one and the stylesheet isn't there
