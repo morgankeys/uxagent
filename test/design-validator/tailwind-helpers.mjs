@@ -9,7 +9,7 @@ import { makeProject } from './helpers.mjs';
 export const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 // Links packages from this repo's node_modules into the project's.
-export function linkPackages(root, names = ['tailwindcss', '@tailwindcss/node', 'tw-animate-css', 'shadcn']) {
+export function linkPackages(root, names = ['tailwindcss', '@tailwindcss/node', 'tw-animate-css']) {
   for (const name of names) {
     const to = path.join(root, 'node_modules', name);
     fs.mkdirSync(path.dirname(to), { recursive: true });
@@ -55,9 +55,10 @@ export const classFindings = (r) => r.deviations
 export const STARTER = JSON.parse(fs.readFileSync(path.join(PKG, 'starters/shadcn/starter.json'), 'utf8'));
 export const STARTER_ZIP = path.join(PKG, 'starters/shadcn/seeds/design-system/tokens/Theme.zip');
 export const STARTER_STYLES = path.join(PKG, 'starters/shadcn/seeds/design-system/tokens/styles.json');
+export const STARTER_SUPPLEMENTAL = path.join(PKG, 'starters/shadcn/stacks/react/seeds/design-system/supplemental/shadcn.css');
 export const STARTER_CSS = `@import "tailwindcss";
 @import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import "../design-system/supplemental/shadcn.css";
 @import "../design-system/tokens/theme.css";
 @custom-variant dark (&:is(.dark *));
 `;
@@ -71,6 +72,8 @@ export function starterProject(files = {}, { config = {}, tailwind = {}, zip, bu
     manifest: null,
   });
   fs.mkdirSync(path.join(p.root, 'design-system/tokens'), { recursive: true });
+  fs.mkdirSync(path.join(p.root, 'design-system/supplemental'), { recursive: true });
+  fs.copyFileSync(STARTER_SUPPLEMENTAL, path.join(p.root, 'design-system/supplemental/shadcn.css'));
   fs.writeFileSync(path.join(p.root, 'design-system/tokens/Theme.zip'), zip ?? fs.readFileSync(STARTER_ZIP));
   fs.copyFileSync(STARTER_STYLES, path.join(p.root, 'design-system/tokens/styles.json'));
   if (build) p.tokens();

@@ -111,6 +111,18 @@ export function resolveComponentExtensions(validate = {}) {
   return out;
 }
 
+// The CSS variables the stylesheets under `dir` define, by declaration or `@property`.
+function supplementalVariables(dir) {
+  const names = new Set();
+  if (!fs.existsSync(dir)) return names;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true, recursive: true })) {
+    if (!entry.isFile() || !entry.name.endsWith('.css')) continue;
+    const css = fs.readFileSync(path.join(entry.parentPath, entry.name), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const [, name] of css.matchAll(/(?:^|[{};])\s*(?:@property\s+)?(--[\w-]+)\s*[:{]/g)) names.add(name);
+  }
+  return names;
+}
+
 const cache = new Map();
 
 const readJson = (file, what) => {
@@ -197,7 +209,10 @@ export function loadSettings(root) {
     apps: config.apps,
     include: raw.include ? asList(raw.include) : config.sourceGlobs(STYLE_FILES),
     ignore: asList(raw.ignore),
-    tokenFiles: asList(raw.tokenFiles),
+    // The supplemental folder is a source of the design system, as the token CSS is, so
+    // nothing in it is a deviation, and code may use the variables its CSS defines.
+    tokenFiles: [...asList(raw.tokenFiles), `${config.paths.supplemental}/**`],
+    supplementalVariables: supplementalVariables(config.abs(config.paths.supplemental)),
     globalStylesheets: asList(raw.globalStylesheets),
     componentExtensions: resolveComponentExtensions(raw),
     allowedGlobalClasses: new Set(allowedGlobalClasses),

@@ -26,6 +26,14 @@ export function starterStack(config) {
   return { ...JSON.parse(fs.readFileSync(path.join(dir, 'stack.json'), 'utf8')), title: starter.title, dir };
 }
 
+// The starter's supplemental stylesheet as `from`, a folder, imports it. Null when the
+// project has none.
+export function starterSupplemental(config, from) {
+  if (config.starter?.stack !== 'default') return null;
+  const rel = `${config.paths.supplemental}/${config.starter.name}.css`;
+  return fs.existsSync(config.abs(rel)) ? path.posix.relative(from, rel) : null;
+}
+
 // The same template language as setup's: `{{name}}`, and
 // `/* if:flag */ … /* else */ … /* endif */`.
 export function render(text, vars = {}, flags = {}) {
@@ -58,7 +66,7 @@ export function addStarter(dir, stack, starter, tokens) {
   // The stack's Vite config, with Tailwind's plugin. React's also maps `@` to src/, which
   // the components import through.
   write('vite.config.ts', template(`vite.config.${stack.id}.ts`));
-  write(stack.globalStylesheet, render(template('index.css'), { theme: tokens.tokens }, { theme: tokens.ready }));
+  write(stack.globalStylesheet, render(template('index.css'), { theme: tokens.tokens, supplemental: tokens.supplemental }, { theme: tokens.ready, supplemental: Boolean(tokens.supplemental) }));
   did.push(`Added Tailwind v4 and the fonts of the ${starter.title} starter's theme, and wrote ${stack.globalStylesheet} to load them and the theme`);
 
   if (react) {

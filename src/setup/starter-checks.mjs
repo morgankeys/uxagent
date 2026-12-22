@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { packageManager } from './packages.mjs';
-import { reactStack, renderTemplate } from './starters.mjs';
+import { reactStack, renderTemplate, supplementalSheet } from './starters.mjs';
 
 // The mark design-tokens writes at the top of every file it generates
 // (scripts/design-tokens/build.mjs).
@@ -79,6 +79,8 @@ export function starterChecks(config, starters) {
   const waiting = [];
   // `write`, on a missing file, is what setup writes there with `--starter-config add`.
   const gap = (file, problem, add, write) => gaps.push({ file, problem, add, ...(write === undefined ? {} : { write }) });
+  const supplemental = supplementalSheet(starter, config.paths);
+  let needsSupplemental = false;
   const templateText = (name) => fs.readFileSync(path.join(stack.dir, 'templates', name), 'utf8');
   const abs = (rel) => config.abs(rel);
   const themeRel = config.tokens.css;
@@ -121,18 +123,29 @@ export function starterChecks(config, starters) {
     }
     css ??= config.validate.globalStylesheets.find((s) => s.startsWith(`${root === '.' ? '' : `${root}/`}`)) ?? `${src}/index.css`;
 
+    const fromCss = (rel) => {
+      const to = posixRel(path.posix.dirname(css), rel);
+      return to.startsWith('.') ? to : `./${to}`;
+    };
+
     // The global stylesheet: a thin entry point that loads Tailwind and the theme.
     const sheet = readText(abs(css));
     if (sheet === null) {
+      needsSupplemental ||= Boolean(supplemental);
       const theme = posixRel(path.posix.dirname(css), themeRel);
-      gap(css, 'is missing: nothing loads Tailwind or the theme', `copy ${template('index.css')}, with {{theme}} replaced by the path to ${themeRel} from it`, renderTemplate(templateText('index.css'), { theme: theme.startsWith('.') ? theme : `./${theme}` }, { theme: themeExists }));
+      gap(css, 'is missing: nothing loads Tailwind or the theme', `copy ${template('index.css')}, with {{theme}} replaced by the path to ${themeRel} from it`, renderTemplate(templateText('index.css'), { theme: theme.startsWith('.') ? theme : `./${theme}`, supplemental: supplemental ? fromCss(supplemental.rel) : '' }, { theme: themeExists, supplemental: Boolean(supplemental) }));
     }
     else {
       const body = uncommented(sheet);
       const imports = (name) => new RegExp(`@import\\s+(?:url\\()?["']${escape(name)}["']`).test(body);
       if (!imports('tailwindcss')) gap(css, 'does not import Tailwind', '@import "tailwindcss";');
       if (react && !imports('tw-animate-css')) gap(css, 'does not import tw-animate-css, which the components\' animations use', '@import "tw-animate-css";');
-      if (react && !imports('shadcn/tailwind.css')) gap(css, 'does not import shadcn/tailwind.css, which has the components\' shimmer and scroll-fade classes', '@import "shadcn/tailwind.css";');
+      // The shadcn package's own copy of the same styles will do too: shadcn's CLI imports it.
+      if (react && supplemental && !imports('shadcn/tailwind.css')) {
+        const rel = fromCss(supplemental.rel);
+        if (!imports(rel)) gap(css, `does not import ${supplemental.rel}, which has styles the components use`, `@import "${rel}";`);
+        needsSupplemental = true;
+      }
       const themeImport = posixRel(path.posix.dirname(css), themeRel);
       const themeLine = `@import "${themeImport.startsWith('.') ? themeImport : `./${themeImport}`}";`;
       const loadsTheme = [themeImport, `./${themeImport}`].some(imports);
@@ -187,6 +200,12 @@ export function starterChecks(config, starters) {
     const missing = wanted.filter(([name]) => !have[name]);
     if (missing.length) gap(at('package.json'), `does not have ${missing.length === 1 ? 'a package' : `${missing.length} packages`} the ${react ? 'components import' : 'stylesheet imports'}`, `${packageManager(abs(root)).add.filter((word) => !['-D', '-d', '--dev'].includes(word)).join(' ')} ${missing.map(([name, version]) => `${name}@${version}`).join(' ')}`);
   }
+  // One file for every app, so it is checked once, after them.
+  if (needsSupplemental && !fs.existsSync(abs(supplemental.rel))) {
+    const copy = path.posix.join('starters', starter.name, path.relative(starter.dir, supplemental.source).split(path.sep).join('/'));
+    gap(supplemental.rel, 'is missing: the components use its styles', `copy uxagent's ${copy}`, fs.readFileSync(supplemental.source, 'utf8'));
+  }
+
   return { gaps, waiting };
 }
 

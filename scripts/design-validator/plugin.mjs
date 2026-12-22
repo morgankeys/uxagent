@@ -150,6 +150,7 @@ defineRule('non-token-variable', (root, { settings, report }) =>
         report(decl, `${code(name)} is a Tailwind primitive; use a semantic variable from ${path.basename(settings.tokensCss)}.`);
         continue;
       }
+      if (settings.supplementalVariables.has(name)) continue;
       report(decl, `${code(name)} is a CSS variable outside the token namespace (${code(settings.prefix + '*')}).`);
     }
   }),

@@ -29,7 +29,7 @@ import { parseArgs } from 'node:util';
 import { AnswerError, EXIT_NEEDS_ANSWER, createAsker } from 'uxagent/ask';
 import { ConfigError, findRoot, initialApp, loadConfig, updateConfig } from 'uxagent/config';
 import { BUILD_OUTPUT, DEFAULT_STACK, SCAFFOLDER, STACKS, scaffoldCommand } from './stacks.mjs';
-import { addStarter, starterStack } from './starter.mjs';
+import { addStarter, starterStack, starterSupplemental } from './starter.mjs';
 
 const CONFIG = '.uxagent/config.json';
 
@@ -289,6 +289,9 @@ export async function cli(argv = [], io = {}) {
   const tokens = {
     tokens: path.posix.relative(path.posix.dirname(stylesheet), config.tokens.css),
     ready: fs.existsSync(config.abs(config.tokens.css)),
+    // A starter's styles that don't come from Figma (design-system/supplemental/), when the
+    // project still has them.
+    supplemental: starterSupplemental(config, path.posix.dirname(stylesheet)),
   };
 
   // 1 and 2. Scaffold beside where the prototype will go, so that a failure leaves
